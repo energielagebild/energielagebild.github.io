@@ -21,9 +21,12 @@
   const hhmmss = (ts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(ts * 1000));
   const fmtDT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  const C = {}; const readColors = () => ['--fg', '--mute', '--faint', '--line', '--line2', '--surface', '--acc', '--acc2', '--acc3', '--neg', '--g1', '--g2', '--g3', '--g4'].forEach((v) => { C[v.slice(2)] = css(v); });
+  const C = {}; const readColors = () => ['--fg', '--mute', '--faint', '--line', '--line2', '--surface', '--raise', '--o', '--o2', '--o3', '--y', '--red', '--g1', '--g2', '--g3', '--g4'].forEach((v) => { C[v.slice(2)] = css(v); });
   readColors();
-  const COL = () => ({ wind: C.acc, solar: C.acc3, bio: C.acc2, gas: C.g2, kohle: C.g3, rest: C.g4 });
+  const COL = () => ({ wind: C.o, solar: C.y, bio: C.o2, gas: C.g1, kohle: C.g2, rest: C.g3 });
+  const HEATS = ['#1c0f0a', '#5c1408', '#b3260f', '#f0531b', '#ff8f1f', '#ffc93c', '#fff1a8'];
+  const heat = (t) => { t = Math.max(0, Math.min(1, t)); const n = HEATS.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i; const a = HEATS[i], b = HEATS[i + 1]; const h = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16); return `rgb(${[0, 1, 2].map((k) => Math.round(h(a, k) + (h(b, k) - h(a, k)) * f)).join(',')})`; };
+  const lum = (t) => t > .62;
   const GNAME = { wind: 'Wind', solar: 'Solar', bio: 'Biomasse & Wasser', gas: 'Erdgas', kohle: 'Kohle', rest: 'Sonstige & Speicher' };
 
   async function j(url, ms = 15000) {
@@ -34,7 +37,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz'];
+    const names = ['kennzahlen', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -47,6 +50,7 @@
     if (v.europa) S.europa = v.europa;
     if (v.news) S.news = rows(v.news);
     if (v.verbrauch) S.vb = v.verbrauch;
+    S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
   }
@@ -139,7 +143,8 @@
     if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
     const dev = (last.hz - 50) * 1000; const [st, cls] = freqState(dev);
     const age = Date.now() / 1000 - last.t;
-    $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3);
+    $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3); $('#side-f').textContent = nf(last.hz, 3);
+    $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
     $('#f-mark').style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
@@ -153,10 +158,10 @@
     const x = d3.scaleLinear().domain(d3.extent(rs, (d) => d.t)).range([m.l, W - m.r]);
     const ext = Math.max(0.06, d3.max(rs, (d) => Math.abs(d.hz - 50)) * 1.2);
     const y = d3.scaleLinear().domain([50 - ext, 50 + ext]).range([H - m.b, m.t]);
-    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(50.05)).attr('height', y(49.95) - y(50.05)).attr('fill', C.acc).attr('opacity', .05);
+    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(50.05)).attr('height', y(49.95) - y(50.05)).attr('fill', C.y).attr('opacity', .06);
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(50)).attr('y2', y(50)).attr('stroke', C.line2).attr('stroke-dasharray', '3 3');
-    svg.append('path').datum(rs).attr('fill', 'none').attr('stroke', C.fg).attr('stroke-width', 1.4).attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.hz)).curve(d3.curveMonotoneX));
-    svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.hz)).attr('r', 3).attr('fill', C.acc);
+    svg.append('path').datum(rs).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 1.5).attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.hz)).curve(d3.curveMonotoneX));
+    svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.hz)).attr('r', 3.5).attr('fill', C.y);
     svg.append('text').attr('x', m.l).attr('y', H - 3).text(hhmm(rs[0].t));
     svg.append('text').attr('x', W - m.r).attr('y', H - 3).attr('text-anchor', 'end').text(hhmm(last.t));
   }
@@ -221,6 +226,9 @@
       $('#v-strom-sub').textContent = `${nf(vb.strom_sektoren.summe, 1)} TWh Nettostromverbrauch 2025 · ${vb.strom_sektoren.quelle}`;
       $('#v-eev-sub').textContent = `${nf(vb.endenergie_sektoren.summe_pj, 0)} PJ (≈ ${nf(vb.endenergie_sektoren.summe_pj / 3.6, 0)} TWh) Endenergie 2024 · ${vb.endenergie_sektoren.quelle}`;
       $('#v-heiz-sub').textContent = `Anteil an ${nf(vb.heizung.wohnungen_mio, 1)} Mio. Wohnungen · ${vb.heizung.quelle}`;
+      if (vb.strompreis) $('#v-sp-sub').textContent = `${nf(vb.strompreis.summe, 1)} ct/kWh im Schnitt · ${vb.strompreis.quelle}`;
+      if (vb.gas_import) $('#v-gas-sub').textContent = `Anteil an den Importen · ${vb.gas_import.kontext}`;
+      if (vb.thg) $('#v-thg-sub').textContent = `${nf(vb.thg.summe, 1)} Mt CO₂-Äquivalente, ${vb.thg.kontext}`;
       $('#v-pev-sub').textContent = `${nf(vb.primaer.summe_pj, 0)} PJ im Jahr 2025 · ${vb.primaer.quelle}`;
     }
     drawSources();
@@ -276,14 +284,14 @@
   }
 
   /* ---------------- Verbrauch (HTML-Komponenten) ---------------- */
-  const SHADES = () => [C.g1, C.g2, C.g3, C.g4, '#2f2f34', '#27272b'];
+  const SHADES = () => [C.o, C.g1, C.g2, C.g3, C.g4, '#2a221d'];
   function drawShare(box) {
     const blk = S.vb && S.vb[box.dataset.share]; if (!blk) return; box.className = 'share'; box.replaceChildren();
-    const tot = blk.rows.reduce((a, r) => a + r.wert, 0); const sh = SHADES(); let gi = 0;
-    const items = blk.rows.map((r) => ({ ...r, col: r.ee ? C.acc : sh[gi++] }));
+    const tot = blk.rows.reduce((a, r) => a + r.wert, 0); const unit = box.dataset.unit; const sh = unit ? [C.o2, C.o, C.o3, C.y, C.g1, C.g2] : SHADES(); let gi = 0;
+    const items = blk.rows.map((r) => ({ ...r, col: r.ee ? C.y : sh[gi++] }));
     const bar = el('div', 'stack'); items.forEach((r, i) => { const s = el('i'); s.style.width = r.wert / tot * 100 + '%'; s.style.background = r.col; s.style.transitionDelay = i * 60 + 'ms'; s.title = r.name; bar.append(s); });
     const ul = el('ul', 'rows');
-    items.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', box.hasAttribute('data-abs') ? nf(r.wert, 1) + ' TWh' : ''), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); ul.append(li); });
+    items.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', box.hasAttribute('data-abs') ? nf(r.wert, 1) + ' TWh' : unit ? nf(r.wert, 2) + ' ' + unit : ''), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); ul.append(li); });
     box.append(bar, ul);
   }
   function drawBars(box) {
@@ -297,6 +305,79 @@
     });
     box.append(ul);
     if (box.dataset.bars === 'ee_sektoren') { const n = el('p', 'note', blk.quelle); box.append(n); } else box.append(el('p', 'note', blk.quelle));
+  }
+
+  function drawThg() {
+    const box = $('[data-thg]'); const blk = S.vb && S.vb.thg; if (!box || !blk) return; box.replaceChildren();
+    const max = Math.max(...blk.rows.map((r) => r.wert)); const ul = el('ul', 'hb');
+    blk.rows.forEach((r, i) => {
+      const li = el('li', i === 0 ? 'hi' : 'ee'); const t = el('span', 't'); const b = el('i'); b.style.width = r.wert / max * 100 + '%'; b.style.transitionDelay = i * 60 + 'ms'; t.append(b);
+      const p = el('span', 'p', nf(r.wert, 1) + ' Mt'); if (r.delta) p.append(el('em', r.delta < 0 ? 't-gut' : 't-schlecht', (r.delta > 0 ? '+' : '−') + nf(Math.abs(r.delta), 1)));
+      li.append(el('span', 'n', r.name), p, t); ul.append(li);
+    });
+    box.append(ul, el('p', 'note', blk.quelle + ' · Veränderung zum Vorjahr in Mt'));
+  }
+
+  /* Heatmaps */
+  const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  function heatData(kind) {
+    const src = kind === 'preis' ? S.hp : S.he; let rs = src ? rows(src).map((r) => ({ datum: r.datum, h: r.h.slice() })) : [];
+    if (kind === 'preis' && S.preis && S.preis.datum && S.preis.rows.length) {
+      const acc = {}; S.preis.rows.forEach((r) => { const h = +r.zeit.slice(0, 2); (acc[h] ||= []).push(+r.preis); });
+      const h = Array.from({ length: 24 }, (_, i) => acc[i] ? acc[i].reduce((a, b) => a + b, 0) / acc[i].length : null);
+      rs = rs.filter((r) => r.datum !== S.preis.datum); rs.push({ datum: S.preis.datum, h });
+    }
+    return rs.sort((a, b) => a.datum.localeCompare(b.datum)).slice(-14);
+  }
+  function drawHeat(box) {
+    const kind = box.dataset.kind; const rs = heatData(kind); box.replaceChildren();
+    if (!rs.length) { box.append(el('p', 'err', 'Die Heatmap erscheint nach dem nächsten stündlichen Update.')); return; }
+    const f = kind === 'preis' && S.ct ? .1 : 1; const u = kind === 'preis' ? (S.ct ? 'ct/kWh' : '€/MWh') : '%';
+    const all = rs.flatMap((r) => r.h).filter((v) => v != null); const lo = kind === 'ee' ? 0 : Math.min(...all), hi = kind === 'ee' ? 100 : Math.max(...all);
+    const scale = (v) => (v - lo) / (hi - lo || 1);
+    // Kennzahlen über der Karte
+    const sum = el('div', 'heat-sum'); const flat = []; rs.forEach((r) => r.h.forEach((v, h) => { if (v != null) flat.push({ v, h, d: r.datum }); }));
+    const mn = flat.reduce((a, b) => b.v < a.v ? b : a), mx = flat.reduce((a, b) => b.v > a.v ? b : a);
+    const byH = Array.from({ length: 24 }, (_, h) => { const xs = flat.filter((r) => r.h === h).map((r) => r.v); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; });
+    const best = kind === 'preis' ? byH.indexOf(Math.min(...byH.filter((v) => v != null))) : byH.indexOf(Math.max(...byH.filter((v) => v != null)));
+    const dfmt = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
+    const add = (l, v) => { const s2 = el('span', null, l + ' '); s2.append(el('b', null, v)); sum.append(s2); };
+    if (kind === 'preis') { add('Tiefstwert', `${nf(mn.v * f, S.ct ? 1 : 0)} ${u} (${dfmt(mn.d)}, ${mn.h} Uhr)`); add('Höchstwert', `${nf(mx.v * f, S.ct ? 1 : 0)} ${u} (${dfmt(mx.d)}, ${mx.h} Uhr)`); add('Im Schnitt am günstigsten', `${best}–${best + 1} Uhr`); }
+    else { add('Bester Wert', `${nf(mx.v, 0)} % (${dfmt(mx.d)}, ${mx.h} Uhr)`); add('Schlechtester', `${nf(mn.v, 0)} % (${dfmt(mn.d)}, ${mn.h} Uhr)`); add('Im Schnitt am grünsten', `${best}–${best + 1} Uhr`); }
+    box.append(sum);
+    const g = el('div', 'heat-g'); const today = berlinDay(); const t = tip(box);
+    const nowH = +new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }).format(new Date());
+    rs.forEach((r, ri) => {
+      const wd = WD[new Date(r.datum + 'T12:00:00Z').getUTCDay()];
+      const dl = el('div', 'd' + (r.datum === today ? ' today' : '')); if (r.datum === today) dl.textContent = 'heute'; else dl.append(el('span', 'wd', wd + ' '), dfmt(r.datum)); g.append(dl);
+      r.h.forEach((v, h) => {
+        const c = el('div', 'cell' + (v == null ? ' na' : '')); if (v != null) c.style.background = heat(scale(v));
+        if (r.datum === today && h === nowH) c.style.outlineColor = C.fg;
+        c.style.transitionDelay = MOTION ? Math.min(600, (ri * 24 + h) * 2) + 'ms' : '0ms';
+        c.addEventListener('pointerenter', () => { const bx = c.getBoundingClientRect(), pb = box.getBoundingClientRect(); showTip(box, t, [[`${wd} ${dfmt(r.datum)}, ${String(h).padStart(2, '0')}–${String(h + 1).padStart(2, '0')} Uhr`], [v == null ? 'keine Daten' : `${nf(v * f, kind === 'preis' ? (S.ct ? 1 : 0) : 0)} ${u}`]], bx.left - pb.left, bx.top - pb.top - 26); });
+        c.addEventListener('pointerleave', () => { t.style.opacity = 0; });
+        g.append(c);
+      });
+    });
+    g.append(el('div', 'x', ''));
+    for (let h = 0; h < 24; h++) g.append(el('div', 'x', h % 3 === 0 ? String(h).padStart(2, '0') : ''));
+    const leg = el('div', 'heat-leg'); leg.append(el('span', null, kind === 'preis' ? `${nf(lo * f, 0)} ${u}` : '0 %'), el('span', 'bar'), el('span', null, kind === 'preis' ? `${nf(hi * f, 0)} ${u}` : '100 %'));
+    box.append(g, leg);
+    $(kind === 'preis' ? '#hp-tag' : '#he-tag').textContent = `${rs.length} Tage`;
+  }
+  function drawStrip() {
+    const box = $('#strip'); box.replaceChildren(); const r = heatData('preis').find((x) => x.datum === berlinDay()) || null;
+    const all = heatData('preis').flatMap((x) => x.h).filter((v) => v != null);
+    const vals = r ? r.h : Array(24).fill(null); const lo = Math.min(...(all.length ? all : [0])), hi = Math.max(1, ...(all.length ? all : [1]));
+    const nowH = +new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }).format(new Date());
+    const f = S.ct ? .1 : 1, u = S.ct ? 'ct/kWh' : '€/MWh';
+    vals.forEach((v, h) => { const c = el('div', h === nowH ? 'now' : ''); if (v != null) { c.style.background = heat((v - lo) / (hi - lo)); c.title = `${String(h).padStart(2, '0')} Uhr: ${nf(v * f, S.ct ? 1 : 0)} ${u}`; } if (h % 3 === 0) c.append(el('span', null, String(h).padStart(2, '0'))); box.append(c); });
+  }
+  function kpiHeat() {
+    const set = (sel, c) => { const k = $(sel); if (k) k.style.setProperty('--heatc', c); };
+    const ee = kRow('ee_heute'); if (ee) set('.kpi[data-info="ee_heute"]', heat(.2 + +ee.wert / 100 * .8));
+    const b = kRow('boerse'); if (b) set('.kpi[data-info="boerse"]', heat(Math.min(1, +b.wert / 250)));
+    const g = kRow('gas_de'); if (g) set('.kpi[data-info="gas_de"]', heat(.2 + +g.wert / 100 * .8));
   }
 
   /* ---------------- Diagramm-Helfer ---------------- */
@@ -372,8 +453,8 @@
     const step = Math.round(n / 24 * (W < 500 ? 6 : 3)) || 1;
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d.filter((r) => r.i % step === 0).map((r) => r.i)).tickSize(0).tickPadding(9).tickFormat((i) => d[i].zeit));
     const avg = d3.mean(d, (r) => r.v);
-    svg.append('path').datum(d).attr('fill', C.fg).attr('opacity', .06).attr('d', d3.area().x((r) => x(r.i)).y0(y(Math.max(0, y.domain()[0]))).y1((r) => y(r.v)).curve(d3.curveStepAfter));
-    const line = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', C.fg).attr('stroke-width', 1.5).attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(d3.curveStepAfter));
+    svg.append('path').datum(d).attr('fill', C.o).attr('opacity', .14).attr('d', d3.area().x((r) => x(r.i)).y0(y(Math.max(0, y.domain()[0]))).y1((r) => y(r.v)).curve(d3.curveStepAfter));
+    const line = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 1.8).attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(d3.curveStepAfter));
     if (first('preis')) { const L = line.node().getTotalLength(); line.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1200).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => line.attr('stroke-dasharray', null)); }
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(avg)).attr('y2', y(avg)).attr('stroke', C.faint).attr('stroke-dasharray', '3 3');
     svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', y(avg) - 5).text(`Ø ${nf(avg, S.ct ? 1 : 0)}`);
@@ -383,7 +464,7 @@
       const anc = x(r.i) < m.l + 50 ? 'start' : x(r.i) > W - 70 ? 'end' : 'middle';
       svg.append('text').attr('class', 'ann').attr('x', x(r.i)).attr('y', y(r.v) + dy).attr('text-anchor', anc).text(`${l} ${nf(r.v, S.ct ? 1 : 0)} · ${r.zeit}`);
     });
-    if (S.preis.datum === berlinDay()) { const k = nowIdx(d.map((r) => r.zeit)); if (k >= 0) { svg.append('line').attr('x1', x(k)).attr('x2', x(k)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', C.faint).attr('stroke-dasharray', '2 3'); svg.append('circle').attr('cx', x(k)).attr('cy', y(d[k].v)).attr('r', 4).attr('fill', C.acc); } }
+    if (S.preis.datum === berlinDay()) { const k = nowIdx(d.map((r) => r.zeit)); if (k >= 0) { svg.append('line').attr('x1', x(k)).attr('x2', x(k)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', C.faint).attr('stroke-dasharray', '2 3'); svg.append('circle').attr('cx', x(k)).attr('cy', y(d[k].v)).attr('r', 4.5).attr('fill', C.y).attr('stroke', C.surface).attr('stroke-width', 2); } }
     const dot = svg.append('circle').attr('r', 3.5).attr('fill', C.fg).style('opacity', 0); const t = tip(box);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(n, Math.round(x.invert(px)))); const r = d[i]; dot.attr('cx', x(i)).attr('cy', y(r.v)).style('opacity', 1); showTip(box, t, [[r.zeit + ' Uhr'], [nf(r.v, 2) + ' ' + u]], x(i), y(r.v) - 20); })
@@ -399,7 +480,7 @@
     const f = d3.utcFormat('%d.%m.'), f2 = d3.utcFormat('%d.%m.%Y'), step = W < 500 ? 10 : 5;
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d.map((r, i) => i).filter((i) => i % step === 0)).tickSize(0).tickPadding(9).tickFormat((i) => f(d[i].dt)));
     const avg = d3.mean(d, (r) => r.v);
-    const bars = svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('rx', Math.min(3, x.bandwidth() / 2)).attr('fill', (r) => r.v >= 50 ? C.acc : C.g3);
+    const bars = svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('rx', Math.min(3, x.bandwidth() / 2)).attr('fill', (r) => heat(.15 + r.v / 100 * .85));
     if (first('ee30')) bars.attr('y', y(0)).attr('height', 0).transition().delay((r, i) => i * 15).duration(600).ease(d3.easeCubicOut).attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v));
     else bars.attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v));
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(80)).attr('y2', y(80)).attr('stroke', C.mute).attr('stroke-dasharray', '4 4');
@@ -421,8 +502,8 @@
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 460 ? [2000, 2010, 2020, 2030] : [2000, 2005, 2010, 2015, 2020, 2025, 2030]).tickSize(0).tickPadding(9).tickFormat(d3.format('d')));
     const last = ist[ist.length - 1];
     svg.append('rect').attr('x', x(last.j)).attr('y', m.t).attr('width', x(2030) - x(last.j)).attr('height', H - m.t - m.b).attr('fill', C.fg).attr('opacity', .025);
-    svg.append('path').datum(ist).attr('fill', C.acc).attr('opacity', .08).attr('d', d3.area().x((r) => x(r.j)).y0(y(0)).y1((r) => y(r.v)).curve(d3.curveMonotoneX));
-    const line = svg.append('path').datum(ist).attr('fill', 'none').attr('stroke', C.acc).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.j)).y((r) => y(r.v)).curve(d3.curveMonotoneX));
+    svg.append('path').datum(ist).attr('fill', C.o).attr('opacity', .12).attr('d', d3.area().x((r) => x(r.j)).y0(y(0)).y1((r) => y(r.v)).curve(d3.curveMonotoneX));
+    const line = svg.append('path').datum(ist).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 2.2).attr('d', d3.line().x((r) => x(r.j)).y((r) => y(r.v)).curve(d3.curveMonotoneX));
     if (first('jahr')) { const L = line.node().getTotalLength(); line.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1400).ease(d3.easeCubicInOut).attr('stroke-dashoffset', 0).on('end', () => line.attr('stroke-dasharray', null)); }
     if (ziel) {
       svg.append('line').attr('x1', x(last.j)).attr('y1', y(last.v)).attr('x2', x(ziel.j)).attr('y2', y(ziel.v)).attr('stroke', C.mute).attr('stroke-dasharray', '4 4');
@@ -430,7 +511,7 @@
       svg.append('text').attr('class', 'ann').attr('x', x(ziel.j) - 10).attr('y', y(ziel.v) - 12).attr('text-anchor', 'end').text(`Ziel ${ziel.v} %`);
       svg.append('text').attr('class', 'ann').attr('x', (x(last.j) + x(2030)) / 2).attr('y', H - m.b - 10).attr('text-anchor', 'middle').text(`+${nf((ziel.v - last.v) / (ziel.j - last.j), 1)} Pp./Jahr nötig`);
     }
-    const dots = svg.selectAll('circle.p').data(ist).join('circle').attr('class', 'p').attr('cx', (r) => x(r.j)).attr('cy', (r) => y(r.v)).attr('r', 3.5).attr('fill', (r) => r.a === 'vorläufig' ? C.surface : C.acc).attr('stroke', C.acc).attr('stroke-width', 1.5);
+    const dots = svg.selectAll('circle.p').data(ist).join('circle').attr('class', 'p').attr('cx', (r) => x(r.j)).attr('cy', (r) => y(r.v)).attr('r', 3.5).attr('fill', (r) => r.a === 'vorläufig' ? C.surface : C.y).attr('stroke', C.y).attr('stroke-width', 1.5);
     svg.selectAll('text.v').data(ist).join('text').attr('class', 'v').attr('x', (r) => x(r.j)).attr('y', (r) => y(r.v) - 11).attr('text-anchor', (r, i) => i === 0 ? 'start' : 'middle').style('fill', C.fg).text((r) => nf(r.v, 1));
     const t = tip(box); dots.on('pointerenter', (ev, r) => showTip(box, t, [[String(r.j)], [nf(r.v, 1) + ' %', r.a === 'vorläufig' ? 'vorläufig' : '']], x(r.j), y(r.v) - 30)).on('pointerleave', () => { t.style.opacity = 0; });
   }
@@ -446,7 +527,7 @@
     [['gas_de', 'Deutschland'], ['gas_eu', 'EU']].forEach(([id, name]) => {
       const r = kRow(id); if (!r) return; const v = +r.wert;
       const t = el('div', 'tank'); const top = el('div', 'top'); const b = el('b', null, nf(v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, name), b);
-      const bar = el('div', 't'); const i = el('i'); i.style.width = Math.min(100, v) + '%'; bar.append(i);
+      const bar = el('div', 't'); const i = el('i'); i.style.width = Math.min(100, v) + '%'; i.style.background = `linear-gradient(90deg, ${C.o2}, ${heat(.35 + v / 100 * .6)})`; bar.append(i);
       const ticks = el('div', 'ticks'); ['0', '25', '50', '75', '100 %'].forEach((s) => ticks.append(el('span', null, s)));
       t.append(top, bar, ticks, el('div', 'c2 t-' + (r.bewertung || 'neutral'), r.kontext || ''), srcNode(r, 'src')); box.append(t);
     });
@@ -455,8 +536,8 @@
   function drawEuropa() {
     const box = $('#c-europa'); const rs = S.europa ? rows(S.europa) : [];
     if (!rs.length) { box.replaceChildren(el('p', 'err', 'Der Europa-Vergleich erscheint nach dem nächsten Update.')); return; }
-    const d = rs.map((r) => ({ label: r.land, v: +r.anteil })).sort((a, b) => b.v - a.v);
-    hrows(box, d, { fmt: (v) => nf(v, 0) + ' %', hi: 'Deutschland', max: 100 });
+    const d = rs.map((r) => ({ label: r.land, code: r.code, v: +r.anteil })).sort((a, b) => b.v - a.v);
+    box.replaceChildren(...d.map((r) => { const t = el('div', 't' + (r.label === 'Deutschland' ? ' de' : '') + (lum(r.v / 100) ? '' : ' dark')); t.style.background = heat(.12 + r.v / 100 * .88); const pc = el('div', 'pc', nf(r.v, 0)); pc.append(el('small', null, '%')); t.append(el('div', 'code', r.code || ''), pc, el('div', 'nm', r.label)); t.title = `${r.label}: ${nf(r.v, 1)} % Ökostrom an der Last`; return t; }));
     $('#europa-stand').textContent = 'Stand ' + fmtDT.format(new Date(S.europa.stand)) + ' Uhr';
     const i = d.findIndex((r) => r.label === 'Deutschland');
     if (i >= 0) {
@@ -488,17 +569,17 @@
       const [cx, cy] = proj.translate(), R = proj.scale();
       ctx.strokeStyle = C.line2; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
       const center = [-rot[0], -rot[1]];
-      ctx.fillStyle = C.mute;
+      ctx.fillStyle = C.o;
       for (let i = 0; i < dots.length; i++) {
         const p = dots[i]; const dist = d3.geoDistance(p, center); if (dist > 1.57) continue;
-        const xy = proj(p); if (!xy) continue; ctx.globalAlpha = .12 + .55 * Math.cos(dist);
+        const xy = proj(p); if (!xy) continue; ctx.globalAlpha = .1 + .6 * Math.cos(dist);
         ctx.fillRect(xy[0] - .9, xy[1] - .9, 1.8, 1.8);
       }
       ctx.globalAlpha = 1;
       MARK.forEach((m) => {
         if (d3.geoDistance(m.c, center) > 1.45) return; const xy = proj(m.c); if (!xy) return;
-        ctx.fillStyle = m.n === 'Deutschland' ? C.acc : C.fg; ctx.beginPath(); ctx.arc(xy[0], xy[1], 3, 0, 2 * Math.PI); ctx.fill();
-        ctx.font = '400 11px Geist, sans-serif'; ctx.fillStyle = C.mute; ctx.fillText(m.n, xy[0] + 8, xy[1] + 4);
+        ctx.fillStyle = m.n === 'Deutschland' ? C.y : C.fg; ctx.beginPath(); ctx.arc(xy[0], xy[1], 3, 0, 2 * Math.PI); ctx.fill();
+        ctx.font = '400 11px Geist, sans-serif'; ctx.fillStyle = C.mute; const left = xy[0] > s - 80; ctx.textAlign = left ? 'right' : 'left'; ctx.fillText(m.n, xy[0] + (left ? -8 : 8), xy[1] + 4); ctx.textAlign = 'left';
       });
     };
     const frame = () => { if (visible && !document.hidden) { if (!drag && MOTION) rot[0] += .1; draw(); } requestAnimationFrame(frame); };
@@ -534,7 +615,8 @@
   function drawAll() {
     readColors();
     drawText();
-    $$('[data-share]').forEach(drawShare); $$('[data-bars]').forEach(drawBars);
+    $$('[data-share]').forEach(drawShare); $$('[data-bars]').forEach(drawBars); drawThg();
+    $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     drawNews();
     if (!window.d3) return;
@@ -548,7 +630,7 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
       $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 6) * 40 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
-    const links = $$('.nav a');
+    const links = $$('.nav a, .tabbar a');
     if ('IntersectionObserver' in window) {
       const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-35% 0px -60% 0px' });
       links.forEach((a) => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });

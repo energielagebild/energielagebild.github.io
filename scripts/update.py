@@ -375,6 +375,41 @@ if feeds_ok and items:
 else:
     fail("news", "keine Feeds erreichbar")
 
+# 9) Heatmaps: Stunde x Tag für Börsenpreis und Ökostrom-Anteil, letzte 14 Tage
+def hourly_grid(unix, vals):
+    """Mittelt Werte je Berliner Datum und Stunde."""
+    acc = {}
+    for t, v in zip(unix, vals):
+        if v is None:
+            continue
+        dt = datetime.fromtimestamp(t, BERLIN)
+        k = (dt.date().isoformat(), dt.hour)
+        a = acc.setdefault(k, [0.0, 0])
+        a[0] += v; a[1] += 1
+    days = sorted({k[0] for k in acc})
+    return [{"datum": d, "h": [round(acc[(d, h)][0] / acc[(d, h)][1], 1) if (d, h) in acc else None for h in range(24)]} for d in days]
+
+
+start14 = (TODAY - timedelta(days=13)).isoformat()
+try:
+    pr = getjson(f"{EC}/price?bzn=DE-LU&start={start14}&end={TODAY.isoformat()}")
+    save("heat_preis", {"stand": stamp(), "einheit": "€/MWh", "rows": hourly_grid(pr["unix_seconds"], pr["price"])})
+    ok("energy-charts/heat_preis")
+except Exception as e:
+    fail("energy-charts/heat_preis", e)
+time.sleep(2.5)
+try:
+    pp = getjson(f"{EC}/public_power?country=de&start={start14}&end={TODAY.isoformat()}")
+    share = next((p["data"] for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
+    if share:
+        save("heat_ee", {"stand": stamp(), "einheit": "%", "rows": hourly_grid(pp["unix_seconds"], share)})
+        ok("energy-charts/heat_ee")
+    else:
+        fail("energy-charts/heat_ee", "kein Anteil in Antwort")
+except Exception as e:
+    fail("energy-charts/heat_ee", e)
+time.sleep(2.5)
+
 # 8) Netzfrequenz (Energy-Charts, Sekundenwerte). Der Browser holt sie live;
 #    hier nur eine Rückfallreihe der letzten 15 Minuten und ein CORS-Check.
 def freq_values(js):

@@ -1,21 +1,332 @@
 {
  "hinweis": "Von Hand gepflegt. Jahreswerte, Quellen je Block.",
- "strom_sektoren": {"titel": "Nettostromverbrauch 2025", "einheit": "TWh", "summe": 464.5, "quelle": "BDEW, Die Energieversorgung 2025 (vorläufig)",
-  "rows": [{"name": "Industrie", "wert": 193.7}, {"name": "Haushalte", "wert": 131.6}, {"name": "Gewerbe, Handel, Dienstleistungen", "wert": 120.4}, {"name": "Verkehr", "wert": 18.8}]},
- "endenergie_sektoren": {"titel": "Endenergieverbrauch 2024", "einheit": "%", "summe_pj": 8141, "quelle": "AG Energiebilanzen, Stand 04/2026",
-  "rows": [{"name": "Verkehr", "wert": 30.5}, {"name": "Haushalte", "wert": 27.9}, {"name": "Industrie", "wert": 26.9}, {"name": "Gewerbe, Handel, Dienstleistungen", "wert": 14.7}]},
- "anwendung": {"titel": "Endenergie nach Zweck 2024", "einheit": "%", "quelle": "AG Energiebilanzen, Anwendungsbilanz 2024 (gewichtet nach Sektoren)",
-  "rows": [{"name": "Wärme (Raumwärme, Warmwasser, Prozesswärme)", "wert": 53.2}, {"name": "Mechanische Energie (Motoren, Fahrzeuge)", "wert": 38.0}, {"name": "Information und Kommunikation", "wert": 3.4}, {"name": "Beleuchtung", "wert": 2.9}, {"name": "Kälte", "wert": 2.6}]},
- "heizung": {"titel": "Beheizung des Wohnungsbestands 2025", "einheit": "%", "wohnungen_mio": 43.8, "quelle": "BDEW, Beheizungsstruktur 06/2026",
-  "rows": [{"name": "Erdgas (inkl. Biomethan, Flüssiggas)", "wert": 56.1}, {"name": "Heizöl", "wert": 17.2}, {"name": "Fernwärme", "wert": 15.5}, {"name": "Wärmepumpe, Solar-/Geothermie", "wert": 4.5, "ee": true}, {"name": "Holz", "wert": 4.1, "ee": true}, {"name": "Strom (Direktheizung)", "wert": 2.5}, {"name": "Sonstige", "wert": 0.2}]},
- "primaer": {"titel": "Primärenergieverbrauch 2025", "einheit": "%", "summe_pj": 10530, "quelle": "BDEW / AG Energiebilanzen (vorläufig)",
-  "rows": [{"name": "Mineralöl", "wert": 36.0}, {"name": "Erdgas", "wert": 26.6}, {"name": "Erneuerbare", "wert": 20.8, "ee": true}, {"name": "Braunkohle", "wert": 7.1}, {"name": "Steinkohle", "wert": 6.8}, {"name": "Sonstige", "wert": 2.6}]},
- "ee_sektoren": {"titel": "Anteil Erneuerbarer 2025", "einheit": "%", "quelle": "UBA / AGEE-Stat (vorläufig)",
-  "rows": [{"name": "Strom (Bruttostromverbrauch)", "wert": 55.1}, {"name": "Wärme und Kälte", "wert": 19.0}, {"name": "Verkehr", "wert": 8.0}, {"name": "Gesamt (Bruttoendenergie)", "wert": 23.8}]},
+ "strom_sektoren": {
+  "titel": "Nettostromverbrauch 2025",
+  "einheit": "TWh",
+  "summe": 464.5,
+  "quelle": "BDEW, Die Energieversorgung 2025 (vorläufig)",
+  "rows": [
+   {
+    "name": "Industrie",
+    "wert": 193.7
+   },
+   {
+    "name": "Haushalte",
+    "wert": 131.6
+   },
+   {
+    "name": "Gewerbe, Handel, Dienstleistungen",
+    "wert": 120.4
+   },
+   {
+    "name": "Verkehr",
+    "wert": 18.8
+   }
+  ]
+ },
+ "endenergie_sektoren": {
+  "titel": "Endenergieverbrauch 2024",
+  "einheit": "%",
+  "summe_pj": 8141,
+  "quelle": "AG Energiebilanzen, Stand 04/2026",
+  "rows": [
+   {
+    "name": "Verkehr",
+    "wert": 30.5
+   },
+   {
+    "name": "Haushalte",
+    "wert": 27.9
+   },
+   {
+    "name": "Industrie",
+    "wert": 26.9
+   },
+   {
+    "name": "Gewerbe, Handel, Dienstleistungen",
+    "wert": 14.7
+   }
+  ]
+ },
+ "anwendung": {
+  "titel": "Endenergie nach Zweck 2024",
+  "einheit": "%",
+  "quelle": "AG Energiebilanzen, Anwendungsbilanz 2024 (gewichtet nach Sektoren)",
+  "rows": [
+   {
+    "name": "Wärme (Raumwärme, Warmwasser, Prozesswärme)",
+    "wert": 53.2
+   },
+   {
+    "name": "Mechanische Energie (Motoren, Fahrzeuge)",
+    "wert": 38.0
+   },
+   {
+    "name": "Information und Kommunikation",
+    "wert": 3.4
+   },
+   {
+    "name": "Beleuchtung",
+    "wert": 2.9
+   },
+   {
+    "name": "Kälte",
+    "wert": 2.6
+   }
+  ]
+ },
+ "heizung": {
+  "titel": "Beheizung des Wohnungsbestands 2025",
+  "einheit": "%",
+  "wohnungen_mio": 43.8,
+  "quelle": "BDEW, Beheizungsstruktur 06/2026",
+  "rows": [
+   {
+    "name": "Erdgas (inkl. Biomethan, Flüssiggas)",
+    "wert": 56.1
+   },
+   {
+    "name": "Heizöl",
+    "wert": 17.2
+   },
+   {
+    "name": "Fernwärme",
+    "wert": 15.5
+   },
+   {
+    "name": "Wärmepumpe, Solar-/Geothermie",
+    "wert": 4.5,
+    "ee": true
+   },
+   {
+    "name": "Holz",
+    "wert": 4.1,
+    "ee": true
+   },
+   {
+    "name": "Strom (Direktheizung)",
+    "wert": 2.5
+   },
+   {
+    "name": "Sonstige",
+    "wert": 0.2
+   }
+  ]
+ },
+ "primaer": {
+  "titel": "Primärenergieverbrauch 2025",
+  "einheit": "%",
+  "summe_pj": 10530,
+  "quelle": "BDEW / AG Energiebilanzen (vorläufig)",
+  "rows": [
+   {
+    "name": "Mineralöl",
+    "wert": 36.0
+   },
+   {
+    "name": "Erdgas",
+    "wert": 26.6
+   },
+   {
+    "name": "Erneuerbare",
+    "wert": 20.8,
+    "ee": true
+   },
+   {
+    "name": "Braunkohle",
+    "wert": 7.1
+   },
+   {
+    "name": "Steinkohle",
+    "wert": 6.8
+   },
+   {
+    "name": "Sonstige",
+    "wert": 2.6
+   }
+  ]
+ },
+ "ee_sektoren": {
+  "titel": "Anteil Erneuerbarer 2025",
+  "einheit": "%",
+  "quelle": "UBA / AGEE-Stat (vorläufig)",
+  "rows": [
+   {
+    "name": "Strom (Bruttostromverbrauch)",
+    "wert": 55.1
+   },
+   {
+    "name": "Wärme und Kälte",
+    "wert": 19.0
+   },
+   {
+    "name": "Verkehr",
+    "wert": 8.0
+   },
+   {
+    "name": "Gesamt (Bruttoendenergie)",
+    "wert": 23.8
+   }
+  ]
+ },
  "fakten": [
-  {"id": "brutto", "label": "Bruttostromverbrauch 2025", "wert": 517.2, "einheit": "TWh", "kontext": "−0,2 % zum Vorjahr", "quelle": "BDEW (vorläufig)"},
-  {"id": "saldo", "label": "Netto-Stromimport 2025", "wert": 17.8, "einheit": "TWh", "kontext": "78,5 TWh Import, 60,7 TWh Export", "quelle": "BDEW (vorläufig)"},
-  {"id": "pv", "label": "Photovoltaik installiert", "wert": 118.2, "einheit": "GW", "kontext": "Ende 2025", "quelle": "BDEW"},
-  {"id": "wind", "label": "Windkraft installiert", "wert": 77.9, "einheit": "GW", "kontext": "68,1 GW an Land, 9,7 GW auf See, Ende 2025", "quelle": "BDEW"}
- ]
+  {
+   "id": "brutto",
+   "label": "Bruttostromverbrauch 2025",
+   "wert": 517.2,
+   "einheit": "TWh",
+   "kontext": "−0,2 % zum Vorjahr",
+   "quelle": "BDEW (vorläufig)"
+  },
+  {
+   "id": "saldo",
+   "label": "Netto-Stromimport 2025",
+   "wert": 17.8,
+   "einheit": "TWh",
+   "kontext": "78,5 TWh Import, 60,7 TWh Export",
+   "quelle": "BDEW (vorläufig)"
+  },
+  {
+   "id": "pv",
+   "label": "Photovoltaik installiert",
+   "wert": 118.2,
+   "einheit": "GW",
+   "kontext": "Ende 2025",
+   "quelle": "BDEW"
+  },
+  {
+   "id": "wind",
+   "label": "Windkraft installiert",
+   "wert": 77.9,
+   "einheit": "GW",
+   "kontext": "68,1 GW an Land, 9,7 GW auf See, Ende 2025",
+   "quelle": "BDEW"
+  },
+  {
+   "id": "speicher",
+   "label": "Batteriespeicher installiert",
+   "wert": 29.8,
+   "einheit": "GWh",
+   "kontext": "rund 75 % Heimspeicher, Juli 2026 (+37 % in 12 Monaten)",
+   "quelle": "battery-charts.de / RWTH Aachen"
+  },
+  {
+   "id": "gasverbrauch",
+   "label": "Gasverbrauch 2025",
+   "wert": 864,
+   "einheit": "TWh",
+   "kontext": "+2,2 % zum Vorjahr, 60 % Industrie",
+   "quelle": "Bundesnetzagentur"
+  },
+  {
+   "id": "thg",
+   "label": "Treibhausgase 2025",
+   "wert": 648.9,
+   "einheit": "Mt",
+   "kontext": "rund 48 % unter 1990",
+   "quelle": "Umweltbundesamt"
+  },
+  {
+   "id": "lng",
+   "label": "LNG-Anteil an Gasimporten",
+   "wert": 10.3,
+   "einheit": "%",
+   "kontext": "106 TWh über Wilhelmshaven, Brunsbüttel, Lubmin, Mukran",
+   "quelle": "Bundesnetzagentur"
+  }
+ ],
+ "strompreis": {
+  "titel": "Haushaltsstrompreis 2026",
+  "einheit": "ct/kWh",
+  "summe": 37.3,
+  "quelle": "BDEW-Strompreisanalyse 10/2026 (3.500 kWh/Jahr, Neukunden)",
+  "rows": [
+   {
+    "name": "Beschaffung & Vertrieb",
+    "wert": 15.41
+   },
+   {
+    "name": "Netzentgelt",
+    "wert": 9.24
+   },
+   {
+    "name": "Mehrwertsteuer",
+    "wert": 5.95
+   },
+   {
+    "name": "Umlagen (§19, Offshore, KWKG)",
+    "wert": 2.946
+   },
+   {
+    "name": "Stromsteuer",
+    "wert": 2.05
+   },
+   {
+    "name": "Konzessionsabgabe",
+    "wert": 1.666
+   }
+  ]
+ },
+ "thg": {
+  "titel": "Treibhausgase 2025",
+  "einheit": "Mt CO₂e",
+  "summe": 648.9,
+  "quelle": "UBA, Emissionsdaten 2025 (März 2026)",
+  "kontext": "rund 48 % unter 1990, −0,1 % zum Vorjahr",
+  "rows": [
+   {
+    "name": "Energiewirtschaft",
+    "wert": 189.1,
+    "delta": -0.6
+   },
+   {
+    "name": "Verkehr",
+    "wert": 146.3,
+    "delta": 2.1
+   },
+   {
+    "name": "Industrie",
+    "wert": 144.1,
+    "delta": -5.6
+   },
+   {
+    "name": "Gebäude",
+    "wert": 103.4,
+    "delta": 3.4
+   },
+   {
+    "name": "Landwirtschaft & Sonstige",
+    "wert": 66.0,
+    "delta": 0
+   }
+  ]
+ },
+ "gas_import": {
+  "titel": "Woher das Gas kommt (2025)",
+  "einheit": "%",
+  "quelle": "Bundesnetzagentur, Rückblick Gasversorgung 2025",
+  "kontext": "1.031 TWh Importe, 221 TWh Exporte, 864 TWh Verbrauch",
+  "rows": [
+   {
+    "name": "Norwegen",
+    "wert": 44
+   },
+   {
+    "name": "Niederlande",
+    "wert": 24
+   },
+   {
+    "name": "Belgien",
+    "wert": 21
+   },
+   {
+    "name": "LNG-Terminals",
+    "wert": 10.3
+   },
+   {
+    "name": "Sonstige",
+    "wert": 0.7
+   }
+  ]
+ }
 }
