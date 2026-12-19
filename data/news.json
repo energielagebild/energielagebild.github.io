@@ -1,13 +1,68 @@
 {
- "stand": "2026-12-19T19:08:39Z",
+ "stand": "2026-12-19T20:11:40Z",
  "rows": [
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T20:00:00+00:00",
+   "titel": "MIT Is Testing Additives That Could Stretch U.S. Uranium Fuel Further",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/MIT-Is-Testing-Additives-That-Could-Stretch-US-Uranium-Fuel-Further.html",
+   "teaser": "The Trump administration’s goal to “produce lasting American dominance in the global nuclear energy market” faces a major catch-22. As the nuclear power sector grows, so too does its demand for enriched nuclear fuel – nearly all of which comes from overseas."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T19:27:47+00:00",
+   "titel": "Wasserstoff statt Diesel im Bus - rechnet sich das?",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/energie/oepnv-wasserstoff-100.html",
+   "teaser": "Die hohen Spritpreise treiben auch die Kosten im Nahverkehr in die Höhe. Ein Brandenburger Landkreis hofft auf neue, klimafreundliche Wasserstoff-Busse. Doch lohnt sich der Umstieg wirklich? Von Tom Garus und Phillip Manske."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T19:00:00+00:00",
+   "titel": "Top 10: Die beste Dockingstation im Test – Strom, Bild & Daten über ein Kabel",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-dockingstation-im-test-strom-bild-und-daten-per-usb-c/nvxfwxg?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Egal, ob Macbook oder Windows-Laptop: Anschlüsse für LAN, USB-A oder HDMI sind Mangelware. Wir zeigen die zehn besten USB-C-Dockingstations."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T16:54:00+00:00",
+   "titel": "Baugenehmigung für Gigawatt-Batteriespeicher in Baden-Württemberg erteilt",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Europas-XXL-Batteriespeicher-kommt-nach-Baden-Wuerttemberg-11567026.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Ein gigantischer Batteriespeicher bei Pulverdingen soll eine Strommenge vorhalten, die dem Tagesstromverbrauch hunderttausender Einfamilienhäuser entspricht."
+  },
   {
    "datum": "2026-12-19",
    "ts": "2026-12-19T16:00:00+00:00",
    "titel": "Australia’s Largest Untapped Gas Resource Faces a Funding Crunch",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html"
+   "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html",
+   "teaser": "Woodside got its Australian North West Shelf (NWS) Project operating license extended until 2070 last year, which could allow it to process third-party gas, such as from the Browse Basin, if broader development proposals are approved. However, environmentalists are concerned over what this extension may mean for Australia’s long-term climate goals."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T15:00:00+00:00",
+   "titel": "Bluetti Elite 400 im Test: Leise Powerstation mit 2600 Watt und 3,84 kWh",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/bestenlisten/testbericht/bluetti-elite-400-im-test-leise-powerstation-mit-2600-watt-und-384-kwh/wh2f2xz?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Räder und Teleskopgriff machen die 40-kg-Powerstation auf ebenem Untergrund beweglich. Im Test: USV, Effizienz und App in der Praxis."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T11:02:00+00:00",
+   "titel": "Gemini Helium: Google präsentiert die nächste KI",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Gemini-Helium-Google-praesentiert-die-naechste-KI-11566710.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Googles neues KI-Modell Gemini Helium soll seinen Vorgänger Hydrogen in bestimmten Punkten deutlich toppen."
   },
   {
    "datum": "2026-12-18",
@@ -15,7 +70,8 @@
    "titel": "Houthis Claim Attacks on Two Saudi Oil Refineries",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Two-Saudi-Oil-Refineries.html"
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Two-Saudi-Oil-Refineries.html",
+   "teaser": "Yemen's Houthis claimed attacks on two Saudi oil refineries, two power stations, and a natural gas plant on Friday. Saudi Arabia has confirmed an attack on an electricity distribution station in Jazan, but has not reported damage to either refinery or the gas plant."
   },
   {
    "datum": "2026-12-18",
@@ -23,7 +79,8 @@
    "titel": "The Question Man’s Uncomfortable Truths About the Future of Energy",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/The-Question-Mans-Uncomfortable-Truths-About-the-Future-of-Energy.html"
+   "url": "https://oilprice.com/Energy/Energy-General/The-Question-Mans-Uncomfortable-Truths-About-the-Future-of-Energy.html",
+   "teaser": "Not long ago, a financial prognosticator admitted that, statistically speaking, annual forecasts made by overpaid Wall Streeters were consistently way off the mark. So why do they do it? Because all their competitors do it? Well, despite that intro, it is year-end, and our in-house pundit. The Question Man (TQM) is ready to pontificate. Us— Could you talk about the future of oil? TQM—For the long term, easily."
   },
   {
    "datum": "2026-12-18",
@@ -31,7 +88,8 @@
    "titel": "U.S. Oil Drilling Continues to Increase",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Drilling-Continues-to-Increase.html"
+   "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Drilling-Continues-to-Increase.html",
+   "teaser": "The total number of active drilling rigs for oil and gas in the United States rose in the latest reporting period, according to new data that Baker Hughes published Friday. The total rig count in the US is now 612, up 70 from this same time last year. The number of active oil rigs rose to 476 during the latest reporting period, according to the data. This is 70 above this same time last year."
   },
   {
    "datum": "2026-12-18",
@@ -39,15 +97,17 @@
    "titel": "Iran's Factories Lose Power as Gas Shortages Worsen",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html"
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html",
+   "teaser": "Iran is keeping universities closed and cutting electricity to industrial parks for as many as three days a week as natural gas shortages worsen, with some of the production capacity lost during the war not expected to recover until 2028. Iran's National Iranian Gas Company warned Friday that household consumption was eating into gas supplies needed by power plants and industry."
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T16:00:00+00:00",
-   "titel": "Iran’s Escalation Threatens to Send Oil Prices Even Higher",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Irans-Escalation-Threatens-to-Send-Oil-Prices-Even-Higher.html"
+   "ts": "2026-12-18T16:42:00+00:00",
+   "titel": "Cyberangriff trifft Polens Energiekonzern Orlen in mehreren Ländern",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Cyberangriff-auf-Mineraloelkonzern-Orlen-stoert-Kartenzahlungen-11566595.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Eine Cyberattacke auf Polens größten Energiekonzern stört Kartenzahlungen, Tanklager und den Flughafen Warschau. Die Raffinerien laufen weiter."
   },
   {
    "datum": "2026-12-18",
@@ -55,7 +115,17 @@
    "titel": "Elektroautos präziser laden mit der ISO 15118-20",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/elektroautos-praziser-laden-mit-der-iso-15118-20/"
+   "url": "https://www.pv-magazine.de/2026/12/18/elektroautos-praziser-laden-mit-der-iso-15118-20/",
+   "teaser": "Ab dem 1. Januar 2027 müssen neue Wallboxen mit der ISO 15118-20 kompatibel sein. Der Standard verbessert die Voraussetzungen für solaroptimiertes und bidirektionales Laden. In Elektroautos ist die neue Norm jedoch noch nicht implementiert – das sollte sich rasch ändern, erklärt Bernhard Wille-Haußmann vom Fraunhofer-Institut für Solare Energiesysteme ISE."
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T14:09:00+00:00",
+   "titel": "„Metall auf Metall“: Pelham gibt Sampling-Streit mit Kraftwerk nicht auf",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Metall-auf-Metall-Pelham-gibt-Sampling-Streit-mit-Kraftwerk-nicht-auf-11566241.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Der seit fast 30 Jahren währende Streit um eine Tonfolge aus „Metall auf Metall“ geht in die Verlängerung. An wen sich die Pelham-Seite nun wendet."
   },
   {
    "datum": "2026-12-18",
@@ -63,7 +133,8 @@
    "titel": "Montel: Bei extrem kaltem Winter droht Versorgungslücke bis zu 30 Terawattstunden",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/montel-bei-extrem-kaltem-winter-droht-versorgungsluecke-bis-zu-30-terawattstunden/"
+   "url": "https://www.pv-magazine.de/2026/12/18/montel-bei-extrem-kaltem-winter-droht-versorgungsluecke-bis-zu-30-terawattstunden/",
+   "teaser": "Nach Berechnungen der Analysten könnten sich die Kosten für die Wintervorsorge nahezu verdreifachen. Die bislang ergriffenen Maßnahmen hält Motel nicht für ausreichend."
   },
   {
    "datum": "2026-12-18",
@@ -71,7 +142,8 @@
    "titel": "Das Europäische Parlament verlangt schärfere Made-in-Europe-Vorgaben",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/das-europaeische-parlament-verlangt-schaerfere-made-in-europe-vorgaben/"
+   "url": "https://www.pv-magazine.de/2026/12/18/das-europaeische-parlament-verlangt-schaerfere-made-in-europe-vorgaben/",
+   "teaser": "Das Europäische Parlament strebt beim Industry Accelerator Act strengere Made-in-Europe-Anforderungen bei Ausschreibungen für erneuerbare Energien an als die Europäische Kommission in ihrem Entwurf. Sie sollen mindestens 40 Prozent des jährlichen Auktionsvolumens oder acht Gigawatt pro Mitgliedstaat betreffen."
   },
   {
    "datum": "2026-12-18",
@@ -79,7 +151,8 @@
    "titel": "What the Democratic Republic of the Congo’s 2035 climate pledge means for forests",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/what-the-democratic-republic-of-the-congos-2035-climate-pledge-means-for-forests"
+   "url": "https://www.carbonbrief.org/what-the-democratic-republic-of-the-congos-2035-climate-pledge-means-for-forests",
+   "teaser": "The Democratic Republic of the Congo (DRC) has pledged to cut its greenhouse gas emissions by 21% by 2035. The…"
   },
   {
    "datum": "2026-12-18",
@@ -87,7 +160,8 @@
    "titel": "Next2Sun: Mehrere Investoren zeigen Interesse",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/next2sun-mehrere-investoren-zeigen-interesse/"
+   "url": "https://www.pv-magazine.de/2026/12/18/next2sun-mehrere-investoren-zeigen-interesse/",
+   "teaser": "Das im Insolvenzverfahren befindliche Unternehmen nimmt zwei weitere vertikale Photovoltaik-Anlagen in Betrieb. Derweil gibt es vielversprechende Gespräche mit Interessenten, die bis Februar voraussichtlich abgeschlossen werden können."
   },
   {
    "datum": "2026-12-18",
@@ -95,7 +169,8 @@
    "titel": "Schwarzstart-Wechselrichter versorgt ganzes Dorf – ein Weilchen",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/schwarzstart-wechselrichter-versorgt-ganzes-dorf-ein-weilchen/"
+   "url": "https://www.pv-magazine.de/2026/12/18/schwarzstart-wechselrichter-versorgt-ganzes-dorf-ein-weilchen/",
+   "teaser": "Die Gemeinde Fuchstal zeigt in einem Feldversuch, dass sich auch größere Netzregionen nur mit Wechselrichtern schwarzstarten lassen. Es ging auch darum, ob sie nur mit einem großen Batteriespeicher im Notfall als autarke Inseln laufen können. Der vorzeitige Abbruch des Tests sorgt nun für unterschiedliche Interpretationen, ob es ein Erfolg oder Misserfolg war."
   },
   {
    "datum": "2026-12-18",
@@ -103,7 +178,8 @@
    "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
    "region": "Europa",
    "quelle": "Clean Energy Wire",
-   "url": "https://www.cleanenergywire.org/news/preview-2027-implementation-and-affordability-energy-plans-will-shape-merz-governments-future"
+   "url": "https://www.cleanenergywire.org/news/preview-2027-implementation-and-affordability-energy-plans-will-shape-merz-governments-future",
+   "teaser": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future b.wehrmann Fri, 18 Dec 2026 - 11:26"
   },
   {
    "datum": "2026-12-18",
@@ -111,7 +187,8 @@
    "titel": "Bundesrat lässt EEG 2027 und Netzanschlusspaket passieren",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/bundesrat-laesst-eeg-2027-und-netzanschlusspaket-passieren/"
+   "url": "https://www.pv-magazine.de/2026/12/18/bundesrat-laesst-eeg-2027-und-netzanschlusspaket-passieren/",
+   "teaser": "Gut eine Woche nach dem Bundestag hat nun auch die Länderkammer final die EEG-Novelle und Netzanschlusspaket beraten. Sie verzichtete auf die Anrufung eines Vermittlungsausschusses. Nun fehlt beim EEG noch die beihilferechtliche Genehmigung durch die EU-Kommission."
   },
   {
    "datum": "2026-12-18",
@@ -119,7 +196,8 @@
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/revealed-uk-falls-170m-short-of-forest-finance-pledge-after-claiming-it-was-exceeded"
+   "url": "https://www.carbonbrief.org/revealed-uk-falls-170m-short-of-forest-finance-pledge-after-claiming-it-was-exceeded",
+   "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…"
   },
   {
    "datum": "2026-12-17",
@@ -127,7 +205,8 @@
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/qa-what-andy-burnhams-uk-10-year-plan-means-for-climate-energy-and-nature"
+   "url": "https://www.carbonbrief.org/qa-what-andy-burnhams-uk-10-year-plan-means-for-climate-energy-and-nature",
+   "teaser": "UK prime minister Andy Burnham’s new 10-year plan says the country will “not turn away from tackling” the “national security”…"
   },
   {
    "datum": "2026-12-17",
@@ -135,7 +214,8 @@
    "titel": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany",
    "region": "Europa",
    "quelle": "Clean Energy Wire",
-   "url": "https://www.cleanenergywire.org/news/preview-2027-special-dispatch-eu-france-poland-italy-croatia-and-germany"
+   "url": "https://www.cleanenergywire.org/news/preview-2027-special-dispatch-eu-france-poland-italy-croatia-and-germany",
+   "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36"
   },
   {
    "datum": "2026-12-17",
@@ -143,7 +223,8 @@
    "titel": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/climate-change-will-drive-catastrophic-mass-coral-bleaching-over-next-six-months"
+   "url": "https://www.carbonbrief.org/climate-change-will-drive-catastrophic-mass-coral-bleaching-over-next-six-months",
+   "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…"
   },
   {
    "datum": "2026-12-15",
@@ -151,7 +232,8 @@
    "titel": "Q&A: Why China is joining ‘Corsia’ – and what it means for aviation emissions",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/qa-why-china-is-joining-corsia-and-what-it-means-for-aviation-emissions"
+   "url": "https://www.carbonbrief.org/qa-why-china-is-joining-corsia-and-what-it-means-for-aviation-emissions",
+   "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…"
   },
   {
    "datum": "2026-12-14",
@@ -159,7 +241,8 @@
    "titel": "Analysis: How a surprise downturn in ‘coal-to-chemicals’ helped cut China’s CO2",
    "region": "Welt",
    "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/analysis-how-a-surprise-downturn-in-coal-to-chemicals-helped-cut-chinas-co2"
+   "url": "https://www.carbonbrief.org/analysis-how-a-surprise-downturn-in-coal-to-chemicals-helped-cut-chinas-co2",
+   "teaser": "When the fall in China’s carbon dioxide (CO2) emissions accelerated in the third quarter of 2026, the most surprising factor…"
   }
  ]
 }
