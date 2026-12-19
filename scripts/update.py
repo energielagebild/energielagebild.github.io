@@ -4,7 +4,7 @@
 Läuft stündlich in GitHub Actions. Jede Quelle wird einzeln abgefragt; schlägt
 eine fehl, bleiben ihre letzten Daten stehen. Nur Standardbibliothek.
 """
-import json, os, re, sys, html
+import json, os, re, sys, html, time
 import urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -221,12 +221,13 @@ except Exception as e:
 
 # 4) Europa live: EE-Anteil an der Last heute je Land
 EU = [("de", "Deutschland"), ("fr", "Frankreich"), ("es", "Spanien"), ("it", "Italien"), ("pl", "Polen"),
-      ("nl", "Niederlande"), ("at", "Österreich"), ("dk", "Dänemark"), ("se", "Schweden"), ("no", "Norwegen"),
+      ("nl", "Niederlande"), ("at", "Österreich"), ("se", "Schweden"), ("no", "Norwegen"),
       ("ch", "Schweiz"), ("be", "Belgien"), ("cz", "Tschechien"), ("pt", "Portugal")]
 try:
     out = []
     for code, name in EU:
         try:
+            time.sleep(2.5)
             pp = power_today(code)
             sh = next((mean(p["data"]) for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
             if sh is not None:
@@ -246,7 +247,10 @@ try:
     h = {"x-key": os.environ["AGSI_KEY"]} if os.environ.get("AGSI_KEY") else {}
     res = {}
     for key, url in [("gas_de", "https://agsi.gie.eu/api?country=DE&size=2"), ("gas_eu", "https://agsi.gie.eu/api?type=eu&size=2")]:
-        j = getjson(url, h)
+        raw = get(url, h)
+        j = json.loads(raw)
+        if not j.get("data"):
+            raise ValueError("leere Antwort: " + raw[:160].decode("utf-8", "replace"))
         d0 = j["data"][0]
         full = float(d0["full"])
         trend = float(d0.get("trend") or 0)
@@ -281,13 +285,13 @@ save("kennzahlen", kenn)
 
 # 7) News aus RSS-Feeds
 FEEDS = [
-    ("https://www.tagesschau.de/wirtschaft/index~rss2.xml", "tagesschau", "Deutschland", True),
+    ("https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml", "tagesschau", "Deutschland", True),
     ("https://www.pv-magazine.de/feed/", "pv magazine", "Deutschland", False),
     ("https://www.cleanenergywire.org/rss.xml", "Clean Energy Wire", "Europa", False),
     ("https://www.carbonbrief.org/feed/", "Carbon Brief", "Welt", False),
-    ("https://oilprice.com/rss/main", "OilPrice.com", "Welt", False),
+    ("https://oilprice.com/rss/main", "OilPrice.com", "Welt", True),
 ]
-KEYWORDS = re.compile(r"energ|strom|gas|öl|wind|solar|photovolt|kohle|atom|kraftwerk|netz|wärme|heiz|co2|klima|lng|wasserstoff|batter|speicher|emission", re.I)
+KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
 
 
 def parse_date(s):
@@ -329,7 +333,7 @@ for url, name, region, needs_filter in FEEDS:
             items.append({"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
                           "titel": html.unescape(re.sub(r"<[^>]+>", "", title)), "region": region, "quelle": name, "url": link})
             n += 1
-            if n >= 8:
+            if n >= 6:
                 break
         feeds_ok += 1
         log.append(f"  feed {name}: {n}")
