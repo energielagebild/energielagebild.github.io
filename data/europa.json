@@ -1,0 +1,55 @@
+{
+ "stand": "2026-12-19T19:06:57Z",
+ "rows": [
+  {
+   "land": "Schweden",
+   "code": "SE",
+   "anteil": 88.1
+  },
+  {
+   "land": "Spanien",
+   "code": "ES",
+   "anteil": 87.3
+  },
+  {
+   "land": "Österreich",
+   "code": "AT",
+   "anteil": 85.4
+  },
+  {
+   "land": "Deutschland",
+   "code": "DE",
+   "anteil": 77.3
+  },
+  {
+   "land": "Norwegen",
+   "code": "NO",
+   "anteil": 71.4
+  },
+  {
+   "land": "Frankreich",
+   "code": "FR",
+   "anteil": 45.0
+  },
+  {
+   "land": "Niederlande",
+   "code": "NL",
+   "anteil": 42.5
+  },
+  {
+   "land": "Italien",
+   "code": "IT",
+   "anteil": 40.7
+  },
+  {
+   "land": "Polen",
+   "code": "PL",
+   "anteil": 22.4
+  },
+  {
+   "land": "Tschechien",
+   "code": "CZ",
+   "anteil": 14.1
+  }
+ ]
+}

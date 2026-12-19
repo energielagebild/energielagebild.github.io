@@ -1,1 +1,213 @@
-[{"datum": "2026-12-18", "titel": "Bundesrat beschließt EEG-Novelle und Netzanschlusspaket", "region": "Deutschland", "quelle": "Windmesse / DGS", "url": "https://w3.windmesse.de/windenergie/news/50019-eeg-photovoltaik-windkraft-energy-sharing-warmewende"}, {"datum": "2026-12-18", "titel": "Ausblick 2027: Hohe Energiepreise werden zum Härtetest für die Bundesregierung", "region": "Deutschland", "quelle": "Clean Energy Wire", "url": "https://www.cleanenergywire.org/dossiers/preview-2027-germanys-government-faces-durability-test-energy-prices-stay-high"}, {"datum": "2026-12-18", "titel": "Q&A: Deutschland einigt sich auf Reform der Erneuerbaren-Förderung", "region": "Deutschland", "quelle": "Clean Energy Wire", "url": "https://www.cleanenergywire.org/factsheets/qa-germany-agrees-key-reforms-renewable-energy-support"}, {"datum": "2026-12-18", "titel": "Bruegel: Europa muss Förderung sauberer Industrie gezielter einsetzen", "region": "Europa", "quelle": "Clean Energy Wire", "url": "https://www.cleanenergywire.org/news/preview-2027-europe-must-be-selective-support-clean-industry-bruegel"}, {"datum": "2026-12-17", "titel": "Bundesnetzagentur mahnt zügigen Aufbau von Reservekraftwerken an", "region": "Deutschland", "quelle": "Clean Energy Wire", "url": "https://www.cleanenergywire.org/news/regulator-warns-german-backup-capacity-needs-swift-implementation-guarantee-supply-security"}, {"datum": "2026-12-17", "titel": "CO₂-Preis wieder über 84 €/t nach Wechsel auf Dezember-2027-Kontrakt", "region": "Europa", "quelle": "GMK Center", "url": "https://gmk.center/en/news/european-carbon-prices-stand-at-e84-85-t-in-mid-december/"}, {"datum": "2026-12-15", "titel": "TTF-Gaspreis fällt erstmals seit September unter 70 €/MWh – LNG-Schwemme", "region": "Europa", "quelle": "cash-online", "url": "https://www.cash-online.de/a/erdgaspreis-unter-70-euro-speicherstaende-so-niedrig-wie-nie-im-dezember-733487/"}, {"datum": "2026-12-15", "titel": "Ölpreis nahe Viermonatstief: Überangebot für 2027 überwiegt Hormus-Risiken", "region": "Welt", "quelle": "Morgan Downey Commodity News", "url": "https://commoditynews.morgandowney.com/news/2026-12-15"}, {"datum": "2026-12-15", "titel": "Katar: Fast alle LNG-Anlagen in Ras Laffan nach Angriff wieder in Betrieb", "region": "Welt", "quelle": "Morgan Downey Commodity News", "url": "https://commoditynews.morgandowney.com/news/2026-12-15"}, {"datum": "2026-12-10", "titel": "Windstille Kältephase treibt Strompreise hoch", "region": "Deutschland", "quelle": "Windmesse", "url": "https://w3.windmesse.de/windenergie/news/50019-eeg-photovoltaik-windkraft-energy-sharing-warmewende"}, {"datum": "2026-12-09", "titel": "Erneuerbare decken 2026 rund 59 % des Stromverbrauchs", "region": "Deutschland", "quelle": "BDEW", "url": "https://www.bdew.de/presse/bdew-und-zsw-erneuerbare-deckten-2026-59-prozent-des-stromverbrauchs/"}, {"datum": "2026-12-07", "titel": "EU-Gasspeicher leeren sich so schnell wie seit 2016 nicht – EU will 90-%-Pflicht streichen", "region": "Europa", "quelle": "Petroleum Economist", "url": "https://www.petroleum-economist.com/magazine/2026/december-2026january-2027/digital-exclusives/the-stories-that-matter-7-december-2026/"}]
+{
+ "stand": "2026-12-19T19:06:57Z",
+ "rows": [
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T18:00:00+00:00",
+   "titel": "Sunlight Recycling Trick Could Dent China's Metals Grip",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Sunlight-Recycling-Trick-Could-Dent-Chinas-Metals-Grip.html"
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T16:00:00+00:00",
+   "titel": "Australia’s Largest Untapped Gas Resource Faces a Funding Crunch",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html"
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-18T23:00:00+00:00",
+   "titel": "Can Elon Musk Really Launch Millions of Data Centers into Space?",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Can-Elon-Musk-Really-Launch-Millions-of-Data-Centers-into-Space.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T21:30:00+00:00",
+   "titel": "Houthis Claim Attacks on Two Saudi Oil Refineries",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Two-Saudi-Oil-Refineries.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T20:00:00+00:00",
+   "titel": "The Question Man’s Uncomfortable Truths About the Future of Energy",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/The-Question-Mans-Uncomfortable-Truths-About-the-Future-of-Energy.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T19:00:00+00:00",
+   "titel": "U.S. Oil Drilling Continues to Increase",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Drilling-Continues-to-Increase.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T19:00:00+00:00",
+   "titel": "China Is Breaking Russia’s Grip on Central Asia’s Arms Market",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Geopolitics/Asia/China-Is-Breaking-Russias-Grip-on-Central-Asias-Arms-Market.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T17:30:00+00:00",
+   "titel": "Iran's Factories Lose Power as Gas Shortages Worsen",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T15:25:58+00:00",
+   "titel": "Elektroautos präziser laden mit der ISO 15118-20",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/elektroautos-praziser-laden-mit-der-iso-15118-20/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T14:05:00+00:00",
+   "titel": "Montel: Bei extrem kaltem Winter droht Versorgungslücke bis zu 30 Terawattstunden",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/montel-bei-extrem-kaltem-winter-droht-versorgungsluecke-bis-zu-30-terawattstunden/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T13:10:04+00:00",
+   "titel": "Das Europäische Parlament verlangt schärfere Made-in-Europe-Vorgaben",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/das-europaeische-parlament-verlangt-schaerfere-made-in-europe-vorgaben/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T12:10:52+00:00",
+   "titel": "What the Democratic Republic of the Congo’s 2035 climate pledge means for forests",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/what-the-democratic-republic-of-the-congos-2035-climate-pledge-means-for-forests"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T11:51:03+00:00",
+   "titel": "Next2Sun: Mehrere Investoren zeigen Interesse",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/next2sun-mehrere-investoren-zeigen-interesse/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T10:49:45+00:00",
+   "titel": "Schwarzstart-Wechselrichter versorgt ganzes Dorf – ein Weilchen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/schwarzstart-wechselrichter-versorgt-ganzes-dorf-ein-weilchen/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T10:26:32+00:00",
+   "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
+   "region": "Europa",
+   "quelle": "Clean Energy Wire",
+   "url": "https://www.cleanenergywire.org/news/preview-2027-implementation-and-affordability-energy-plans-will-shape-merz-governments-future"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T10:00:11+00:00",
+   "titel": "Bundesrat lässt EEG 2027 und Netzanschlusspaket passieren",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/bundesrat-laesst-eeg-2027-und-netzanschlusspaket-passieren/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T08:44:00+00:00",
+   "titel": "Solar Materials zieht weitere Investoren an und expandiert nach Europa",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/solar-materials-zieht-weitere-investoren-an-und-expandiert-nach-europa/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T08:13:00+00:00",
+   "titel": "EEG-Novelle 2027: Die Finanzierbarkeit ist der Härtetest",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/18/eeg-novelle-2027-die-finanzierbarkeit-ist-der-haertetest/"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T07:00:00+00:00",
+   "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/revealed-uk-falls-170m-short-of-forest-finance-pledge-after-claiming-it-was-exceeded"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T17:56:27+00:00",
+   "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/qa-what-andy-burnhams-uk-10-year-plan-means-for-climate-energy-and-nature"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T12:36:26+00:00",
+   "titel": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany",
+   "region": "Europa",
+   "quelle": "Clean Energy Wire",
+   "url": "https://www.cleanenergywire.org/news/preview-2027-special-dispatch-eu-france-poland-italy-croatia-and-germany"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-16T23:01:00+00:00",
+   "titel": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/climate-change-will-drive-catastrophic-mass-coral-bleaching-over-next-six-months"
+  },
+  {
+   "datum": "2026-12-15",
+   "ts": "2026-12-15T17:10:28+00:00",
+   "titel": "Q&A: Why China is joining ‘Corsia’ – and what it means for aviation emissions",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/qa-why-china-is-joining-corsia-and-what-it-means-for-aviation-emissions"
+  },
+  {
+   "datum": "2026-12-14",
+   "ts": "2026-12-14T01:01:00+00:00",
+   "titel": "Analysis: How a surprise downturn in ‘coal-to-chemicals’ helped cut China’s CO2",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/analysis-how-a-surprise-downturn-in-coal-to-chemicals-helped-cut-chinas-co2"
+  },
+  {
+   "datum": "2026-12-11",
+   "ts": "2026-12-11T12:36:10+00:00",
+   "titel": "‘Petroleum mafia’: What drove Panama’s contrary positions at COP31 and shipping talks?",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/petroleum-mafia-what-drove-panamas-contrary-positions-at-cop31-and-shipping-talks"
+  },
+  {
+   "datum": "2026-12-10",
+   "ts": "2026-12-10T06:00:00+00:00",
+   "titel": "UN land report: Five key takeaways for climate, food, nature and people",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/un-land-report-five-key-takeaways-for-climate-food-nature-and-people"
+  }
+ ]
+}
