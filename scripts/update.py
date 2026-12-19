@@ -21,8 +21,14 @@ log = []
 
 def get(url, headers=None, timeout=40):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 2:
+                raise
+            time.sleep(8 * (attempt + 1))  # Energy-Charts drosselt bei vielen Abfragen
 
 
 def getjson(url, headers=None):

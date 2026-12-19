@@ -127,7 +127,7 @@
     S.freq.live = false; drawFreq();
   }
   function startFreq() {
-    const loop = async () => { if (!document.hidden) await pollFreq(); freqTimer = setTimeout(loop, freqFails > 3 ? 60000 : 5000); };
+    const loop = async () => { if (!document.hidden) await pollFreq(); freqTimer = setTimeout(loop, freqFails > 2 ? 600000 : 5000); };
     loop();
   }
   function freqState(dev) {
