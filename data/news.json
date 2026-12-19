@@ -1,14 +1,6 @@
 {
- "stand": "2026-12-19T19:06:57Z",
+ "stand": "2026-12-19T19:08:39Z",
  "rows": [
-  {
-   "datum": "2026-12-19",
-   "ts": "2026-12-19T18:00:00+00:00",
-   "titel": "Sunlight Recycling Trick Could Dent China's Metals Grip",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Sunlight-Recycling-Trick-Could-Dent-Chinas-Metals-Grip.html"
-  },
   {
    "datum": "2026-12-19",
    "ts": "2026-12-19T16:00:00+00:00",
@@ -16,14 +8,6 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html"
-  },
-  {
-   "datum": "2026-12-19",
-   "ts": "2026-12-18T23:00:00+00:00",
-   "titel": "Can Elon Musk Really Launch Millions of Data Centers into Space?",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Can-Elon-Musk-Really-Launch-Millions-of-Data-Centers-into-Space.html"
   },
   {
    "datum": "2026-12-18",
@@ -51,19 +35,19 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T19:00:00+00:00",
-   "titel": "China Is Breaking Russia’s Grip on Central Asia’s Arms Market",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Asia/China-Is-Breaking-Russias-Grip-on-Central-Asias-Arms-Market.html"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T17:30:00+00:00",
    "titel": "Iran's Factories Lose Power as Gas Shortages Worsen",
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T16:00:00+00:00",
+   "titel": "Iran’s Escalation Threatens to Send Oil Prices Even Higher",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Irans-Escalation-Threatens-to-Send-Oil-Prices-Even-Higher.html"
   },
   {
    "datum": "2026-12-18",
@@ -131,22 +115,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T08:44:00+00:00",
-   "titel": "Solar Materials zieht weitere Investoren an und expandiert nach Europa",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/solar-materials-zieht-weitere-investoren-an-und-expandiert-nach-europa/"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T08:13:00+00:00",
-   "titel": "EEG-Novelle 2027: Die Finanzierbarkeit ist der Härtetest",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/eeg-novelle-2027-die-finanzierbarkeit-ist-der-haertetest/"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T07:00:00+00:00",
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
@@ -192,22 +160,6 @@
    "region": "Welt",
    "quelle": "Carbon Brief",
    "url": "https://www.carbonbrief.org/analysis-how-a-surprise-downturn-in-coal-to-chemicals-helped-cut-chinas-co2"
-  },
-  {
-   "datum": "2026-12-11",
-   "ts": "2026-12-11T12:36:10+00:00",
-   "titel": "‘Petroleum mafia’: What drove Panama’s contrary positions at COP31 and shipping talks?",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/petroleum-mafia-what-drove-panamas-contrary-positions-at-cop31-and-shipping-talks"
-  },
-  {
-   "datum": "2026-12-10",
-   "ts": "2026-12-10T06:00:00+00:00",
-   "titel": "UN land report: Five key takeaways for climate, food, nature and people",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/un-land-report-five-key-takeaways-for-climate-food-nature-and-people"
   }
  ]
 }
