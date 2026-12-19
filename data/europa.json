@@ -1,10 +1,15 @@
 {
- "stand": "2026-12-19T20:11:40Z",
+ "stand": "2026-12-19T20:14:48Z",
  "rows": [
   {
    "land": "Schweden",
    "code": "SE",
    "anteil": 88.1
+  },
+  {
+   "land": "Portugal",
+   "code": "PT",
+   "anteil": 88.0
   },
   {
    "land": "Spanien",
@@ -39,7 +44,7 @@
   {
    "land": "Niederlande",
    "code": "NL",
-   "anteil": 42.5
+   "anteil": 40.9
   },
   {
    "land": "Italien",
