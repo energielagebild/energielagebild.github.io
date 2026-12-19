@@ -25,6 +25,11 @@ jobs:
         env:
           AGSI_KEY: ${{ secrets.AGSI_KEY }}
         run: python scripts/update.py
+      - name: Nachrichten zusammenfassen (nur mit ANTHROPIC_API_KEY)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic && python scripts/summarize.py; else echo "kein Key"; fi
       - name: Änderungen speichern
         run: |
           git config user.name "lagebild-bot"

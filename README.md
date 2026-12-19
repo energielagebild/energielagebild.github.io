@@ -1,6 +1,6 @@
 # Lagebild Energieversorgung
 
-Live-Dashboard des Energie Forums mit Fakten, Statistiken und Nachrichten zur Energieversorgung in Deutschland, Europa und weltweit.
+Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieversorgung in Deutschland, Europa und weltweit.
 
 ## So bleibt es aktuell
 
@@ -20,3 +20,8 @@ Fällt eine Quelle aus, bleiben ihre letzten Werte stehen. `data/meta.json` zeig
 python3 -m http.server
 ```
 und http://localhost:8000 öffnen.
+
+## Optionale Secrets
+
+- `AGSI_KEY`: kostenloser Schlüssel von agsi.gie.eu für stündliche Gasspeicher-Daten.
+- `ANTHROPIC_API_KEY`: schreibt zu jeder neuen Nachricht eine kurze deutsche Zusammenfassung (scripts/summarize.py). Ohne Key zeigt die Seite den Teasertext aus dem Feed.

@@ -3,135 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lagebild Energieversorgung · Energie Forum</title>
-<meta name="description" content="Live-Lagebild zur Energieversorgung: Strommix, Preise, Gasspeicher, Europa-Vergleich und Nachrichten – laufend aktualisiert.">
-<meta name="theme-color" content="#05080f">
+<title>Energie-Lagebild</title>
+<meta name="description" content="Live-Lagebild zur Energieversorgung in Deutschland: Strommix, Netzfrequenz, Preise, Verbrauch, Gasspeicher, Europa und Nachrichten.">
+<meta name="theme-color" content="#0b0b0c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.energy-charts.info; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta property="og:title" content="Lagebild Energieversorgung">
-<meta property="og:description" content="Strommix, Preise, Gasspeicher und Nachrichten – live.">
+<meta property="og:title" content="Energie-Lagebild">
+<meta property="og:description" content="Strommix, Netzfrequenz, Preise, Verbrauch und Nachrichten – live.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://toms865.github.io/energie-lagebild/">
 <meta property="og:image" content="https://toms865.github.io/energie-lagebild/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2305080f' stroke='%233ddc97' stroke-width='3'/%3E%3Cpath d='M17 6l-7 12h6l-1 8 7-12h-6z' fill='%233ddc97'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%235fd38d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="assets/d3.min.js"></script>
 <script defer src="assets/app.js"></script>
 </head>
 <body>
-<canvas id="flow" aria-hidden="true"></canvas>
-<canvas id="topo" aria-hidden="true"></canvas>
-<div class="bg-glow"></div><div class="bg-grain"></div>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top"><span class="dot" id="live-dot"></span>Energie-Lagebild</a>
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#jetzt">Jetzt</a><a href="#verbrauch">Verbrauch</a><a href="#ausbau">Ausbau</a><a href="#maerkte">Märkte</a><a href="#europa">Europa</a><a href="#welt">Welt</a><a href="#news">Nachrichten</a>
+    </nav>
+    <span class="stand" id="stand">lädt …</span>
+  </div>
+</header>
 
-<div class="wrap">
-  <header class="top" id="kopf">
-    <div>
-      <div class="eyebrow"><span class="pulse"></span>Energie Forum · Lagebild Energieversorgung</div>
-      <h1 id="h1"><span class="w">Wie</span> <span class="w">steht</span> <span class="w">es</span> <span class="w">um</span> <span class="w">unsere</span> <span class="w"><em>Energie</em>?</span></h1>
+<main class="wrap" id="top">
+  <section class="hero">
+    <p class="kicker">Energieversorgung in Deutschland · laufend aktualisiert</p>
+    <h1>Wie steht es um <span>unsere Energie?</span></h1>
+    <p class="lede" id="lede">Erneuerbare deckten 2026 rund <b data-k="ee_jahr">–</b> % des Stromverbrauchs. Heute liefern sie bisher <b data-k="ee_heute">–</b> % der Last, die Gasspeicher sind zu <b data-k="gas_de">–</b> % gefüllt.</p>
+    <div class="kpis">
+      <button type="button" class="kpi" data-info="ee_heute"><span class="l">Ökostrom heute</span><span class="v"><span data-k="ee_heute" data-count>–</span><small>%</small></span><span class="s" id="kpi-ee-s">Anteil an der Last</span></button>
+      <button type="button" class="kpi" data-info="frequenz"><span class="l">Netzfrequenz <i class="live" id="f-live"></i></span><span class="v"><span id="kpi-f">–</span><small>Hz</small></span><span class="s" id="kpi-f-s">wird geladen</span></button>
+      <button type="button" class="kpi" data-info="boerse"><span class="l">Börsenstrom heute</span><span class="v"><span data-k="boerse" data-count data-price>–</span><small data-punit>€/MWh</small></span><span class="s">Day-Ahead, Tagesmittel</span></button>
+      <button type="button" class="kpi" data-info="gas_de"><span class="l">Gasspeicher</span><span class="v"><span data-k="gas_de" data-count>–</span><small>%</small></span><span class="s" id="kpi-gas-s">Füllstand Deutschland</span></button>
     </div>
-    <div>
-      <p class="lede" id="lede">Erneuerbare deckten 2026 rund <b data-k="ee_jahr">–</b> % des deutschen Stromverbrauchs. Heute liefern sie bislang <b data-k="ee_heute">–</b> % der Last. Die Gasspeicher sind zu <b data-k="gas_de">–</b> % gefüllt, Börsenstrom kostet heute im Mittel <b data-k="boerse">–</b> €/MWh.</p>
-      <div class="status">
-        <span class="chip"><span class="dot" id="live-dot"></span><span id="stand">Daten werden geladen …</span></span>
-        <span class="chip">Quellen: Fraunhofer ISE · BNetzA · GIE · BDEW · Ember</span>
-      </div>
-      <div class="prefs">
-        <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
-        <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
-      </div>
-    </div>
-  </header>
+  </section>
 
-  <nav class="nav" aria-label="Bereiche">
-    <a href="#jetzt"><span class="n">01</span>Jetzt</a>
-    <a href="#deutschland"><span class="n">02</span>Deutschland</a>
-    <a href="#versorgung"><span class="n">03</span>Märkte</a>
-    <a href="#europa"><span class="n">04</span>Europa</a>
-    <a href="#welt"><span class="n">05</span>Welt</a>
-    <a href="#news"><span class="n">06</span>News</a>
-  </nav>
-
-  <div class="ticker" aria-hidden="true"><div class="in" id="ticker"></div></div>
-
-  <!-- 01 JETZT -->
-  <section class="sec" id="jetzt" style="margin-top:28px">
-    <div class="sec-h rv"><span class="num">01</span><h2>Strom jetzt</h2><p>Was gerade im deutschen Netz passiert, alle 15 Minuten frisch.</p></div>
+  <!-- JETZT -->
+  <section class="sec" id="jetzt">
+    <header class="sec-h rv"><span class="no">01</span><h2>Strom jetzt</h2><p>Was gerade im deutschen Netz passiert.</p></header>
     <div class="grid">
-      <article class="c s7 rv">
-        <h3>Erzeugung heute <span class="live" id="live-mix">Stand</span></h3>
-        <p class="sub">Stromerzeugung nach Quelle und Verbrauch (Last) in Gigawatt, <span id="mix-zeitraum">heute</span></p>
-        <div class="now-head with-dial">
-          <svg class="dial" id="dial" viewBox="0 0 132 132" role="img" aria-label="Ziffernblatt: Anteil Erneuerbarer an der Last heute"></svg>
-          <div class="big"><span data-k="ee_heute" data-count>–</span><small>% erneuerbar</small></div>
-          <div class="minis">
-            <div class="mini">Wind<b id="m-wind">–</b></div>
-            <div class="mini">Solar<b id="m-solar">–</b></div>
-            <div class="mini">Last zuletzt<b id="m-last">–</b></div>
-          </div>
+      <article class="c s8 rv">
+        <div class="c-h"><h3>Erzeugung heute</h3><span class="tag" id="live-mix">Stand</span></div>
+        <p class="sub">Leistung nach Quelle und Verbrauch (Last) in Gigawatt (GW), <span id="mix-zeitraum">heute</span></p>
+        <div class="minis">
+          <div><span>Wind</span><b id="m-wind">–</b></div>
+          <div><span>Solar</span><b id="m-solar">–</b></div>
+          <div><span>Last</span><b id="m-last">–</b></div>
+          <div><span>Erneuerbar zuletzt</span><b id="m-ee">–</b></div>
         </div>
         <div class="chart" id="c-stack" role="img" aria-label="Gestapeltes Flächendiagramm: Stromerzeugung heute nach Quelle mit Lastkurve"></div>
         <div class="legend" id="stack-legend"></div>
       </article>
-      <article class="c s5 rv">
-        <h3>Börsenstrompreis heute <span class="live" id="live-preis">Stand</span></h3>
-        <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
-        <div class="now-head">
-          <div class="big"><span data-k="boerse" data-count data-price>–</span><small data-punit>€/MWh Ø</small></div>
-          <div class="minis"><div class="mini">Tief<b id="p-min">–</b></div><div class="mini">Hoch<b id="p-max">–</b></div></div>
+      <article class="c s4 rv freq">
+        <div class="c-h"><h3>Netzfrequenz</h3><span class="tag" id="f-tag">–</span></div>
+        <p class="sub">Sollwert 50 Hz. Weicht sie ab, ist Erzeugung und Verbrauch kurz aus dem Gleichgewicht.</p>
+        <div class="f-big"><span id="f-val">–</span><small>Hz</small></div>
+        <div class="f-dev" id="f-dev">–</div>
+        <div class="f-scale" aria-hidden="true">
+          <div class="f-band"></div><div class="f-mid"></div><div class="f-mark" id="f-mark"></div>
+          <span class="f-l">49,8</span><span class="f-c">50,0</span><span class="f-r">50,2</span>
         </div>
-        <div class="chart" id="c-preis" role="img" aria-label="Flächendiagramm: Day-Ahead-Strompreis heute je Viertelstunde"></div>
+        <div class="chart" id="c-freq" role="img" aria-label="Linie: Netzfrequenz der letzten Minuten"></div>
+        <p class="note" id="f-note">Quelle: Energy-Charts (Fraunhofer ISE), Messung in Sekundenauflösung</p>
+      </article>
+      <article class="c s12 rv">
+        <div class="c-h"><h3>Börsenstrompreis heute</h3><span class="tag" id="live-preis">Stand</span></div>
+        <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
+        <div class="minis">
+          <div><span>Mittel</span><b><span data-k="boerse" data-price>–</span> <em data-punit>€/MWh</em></b></div>
+          <div><span>Tief</span><b id="p-min">–</b></div>
+          <div><span>Hoch</span><b id="p-max">–</b></div>
+        </div>
+        <div class="chart" id="c-preis" role="img" aria-label="Day-Ahead-Strompreis heute je Viertelstunde"></div>
       </article>
     </div>
   </section>
 
-  <!-- 02 DEUTSCHLAND -->
-  <section class="sec" id="deutschland">
-    <div class="sec-h rv"><span class="num">02</span><h2>Deutschland</h2><p>Ökostrom-Ausbau, Preise für Haushalte und die Entwicklung der letzten Wochen und Jahre.</p></div>
+  <!-- VERBRAUCH -->
+  <section class="sec" id="verbrauch">
+    <header class="sec-h rv"><span class="no">02</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird. Jahreswerte.</p></header>
     <div class="grid">
-      <article class="c s3 k rv" data-tile="ee_jahr" data-max="100" data-grad="var(--green),var(--teal)"></article>
-      <article class="c s3 k rv" data-tile="strom_hh"></article>
-      <article class="c s3 k rv" data-tile="gas_hh"></article>
+      <article class="c s3 k rv" data-fakt="brutto"></article>
+      <article class="c s3 k rv" data-fakt="saldo"></article>
+      <article class="c s3 k rv" data-fakt="pv"></article>
+      <article class="c s3 k rv" data-fakt="wind"></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Wer den Strom verbraucht</h3></div><p class="sub" id="v-strom-sub"></p><div data-share="strom_sektoren" data-abs></div></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Gesamte Energie nach Sektoren</h3></div><p class="sub" id="v-eev-sub"></p><div data-share="endenergie_sektoren"></div></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Wofür die Energie gebraucht wird</h3></div><p class="sub">Mehr als die Hälfte der Endenergie wird zu Wärme. Anwendungsbilanz 2024.</p><div data-bars="anwendung"></div></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Wie Deutschland heizt</h3></div><p class="sub" id="v-heiz-sub"></p><div data-bars="heizung"></div></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Primärenergie-Mix</h3></div><p class="sub" id="v-pev-sub"></p><div data-share="primaer"></div></article>
+      <article class="c s6 rv"><div class="c-h"><h3>Erneuerbare je Bereich</h3></div><p class="sub">Strom ist weit, Wärme und Verkehr hinken hinterher. 2025, vorläufig.</p><div data-bars="ee_sektoren" data-scale="100"></div></article>
+    </div>
+  </section>
+
+  <!-- AUSBAU -->
+  <section class="sec" id="ausbau">
+    <header class="sec-h rv"><span class="no">03</span><h2>Ökostrom-Ausbau</h2><p>Die Entwicklung der letzten Wochen und Jahre, dazu die Preise für Haushalte.</p></header>
+    <div class="grid">
+      <article class="c s3 k rv" data-tile="ee_jahr"></article>
       <article class="c s3 k rv">
-        <div class="lab">Ø Erneuerbare an der Last, letzte 30 Tage</div>
+        <div class="lab"><span>Ø Ökostrom, letzte 30 Tage</span></div>
         <div class="val"><span id="ee30-mittel">–</span><span class="unit">%</span></div>
-        <div class="ctx t-neutral" id="ee30-ctx"></div>
+        <div class="ctx" id="ee30-ctx"></div>
         <div class="src">Energy-Charts (Fraunhofer ISE)</div>
       </article>
+      <article class="c s3 k rv" data-tile="strom_hh"></article>
+      <article class="c s3 k rv" data-tile="gas_hh"></article>
       <article class="c s8 rv">
-        <h3>Erneuerbare an der Last, Tag für Tag</h3>
+        <div class="c-h"><h3>Anteil an der Last, Tag für Tag</h3></div>
         <p class="sub">Tagesmittel der letzten 30 Tage · gestrichelt das Ziel für 2030</p>
-        <div class="chart" id="c-ee30" role="img" aria-label="Säulendiagramm: täglicher Anteil Erneuerbarer an der Last, letzte 30 Tage"></div>
+        <div class="chart" id="c-ee30" role="img" aria-label="Säulen: täglicher Anteil Erneuerbarer an der Last, letzte 30 Tage"></div>
       </article>
       <article class="c s4 rv">
-        <h3>Ökostrom 2026 nach Quelle</h3>
+        <div class="c-h"><h3>Ökostrom 2026 nach Quelle</h3></div>
         <p class="sub">Erzeugung in TWh, Veränderung zu 2025 · BDEW/ZSW, vorläufig</p>
-        <div class="chart" id="c-erz" role="img" aria-label="Balkendiagramm: Stromerzeugung aus Erneuerbaren 2026 nach Quelle"></div>
+        <div id="c-erz"></div>
       </article>
-      <article class="c rv">
-        <h3>Der lange Weg zu 80 %</h3>
-        <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch in Prozent · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), EEG-Ziel 2030</p>
-        <div class="chart" id="c-jahr" role="img" aria-label="Liniendiagramm: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 80 Prozent 2030"></div>
+      <article class="c s12 rv">
+        <div class="c-h"><h3>Der Weg zu 80 %</h3></div>
+        <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), Ziel 2030</p>
+        <div class="chart" id="c-jahr" role="img" aria-label="Linie: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 2030"></div>
       </article>
     </div>
   </section>
 
-  <!-- 03 MÄRKTE -->
-  <section class="sec" id="versorgung">
-    <div class="sec-h rv"><span class="num">03</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Puffer für den Winter, dazu die Großhandelspreise für Gas, Öl und CO₂.</p></div>
+  <!-- MÄRKTE -->
+  <section class="sec" id="maerkte">
+    <header class="sec-h rv"><span class="no">04</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer und die Großhandelspreise für Gas, Öl und CO₂.</p></header>
     <div class="grid">
       <article class="c s6 rv">
-        <h3>Gasspeicher <span class="live" id="live-gas">Stand</span></h3>
+        <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas">Stand</span></div>
         <p class="sub">Füllstand in Prozent der Speicherkapazität</p>
-        <div class="tanks">
-          <div class="tank" data-tank="gas_de" data-name="Deutschland"></div>
-          <div class="tank" data-tank="gas_eu" data-name="EU"></div>
-        </div>
+        <div class="tanks" id="tanks"></div>
       </article>
       <div class="s6 sub2">
         <article class="c k rv" data-tile="ttf"></article>
@@ -142,89 +155,87 @@
     </div>
   </section>
 
-  <!-- 04 EUROPA -->
+  <!-- EUROPA -->
   <section class="sec" id="europa">
-    <div class="sec-h rv"><span class="num">04</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Nachbarländer heute aus Erneuerbaren decken.</p></div>
+    <header class="sec-h rv"><span class="no">05</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken.</p></header>
     <div class="grid">
       <article class="c s8 rv">
-        <h3>Ökostrom-Anteil an der Last heute</h3>
-        <p class="sub">Tagesmittel bis jetzt · Energy-Charts (Fraunhofer ISE) · <span id="europa-stand"></span></p>
-        <div class="chart" id="c-europa" style="min-height:120px" role="img" aria-label="Balkendiagramm: Anteil Erneuerbarer an der Last heute in europäischen Ländern"></div>
+        <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3></div>
+        <p class="sub">Tagesmittel bis jetzt · Energy-Charts · <span id="europa-stand"></span></p>
+        <div id="c-europa"></div>
       </article>
-      <article class="c s4 rv">
-        <div class="rank">
-          <h3>Deutschland im Vergleich</h3>
-          <div class="big" id="eu-rank">–</div>
-          <p id="eu-text">Der Vergleich erscheint nach dem nächsten stündlichen Update.</p>
-        </div>
+      <article class="c s4 rv rank">
+        <div class="c-h"><h3>Deutschland im Vergleich</h3></div>
+        <div class="f-big" id="eu-rank">–</div>
+        <p id="eu-text">Der Vergleich erscheint nach dem nächsten Update.</p>
       </article>
     </div>
   </section>
 
-  <!-- 05 WELT -->
+  <!-- WELT -->
   <section class="sec" id="welt">
-    <div class="sec-h rv"><span class="num">05</span><h2>Welt</h2><p>2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle. Zahlen aus Embers Global Electricity Review 2026.</p></div>
+    <header class="sec-h rv"><span class="no">06</span><h2>Welt</h2><p>2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle. Zahlen aus Embers Global Electricity Review 2026.</p></header>
     <div class="grid">
-      <article class="c s6 rv">
-        <div class="globe-wrap">
-          <canvas id="globe" aria-label="Rotierender Globus" role="img"></canvas>
-          <div class="globe-over"><div class="big"><span data-k="welt_ee">–</span><small>%</small></div><p>des Weltstroms kamen 2025 aus Erneuerbaren</p></div>
-        </div>
+      <article class="c s6 rv globe-c">
+        <canvas id="globe" aria-label="Globus" role="img"></canvas>
       </article>
       <div class="s6 sub2">
-        <article class="c k rv" data-tile="welt_ee" data-max="100" data-grad="var(--violet),var(--teal)"></article>
+        <article class="c k rv" data-tile="welt_ee"></article>
         <article class="c k rv" data-tile="welt_solar"></article>
         <article class="c rv" style="grid-column:1/-1">
-          <h3>Wer deckt den neuen Strombedarf?</h3>
+          <div class="c-h"><h3>Wer deckt den neuen Strombedarf?</h3></div>
           <p class="sub">Anteil am weltweiten Nachfragezuwachs 2025 von <b id="welt-zuwachs">–</b> TWh</p>
-          <div class="chart" id="c-welt" style="min-height:96px" role="img" aria-label="Balken: Anteil von Solar und von Solar plus Wind am weltweiten Nachfragezuwachs 2025"></div>
+          <div id="c-welt"></div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 06 NEWS -->
+  <!-- NEWS -->
   <section class="sec" id="news">
-    <div class="sec-h rv"><span class="num">06</span><h2>Nachrichten</h2><p>Stündlich aus tagesschau, pv magazine, Clean Energy Wire, Carbon Brief und OilPrice.</p></div>
-    <div class="c rv">
-      <div class="newsbar">
-        <div class="filter" role="group" aria-label="Region filtern">
-          <button type="button" data-region="" aria-pressed="true">Alle</button>
-          <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
-          <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
-          <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
-        </div>
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Nachrichten durchsuchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
+    <header class="sec-h rv"><span class="no">07</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
+    <div class="newsbar rv">
+      <div class="filter" role="group" aria-label="Region filtern">
+        <button type="button" data-region="" aria-pressed="true">Alle</button>
+        <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
+        <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
+        <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
       </div>
-      <ul class="news" id="news-liste"></ul>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Suchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
     </div>
+    <ol class="news" id="news-liste"></ol>
   </section>
+</main>
 
-  <footer class="foot" id="quellen">
-    <div>
-      <h4>Datenstatus</h4>
-      <ul class="srcs" id="srcs"></ul>
+<footer class="foot wrap" id="quellen">
+  <div>
+    <h4>Datenstatus</h4>
+    <ul class="srcs" id="srcs"></ul>
+  </div>
+  <div>
+    <h4>Glossar</h4>
+    <div class="acc">
+      <details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Schon ab 10 mHz Abweichung greift automatisch Regelleistung ein; bei ±200 mHz ist sie voll aktiviert. Unter 49,0 Hz werden stufenweise Verbraucher abgeschaltet.</div></details>
+      <details><summary>Erneuerbare an der Last</summary><div class="body">Anteil des aktuellen Stromverbrauchs, der aus Wind, Sonne, Biomasse und Wasser kommt. Er schwankt stark mit dem Wetter: in einer Dunkelflaute unter 20 %, an stürmischen Tagen über 80 %.</div></details>
+      <details><summary>Day-Ahead-Preis</summary><div class="body">Großhandelspreis für Strom, der am Folgetag geliefert wird, je Viertelstunde. Haushalte zahlen mehr, weil Netzentgelte, Steuern und Abgaben dazukommen. 100 €/MWh entsprechen 10 ct/kWh.</div></details>
+      <details><summary>Endenergie und Primärenergie</summary><div class="body">Primärenergie ist der Energiegehalt der Rohstoffe (Öl, Gas, Kohle, Wind …). Endenergie ist das, was beim Verbraucher ankommt, etwa Strom, Heizöl oder Fernwärme. Dazwischen liegen Umwandlungs- und Transportverluste.</div></details>
+      <details><summary>Woher die Daten kommen</summary><div class="body">Live im Browser: Energy-Charts (Fraunhofer ISE) für Strommix, Preis und Netzfrequenz. Stündlich: Energy-Charts, GIE AGSI+, ICE-Futures, RSS-Feeds. Jahreswerte: UBA, AG Energiebilanzen, BDEW, Destatis, Ember.</div></details>
     </div>
-    <div>
-      <h4>Glossar</h4>
-      <div class="acc">
-        <details><summary>Erneuerbare an der Last</summary><div class="body">Anteil des aktuellen Stromverbrauchs im Netz, der aus Wind, Sonne, Biomasse und Wasserkraft stammt. Er schwankt stark mit dem Wetter: An windstillen, dunklen Tagen („Dunkelflaute“) fällt er unter 20 %, an stürmischen Tagen steigt er über 80 %.</div></details>
-        <details><summary>Day-Ahead-Preis</summary><div class="body">Großhandelspreis an der Strombörse für Lieferungen am Folgetag, festgelegt je Viertelstunde. Er ist nur ein Teil des Haushaltspreises, zu dem noch Netzentgelte, Steuern und Abgaben kommen. 100 €/MWh entsprechen 10 ct/kWh.</div></details>
-        <details><summary>TTF und EU-ETS</summary><div class="body">TTF ist der wichtigste europäische Handelspunkt für Erdgas (Niederlande). Im EU-Emissionshandel (EU-ETS) kaufen Kraftwerke und Industrie Zertifikate für jede ausgestoßene Tonne CO₂.</div></details>
-        <details><summary>Gasspeicher</summary><div class="body">Speicher werden im Sommer gefüllt und decken im Winter einen Teil des Bedarfs. Der Füllstand zeigt, wie viel Puffer für kalte Wochen bleibt.</div></details>
-        <details><summary>Woher die Daten kommen</summary><div class="body">Live im Browser: Energy-Charts (Fraunhofer ISE). Stündlich per GitHub Action: Energy-Charts, GIE AGSI+, ICE-Futures, RSS-Feeds. Jahres- und Halbjahreswerte: UBA, BDEW/ZSW, Destatis, Ember.</div></details>
-      </div>
-    </div>
-    <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
-      <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
-      <div class="crumbs" id="modal-crumbs"></div>
-      <h3 id="modal-title"></h3>
-      <div class="v" id="modal-v"></div>
-      <div id="modal-body"></div>
-      <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
-    </div></dialog>
-    <div class="credit"><span>Ein Projekt des Energie Forums · Alle Angaben ohne Gewähr</span><span id="build"></span></div>
-  </footer>
-</div>
+  </div>
+  <div class="prefs">
+    <h4>Anzeige</h4>
+    <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
+    <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
+  </div>
+  <div class="credit"><span>Privates Projekt · Alle Angaben ohne Gewähr</span><span id="build"></span></div>
+  <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
+    <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
+    <div class="crumbs" id="modal-crumbs"></div>
+    <h3 id="modal-title"></h3>
+    <div class="v" id="modal-v"></div>
+    <div id="modal-body"></div>
+    <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
+  </div></dialog>
+</footer>
 </body>
 </html>

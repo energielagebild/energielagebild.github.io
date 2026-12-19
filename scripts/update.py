@@ -286,12 +286,27 @@ save("kennzahlen", kenn)
 # 7) News aus RSS-Feeds
 FEEDS = [
     ("https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml", "tagesschau", "Deutschland", True),
+    ("https://www.tagesschau.de/wirtschaft/index~rss2.xml", "tagesschau", "Deutschland", True),
     ("https://www.pv-magazine.de/feed/", "pv magazine", "Deutschland", False),
+    ("https://www.heise.de/rss/heise-atom.xml", "heise", "Deutschland", True),
     ("https://www.cleanenergywire.org/rss.xml", "Clean Energy Wire", "Europa", False),
     ("https://www.carbonbrief.org/feed/", "Carbon Brief", "Welt", False),
     ("https://oilprice.com/rss/main", "OilPrice.com", "Welt", True),
 ]
 KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
+
+
+def clean_text(raw, limit=420):
+    """Teasertext aus dem Feed: HTML entfernen, an Satzgrenze kürzen."""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"(The post|Der Beitrag) .* (appeared first on|erschien zuerst auf) .*$", "", t).strip()
+    t = re.sub(r"\s*(Continue reading|Weiterlesen|mehr|\[…\]|\[\.\.\.\])\s*$", "", t).strip()
+    if len(t) <= limit:
+        return t
+    cut = t[:limit]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    return (cut[:end + 1] if end > 120 else cut.rsplit(" ", 1)[0] + " …").strip()
 
 
 def parse_date(s):
@@ -310,6 +325,7 @@ try:
     old = old.get("rows", old) if isinstance(old, dict) else old
 except Exception:
     old = []
+old_by_url = {r.get("url"): r for r in old if isinstance(r, dict)}
 items, feeds_ok = [], 0
 for url, name, region, needs_filter in FEEDS:
     try:
@@ -326,12 +342,15 @@ for url, name, region, needs_filter in FEEDS:
             date = parse_date(it.findtext("pubDate") or it.findtext("a:updated", namespaces=ns) or "")
             if not title or not link.startswith("http") or not date:
                 continue
-            if needs_filter and not KEYWORDS.search(title):
+            CE = "{http://purl.org/rss/1.0/modules/content/}encoded"
+            desc = it.findtext("description") or it.findtext("a:summary", namespaces=ns) or it.findtext(CE) or it.findtext("a:content", namespaces=ns) or ""
+            teaser = clean_text(desc)
+            if needs_filter and not KEYWORDS.search(title + " " + teaser[:200]):
                 continue
             if NOW - date > timedelta(days=10):
                 continue
             items.append({"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
-                          "titel": html.unescape(re.sub(r"<[^>]+>", "", title)), "region": region, "quelle": name, "url": link})
+                          "titel": html.unescape(re.sub(r"<[^>]+>", "", title)), "region": region, "quelle": name, "url": link, "teaser": teaser})
             n += 1
             if n >= 6:
                 break
@@ -346,11 +365,53 @@ if feeds_ok and items:
         if k in seen:
             continue
         seen.add(k)
+        prev = old_by_url.get(k) or {}
+        for f in ("zusammenfassung", "titel_de"):
+            if prev.get(f):
+                it[f] = prev[f]
         rows.append(it)
-    save("news", {"stand": stamp(), "rows": rows[:30]})
+    save("news", {"stand": stamp(), "rows": rows[:36]})
     ok("news")
 else:
     fail("news", "keine Feeds erreichbar")
+
+# 8) Netzfrequenz (Energy-Charts, Sekundenwerte). Der Browser holt sie live;
+#    hier nur eine Rückfallreihe der letzten 15 Minuten und ein CORS-Check.
+def freq_values(js):
+    out = []
+    if isinstance(js, dict) and "unix_seconds" in js:
+        vals = js.get("data") or js.get("frequency") or []
+        out = [(t, v) for t, v in zip(js["unix_seconds"], vals) if v is not None]
+    elif isinstance(js, dict) and isinstance(js.get("data"), list):
+        for d in js["data"]:
+            vs = [v for v in (d.get("values") or {}).values() if isinstance(v, (int, float))]
+            if vs and d.get("timestamp"):
+                out.append((int(datetime.fromisoformat(d["timestamp"]).timestamp()), vs[0]))
+    return [(t, v) for t, v in out if 49 < v < 51]
+
+
+t1 = int(NOW.timestamp()); t0 = t1 - 900
+freq_ok = False
+for path in (f"/v2/frequency?start={t0}&end={t1}", f"/frequency?region=DE-Freiburg&start={t0}&end={t1}", "/v2/frequency"):
+    try:
+        req = urllib.request.Request(EC + path, headers={**UA, "Origin": "https://toms865.github.io"})
+        with urllib.request.urlopen(req, timeout=40) as r:
+            cors = r.headers.get("Access-Control-Allow-Origin")
+            vals = freq_values(json.loads(r.read()))
+        if vals:
+            vals = vals[-900:]
+            step = max(1, len(vals) // 180)
+            save("frequenz", {"stand": stamp(), "endpoint": path.split("?")[0] + ("?region=DE-Freiburg" if "region" in path else ""),
+                              "cors": cors, "rows": [{"t": t, "hz": round(v, 4)} for t, v in vals[::step]]})
+            ok("energy-charts/frequency"); log.append(f"  frequency via {path.split('&')[0]}, CORS={cors}, n={len(vals)}")
+            freq_ok = True
+            break
+        log.append(f"  frequency {path}: keine Werte")
+    except Exception as e:
+        log.append(f"  frequency {path}: {e}")
+    time.sleep(2.5)
+if not freq_ok:
+    fail("energy-charts/frequency", "keine Daten")
 
 save("meta", meta)
 print("\n".join(log))
