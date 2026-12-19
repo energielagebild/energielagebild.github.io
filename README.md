@@ -25,3 +25,14 @@ und http://localhost:8000 öffnen.
 
 - `AGSI_KEY`: kostenloser Schlüssel von agsi.gie.eu für stündliche Gasspeicher-Daten.
 - `ANTHROPIC_API_KEY`: schreibt zu jeder neuen Nachricht eine kurze deutsche Zusammenfassung (scripts/summarize.py). Ohne Key zeigt die Seite den Teasertext aus dem Feed.
+
+## Echtzeit-Netzfrequenz (optional)
+
+Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für den Live-Graphen im Sekundentakt läuft deshalb ein kleiner, kostenloser Cloudflare Worker als Vermittler (`worker/live-proxy.js`). Er speichert nichts und braucht keine Schlüssel.
+
+1. Kostenloses Konto auf https://dash.cloudflare.com anlegen.
+2. Links **Workers & Pages** → **Erstellen** → **Worker erstellen** („Hello World“), Name z. B. `energie-live` → **Bereitstellen**.
+3. **Code bearbeiten**, den Inhalt von `worker/live-proxy.js` komplett einfügen → **Bereitstellen**.
+4. Die Adresse des Workers (z. B. `https://energie-live.NAME.workers.dev`) in `index.html` bei `<meta name="live-proxy" content="…">` eintragen.
+
+Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.

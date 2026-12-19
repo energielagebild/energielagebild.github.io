@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   const EC = 'https://api.energy-charts.info';
+  /* Adresse des Live-Proxys (Cloudflare Worker, siehe worker/live-proxy.js), ohne / am Ende.
+     Leer = kein Echtzeit-Zugriff, die Seite nutzt die stündlichen Daten. */
+  const LIVE = (document.querySelector('meta[name="live-proxy"]') || {}).content || '';
+  const ECL = LIVE ? LIVE + '/ec' : EC;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } } };
   const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && store.get('lagebild-motion') !== 'off';
   if (!MOTION) document.documentElement.classList.add('still');
@@ -68,7 +72,7 @@
   async function loadLive() {
     const d = berlinDay();
     try {
-      const pp = await j(`${EC}/public_power?country=de&start=${d}&end=${d}`);
+      const pp = await j(`${ECL}/public_power?country=de&start=${d}&end=${d}`);
       const agg = {}; let share = null, shareNow = null; const by = {};
       pp.production_types.forEach((p) => {
         by[p.name] = p.data;
@@ -94,7 +98,7 @@
       }
     } catch (e) { console.info('Live-Strommix nicht erreichbar, nutze gespeicherte Daten.', e); }
     try {
-      const pr = await j(`${EC}/price?bzn=DE-LU&start=${d}&end=${d}`);
+      const pr = await j(`${ECL}/price?bzn=DE-LU&start=${d}&end=${d}`);
       const rs = [];
       pr.unix_seconds.forEach((t, i) => { const p = pr.price[i]; if (p != null && berlinDay(new Date(t * 1000)) === d) rs.push({ zeit: hhmm(t), preis: p }); });
       if (rs.length) {
@@ -113,22 +117,51 @@
     return out.filter((r) => typeof r.hz === 'number' && r.hz > 49 && r.hz < 51 && r.t > 0);
   }
   let freqPath = null, freqFails = 0, freqTimer = null;
+  const FREQ_WIN = 180; // Sekunden im Live-Graphen
+  function mergeFreq(rs) {
+    const m = new Map(S.freq.rows.map((r) => [r.t, r])); rs.forEach((r) => m.set(r.t, r));
+    const all = [...m.values()].sort((a, b) => a.t - b.t); const cut = all.length ? all[all.length - 1].t - 900 : 0;
+    return all.filter((r) => r.t >= cut);
+  }
   async function pollFreq() {
     const now = Math.floor(Date.now() / 1000);
-    const cands = freqPath ? [freqPath] : [...new Set([S.freq.endpoint, '/v2/frequency', '/frequency?region=DE-Freiburg'].filter(Boolean))];
-    for (const p of cands) {
+    if (LIVE) {
       try {
-        const js = await j(`${EC}${p}${p.includes('?') ? '&' : '?'}start=${now - 300}&end=${now}`, 8000);
-        const rs = parseFreq(js);
-        if (rs.length) { freqPath = p; freqFails = 0; S.freq.rows = rs.slice(-300); S.freq.live = true; S.freq.at = new Date().toISOString(); drawFreq(); return; }
-      } catch (e) { /* nächster Kandidat */ }
+        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : 30}`, 4000));
+        if (rs.length) {
+          const prev = S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : 0;
+          S.freq.rows = first ? rs : mergeFreq(rs); S.freq.live = true; freqFails = 0; S.freq.at = new Date().toISOString();
+          const last = S.freq.rows[S.freq.rows.length - 1].t; if (last !== prev) freqSeen(last);
+          drawFreq(true); return;
+        }
+      } catch (e) { /* unten */ }
+    } else {
+      const cands = freqPath ? [freqPath] : [...new Set([S.freq.endpoint, '/v2/frequency', '/frequency?region=DE-Freiburg'].filter(Boolean))];
+      for (const p of cands) {
+        try {
+          const rs = parseFreq(await j(`${EC}${p}${p.includes('?') ? '&' : '?'}start=${now - 300}&end=${now}`, 8000));
+          if (rs.length) { freqPath = p; freqFails = 0; S.freq.rows = rs.slice(-300); S.freq.live = true; S.freq.at = new Date().toISOString(); freqSeen(rs[rs.length - 1].t); drawFreq(); return; }
+        } catch (e) { /* nächster Kandidat */ }
+      }
     }
     freqFails++; if (freqFails === 1) console.info('Live-Netzfrequenz nicht erreichbar, nutze gespeicherte Werte.');
-    S.freq.live = false; drawFreq();
+    if (freqFails > 3) S.freq.live = false;
+    drawFreq();
   }
   function startFreq() {
-    const loop = async () => { if (!document.hidden) await pollFreq(); freqTimer = setTimeout(loop, freqFails > 2 ? 600000 : 5000); };
+    const loop = async () => {
+      if (!document.hidden) await pollFreq();
+      const wait = LIVE ? (freqFails > 10 ? 30000 : 1000) : (freqFails > 2 ? 600000 : 5000);
+      freqTimer = setTimeout(loop, wait);
+    };
     loop();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && LIVE) { clearTimeout(freqTimer); loop(); } });
+  }
+  /* Uhr des Graphen: läuft gleichmäßig mit der echten Zeit, versetzt um den Abstand zum neuesten Messwert. */
+  const fclock = { lag: null };
+  function freqSeen(t) {
+    const lag = Date.now() / 1000 - t;
+    fclock.lag = fclock.lag == null || Math.abs(lag - fclock.lag) > 5 ? lag : fclock.lag * 0.9 + lag * 0.1;
   }
   function freqState(dev) {
     const a = Math.abs(dev);
@@ -148,12 +181,15 @@
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
     $('#f-mark').style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
-    const isLive = S.freq.live && age < 180;
+    const isLive = S.freq.live && age < (LIVE ? 900 : 180);
     tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
+    const box = $('#c-freq');
+    if (isLive && LIVE) { freqCanvas(box); return; }
+    stopCanvas();
     if (!window.d3) return;
-    const box = $('#c-freq'); if (rs.length < 3) { box.replaceChildren(); return; }
+    if (rs.length < 3) { box.replaceChildren(); return; }
     const H = 110, m = { t: 6, r: 4, b: 18, l: 4 }; const [svg, W] = svgIn(box, H);
     const x = d3.scaleLinear().domain(d3.extent(rs, (d) => d.t)).range([m.l, W - m.r]);
     const ext = Math.max(0.06, d3.max(rs, (d) => Math.abs(d.hz - 50)) * 1.2);
@@ -164,6 +200,51 @@
     svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.hz)).attr('r', 3.5).attr('fill', C.y);
     svg.append('text').attr('x', m.l).attr('y', H - 3).text(hhmm(rs[0].t));
     svg.append('text').attr('x', W - m.r).attr('y', H - 3).attr('text-anchor', 'end').text(hhmm(last.t));
+  }
+
+  /* Live-Graph: Canvas, läuft mit 60 fps nach links, neue Sekundenwerte kommen rechts dazu. */
+  const fc = { raf: 0, cv: null, ext: 0.06 };
+  function stopCanvas() { if (fc.raf) cancelAnimationFrame(fc.raf); fc.raf = 0; if (fc.cv) { fc.cv.remove(); fc.cv = null; } }
+  function freqCanvas(box) {
+    if (fc.cv && fc.cv.isConnected) { if (!MOTION) paintFreq(); return; }
+    box.replaceChildren(); const cv = document.createElement('canvas'); cv.className = 'f-canvas'; box.append(cv); fc.cv = cv;
+    const tick = () => { paintFreq(); fc.raf = MOTION ? requestAnimationFrame(tick) : 0; };
+    tick();
+  }
+  function paintFreq() {
+    const cv = fc.cv; if (!cv) return; const box = cv.parentNode;
+    const W = box.clientWidth || 300, H = 140, dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const rs = S.freq.rows; if (rs.length < 2) return;
+    const lastT = rs[rs.length - 1].t;
+    const tNow = Math.min(lastT + 1.5, Date.now() / 1000 - (fclock.lag ?? 0)); // nie weit über den letzten Wert hinaus
+    const m = { t: 8, r: 46, b: 20, l: 4 }, t0 = tNow - FREQ_WIN;
+    const vis = rs.filter((r) => r.t >= t0 - 2);
+    const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.25; fc.ext += (want - fc.ext) * 0.05; const ext = fc.ext;
+    const X = (t) => m.l + (t - t0) / FREQ_WIN * (W - m.l - m.r), Y = (hz) => m.t + (1 - (hz - 50 + ext) / (2 * ext)) * (H - m.t - m.b);
+    // Toleranzband ±50 mHz und Mittellinie
+    g.fillStyle = C.y; g.globalAlpha = .06; g.fillRect(m.l, Y(50.05), W - m.l - m.r, Y(49.95) - Y(50.05)); g.globalAlpha = 1;
+    g.strokeStyle = C.line2; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(m.l, Y(50)); g.lineTo(W - m.r, Y(50)); g.stroke(); g.setLineDash([]);
+    // Skala rechts
+    g.font = '400 11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = C.faint; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (const v of [50 + ext * .8, 50, 50 - ext * .8]) g.fillText(nf(v, 3), W - m.r + 6, Y(v));
+    // Zeitachse: alle 30 s
+    g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+    const step = W - m.l - m.r < 520 ? 60 : 30;
+    for (let t = Math.ceil(t0 / step) * step; t <= tNow; t += step) { const x = X(t); if (x < m.l + 30 || x > W - m.r - 30) continue; g.fillStyle = C.line; g.fillRect(x, H - m.b, 1, 4); g.fillStyle = C.faint; g.fillText(hhmmss(t), x, H - 4); }
+    // Fläche + Linie
+    g.save(); g.beginPath(); g.rect(m.l, 0, W - m.l - m.r, H); g.clip();
+    const grad = g.createLinearGradient(0, m.t, 0, H - m.b); grad.addColorStop(0, C.o); grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.beginPath(); vis.forEach((r, i) => (i ? g.lineTo(X(r.t), Y(r.hz)) : g.moveTo(X(r.t), Y(r.hz))));
+    const lr = vis[vis.length - 1];
+    g.lineTo(X(lr.t), Y(50)); g.lineTo(X(vis[0].t), Y(50)); g.closePath(); g.globalAlpha = .12; g.fillStyle = grad; g.fill(); g.globalAlpha = 1;
+    g.beginPath(); vis.forEach((r, i) => (i ? g.lineTo(X(r.t), Y(r.hz)) : g.moveTo(X(r.t), Y(r.hz))));
+    g.strokeStyle = C.o; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke(); g.restore();
+    // Punkt mit Puls am neuesten Wert
+    const px = X(lr.t), py = Y(lr.hz), ph = (performance.now() % 1000) / 1000;
+    if (MOTION) { g.beginPath(); g.arc(px, py, 3.5 + ph * 9, 0, 7); g.fillStyle = C.y; g.globalAlpha = .35 * (1 - ph); g.fill(); g.globalAlpha = 1; }
+    g.beginPath(); g.arc(px, py, 3.5, 0, 7); g.fillStyle = C.y; g.fill();
   }
 
   /* ---------------- Text & Kacheln ---------------- */
