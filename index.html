@@ -6,8 +6,15 @@
 <title>Lagebild Energieversorgung · Energie Forum</title>
 <meta name="description" content="Live-Lagebild zur Energieversorgung: Strommix, Preise, Gasspeicher, Europa-Vergleich und Nachrichten – laufend aktualisiert.">
 <meta name="theme-color" content="#05080f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.energy-charts.info; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="Lagebild Energieversorgung">
 <meta property="og:description" content="Strommix, Preise, Gasspeicher und Nachrichten – live.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toms865.github.io/energie-lagebild/">
+<meta property="og:image" content="https://toms865.github.io/energie-lagebild/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2305080f' stroke='%233ddc97' stroke-width='3'/%3E%3Cpath d='M17 6l-7 12h6l-1 8 7-12h-6z' fill='%233ddc97'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,6 +26,7 @@
 </head>
 <body>
 <canvas id="flow" aria-hidden="true"></canvas>
+<canvas id="topo" aria-hidden="true"></canvas>
 <div class="bg-glow"></div><div class="bg-grain"></div>
 
 <div class="wrap">
@@ -32,6 +40,10 @@
       <div class="status">
         <span class="chip"><span class="dot" id="live-dot"></span><span id="stand">Daten werden geladen …</span></span>
         <span class="chip">Quellen: Fraunhofer ISE · BNetzA · GIE · BDEW · Ember</span>
+      </div>
+      <div class="prefs">
+        <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
+        <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
       </div>
     </div>
   </header>
@@ -54,7 +66,8 @@
       <article class="c s7 rv">
         <h3>Erzeugung heute <span class="live" id="live-mix">Stand</span></h3>
         <p class="sub">Stromerzeugung nach Quelle und Verbrauch (Last) in Gigawatt, <span id="mix-zeitraum">heute</span></p>
-        <div class="now-head">
+        <div class="now-head with-dial">
+          <svg class="dial" id="dial" viewBox="0 0 132 132" role="img" aria-label="Ziffernblatt: Anteil Erneuerbarer an der Last heute"></svg>
           <div class="big"><span data-k="ee_heute" data-count>–</span><small>% erneuerbar</small></div>
           <div class="minis">
             <div class="mini">Wind<b id="m-wind">–</b></div>
@@ -69,7 +82,7 @@
         <h3>Börsenstrompreis heute <span class="live" id="live-preis">Stand</span></h3>
         <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
         <div class="now-head">
-          <div class="big"><span data-k="boerse" data-count>–</span><small>€/MWh Ø</small></div>
+          <div class="big"><span data-k="boerse" data-count data-price>–</span><small data-punit>€/MWh Ø</small></div>
           <div class="minis"><div class="mini">Tief<b id="p-min">–</b></div><div class="mini">Hoch<b id="p-max">–</b></div></div>
         </div>
         <div class="chart" id="c-preis" role="img" aria-label="Flächendiagramm: Day-Ahead-Strompreis heute je Viertelstunde"></div>
@@ -174,11 +187,14 @@
   <section class="sec" id="news">
     <div class="sec-h rv"><span class="num">06</span><h2>Nachrichten</h2><p>Stündlich aus tagesschau, pv magazine, Clean Energy Wire, Carbon Brief und OilPrice.</p></div>
     <div class="c rv">
-      <div class="filter" role="group" aria-label="Region filtern">
-        <button type="button" data-region="" aria-pressed="true">Alle</button>
-        <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
-        <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
-        <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
+      <div class="newsbar">
+        <div class="filter" role="group" aria-label="Region filtern">
+          <button type="button" data-region="" aria-pressed="true">Alle</button>
+          <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
+          <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
+          <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
+        </div>
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Nachrichten durchsuchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
       </div>
       <ul class="news" id="news-liste"></ul>
     </div>
@@ -190,14 +206,23 @@
       <ul class="srcs" id="srcs"></ul>
     </div>
     <div>
-      <h4>Begriffe &amp; Quellen</h4>
-      <ul>
-        <li><b>Erneuerbare an der Last</b>: Anteil des aktuellen Stromverbrauchs, der aus Wind, Sonne, Biomasse und Wasser kommt.</li>
-        <li><b>Day-Ahead-Preis</b>: Großhandelspreis an der Börse für den Folgetag, nicht der Preis auf der Haushaltsrechnung.</li>
-        <li><b>TTF</b>: europäischer Großhandelspreis für Erdgas. <b>EU-ETS</b>: Preis je Tonne CO₂.</li>
-        <li>Live: <a href="https://www.energy-charts.info/" target="_blank" rel="noopener">Energy-Charts</a> (Fraunhofer ISE). Stündlich: GIE AGSI+, ICE-Futures, RSS-Feeds. Jahreswerte: UBA, BDEW/ZSW, Destatis, Ember.</li>
-      </ul>
+      <h4>Glossar</h4>
+      <div class="acc">
+        <details><summary>Erneuerbare an der Last</summary><div class="body">Anteil des aktuellen Stromverbrauchs im Netz, der aus Wind, Sonne, Biomasse und Wasserkraft stammt. Er schwankt stark mit dem Wetter: An windstillen, dunklen Tagen („Dunkelflaute“) fällt er unter 20 %, an stürmischen Tagen steigt er über 80 %.</div></details>
+        <details><summary>Day-Ahead-Preis</summary><div class="body">Großhandelspreis an der Strombörse für Lieferungen am Folgetag, festgelegt je Viertelstunde. Er ist nur ein Teil des Haushaltspreises, zu dem noch Netzentgelte, Steuern und Abgaben kommen. 100 €/MWh entsprechen 10 ct/kWh.</div></details>
+        <details><summary>TTF und EU-ETS</summary><div class="body">TTF ist der wichtigste europäische Handelspunkt für Erdgas (Niederlande). Im EU-Emissionshandel (EU-ETS) kaufen Kraftwerke und Industrie Zertifikate für jede ausgestoßene Tonne CO₂.</div></details>
+        <details><summary>Gasspeicher</summary><div class="body">Speicher werden im Sommer gefüllt und decken im Winter einen Teil des Bedarfs. Der Füllstand zeigt, wie viel Puffer für kalte Wochen bleibt.</div></details>
+        <details><summary>Woher die Daten kommen</summary><div class="body">Live im Browser: Energy-Charts (Fraunhofer ISE). Stündlich per GitHub Action: Energy-Charts, GIE AGSI+, ICE-Futures, RSS-Feeds. Jahres- und Halbjahreswerte: UBA, BDEW/ZSW, Destatis, Ember.</div></details>
+      </div>
     </div>
+    <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
+      <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
+      <div class="crumbs" id="modal-crumbs"></div>
+      <h3 id="modal-title"></h3>
+      <div class="v" id="modal-v"></div>
+      <div id="modal-body"></div>
+      <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
+    </div></dialog>
     <div class="credit"><span>Ein Projekt des Energie Forums · Alle Angaben ohne Gewähr</span><span id="build"></span></div>
   </footer>
 </div>

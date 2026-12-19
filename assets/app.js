@@ -2,8 +2,10 @@
 (() => {
   'use strict';
   const EC = 'https://api.energy-charts.info';
-  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  const S = { k: [], mix: null, preis: null, ee30: null, jahr: [], erz: [], welt: [], europa: null, news: [], meta: null, region: '', live: { mix: false, preis: false } };
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } } };
+  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && store.get('lagebild-motion') !== 'off';
+  if (!MOTION) document.documentElement.classList.add('still');
+  const S = { ct: store.get('lagebild-ct') === '1', q: '', k: [], mix: null, preis: null, ee30: null, jahr: [], erz: [], welt: [], europa: null, news: [], meta: null, region: '', live: { mix: false, preis: false } };
   const once = new Set();
   const first = (key) => { if (!MOTION || once.has(key)) return false; once.add(key); return true; };
 
@@ -105,17 +107,21 @@
   function drawText() {
     $$('[data-k]').forEach((e, ix) => {
       const r = kRow(e.dataset.k); if (!r) { e.textContent = '–'; return; }
-      const dec = Math.abs(+r.wert) >= 100 ? (Math.abs(+r.wert) >= 1000 ? 0 : 1) : decOf(r.wert);
-      if (e.hasAttribute('data-count')) countUp(e, +r.wert, dec, 'k' + ix); else e.textContent = nf(+r.wert, dec);
+      const [val, , d2] = conv(r);
+      const dec = d2 ?? (Math.abs(val) >= 100 ? (Math.abs(val) >= 1000 ? 0 : 1) : decOf(val));
+      if (e.hasAttribute('data-count')) countUp(e, val, dec, 'k' + ix + (S.ct ? 'ct' : '')); else e.textContent = nf(val, dec);
     });
     $$('[data-tile]').forEach((card) => {
       const r = kRow(card.dataset.tile); card.replaceChildren(); if (!r) { card.hidden = true; return; }
       card.hidden = false;
-      card.append(el('div', 'lab', r.label));
+      const lab = el('div', 'lab'); lab.append(el('span', null, r.label));
+      if (INFO[r.id]) { const b = el('button', 'info', 'i'); b.type = 'button'; b.dataset.tip = 'Was bedeutet das?'; b.setAttribute('aria-label', `Erklärung: ${r.label}`); b.addEventListener('click', (ev) => { ev.stopPropagation(); openInfo(r.id, card); }); lab.append(b); card.classList.add('clickable'); card.onclick = (ev) => { if (!ev.target.closest('a')) openInfo(r.id, card); }; }
+      card.append(lab);
+      const [cv, cu, cd] = conv(r);
       const val = el('div', 'val'); const num = el('span'); num.id = 'tile-' + r.id;
-      val.append(num, el('span', 'unit', card.dataset.unit || r.einheit)); card.append(val);
-      const dec = Math.abs(+r.wert) >= 1000 ? 0 : decOf(r.wert);
-      if (card.classList.contains('in')) countUp(num, +r.wert, Math.min(dec, 2), 'tile-' + r.id + card.parentElement.id); else { num.textContent = nf(+r.wert, Math.min(dec, 2)); card.dataset.pending = r.wert; card.dataset.dec = Math.min(dec, 2); }
+      val.append(num, el('span', 'unit', card.dataset.unit || cu)); card.append(val);
+      const dec = cd ?? (Math.abs(cv) >= 1000 ? 0 : decOf(cv));
+      if (card.classList.contains('in')) countUp(num, cv, Math.min(dec, 2), 'tile-' + r.id + card.parentElement.id + (S.ct ? 'ct' : '')); else { num.textContent = nf(cv, Math.min(dec, 2)); card.dataset.pending = cv; card.dataset.dec = Math.min(dec, 2); }
       if (card.dataset.max) {
         const bar = el('div', 'bar'); const i = el('i'); i.style.background = `linear-gradient(90deg,${card.dataset.grad})`; bar.append(i); card.append(bar);
         i.dataset.w = Math.min(100, +r.wert / +card.dataset.max * 100) + '%';
@@ -142,18 +148,56 @@
     $('#m-wind').textContent = lastRow ? nf(lastRow.wind, 1) + ' GW' : (S.mix ? nf(d3sum(S.mix.rows.filter((r) => /Wind/.test(r.quelle)).map((r) => +r.gw)), 1) + ' GW' : '–');
     $('#m-solar').textContent = lastRow ? nf(lastRow.solar, 1) + ' GW' : (S.mix ? nf(d3sum(S.mix.rows.filter((r) => r.quelle === 'Solar').map((r) => +r.gw)), 1) + ' GW' : '–');
     $('#m-last').textContent = lastRow && lastRow.last != null ? nf(lastRow.last, 1) + ' GW' : '–';
-    if (S.preis && S.preis.rows.length) { const ps = S.preis.rows.map((r) => +r.preis); $('#p-min').textContent = nf(Math.min(...ps), 0); $('#p-max').textContent = nf(Math.max(...ps), 0); }
+    if (S.preis && S.preis.rows.length) { const f = S.ct ? .1 : 1; const ps = S.preis.rows.map((r) => +r.preis * f); $('#p-min').textContent = nf(Math.min(...ps), S.ct ? 1 : 0); $('#p-max').textContent = nf(Math.max(...ps), S.ct ? 1 : 0); }
+    $$('[data-punit]').forEach((e) => { e.textContent = (S.ct ? 'ct/kWh' : '€/MWh') + ' Ø'; });
     // Ticker
     const t = $('#ticker'); t.replaceChildren();
     const items = ['ee_heute', 'boerse', 'gas_de', 'gas_eu', 'ttf', 'co2', 'brent', 'strom_hh', 'ee_jahr', 'welt_ee'].map(kRow).filter(Boolean);
     for (let rep = 0; rep < 2; rep++) items.forEach((r) => {
-      const s = el('span', null, r.label); s.append(el('b', null, `${nf(+r.wert)} ${r.einheit}`));
+      const [tv, tu] = conv(r); const s = el('span', null, r.label); s.append(el('b', null, `${nf(tv)} ${tu}`));
       if (r.kontext && r.kontext.length < 40) s.append(el('i', 't-' + (r.bewertung || 'neutral'), r.kontext));
       t.append(s);
     });
     drawSources();
   }
   const d3sum = (a) => a.reduce((x, y) => x + y, 0);
+  const PRICE = new Set(['boerse', 'ttf']);
+  function conv(r) { if (S.ct && PRICE.has(r.id)) return [+r.wert / 10, 'ct/kWh', 2]; return [+r.wert, r.einheit, undefined]; }
+
+  /* Erklärungen für das Info-Fenster */
+  const INFO = {
+    ee_jahr: ['Deutschland', 'Strom', 'Wie viel des gesamten Stromverbrauchs eines Jahres aus Wind, Sonne, Biomasse und Wasser kam.', 'Das gesetzliche Ziel liegt bei <b>80 % bis 2030</b>. Dafür muss der Anteil jedes Jahr um gut 5 Prozentpunkte wachsen, deutlich schneller als bisher.'],
+    ee_heute: ['Deutschland', 'Jetzt', 'Anteil des heutigen Stromverbrauchs, den Erneuerbare bisher gedeckt haben (Tagesmittel bis zum letzten Messwert).', 'Der Wert hängt vor allem am Wetter: Viel Wind treibt ihn über 70 %, in einer Dunkelflaute fällt er unter 20 %.'],
+    boerse: ['Märkte', 'Strom', 'Mittlerer Großhandelspreis für Strom, der heute geliefert wird, über alle Viertelstunden des Tages (Day-Ahead-Auktion).', 'Haushalte zahlen deutlich mehr, weil Netzentgelte, Steuern und Abgaben dazukommen. <b>100 €/MWh entsprechen 10 ct/kWh</b>.'],
+    strom_hh: ['Deutschland', 'Verbraucher', 'Durchschnittlicher Strompreis für private Haushalte inklusive Steuern, Abgaben und Netzentgelten.', 'Destatis veröffentlicht den Wert halbjährlich. Er reagiert mit Verzögerung auf den Börsenpreis, weil Versorger langfristig einkaufen.'],
+    gas_hh: ['Deutschland', 'Verbraucher', 'Durchschnittlicher Gaspreis für private Haushalte inklusive Steuern und Abgaben.', 'Darin steckt auch der nationale CO₂-Preis auf Heizgas.'],
+    gas_de: ['Versorgung', 'Gas', 'Füllstand aller deutschen Gasspeicher in Prozent ihrer Kapazität.', 'Speicher sind der Puffer für kalte Wochen. Ein niedriger Stand im Dezember bedeutet weniger Reserve bis zum Frühjahr und meist höhere Preise.'],
+    gas_eu: ['Versorgung', 'Gas', 'Füllstand aller Gasspeicher in der EU.', 'Europa ist über Pipelines verbunden: Knappheit in einem Land wirkt sich auf die Preise im ganzen Binnenmarkt aus.'],
+    ttf: ['Märkte', 'Gas', 'Preis für Erdgas am niederländischen Handelspunkt TTF, dem wichtigsten in Europa (Terminkontrakt für den nächsten Monat).', 'Gaskraftwerke setzen oft den Strompreis. Steigt TTF, steigt meist auch der Börsenstrompreis.'],
+    co2: ['Märkte', 'Klima', 'Preis eines Zertifikats im EU-Emissionshandel, das zum Ausstoß einer Tonne CO₂ berechtigt.', 'Ein hoher CO₂-Preis macht Kohlestrom teurer als Gasstrom und Ökostrom wettbewerbsfähiger.'],
+    brent: ['Märkte', 'Öl', 'Preis für ein Barrel (159 Liter) der Nordsee-Ölsorte Brent, Referenz für den Weltmarkt.', 'Er bestimmt Heizöl-, Diesel- und Benzinpreise und reagiert stark auf Konflikte und OPEC-Entscheidungen.'],
+    welt_ee: ['Welt', 'Strom', 'Anteil von Wind, Sonne, Wasser, Biomasse und Geothermie an der weltweiten Stromerzeugung 2025.', '2025 lagen Erneuerbare damit erstmals vor Kohle (33,0 %).'],
+    welt_solar: ['Welt', 'Solar', 'Weltweit erzeugter Solarstrom 2025.', 'Solar wächst so schnell wie keine andere Quelle und deckte allein drei Viertel des zusätzlichen Strombedarfs.'],
+  };
+  const modal = () => $('#modal');
+  function openInfo(id, from) {
+    const r = kRow(id); const inf = INFO[id]; if (!r || !inf) return; const m = modal();
+    $('#modal-crumbs').replaceChildren(...['Lagebild', inf[0], inf[1]].map((t) => el('span', null, t)));
+    $('#modal-title').textContent = r.label;
+    const [cv, cu, cd] = conv(r); const v = $('#modal-v'); v.replaceChildren(nf(cv, cd ?? (Math.abs(cv) >= 1000 ? 0 : Math.min(2, decOf(cv)))), el('small', null, cu));
+    const body = $('#modal-body'); body.replaceChildren();
+    const p1 = el('p'); p1.textContent = inf[2]; const p2 = el('p'); p2.innerHTML = inf[3]; // feste Texte aus diesem Skript
+    const p3 = el('p', 't-' + (r.bewertung || 'neutral'), r.kontext || '');
+    body.append(p1, p2, p3);
+    $('#modal-src').replaceChildren(srcNode(r, 'src'));
+    if (from && MOTION) { const b = from.getBoundingClientRect(); m.style.transformOrigin = `${b.left + b.width / 2 - innerWidth / 2 + 280}px ${b.top - innerHeight / 2 + 200}px`; }
+    m.showModal();
+  }
+  function closeModal() {
+    const m = modal(); if (!m.open) return;
+    if (!MOTION) { m.close(); return; }
+    m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.97)' }], { duration: 180, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = () => m.close();
+  }
   function srcNode(r, cls) {
     const src = el('div', cls); const u = safeUrl(r.link);
     if (u) { const a = el('a', null, r.quelle); a.href = u; a.target = '_blank'; a.rel = 'noopener'; src.append(a); } else src.textContent = r.quelle || '';
@@ -187,6 +231,52 @@
   };
   const grad = (svg, id, color, a = .45) => { const g = svg.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1); g.append('stop').attr('offset', 0).attr('stop-color', color).attr('stop-opacity', a); g.append('stop').attr('offset', 1).attr('stop-color', color).attr('stop-opacity', 0); return `url(#${id})`; };
   const nowIdx = (labels) => { const now = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date()); let k = -1; labels.forEach((l, i) => { if (l <= now) k = i; }); return k; };
+
+  /* Kometen-Ziffernblatt */
+  function drawDial() {
+    const svg = d3.select('#dial'); svg.selectAll('*').remove(); const r = kRow('ee_heute'); if (!r) return;
+    const C = 66, R = 54, v = Math.max(0, Math.min(100, +r.wert)) / 100, a0 = -Math.PI * .75, span = Math.PI * 1.5;
+    const ang = (p) => a0 + span * p, pt = (p, rr = R) => [C + Math.sin(ang(p)) * rr, C - Math.cos(ang(p)) * rr];
+    const defs = svg.append('defs');
+    const fl = defs.append('filter').attr('id', 'glow').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+    fl.append('feGaussianBlur').attr('stdDeviation', 3).attr('result', 'b'); const mg = fl.append('feMerge'); mg.append('feMergeNode').attr('in', 'b'); mg.append('feMergeNode').attr('in', 'SourceGraphic');
+    for (let i = 0; i <= 40; i++) { const p = i / 40, big = i % 10 === 0; const [x1, y1] = pt(p, R + 8), [x2, y2] = pt(p, R + (big ? 13 : 10)); svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).attr('stroke', big ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.15)').attr('stroke-width', big ? 1.4 : 1); }
+    const arc = d3.arc().innerRadius(R - 3).outerRadius(R + 3).cornerRadius(3);
+    svg.append('path').attr('transform', `translate(${C},${C})`).attr('d', arc({ startAngle: a0, endAngle: a0 + span })).attr('fill', 'rgba(255,255,255,.07)');
+    const [zx1, zy1] = pt(.8, R - 9), [zx2, zy2] = pt(.8, R + 9); svg.append('line').attr('x1', zx1).attr('y1', zy1).attr('x2', zx2).attr('y2', zy2).attr('stroke', '#eef2f8').attr('stroke-width', 2).attr('stroke-linecap', 'round');
+    const tail = svg.append('g').attr('transform', `translate(${C},${C})`);
+    const N = 36; const segs = d3.range(N).map((i) => i / N);
+    const head = svg.append('circle').attr('r', 5).attr('fill', '#eafff6').attr('filter', 'url(#glow)');
+    const drawAt = (p) => {
+      tail.selectAll('path').data(segs).join('path').attr('d', (t) => arc({ startAngle: a0 + span * p * t, endAngle: a0 + span * p * Math.min(1, t + 1 / N + .002) }))
+        .attr('fill', (t) => d3.interpolateRgb('#4cc9f0', '#3ddc97')(t)).attr('opacity', (t) => .15 + .85 * Math.pow(t, 1.6));
+      const [hx, hy] = pt(p); head.attr('cx', hx).attr('cy', hy);
+    };
+    if (first('dial')) d3.transition().duration(1600).ease(d3.easeCubicOut).tween('d', () => (t) => drawAt(v * t)); else drawAt(v);
+    svg.append('text').attr('x', C).attr('y', C + 4).attr('text-anchor', 'middle').style('fill', '#97a3b8').style('font', '500 10px var(--mono)').text('ZIEL 80');
+    svg.append('text').attr('x', C).attr('y', C + 18).attr('text-anchor', 'middle').style('fill', '#5e6b82').style('font', '500 9px var(--mono)').text('2030');
+  }
+
+  /* Höhenlinien im Kopfbereich */
+  function topo() {
+    const cv = $('#topo'); if (!cv || !window.d3) return; const ctx = cv.getContext('2d'); const nx = 64, ny = 30; let W, H;
+    const size = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener('resize', size);
+    const thresholds = d3.range(-1.6, 1.7, .22); const vals = new Float64Array(nx * ny);
+    const draw = (t) => {
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const x = i / nx * 6, y = j / ny * 3;
+        vals[j * nx + i] = Math.sin(x * 1.1 + t * .00007) * .8 + Math.cos(y * 1.7 - t * .00005 + x * .3) * .7 + Math.sin((x + y) * .6 + t * .00004) * .5;
+      }
+      const cs = d3.contours().size([nx, ny]).thresholds(thresholds)(vals);
+      ctx.clearRect(0, 0, W, H); ctx.save(); ctx.scale(W / (nx - 1), H / (ny - 1)); ctx.lineWidth = (nx - 1) / W;
+      const path = d3.geoPath(null, ctx);
+      cs.forEach((c, k) => { ctx.beginPath(); path(c); ctx.strokeStyle = `rgba(${k % 3 === 0 ? '61,220,151' : '76,201,240'},${.12 + .1 * (k % 3 === 0)})`; ctx.stroke(); });
+      ctx.restore();
+    };
+    if (!MOTION) { draw(0); return; }
+    let last = 0; const loop = (t) => { if (t - last > 66 && !document.hidden && scrollY < innerHeight) { last = t; draw(t); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  }
 
   /* Erzeugung heute (gestapelt) */
   function drawStack() {
@@ -256,7 +346,8 @@
   /* Preis */
   function drawPreis() {
     const box = $('#c-preis'); if (!S.preis || !S.preis.rows.length) { box.replaceChildren(el('p', 'err', 'Preisdaten derzeit nicht verfügbar.')); return; }
-    const d = S.preis.rows.map((r, i) => ({ i, zeit: r.zeit, v: +r.preis })); const n = d.length - 1;
+    const f = S.ct ? .1 : 1, u = S.ct ? 'ct/kWh' : '€/MWh';
+    const d = S.preis.rows.map((r, i) => ({ i, zeit: r.zeit, v: +r.preis * f })); const n = d.length - 1;
     const H = 260, m = { t: 22, r: 10, b: 26, l: 38 }; const [svg, W] = svgIn(box, H);
     const x = d3.scaleLinear().domain([0, n]).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain([Math.min(0, d3.min(d, (r) => r.v)), d3.max(d, (r) => r.v) * 1.12]).nice().range([H - m.b, m.t]);
@@ -274,7 +365,7 @@
     [[mx, 'Hoch', -10], [mn, 'Tief', 16]].forEach(([r, l, dy]) => {
       svg.append('circle').attr('cx', x(r.i)).attr('cy', y(r.v)).attr('r', 3.5).attr('fill', '#05080f').attr('stroke', '#eef2f8').attr('stroke-width', 1.5);
       const anc = x(r.i) < m.l + 40 ? 'start' : x(r.i) > W - 60 ? 'end' : 'middle';
-      svg.append('text').attr('class', 'ann mono').attr('x', x(r.i)).attr('y', y(r.v) + dy).attr('text-anchor', anc).text(`${l} ${nf(r.v, 0)} · ${r.zeit}`);
+      svg.append('text').attr('class', 'ann mono').attr('x', x(r.i)).attr('y', y(r.v) + dy).attr('text-anchor', anc).text(`${l} ${nf(r.v, S.ct ? 1 : 0)} · ${r.zeit}`);
     });
     // Jetzt
     if (S.preis.datum === berlinDay()) {
@@ -283,7 +374,7 @@
     }
     const dot = svg.append('circle').attr('r', 4).attr('fill', '#ffc857').attr('stroke', '#05080f').attr('stroke-width', 2).style('opacity', 0); const t = tip(box);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(n, Math.round(x.invert(px)))); const r = d[i]; dot.attr('cx', x(i)).attr('cy', y(r.v)).style('opacity', 1); showTip(box, t, [[r.zeit + ' Uhr'], [nf(r.v, 2) + ' €/MWh']], x(i), y(r.v) - 20); })
+      .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(n, Math.round(x.invert(px)))); const r = d[i]; dot.attr('cx', x(i)).attr('cy', y(r.v)).style('opacity', 1); showTip(box, t, [[r.zeit + ' Uhr'], [nf(r.v, 2) + ' ' + u]], x(i), y(r.v) - 20); })
       .on('pointerleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
   }
 
@@ -449,11 +540,14 @@
   /* News */
   function drawNews() {
     const ul = $('#news-liste'); ul.replaceChildren(); const mon = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-    const list = S.news.filter((r) => !S.region || r.region === S.region).sort((a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum)).slice(0, 15);
-    if (!list.length) { ul.append(el('li', null, 'Keine Meldungen in dieser Auswahl.')); return; }
+    const q = S.q.trim().toLowerCase();
+    const list = S.news.filter((r) => (!S.region || r.region === S.region) && (!q || (r.titel + ' ' + r.quelle).toLowerCase().includes(q))).sort((a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum)).slice(0, 15);
+    if (!list.length) { ul.append(el('li', null, q ? `Keine Meldung enthält „${S.q.trim()}“.` : 'Keine Meldungen in dieser Auswahl.')); return; }
+    const hl = (node, text) => { if (!q) { node.textContent = text; return; } const i = text.toLowerCase().indexOf(q); if (i < 0) { node.textContent = text; return; } node.append(text.slice(0, i), el('mark', null, text.slice(i, i + q.length)), text.slice(i + q.length)); };
     list.forEach((r, i) => {
       const li = el('li', i === 0 ? 'feat' : null); const d = el('div', 'd', String(+r.datum.slice(8, 10))); d.append(el('small', null, mon[+r.datum.slice(5, 7) - 1]));
-      const body = el('div'); const u = safeUrl(r.url); const a = u ? el('a', null, r.titel) : el('span', null, r.titel); if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
+      const body = el('div'); const u = safeUrl(r.url); const a = u ? el('a') : el('span'); hl(a, r.titel); if (u) { a.href = u; a.target = '_blank'; a.rel = 'noopener'; }
+      if (MOTION) li.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i, 10) * 30, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
       const meta = el('div', 'm'); meta.append(el('span', 'tag ' + ({ Deutschland: 'de', Europa: 'eu', Welt: 'welt' }[r.region] || ''), r.region), el('span', null, r.quelle));
       if (r.ts) meta.append(el('span', null, '· ' + new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(r.ts)) + ' Uhr'));
       body.append(a, meta); li.append(d, body); ul.append(li);
@@ -463,7 +557,7 @@
   function drawAll() {
     drawText();
     if (!window.d3) return;
-    [drawStack, drawPreis, drawEE30, drawJahr, drawErz, drawTanks, drawEuropa, drawWelt].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawDial, drawStack, drawPreis, drawEE30, drawJahr, drawErz, drawTanks, drawEuropa, drawWelt].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     drawNews();
   }
 
@@ -507,7 +601,7 @@
     };
     if ('IntersectionObserver' in window && MOTION) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
-      $$('.rv').forEach((n, i) => { n.style.transitionDelay = ((i % 4) * 70) + 'ms'; io.observe(n); });
+      $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 6) * 30 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
     // Lichtkegel auf Karten
     document.addEventListener('pointermove', (e) => { const c = e.target.closest && e.target.closest('.c'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
@@ -517,6 +611,11 @@
       const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-35% 0px -60% 0px' });
       links.forEach((a) => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });
     }
+    const ct = $('#pref-ct'), mo = $('#pref-motion');
+    if (ct) { ct.checked = S.ct; ct.addEventListener('change', () => { S.ct = ct.checked; store.set('lagebild-ct', S.ct ? '1' : '0'); drawAll(); }); }
+    if (mo) { mo.checked = MOTION; mo.addEventListener('change', () => { store.set('lagebild-motion', mo.checked ? 'on' : 'off'); location.reload(); }); }
+    const m = $('#modal'); if (m) { m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); }); m.addEventListener('cancel', (e) => { e.preventDefault(); closeModal(); }); }
+    const qi = $('#news-q'); if (qi) { let tq; qi.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { S.q = qi.value; drawNews(); }, 120); }); }
     $$('.filter button').forEach((b) => b.addEventListener('click', () => { S.region = b.dataset.region; $$('.filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawNews(); }));
     let rw, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rw); rw = setTimeout(drawAll, 160); });
   }
@@ -524,6 +623,7 @@
   async function refresh() { await loadLocal(); drawAll(); await loadLive(); drawAll(); }
   flow();
   interactions();
+  if (window.d3) topo(); else addEventListener('load', topo);
   refresh();
   setInterval(refresh, 15 * 60 * 1000);
   let hiddenAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (Date.now() - hiddenAt > 5 * 60 * 1000) refresh(); });
