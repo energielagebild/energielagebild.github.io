@@ -648,7 +648,7 @@
 
   /* Europa-Globus: Länder nach heutigem Ökostrom-Anteil eingefärbt (Wärmebild-Skala).
      Ziehen dreht, Antippen/Hover zeigt den Wert, Kacheln der Rangliste drehen den Globus zum Land. */
-  const G = { started: false, geo: null, rot: [-12, -44, 0], base: [-12, -44], drag: null, hover: null, focus: null, anim: null, t0: 0, dirty: true, size: 0 };
+  const G = { started: false, geo: null, rot: [-12, -42, 0], base: [-12, -42], drag: null, hover: null, focus: null, anim: null, t0: 0, dirty: true, size: 0 };
   async function startGlobe() {
     if (G.started || !window.d3) return; G.started = true;
     const cv = $('#globe'); const ctx = cv.getContext('2d'); const tipEl = $('#globe-tip');
@@ -663,7 +663,7 @@
     feats.forEach((f) => { f.c = d3.geoCentroid(f); f.dist = d3.geoDistance(f.c, deC); });
     const maxD = d3.max(feats, (f) => f.dist) || 1;
     let visible = true; let s = 0, dpr = 1;
-    const size = () => { s = cv.clientWidth; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(s * dpr); cv.height = Math.round(s * dpr); proj.scale(s * .66).translate([s / 2, s * .62]); G.dirty = true; };
+    const size = () => { s = cv.clientWidth; dpr = Math.min(2.5, Math.max(1.5, devicePixelRatio || 1)); cv.width = Math.round(s * dpr); cv.height = Math.round(s * dpr); proj.scale(s * .82).translate([s / 2, s * .7]); G.dirty = true; };
     size(); addEventListener('resize', size);
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
     const data = () => { const m = new Map(); (S.europa ? rows(S.europa) : []).forEach((r) => m.set(r.code, r)); return m; };
@@ -687,7 +687,7 @@
         ctx.beginPath(); path(f);
         if (r) { ctx.globalAlpha = .15 + .85 * e; ctx.fillStyle = heat(.12 + +r.anteil / 100 * .88); ctx.fill(); ctx.globalAlpha = 1; }
         else { ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); }
-        ctx.strokeStyle = 'rgba(3,3,6,.75)'; ctx.lineWidth = .7; ctx.stroke();
+        ctx.strokeStyle = 'rgba(3,3,6,.7)'; ctx.lineWidth = .5; ctx.stroke();
       });
       // Licht und Rand: wirkt wie eine Kugel
       gr = ctx.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx, cy, R * 1.02); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(.85, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
@@ -737,7 +737,7 @@
     /* Kachel → Globus dreht sich zum Land (in einem Bogen, ease-out) */
     G.focusTo = (id) => {
       const f = feats.find((x) => x.id === id); G.focus = f || null; G.dirty = true; if (!f) return;
-      const b = [-f.c[0], Math.max(-80, Math.min(10, -(f.c[1] - 6)))];
+      const b = [-f.c[0], Math.max(-80, Math.min(10, -(f.c[1] - 9)))];
       G.anim = MOTION ? { a: G.rot.slice(), b, t: performance.now(), d: 700 } : null; if (!MOTION) G.rot = [b[0], b[1], 0]; G.base = b;
     };
     G.redraw = () => { G.dirty = true; };

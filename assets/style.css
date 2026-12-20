@@ -436,3 +436,4 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}.menu{clip-path:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgba(14,14,20,.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
+.hero-txt,.sec-h{text-shadow:0 1px 20px rgba(0,0,0,.6)}.bg-note{color:var(--mute)}

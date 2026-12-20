@@ -15,7 +15,7 @@ uniform vec2 uR;uniform float uT,uTemp,uS;uniform vec2 uM;
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
-       c4=vec3(.12,.82,.82),c5=vec3(.34,.89,.42),c6=vec3(.95,.92,.2),c7=vec3(1.,.48,.1),c8=vec3(.94,.12,.18);
+       c4=vec3(.12,.82,.82),c5=vec3(.34,.89,.42),c6=vec3(.95,.92,.2),c7=vec3(1.,.48,.1),c8=vec3(.94,.12,.14);
   float s=t*8.;
   vec3 c=mix(c0,c1,clamp(s,0.,1.));
   c=mix(c,c2,clamp(s-1.,0.,1.));c=mix(c,c3,clamp(s-2.,0.,1.));c=mix(c,c4,clamp(s-3.,0.,1.));
@@ -25,24 +25,28 @@ vec3 pal(float t){
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<5;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
+/* weicher Wärmefleck */
+float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 void main(){
-  vec2 uv=gl_FragCoord.xy/uR;vec2 p=(gl_FragCoord.xy-.5*uR)/min(uR.x,uR.y);
-  p.y+=uS*.35;
-  float t=uT*.035;
-  vec2 q=vec2(fbm(p*1.4+vec2(0.,t)),fbm(p*1.4+vec2(5.2,1.3)-t));
-  vec2 r=vec2(fbm(p*1.6+2.*q+vec2(1.7,9.2)+t*.6),fbm(p*1.6+2.*q+vec2(8.3,2.8)-t*.4));
-  float f=fbm(p*1.3+2.2*r);
-  f+=.10*exp(-6.*length(p-uM));
-  /* Wärme: Feld weich auf 0..1, dunkel dominiert, Glut nur an den Spitzen */
-  float v=smoothstep(.38,.92,f);
-  /* wie eine Wärmebildkamera: Spitzen heiß, Flanken kühler; uTemp verschiebt alles Richtung Rot */
-  float idx=v*(.42+.5*uTemp)+uTemp*.2+.04;
-  vec3 col=pal(idx)*smoothstep(.0,.5,v)*.7;
-  /* Höhenlinien */
-  float lv=f*14.;float w=fwidth(lv);
-  float line=1.-smoothstep(0.,w*1.2,abs(fract(lv)-.5)*2.-1.+w*1.2);
-  col+=pal(idx+.06)*line*.10*smoothstep(.25,.6,f);
+  vec2 uv=gl_FragCoord.xy/uR;float a=uR.x/uR.y;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;
+  float t=uT*.06;float sy=uS*.18;
+  /* wenige große, langsam wandernde Wärmequellen: rund und ruhig */
+  float f=0.;
+  f+=.95*blob(p,vec2(.38*a*sin(t*.70+1.0), .22*cos(t*.55)+.10-sy),.25);
+  f+=.8*blob(p,vec2(.42*a*cos(t*.43+2.0),-.25*sin(t*.61+.5)-sy*.6),.22);
+  f+=.70*blob(p,vec2(.30*a*sin(t*.37+4.0), .30*sin(t*.47+2.2)+sy*.4),.19);
+  f+=.60*blob(p,vec2(.46*a*cos(t*.29+5.1), .18*cos(t*.33+3.1)-.20),.21);
+  f+=.55*blob(p,vec2(.20*a*sin(t*.52+2.7),-.32*cos(t*.41+1.4)+.15),.17);
+  f+=.35*blob(p,uM,.14);
+  /* ganz leichte, weiche Unruhe am Rand der Flecken */
+  f*=.9+.2*n(p*2.2+t*.3);
+  float v=smoothstep(.04,1.,f);
+  float idx=min(.93,v*(.42+.48*uTemp)+uTemp*.16+.04);
+  vec3 col=pal(idx)*smoothstep(.0,.6,v)*.6;
+  /* Höhenlinien: gleichmäßige Ringe um die Wärmequellen */
+  float lv=f*11.;float w=fwidth(lv);
+  float line=1.-smoothstep(0.,w*1.4,abs(fract(lv)-.5)*2.-1.+w*1.4);
+  col+=pal(idx+.06)*line*.13*smoothstep(.08,.35,f);
   /* Vignette */
   float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
   col*=.35+.65*vg;
@@ -61,7 +65,7 @@ void main(){
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
-    const Q = 0.4; // Auflösung relativ zum Bildschirm; CSS skaliert weich hoch
+    const Q = Math.min(1, 0.75 * Math.min(2, devicePixelRatio || 1)); // Auflösung relativ zum Bildschirm; CSS skaliert weich hoch
     const size = () => { const w = Math.max(2, Math.round(innerWidth * Q)), hh = Math.max(2, Math.round(innerHeight * Q)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
     size(); addEventListener('resize', size);
 
@@ -77,7 +81,7 @@ void main(){
     new MutationObserver(() => { target = tempOf(active); }).observe(root, { attributes: true, attributeFilter: ['data-hero-temp'] });
 
     let mx = 0, my = 0, tmx = 0, tmy = 0;
-    addEventListener('pointermove', (e) => { const m = Math.min(innerWidth, innerHeight); tmx = (e.clientX - innerWidth / 2) / m; tmy = -(e.clientY - innerHeight / 2) / m; }, { passive: true });
+    addEventListener('pointermove', (e) => { tmx = (e.clientX - innerWidth / 2) / innerHeight; tmy = -(e.clientY - innerHeight / 2) / innerHeight; }, { passive: true });
 
     let last = 0, t0 = performance.now(), sc = 0;
     const frame = (now) => {
