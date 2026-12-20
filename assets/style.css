@@ -1104,3 +1104,51 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .zl-now{position:relative;grid-row:2;align-self:center;justify-self:center;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--fg);background:rgba(40,40,48,.9);border:1px solid rgba(255,255,255,.3);padding:2px 8px;border-radius:99px;z-index:1}
 .zl-lg{margin-top:10px}
 @media (max-width:760px){.zl{display:flex;flex-direction:column;overflow:visible;margin-top:14px}.zl-line{display:none}.zl-i.up .zl-dot{order:0}.zl-i.up,.zl-i.dn{justify-content:flex-start}.zl::before{content:"";position:absolute;left:5px;right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08))}.zl-i{flex:none;display:grid;grid-template-columns:12px 92px 1fr;gap:12px;align-items:baseline;padding:0 0 12px}.zl-i.up .zl-dot,.zl-i.dn .zl-dot{margin:0}.zl-now{margin:0 0 12px 22px;align-self:flex-start}}
+/* Erneuerbare je Bereich als Tanks */
+.tanks.ees{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.ees .tk-fig svg{max-width:150px}
+.ees-t{font-size:12.5px;line-height:1.45;color:var(--mute);margin:8px 0 0}
+.ees-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:10px 0 8px;gap:2px}
+.ees-bar i{display:block;min-width:4px}
+.ees-lg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+.ees-lg li{display:flex;align-items:center;gap:7px}.ees-lg li b{margin-left:auto;color:var(--fg);font-weight:600}
+.ees-lg li>i{width:8px;height:8px;border-radius:99px;flex:none}
+@media(max-width:860px){.tanks.ees{grid-template-columns:1fr 1fr}}
+/* Elektrisch unterwegs */
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
+.mode{display:flex;flex-direction:column;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.mode-ic{width:84px;height:42px;overflow:visible;margin-bottom:10px}
+.mode-ic .veh path{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.mode-ic .wh{fill:#0b0b12;stroke:var(--fg);stroke-width:1.6}
+.mode-ic .rail{stroke:rgba(255,255,255,.35);stroke-width:1.2;stroke-dasharray:3 3}
+.mode-ic .bolt{fill:var(--lv-b,#ffd60a);opacity:0;transform-origin:30px 8px}
+.mode-ic .veh{transform:translateX(-14px);opacity:0;transition:transform .9s var(--ease) var(--d),opacity .6s var(--ease) var(--d)}
+.rv.in .mode-ic .veh{transform:none;opacity:1}
+.rv.in .mode-ic .bolt{animation:boltp 2.8s var(--ease) calc(var(--d) + .9s) infinite}
+@keyframes boltp{0%,100%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1)}40%{opacity:0}}
+.mode-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mode-h span{font-weight:600;font-size:14px}.mode-h small{font:400 10.5px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.mode-big{font-weight:650;font-size:32px;letter-spacing:-.05em;margin-top:8px;line-height:1.05}
+.mode-l1{font-size:12.5px;color:var(--mute);margin:2px 0 12px}
+.mode-bl{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:auto}
+.mode-bl b{color:var(--fg);font-weight:600}
+.mode-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 10px}
+.mode-bar i{display:block;height:100%;border-radius:inherit;background:var(--ee,#57e36b);transform-origin:left;transform:scaleX(0);transition:transform 1.2s var(--ease) var(--d)}
+.rv.in .mode-bar i{transform:none}
+.mode-l2{font-size:12px;line-height:1.45;color:var(--faint);margin:0}
+@media(max-width:1000px){.modes{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+/* Ökostrom im Verkehr: Batterien */
+.gruen{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.gr-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 92px;gap:16px;align-items:center}
+.gr-n b{display:block;font-weight:600;font-size:14px}.gr-n span{display:block;font-size:12px;color:var(--faint);line-height:1.4;margin-top:2px}
+.gr-r.gr-live .gr-n b::after{content:"live";font:500 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#57e36b;border:1px solid rgba(87,227,107,.45);border-radius:99px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.gr-bt{position:relative;height:26px;border:1.5px solid rgba(255,255,255,.3);border-radius:8px;padding:3px;margin-right:6px}
+.gr-bt::after{content:"";position:absolute;right:-6px;top:7px;width:4px;height:9px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.3)}
+.gr-bt .f,.gr-bt .rg{position:absolute;top:3px;bottom:3px;border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform 1.3s var(--ease) var(--d)}
+.gr-bt .f{left:3px;max-width:calc(100% - 6px);background:linear-gradient(90deg,#1f9e55,#57e36b)}
+.gr-bt .rg{margin-left:3px;background:repeating-linear-gradient(135deg,rgba(87,227,107,.55) 0 5px,rgba(87,227,107,.2) 5px 10px);transition-delay:calc(var(--d) + .9s)}
+.rv.in .gr-bt .f,.rv.in .gr-bt .rg{transform:none}
+.gr-r.hi .gr-bt{border-color:rgba(87,227,107,.7)}
+.gr-p{font-weight:650;font-size:20px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+@media(max-width:700px){.gr-r{grid-template-columns:1fr 84px;gap:6px 12px}.gr-n{grid-column:1/-1}}

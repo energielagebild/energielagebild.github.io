@@ -90,6 +90,65 @@
   "verbrauch_kwh": 18,
   "verbrauch_l": 6.5,
   "schnellladen_ct": 59,
-  "quelle": "Kraftfahrt-Bundesamt; Bundesnetzagentur (Ladesäulenregister)"
+  "quelle": "Kraftfahrt-Bundesamt; Bundesnetzagentur (Ladesäulenregister)",
+  "modi": {
+   "bus": {
+    "v": 25,
+    "big": "5.700",
+    "l1": "E-Stadtbusse im Einsatz",
+    "bar": "Anteil an neuen Stadtbussen 2025",
+    "l2": "2025 kamen 1.458 neue E-Busse dazu, so viele wie nie. Ziel: bis 2030 die Hälfte der Stadtbusse.",
+    "st": "Stand 2025"
+   },
+   "lkw": {
+    "v": 2.6,
+    "big": "109.000",
+    "l1": "E-Lkw und E-Transporter",
+    "bar": "Anteil am Bestand im Güterverkehr",
+    "l2": "Davon 78.000 Lieferwagen, 21.000 Lkw bis 12 t und knapp 10.000 schwere Lkw und Sattelzüge.",
+    "st": "Stand 01.10.2025"
+   },
+   "bahn": {
+    "v": 90,
+    "big": "62,6 %",
+    "l1": "der Strecken haben eine Oberleitung",
+    "bar": "Verkehr, der elektrisch fährt",
+    "l2": "Der Bahnstrom kommt zu 71,5 % aus erneuerbaren Quellen, der Fernverkehr fährt seit 2018 mit 100 % Ökostrom.",
+    "st": "Stand Ende 2025"
+   }
+  },
+  "gruen": {
+   "rows": [
+    {
+     "name": "Strommix 2025",
+     "v": 55.1,
+     "txt": "Anteil Erneuerbarer am gesamten Stromverbrauch"
+    },
+    {
+     "name": "Ladestrom von E-Autos",
+     "v": 61,
+     "bis": 86,
+     "hi": true,
+     "txt": "Mit eigener Solaranlage und Ökostromtarifen. 64 % der E-Auto-Haushalte haben Solar auf dem Dach."
+    },
+    {
+     "name": "Öffentliche Ladesäulen",
+     "v": 58,
+     "bis": 83,
+     "txt": "80 % der Schnelllader laufen mit Ökostromvertrag"
+    },
+    {
+     "name": "Bahnstrom",
+     "v": 71.5,
+     "txt": "Strom für Züge der Deutschen Bahn"
+    },
+    {
+     "name": "Verkehr insgesamt",
+     "v": 8.0,
+     "txt": "Alle Energie im Verkehr, vor allem Benzin und Diesel"
+    }
+   ],
+   "note": "Ladestrom: Spanne von strenger bis großzügiger Rechnung (nur regionaler Grünstrom bis alle Herkunftsnachweise). Quellen: Fraunhofer ISI für Transport & Environment (Nov. 2026), Umweltbundesamt, Deutsche Bahn."
+  }
  }
 }

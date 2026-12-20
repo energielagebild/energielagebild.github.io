@@ -36,7 +36,7 @@
 
 <header class="nbar" id="topbar">
   <a class="brand" href="#top" aria-label="Energie-Lagebild, nach oben"><span class="logo" aria-hidden="true"></span><span class="bt">Energie-Lagebild</span></a>
-  <nav class="links" aria-label="Bereiche"><span class="ind" aria-hidden="true"></span><a href="#jetzt" data-n="01">Heute</a><a href="#system" data-n="02">Netz</a><a href="#heatmap" data-n="03">Heatmaps</a><a href="#verbrauch" data-n="04">Verbrauch</a><a href="#ausbau" data-n="05">Ausbau</a><a href="#maerkte" data-n="06">Märkte</a><a href="#kraftstoff" data-n="07">Tanken</a><a href="#wasserstoff" data-n="08">H₂</a><a href="#emobil" data-n="09">E-Autos</a><a href="#europa" data-n="10">Europa &amp; Welt</a><a href="#recht" data-n="11">Recht</a><a href="#news" data-n="12">News</a><a href="#glossar" data-n="13">Glossar</a></nav>
+  <nav class="links" aria-label="Bereiche"><span class="ind" aria-hidden="true"></span><a href="#jetzt" data-n="01">Heute</a><a href="#system" data-n="02">Netz</a><a href="#heatmap" data-n="03">Heatmaps</a><a href="#verbrauch" data-n="04">Verbrauch</a><a href="#ausbau" data-n="05">Ausbau</a><a href="#maerkte" data-n="06">Märkte</a><a href="#kraftstoff" data-n="07">Tanken</a><a href="#wasserstoff" data-n="08">H₂</a><a href="#emobil" data-n="09">E-Mobilität</a><a href="#europa" data-n="10">Europa &amp; Welt</a><a href="#recht" data-n="11">Recht</a><a href="#news" data-n="12">News</a><a href="#glossar" data-n="13">Glossar</a></nav>
   <span class="cur" id="cur-sec" aria-hidden="true">Übersicht</span>
   <div class="hz" title="Netzfrequenz"><span class="dot" id="live-dot"></span><b id="side-f">–</b><small>Hz</small></div>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr">Index öffnen</span></button>
@@ -232,7 +232,6 @@
       <article class="c glass s6 rv"><div class="c-h"><h3>Woraus der Strompreis besteht</h3></div><p class="sub" id="v-sp-sub"></p><div data-coins="strompreis"></div></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Woher das Gas kommt</h3></div><p class="sub" id="v-gas-sub"></p><div data-gasflow></div></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Treibhausgase nach Sektor</h3></div><p class="sub" id="v-thg-sub"></p><div data-thg></div></article>
-      <article class="c glass s6 rv"><div class="c-h"><h3>Erneuerbare je Bereich</h3></div><p class="sub">Strom ist weit, Wärme und Verkehr hinken hinterher. 2025, vorläufig.</p><div data-bars="ee_sektoren" data-scale="100"></div></article>
     </div>
   </section>
 
@@ -263,6 +262,11 @@
         <div class="c-h"><h3>Der Weg zu 80 %</h3></div>
         <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), Ziel 2030</p>
         <div class="chart" id="c-jahr" role="img" aria-label="Linie: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 2030"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-ees">
+        <div class="c-h"><h3>Erneuerbare über den Strom hinaus</h3><span class="tag">2025</span></div>
+        <p class="sub">Beim Strom ist mehr als die Hälfte geschafft, beim Heizen und im Verkehr erst ein Bruchteil</p>
+        <div class="tanks ees" id="ee-sek"></div>
       </article>
     </div>
   </section>
@@ -356,8 +360,14 @@
 
   <!-- E-MOBILITÄT -->
   <section class="sec" id="emobil" data-temp="emobil">
-    <header class="sec-h rv"><span class="no">09</span><h2>E-Mobilität</h2><p>Wie schnell der Straßenverkehr elektrisch wird, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
+    <header class="sec-h rv"><span class="no">09</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
     <div class="grid">
+      <article class="c glass s12 rv" id="card-modi">
+        <div class="c-h"><h3>Elektrisch unterwegs</h3><span class="tag">Straße und Schiene</span></div>
+        <p class="sub">Wie weit Autos, Busse, Lkw und Bahn schon mit Strom fahren</p>
+        <div class="modes" id="modi"></div>
+        <p class="note" id="modi-q"></p>
+      </article>
       <article class="c glass s12 rv" id="card-ev">
         <div class="c-h"><h3>Von 100 neuen Autos</h3><span class="tag" id="ev-tag"></span></div>
         <p class="sub" id="ev-sub"></p>
@@ -378,6 +388,12 @@
       <article class="c glass s12 rv">
         <div class="c-h"><h3>Laden</h3><span class="tag" id="lade-tag"></span></div>
         <div class="minis lade" id="lade"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-gruen">
+        <div class="c-h"><h3>Wie viel Ökostrom im Verkehr steckt</h3><span class="tag">Strom und Ladestrom</span></div>
+        <p class="sub">Anteil erneuerbarer Energie im Strom, den Fahrzeuge laden</p>
+        <div class="gruen" id="gruen"></div>
+        <p class="note" id="gruen-note"></p>
       </article>
     </div>
   </section>

@@ -999,6 +999,101 @@
   /* E-Mobilität */
   /* Auto in Seitenansicht: Karosserie mit ausgesparten Fenstern, zwei Räder */
   const CAR_SVG = (cls) => `<svg viewBox="0 0 32 17" aria-hidden="true"><path class="body" fill-rule="evenodd" d="M1.5 11.6V9.2c0-.9.6-1.6 1.5-1.8l5-.8 3.9-3.9c.6-.6 1.4-.9 2.3-.9h7.4c1 0 1.8.4 2.4 1.2l2.7 3.5 3.3.7c.8.2 1.4.9 1.4 1.7v2.7c0 .6-.4 1-1 1h-1.6a3.3 3.3 0 0 0-6.5 0H10.6a3.3 3.3 0 0 0-6.5 0H2.5c-.6 0-1-.4-1-1ZM12.7 3.9 9.9 6.7h6.6V3.9h-3.8Zm5.1 0v2.8h6.9l-2.2-2.5c-.2-.2-.5-.3-.8-.3h-3.9Z"/>${cls === 'bev' ? '<path class="bolt" d="m16.6 7.8-1.9 2.6h1.4l-.6 2 2-2.7H16l.6-1.9Z"/>' : ''}<circle class="wh" cx="7.35" cy="12.9" r="2.6"/><circle class="wh" cx="24.6" cy="12.9" r="2.6"/><circle class="hub" cx="7.35" cy="12.9" r="1"/><circle class="hub" cx="24.6" cy="12.9" r="1"/></svg>`;
+  /* Erneuerbare je Bereich als Glastanks (UBA/AGEE-Stat, vorläufig) */
+  const EES = {
+    stand: '2025, vorläufig', quelle: 'Umweltbundesamt / AGEE-Stat',
+    rows: [
+      { name: 'Strom', v: 55.1, vj: 54.4, txt: 'Wind, Sonne, Biomasse und Wasser. Das Ziel für 2030 sind 80 %.' },
+      { name: 'Wärme und Kälte', v: 19.0, vj: 18.2, mix: [['Holz und Biomasse', 175, 'bio'], ['Wärmepumpen, Erdwärme', 25, 'wp'], ['Solarthermie', 9, 'solar']], txt: '210 TWh erneuerbare Wärme, davon:' },
+      { name: 'Verkehr', v: 8.0, vj: 7.4, txt: '48 TWh, vor allem Biokraftstoffe im Diesel und Benzin, dazu Ökostrom für Bahn und E-Autos.' },
+      { name: 'Gesamt', v: 23.8, vj: 22.5, txt: 'Anteil an der gesamten Energie, die Deutschland verbraucht.' },
+    ],
+  };
+  function tankFig(v, aria, ix) {
+    const W = 160, X0 = 22, X1 = 138, RX = (X1 - X0) / 2, RY = 10, TOP = 26, BOT = 222, H = BOT - TOP;
+    const lvl = BOT - H * v / 100;
+    const svg = sv('svg', { viewBox: `0 0 ${W} 250`, role: 'img', 'aria-label': aria });
+    const defs = sv('defs', {}, svg); const cid = nid('tc'), gid = nid('tg'), sid = nid('ts');
+    const body = `M${X0},${TOP} a${RX},${RY} 0 0 1 ${2 * RX},0 V${BOT} a${RX},${RY} 0 0 1 ${-2 * RX},0 Z`;
+    sv('path', { d: body }, sv('clipPath', { id: cid }, defs));
+    const lg = sv('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: BOT, y2: BOT + Math.max(20, BOT - lvl) }, defs);
+    sv('stop', { offset: 0, 'stop-color': heat(.35 + v / 100 * .6) }, lg); sv('stop', { offset: 1, 'stop-color': heat(.14), 'stop-opacity': .9 }, lg);
+    const sg = sv('linearGradient', { id: sid, x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+    [[0, .0], [.12, .16], [.3, .03], [.8, 0], [1, .1]].forEach(([o, a]) => sv('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, sg));
+    sv('path', { d: body, fill: 'rgba(255,255,255,.035)', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+    const cl = sv('g', { 'clip-path': `url(#${cid})` }, svg);
+    const lv = sv('g', { class: 'lv', style: `--lv:${lvl - BOT}px` }, cl);
+    const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 260} H${X0 - len * 2} Z`; };
+    sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: heat(.35 + v / 100 * .6), opacity: .35 }, sv('g', {}, lv));
+    sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: `url(#${gid})` }, sv('g', {}, lv));
+    sv('rect', { x: X0, y: TOP - RY, width: X1 - X0, height: H + 2 * RY, fill: `url(#${sid})` }, cl);
+    [25, 50, 75].forEach((p) => { const y = BOT - H * p / 100; sv('path', { d: `M${X0},${y} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.12)', 'stroke-dasharray': '2 4' }, svg); const tx = sv('text', { x: X1 + 6, y: y + 3, class: 'tk' }, svg); tx.textContent = p; });
+    sv('path', { d: `M${X0},${TOP} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+    sv('ellipse', { cx: W / 2, cy: BOT + 18, rx: RX + 8, ry: 5, fill: 'rgba(0,0,0,.35)' }, svg);
+    const fig = el('div', 'tk-fig'); fig.append(svg); fig.style.setProperty('--d', ix * 160 + 'ms'); return fig;
+  }
+  function drawEESek() {
+    const box = $('#ee-sek'); if (!box || box.childElementCount) return;
+    EES.rows.forEach((r, i) => {
+      const t = el('div', 'tank');
+      const top = el('div', 'top'); const b = el('b', null, nf(r.v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, r.name), b);
+      const d = r.v - r.vj; const dl = el('div', 'c2 ' + (d >= 0 ? 't-gut' : 't-schlecht'), `${d >= 0 ? '+' : '−'}${nf(Math.abs(d), 1)} Prozentpunkte zu 2024`);
+      t.append(tankFig(r.v, `${r.name}: ${nf(r.v, 1)} Prozent erneuerbar`, i), top, dl, el('p', 'ees-t', r.txt));
+      if (r.mix) {
+        const tot = d3.sum(r.mix, (m) => m[1]); const bar = el('div', 'ees-bar'); const lg = el('ul', 'ees-lg');
+        r.mix.forEach(([n, w, k], j) => { const s = el('i'); s.style.flex = w; s.style.background = ET[k]; s.title = `${n}: ${w} TWh`; bar.append(s); const li = el('li'); const dot = el('i'); dot.style.background = ET[k]; li.append(dot, `${n} `, el('b', null, nf(w / tot * 100, 0) + ' %')); lg.append(li); });
+        t.append(bar, lg);
+      }
+      box.append(t);
+    });
+    box.after(el('p', 'note', `Anteil Erneuerbarer am Verbrauch je Bereich, ${EES.stand}. Quelle: ${EES.quelle}.`));
+  }
+
+  /* Elektrisch unterwegs: Pkw, Bus, Lkw, Bahn */
+  const MODI = [
+    { k: 'pkw', name: 'Pkw', icon: 'M6 22h4m34 0h12M4 22v-5l6-1 7-7h20l9 7 8 2v4M18 9l-2 7h28', w: [14, 50] },
+    { k: 'bus', name: 'Busse', icon: 'M4 22V7a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v15zM8 9h8v6H8zm12 0h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8z', w: [14, 48] },
+    { k: 'lkw', name: 'Lkw und Transporter', icon: 'M4 22V5h34v17M38 10h10l8 7v5H38M42 12h5l4 4h-9z', w: [12, 24, 48] },
+    { k: 'bahn', name: 'Bahn', icon: 'M8 21V9a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v12zM14 9h10v6H14zm14 0h10v6H28zm14 0h10v6H42zM30 4l-4-3h12', w: [16, 48], rail: true },
+  ];
+  function drawModi() {
+    const box = $('#modi'); if (!box) return; const E = S.zk && S.zk.emob; box.replaceChildren();
+    const M = (E && E.modi) || {};
+    const pk = E ? { v: E.bestand_bev / E.bestand_pkw * 100, big: nf(E.bestand_bev / 1e6, 2).replace(/0$/, '') + ' Mio.', l1: 'reine E-Autos auf der Straße', l2: `Jedes ${nf(Math.round(100 / (E.anteil_bev || 1)), 0)}. neue Auto fährt elektrisch (${E.monat}).`, bar: 'Anteil am Bestand', st: 'Stand ' + E.bestand_stand } : null;
+    const val = { pkw: pk, bus: M.bus, lkw: M.lkw, bahn: M.bahn };
+    MODI.forEach((m, i) => {
+      const d = val[m.k]; if (!d) return;
+      const c = el('div', 'mode'); c.style.setProperty('--d', i * 90 + 'ms');
+      const ic = sv('svg', { viewBox: '0 0 60 30', class: 'mode-ic', 'aria-hidden': 'true' });
+      if (m.rail) sv('path', { d: 'M0 28h60', class: 'rail' }, ic);
+      const g = sv('g', { class: 'veh' }, ic); sv('path', { d: m.icon }, g);
+      m.w.forEach((x) => sv('circle', { cx: x, cy: m.rail ? 23.5 : 23, r: m.rail ? 2.4 : 3.2, class: 'wh' }, g));
+      sv('path', { d: 'M31 1 26 9h4l-2 6 6-8h-4l2-6z', class: 'bolt' }, ic);
+      const hd = el('div', 'mode-h'); hd.append(el('span', null, m.name), el('small', null, d.st || ''));
+      const big = el('div', 'mode-big', d.big);
+      const bar = el('div', 'mode-bar'); const f = el('i'); f.style.width = Math.max(1.5, d.v) + '%'; bar.append(f);
+      const bl = el('div', 'mode-bl'); bl.append(el('span', null, d.bar), el('b', null, nf(d.v, d.v < 10 ? 1 : 0) + ' %'));
+      c.append(ic, hd, big, el('p', 'mode-l1', d.l1), bl, bar, el('p', 'mode-l2', d.l2)); box.append(c);
+    });
+    const q = $('#modi-q'); if (q) q.textContent = 'Quellen: Kraftfahrt-Bundesamt, Bundesverkehrsministerium, Bundesregierung (Drucksache 21/7861), Deutsche Bahn.';
+  }
+
+  /* Wie viel Ökostrom im Verkehr steckt */
+  function drawGruen() {
+    const box = $('#gruen'); if (!box) return; box.replaceChildren(); const G2 = S.zk && S.zk.emob && S.zk.emob.gruen; if (!G2) return;
+    const ee = kRow('ee_heute'); const rows = G2.rows.slice();
+    if (ee) rows.splice(1, 0, { name: 'Strom im Netz heute', v: +ee.wert, live: true, txt: 'Wer heute an einer normalen Steckdose lädt' });
+    rows.forEach((r, i) => {
+      const li = el('div', 'gr-r' + (r.live ? ' gr-live' : '') + (r.hi ? ' hi' : '')); li.style.setProperty('--d', i * 70 + 'ms');
+      const n = el('div', 'gr-n'); n.append(el('b', null, r.name), el('span', null, r.txt || ''));
+      const bt = el('div', 'gr-bt'); const f = el('i', 'f'); f.style.width = r.v + '%'; bt.append(f);
+      if (r.bis) { const rg = el('i', 'rg'); rg.style.left = r.v + '%'; rg.style.width = (r.bis - r.v) + '%'; bt.append(rg); }
+      const p = el('div', 'gr-p', r.bis ? `${nf(r.v, 0)}–${nf(r.bis, 0)} %` : nf(r.v, r.v % 1 ? 1 : 0) + ' %');
+      li.append(n, bt, p); box.append(li);
+    });
+    const nt = $('#gruen-note'); if (nt) nt.textContent = G2.note;
+  }
+
   function drawEV() {
     const box = $('#evgrid'); const E = S.zk && S.zk.emob; if (!box || !E) return;
     const nb = Math.round(E.anteil_bev), np = Math.round(E.anteil_phev); box.replaceChildren();
@@ -1755,7 +1850,7 @@
     $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     try { drawLiters(); } catch (e) { console.error(e); }
-    [drawCO2, drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawCO2, drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade, drawModi, drawGruen, drawEESek].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     drawNews(); try { drawZL(); } catch (e) { console.error(e); }
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
