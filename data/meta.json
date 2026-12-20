@@ -1,56 +1,56 @@
 {
- "updated": "2026-12-20T08:59:53Z",
+ "updated": "2026-12-20T09:06:09Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "agsi": {
    "ok": false,
    "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"access denied\",\"message\":\"Invalid or missing API key\",\"data\":[]}",
-   "tried": "2026-12-20T08:59:53Z"
+   "tried": "2026-12-20T09:06:09Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T08:59:53Z"
+   "at": "2026-12-20T09:06:09Z"
   },
   "live-proxy": {
    "ok": false,
    "at": "2026-12-20T05:56:36Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-20T08:59:53Z"
+   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797757774,\"upstream\":\"200 2026-12-20T09:09:34.548Z\"}",
+   "tried": "2026-12-20T09:06:09Z"
   }
  }
 }
