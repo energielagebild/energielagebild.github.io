@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-20T16:16:15Z",
+ "stand": "2026-12-20T18:21:18Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T18:00:00+00:00",
+   "titel": "Geothermal Can't Match Wind or Solar on Cost, So Why Is Everyone Piling In?",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Geothermal-Cant-Match-Wind-or-Solar-on-Cost-So-Why-Is-Everyone-Piling-In.html",
+   "teaser": "Iceland is the global poster child for geothermal energy, which provides nearly one-third of the country’s electricity and helps to heat more than 90 percent of its homes. The island nation is naturally suited for production of the clean energy source thanks to numerous geological anomalies that bring the heat from the earth’s core up to the surface in the form of natural vents, geysers and hot springs."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T16:00:00+00:00",
@@ -116,17 +125,6 @@
    "teaser": "Yemen's Houthis claimed attacks on two Saudi oil refineries, two power stations, and a natural gas plant on Friday. Saudi Arabia has confirmed an attack on an electricity distribution station in Jazan, but has not reported damage to either refinery or the gas plant.",
    "titel_de": "Houthis behaupten Angriffe auf zwei saudische Ölraffinerien",
    "teaser_de": "Die jemenitischen Huthi behaupteten am Freitag Angriffe auf zwei saudische Ölraffinerien, zwei Kraftwerke und ein Erdgaswerk. Saudi-Arabien hat einen Angriff auf eine Stromverteilungsstation in Jazan bestätigt, jedoch weder Schäden an der Raffinerie noch am Gaswerk gemeldet."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T20:00:00+00:00",
-   "titel": "The Question Man’s Uncomfortable Truths About the Future of Energy",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/The-Question-Mans-Uncomfortable-Truths-About-the-Future-of-Energy.html",
-   "teaser": "Not long ago, a financial prognosticator admitted that, statistically speaking, annual forecasts made by overpaid Wall Streeters were consistently way off the mark. So why do they do it? Because all their competitors do it? Well, despite that intro, it is year-end, and our in-house pundit. The Question Man (TQM) is ready to pontificate. Us— Could you talk about the future of oil? TQM—For the long term, easily.",
-   "titel_de": "Die unbequemen Wahrheiten des Fragestellers über die Zukunft der Energie",
-   "teaser_de": "Vor nicht allzu langer Zeit gab ein Finanzprognostiker zu, dass die Jahresprognosen überbezahlter Wall Streeter statistisch gesehen durchweg weit daneben lagen. Warum also tun sie das? Weil alle ihre Konkurrenten es tun? Nun, trotz dieser Einleitung ist es Jahresende und unser hauseigener Experte. Der Fragesteller (TQM) ist zum Pontifikat bereit. Wir – Könnten Sie über die Zukunft des Öls sprechen? TQM – Langfristig und einfach."
   },
   {
    "datum": "2026-12-18",
