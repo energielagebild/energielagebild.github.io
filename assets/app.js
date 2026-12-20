@@ -571,6 +571,30 @@
   }
 
   /* ---------------- Diagramm-Helfer ---------------- */
+  /* Zeitleiste Recht & Regeln */
+  const ZL = [
+    ['2026-01-01', 'Jan. 2026', 'Netzentgelt-Zuschuss, Gasspeicherumlage weg', 'b'],
+    ['2026-01-26', 'Jan. 2026', 'EU beschließt Ausstieg aus russischem Gas', 'e'],
+    ['2026-02-10', 'Feb. 2026', 'EU-Parlament: −90 % bis 2040', 'e'],
+    ['2026-07-29', 'Juli 2026', 'Gebäudemodernisierungsgesetz gilt', 'b'],
+    ['2027-01-01', 'Jan. 2027', 'EEG 2027 und Netzpaket, kein russisches LNG', 'b'],
+    ['2027-10-01', 'Herbst 2027', 'Kein russisches Pipelinegas mehr', 'e'],
+    ['2028-01-01', '2028', 'EU-Emissionshandel für Heizen und Tanken', 'e'],
+    ['2029-01-01', '2029', 'Bio-Treppe: 10 % für neue Öl- und Gasheizungen', 'b'],
+    ['2031-01-01', '2031', 'Neue Gaskraftwerke sollen laufen', 'b'],
+    ['2040-01-01', '2040', 'EU: 90 % weniger Treibhausgase', 'e'],
+    ['2045-01-01', '2045', 'Deutschland klimaneutral', 'b'],
+  ];
+  function drawZL() {
+    const box = $('#zl'); if (!box || box.childElementCount) return;
+    const now = new Date().toISOString().slice(0, 10); let past = true;
+    ZL.forEach(([d, w, t, lv], i) => {
+      if (past && d > now) { past = false; box.append(el('div', 'zl-now', 'heute')); }
+      const it = el('div', 'zl-i ' + (d <= now ? 'done ' : '') + 'lv-' + lv); it.style.setProperty('--d', i * 40 + 'ms');
+      it.append(el('i', 'zl-dot'), el('span', 'zl-w', w), el('span', 'zl-t', t)); box.append(it);
+    });
+    const lg = el('div', 'legend zl-lg'); [['var(--lv-b)', 'Bund'], ['var(--lv-e)', 'EU']].forEach(([c, n]) => { const sp = el('span'); const i = el('i'); i.style.background = c; sp.append(i, n); lg.append(sp); }); box.after(lg);
+  }
   /* Auswahl mit Maus, Pfeiltasten und Knöpfen: für dichte Grafiken, in denen einzelne Elemente schwer zu treffen sind */
   function picker(box, after, n, onSel, what) {
     let bar = after.nextElementSibling && after.nextElementSibling.classList.contains('pick') ? after.nextElementSibling : null;
@@ -751,8 +775,6 @@
       .attr('fill', (r) => r.v >= 0 ? heat(.62 + Math.min(1, r.v / mx) * .38) : heat(.36 - Math.min(1, -r.v / mx) * .3));
     const ya = (r) => r.v >= 0 ? y(r.v) : y(0), ha = (r) => Math.abs(y(r.v) - y(0));
     if (first('nrv')) bars.attr('y', y(0)).attr('height', 0).transition().delay((r, i) => i * 6).duration(500).ease(d3.easeCubicOut).attr('y', ya).attr('height', ha); else bars.attr('y', ya).attr('height', ha);
-    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', m.t + 10).text('zu wenig Strom');
-    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', H - m.b - 6).text('zu viel Strom');
     const t = tip(box);
     bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); const L = [[hhmm(r.t / 1000) + ' Uhr'], ['Saldo', nf(r.v, 0) + ' MW']]; if (r.p != null) L.push(['Regelleistung hoch', nf(r.p, 0) + ' MW']); if (r.n != null) L.push(['Regelleistung runter', nf(r.n, 0) + ' MW']); showTip(box, t, L, +this.getAttribute('x'), Math.min(+this.getAttribute('y'), y(0)) - 30); })
       .on('pointerleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
@@ -838,13 +860,13 @@
   }
   function drawSprit() {
     const box = $('#c-sprit'); if (!box || !S.ks || !S.ks.reihe) return;
-    const d = S.ks.reihe.map((r) => ({ ...r, t: new Date(r.datum + 'T12:00:00Z') })).filter((r) => r.t > new Date(Date.now() - 3 * 365.25 * 864e5));
+    const d = S.ks.reihe.map((r) => ({ ...r, t: new Date(r.datum + 'T12:00:00Z') })).filter((r) => r.t > new Date(Date.now() - 10 * 365.25 * 864e5));
     const H = 220, m = { t: 14, r: 8, b: 24, l: 40 }; const [svg, W] = svgIn(box, H);
     const x = d3.scaleTime().domain(d3.extent(d, (r) => r.t)).range([m.l, W - m.r]);
     const vals = d.flatMap((r) => [r.super, r.diesel, r.heizoel, r.super_eu]).filter((v) => v != null);
     const y = d3.scaleLinear().domain([d3.min(vals) * .92, d3.max(vals) * 1.03]).nice().range([H - m.b, m.t]);
     yGrid(svg, y, m, W, (v) => nf(v, 2));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeYear.every(1)).tickSize(0).tickPadding(9).tickFormat(d3.utcFormat('%Y')));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeYear.every(W < 560 ? 2 : 1)).tickSize(0).tickPadding(9).tickFormat(d3.utcFormat('%Y')));
     const SER = [['super_eu', 'Super EU', C.faint, '3 3'], ['heizoel', 'Heizöl', C.g2, null], ['diesel', 'Diesel', C.cool, null], ['super', 'Super 95', C.o, null]];
     SER.forEach(([k, , c, dash]) => { const p = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', c).attr('stroke-width', dash ? 1.2 : 2).attr('stroke-dasharray', dash).attr('d', d3.line().defined((r) => r[k] != null).x((r) => x(r.t)).y((r) => y(r[k])).curve(d3.curveMonotoneX));
       if (!dash && first('sprit' + k)) { const L = p.node().getTotalLength(); p.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1500).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => p.attr('stroke-dasharray', null)); } });
@@ -919,7 +941,7 @@
       if (f > 0) { c.className = 'on'; c.style.setProperty('--f', f); } else if (b > 0) { c.className = 'bau'; c.style.setProperty('--f', Math.min(1, b)); }
       c.style.setProperty('--d', Math.min(i, 60) * 14 + 'ms'); box.append(c);
     }
-    legendSet('#h2-legend', [[C.green, `In Betrieb: ${nf(H.elektrolyse_mw, 0)} MW (${nf(H.elektrolyse_mw / H.ziel_mw * 100, 1)} % des Ziels)`], [C.o, `Im Bau oder fest finanziert: ${nf(H.elektrolyse_bau_mw, 0)} MW`], ['rgba(255,255,255,.12)', 'Fehlt noch bis 2030']]);
+    legendSet('#h2-legend', [[C.green, `In Betrieb: ${nf(H.elektrolyse_mw, 0)} MW (${nf(H.elektrolyse_mw / H.ziel_mw * 100, 1)} % des Ziels)`], [C.o, `Im Bau oder fest finanziert: ${nf(H.elektrolyse_bau_mw, 0)} MW`], ['rgba(255,255,255,.12)', `Fehlt noch bis 2030 (${nf(Math.max(0, H.ziel_mw - H.elektrolyse_mw - H.elektrolyse_bau_mw), 0)} MW)`]]);
     const tg = $('#h2-tag'); if (tg) tg.textContent = 'Stand ' + H.stand;
     const p = $('#pipe'); if (p) {
       p.replaceChildren(); const k = H.netz_km / H.netz_ziel_km, k2 = (H.netz_km + H.netz_bis2027_km) / H.netz_ziel_km;
@@ -929,21 +951,43 @@
       p.append(hd, tube, mk);
     }
   }
+  /* Farben des Wasserstoffs: Energiekosten je kg (live) und Herkunft der Weltproduktion */
+  const H2C = { gruen: '#57e36b', grau: '#a3a3b0', blau: '#3d7bff', tuerkis: '#2fd6c8', schwarz: '#4a4038', co2: '#e0384f', ccs: '#9db4ff' };
   function drawH2Cost() {
     const box = $('#h2cost'); if (!box) return;
     const da = S.preis && S.preis.rows.length ? d3.mean(S.preis.rows, (r) => +r.preis) : +(kRow('boerse') || {}).wert;
-    const ttf = +(kRow('ttf') || {}).wert, co2 = +(kRow('co2') || {}).wert; if (!da || !ttf) return;
-    const gruen = da * 55 / 1000, gas = ttf * .05, cc = (co2 || 0) * .009, grau = gas + cc;
-    const mx = Math.max(gruen, grau) * 1.08; box.replaceChildren();
-    [['Grün', 'aus Strom per Elektrolyse', [[gruen, C.green, 'Strom']]], ['Grau', 'aus Erdgas (Dampfreformierung)', [[gas, C.g2, 'Erdgas'], [cc, C.red, 'CO₂-Preis']]]].forEach(([n, d, parts], ix) => {
+    const ttf = +(kRow('ttf') || {}).wert, co2 = +(kRow('co2') || {}).wert || 0; if (!da || !ttf) return;
+    const R = [
+      ['Grün', 'Elektrolyse mit Strom', [[da * 55 / 1000, H2C.gruen, 'Strom']]],
+      ['Grau', 'Erdgas, Dampfreformierung', [[ttf * .05, H2C.grau, 'Erdgas'], [co2 * .009, H2C.co2, 'CO₂-Preis']]],
+      ['Blau', 'wie grau, CO₂ wird abgeschieden und gespeichert', [[ttf * .055, H2C.blau, 'Erdgas'], [co2 * .0009, H2C.co2, 'CO₂-Preis (Rest)'], [.4, H2C.ccs, 'CO₂-Transport und Speicherung']]],
+      ['Türkis', 'Methanpyrolyse: Erdgas wird zu Wasserstoff und festem Kohlenstoff', [[ttf * .055, H2C.tuerkis, 'Erdgas'], [da * 12 / 1000, H2C.gruen, 'Strom für Prozesswärme']]],
+      ['Schwarz/Braun', 'Kohlevergasung', [[MO.kohle_th * .06, H2C.schwarz, 'Kohle'], [co2 * .019, H2C.co2, 'CO₂-Preis']]],
+    ];
+    const mx = Math.max(...R.map((r) => d3.sum(r[2], (p) => p[0]))) * 1.05; box.replaceChildren();
+    R.forEach(([n, d, parts], ix) => {
       const row = el('div', 'hc'); const lab = el('div', 'hc-l'); lab.append(el('b', null, n), el('span', null, d));
-      const bar = el('div', 'hc-bar'); parts.forEach(([v, c, t], j) => { const i = el('i'); i.style.background = c; i.style.setProperty('--w', v / mx * 100 + '%'); i.style.transitionDelay = ix * 160 + j * 120 + 'ms'; i.title = `${t}: ${nf(v, 2)} €/kg`; bar.append(i); });
-      const tot = d3.sum(parts, (p) => p[0]); const val = el('div', 'hc-v'); val.append(el('b', null, nf(tot, 2)), el('small', null, '€/kg'));
+      const bar = el('div', 'hc-bar'); parts.forEach(([v, c, t], j) => { const i = el('i'); i.style.background = c; i.style.setProperty('--w', v / mx * 100 + '%'); i.style.transitionDelay = ix * 120 + j * 100 + 'ms'; i.title = `${t}: ${nf(v, 2)} €/kg`; bar.append(i); });
+      const val = el('div', 'hc-v'); val.append(el('b', null, nf(d3.sum(parts, (p) => p[0]), 2)), el('small', null, '€/kg'));
       row.append(lab, bar, val); box.append(row);
     });
-    const f = gruen / grau; const s = el('p', 'hc-s'); s.textContent = f >= 1.05 ? `Grüner Wasserstoff kostet heute etwa ${nf(f, 1)}-mal so viel wie grauer.` : f <= .95 ? 'Heute ist grüner Wasserstoff bei den Energiekosten sogar günstiger als grauer.' : 'Heute kosten grüner und grauer Wasserstoff bei der Energie etwa gleich viel.'; box.append(s);
-    const nt = $('#h2cost-note'); if (nt) nt.textContent = `Annahmen: 55 kWh Strom je kg (Börsenpreis heute Ø ${nf(da, 0)} €/MWh); 50 kWh Erdgas je kg (TTF ${nf(ttf, 0)} €/MWh) und 9 kg CO₂ je kg (${nf(co2, 0)} €/t). Ein Kilo Wasserstoff enthält 33 kWh Energie.`;
+    const lg = el('div', 'legend'); [[H2C.co2, 'CO₂-Preis'], [H2C.ccs, 'CO₂-Speicherung']].forEach(([c, t]) => { const s = el('span'); const i = el('i'); i.style.background = c; s.append(i, t); lg.append(s); }); box.append(lg);
+    const g = R[0][2][0][0], gr = d3.sum(R[1][2], (p) => p[0]), f = g / gr; const s = el('p', 'hc-s'); s.textContent = f >= 1.05 ? `Grüner Wasserstoff kostet heute etwa ${nf(f, 1)}-mal so viel wie grauer.` : f <= .95 ? 'Heute ist grüner Wasserstoff bei den Energiekosten sogar günstiger als grauer.' : 'Heute kosten grüner und grauer Wasserstoff bei der Energie etwa gleich viel.'; box.append(s);
+    drawH2Mix();
+    const nt = $('#h2cost-note'); if (nt) nt.textContent = `Annahmen je kg: grün 55 kWh Strom (Börse heute Ø ${nf(da, 0)} €/MWh); grau 50 kWh Erdgas (TTF ${nf(ttf, 0)} €/MWh) und 9 kg CO₂ (${nf(co2, 0)} €/t); blau 10 % mehr Gas, 90 % des CO₂ abgeschieden, Speicherung ~0,40 €/kg; türkis 55 kWh Erdgas und 12 kWh Strom, Kohlenstoff ohne Erlös; Kohle 60 kWh (${MO.kohle_th} €/MWh) und 19 kg CO₂. Herkunft: IEA Global Hydrogen Review, gerundet.`;
   }
+  function drawH2Mix() {
+    const box = $('#h2mix'); if (!box) return; box.replaceChildren();
+    const MIX = [['Erdgas (grau)', 62, H2C.grau], ['Kohle (schwarz/braun)', 21, H2C.schwarz], ['Nebenprodukt aus Raffinerien und Chemie', 16, '#6e6e7a'], ['emissionsarm (grün, blau)', 1, H2C.gruen]];
+    box.append(el('h4', null, 'Weltproduktion: rund 100 Mio. t pro Jahr'));
+    const bar = el('div', 'stack'); MIX.forEach(([n, v, c], i) => { const s = el('i'); s.style.width = v + '%'; s.style.background = c; s.style.transitionDelay = i * 60 + 'ms'; s.title = n; bar.append(s); });
+    const ul = el('ul', 'rows'); MIX.forEach(([n, v, c]) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('span', 'n', n), el('span', 'p', v < 2 ? 'unter 1 %' : 'rund ' + v + ' %')); ul.append(li); });
+    const sh = el('div', 'share'); sh.append(bar, ul); box.append(sh);
+    box.append(el('h4', null, 'Weitere Farben'));
+    const F = [['#ffd60a', 'Gelb', 'Elektrolyse mit Netzstrom, also dem normalen Strommix'], ['#ff7bc0', 'Pink', 'Elektrolyse mit Strom aus Kernkraft'], ['#ff8a1f', 'Orange', 'aus Abfall und Biomasse, etwa mit Strom aus Müllverbrennung'], ['#f2f2f6', 'Weiß', 'natürlich im Untergrund vorkommend, wird gerade erst erkundet']];
+    const fl = el('ul', 'h2-more'); F.forEach(([c, n, d]) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('b', null, n), el('span', null, d)); fl.append(li); }); box.append(fl);
+  }
+
 
   /* E-Mobilität */
   /* Auto in Seitenansicht: Karosserie mit ausgesparten Fenstern, zwei Räder */
@@ -1367,7 +1411,7 @@
     svg.setAttribute('viewBox', `${(x0 - 8).toFixed(0)} ${(y0 - 8).toFixed(0)} ${(x1 - x0 + 16).toFixed(0)} ${(y1 - y0 + 16).toFixed(0)}`);
     const wrap = el('div', 'kw-wrap'); wrap.append(svg); box.replaceChildren(wrap, t);
     /* Auswahl: nächstgelegene Säule zum Zeiger, sonst Pfeiltasten (nach Leistung sortiert) */
-    const order = sites.slice().sort((a, b) => b.mw - a.mw);
+    const order = sites.slice().sort((a, b) => a.mw - b.mw);
     const sel = (k, src) => {
       const s = order[k]; sites.forEach((q) => q.gg.classList.toggle('on', q === s)); g.classList.add('sel');
       const lines = [[s.name, s.ort ? '· ' + s.ort : '', s.c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
@@ -1585,7 +1629,7 @@
     $('#europa-stand').textContent = 'Stand ' + fmtDT.format(new Date(S.europa.stand)) + ' Uhr';
     const i = d.findIndex((r) => r.label === 'Deutschland');
     if (i >= 0) {
-      $('#eu-rank').textContent = `Platz ${i + 1}/${d.length}`;
+      $('#eu-rank').replaceChildren(el('span', null, `Platz ${i + 1}`), el('small', null, `von ${d.length} Ländern`));
       const avg = d3.mean(d, (r) => r.v); const de = d[i].v;
       $('#eu-text').replaceChildren('Deutschland deckt heute ', el('b', null, nf(de, 0) + ' %'), ` seines Verbrauchs mit Ökostrom, ${de >= avg ? 'über' : 'unter'} dem Schnitt von `, el('b', null, nf(avg, 0) + ' %'), `. Vorne: ${d[0].label} mit ${nf(d[0].v, 0)} %.`);
     }
@@ -1677,7 +1721,7 @@
     try { drawTanks(); } catch (e) { console.error(e); }
     try { drawLiters(); } catch (e) { console.error(e); }
     [drawCO2, drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
-    drawNews();
+    drawNews(); try { drawZL(); } catch (e) { console.error(e); }
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));

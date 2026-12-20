@@ -110,7 +110,7 @@ void main(){
     };
 
     /* Temperatur je Abschnitt */
-    const BASE = { hero: .7, jetzt: .62, system: .68, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, kraftstoff: .6, wasserstoff: .52, emobil: .44, europa: .46, welt: .36, news: .56, glossar: .44 };
+    const BASE = { hero: .7, jetzt: .62, system: .68, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, kraftstoff: .6, wasserstoff: .52, emobil: .44, europa: .46, recht: .4, news: .56, glossar: .44 };
     let target = BASE.hero, temp = 0; // startet kalt und wärmt auf
     const tempRaw = (k) => (k === 'hero' && root.dataset.heroTemp ? Math.max(.35, Math.min(1, +root.dataset.heroTemp)) : BASE[k] ?? .6); const tempOf = () => .62; /* überall gleiche Farbverhältnisse (Toms Wunsch) */
     let active = 'hero'; const CALM = new Set(['hero', 'jetzt', 'system']); let act = 0, tm = 0;

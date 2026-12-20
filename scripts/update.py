@@ -986,7 +986,7 @@ try:
         alt = load("kraftstoff")
     except Exception:
         pass
-    frisch = alt and (NOW - datetime.fromisoformat(alt["abgerufen"].replace("Z", "+00:00"))).total_seconds() < 12 * 3600
+    frisch = alt and alt.get("v") == 2 and (NOW - datetime.fromisoformat(alt["abgerufen"].replace("Z", "+00:00"))).total_seconds() < 12 * 3600
     if not frisch:
         import io
         import openpyxl
@@ -999,7 +999,7 @@ try:
                 if not isinstance(row[0], datetime):
                     continue
                 out[row[0].date().isoformat()] = {k: (row[i] / 1000 if isinstance(row[i], (int, float)) else None) for k, i in idx.items()}
-                if row[0].year < TODAY.year - 3:
+                if row[0].year < TODAY.year - 10:
                     break
             return out
         wb = openpyxl.load_workbook(io.BytesIO(get(OB_HIST, {"User-Agent": "Mozilla/5.0"}, timeout=120)), read_only=True, data_only=True)
@@ -1020,7 +1020,7 @@ try:
             if name in LAND_DE and isinstance(row[1], (int, float)):
                 laender.append({"land": LAND_DE[name], "super": round(row[1] / 1000, 3),
                                 "diesel": round(row[2] / 1000, 3) if isinstance(row[2], (int, float)) else None})
-        save("kraftstoff", {"stand": reihe[-1]["datum"] if reihe else stichtag, "abgerufen": stamp(), "stichtag_laender": stichtag,
+        save("kraftstoff", {"v": 2, "stand": reihe[-1]["datum"] if reihe else stichtag, "abgerufen": stamp(), "stichtag_laender": stichtag,
                             "quelle": "EU-Kommission, Weekly Oil Bulletin (Landesdurchschnitt inkl. Steuern)",
                             "mwst": 0.19, "reihe": reihe, "laender": laender})
         log.append(f"  Kraftstoff: {len(reihe)} Wochen, {len(laender)} Länder, Stand {reihe[-1]['datum'] if reihe else '?'}")
