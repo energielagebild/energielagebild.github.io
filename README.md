@@ -37,6 +37,7 @@ Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für 
 
 Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
-## 3D-Wärmelandschaft
+## Hintergrund und Globus
 
-Der Kopfbereich zeigt die letzten 14 Tage × 24 Stunden (Ökostrom-Anteil oder Börsenpreis) als 3D-Gelände (three.js, WebGL). Quelle ist `src/thermal.js`; nach Änderungen `npm install` und `npm run build` ausführen, das erzeugt `assets/thermal.js`.
+- `assets/bg.js` zeichnet den animierten Wärmebild-Hintergrund (WebGL, ohne Bibliothek). Die „Temperatur“ wechselt je Abschnitt; oben folgt sie dem heutigen Börsenstrompreis. Ohne WebGL oder bei „Animationen aus“ bleibt ein ruhiges Bild.
+- Der Europa-Globus nutzt `assets/geo.json` (Ländergrenzen aus Natural Earth über `world-atlas`). Neu erzeugen: `npm install` und `npm run geo`.

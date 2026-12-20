@@ -178,6 +178,7 @@
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
     $('#f-mark').style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
+    const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     const isLive = S.freq.live && age < (LIVE ? 900 : 180);
     tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
@@ -445,7 +446,7 @@
     for (let h = 0; h < 24; h++) g.append(el('div', 'x', h % 3 === 0 ? String(h).padStart(2, '0') : ''));
     const leg = el('div', 'heat-leg'); leg.append(el('span', null, kind === 'preis' ? `${nf(lo * f, 0)} ${u}` : '0 %'), el('span', 'bar'), el('span', null, kind === 'preis' ? `${nf(hi * f, 0)} ${u}` : '100 %'));
     box.append(g, leg);
-    $(kind === 'preis' ? '#hp-tag' : '#he-tag').textContent = `${rs.length} Tage`;
+    const tg = $(kind === 'preis' ? '#hp-tag' : '#he-tag'); tg.dataset.n = `${rs.length} Tage`; if (kind === 'ee') tg.textContent = tg.dataset.n;
   }
   function drawStrip() {
     const box = $('#strip'); box.replaceChildren(); const r = heatData('preis').find((x) => x.datum === berlinDay()) || null;
@@ -457,9 +458,15 @@
   }
   function kpiHeat() {
     const set = (sel, c) => { const k = $(sel); if (k) k.style.setProperty('--heatc', c); };
-    const ee = kRow('ee_heute'); if (ee) set('.kpi[data-info="ee_heute"]', heat(.2 + +ee.wert / 100 * .8));
-    const b = kRow('boerse'); if (b) set('.kpi[data-info="boerse"]', heat(Math.min(1, +b.wert / 250)));
-    const g = kRow('gas_de'); if (g) set('.kpi[data-info="gas_de"]', heat(.2 + +g.wert / 100 * .8));
+    const bar = (id, pct) => { const i = $(id); if (i) requestAnimationFrame(() => { i.style.width = Math.max(2, Math.min(100, pct)) + '%'; }); };
+    const ee = kRow('ee_heute'); if (ee) { set('.kpi[data-info="ee_heute"]', heat(.2 + +ee.wert / 100 * .8)); bar('#m-ee-bar', +ee.wert); }
+    const b = kRow('boerse');
+    if (b) {
+      set('.kpi[data-info="boerse"]', heat(Math.min(1, +b.wert / 250))); bar('#m-p-bar', +b.wert / 250 * 100);
+      /* Hintergrund glüht mit dem Preis: 0 €/MWh kühl, ab ~200 €/MWh heiß */
+      document.documentElement.dataset.heroTemp = Math.max(0, Math.min(1, .35 + +b.wert / 300)).toFixed(3);
+    }
+    const g = kRow('gas_de'); if (g) { set('.kpi[data-info="gas_de"]', heat(.2 + +g.wert / 100 * .8)); bar('#m-g-bar', +g.wert); }
   }
 
   /* ---------------- Diagramm-Helfer ---------------- */
@@ -619,7 +626,11 @@
     const box = $('#c-europa'); const rs = S.europa ? rows(S.europa) : [];
     if (!rs.length) { box.replaceChildren(el('p', 'err', 'Der Europa-Vergleich erscheint nach dem nächsten Update.')); return; }
     const d = rs.map((r) => ({ label: r.land, code: r.code, v: +r.anteil })).sort((a, b) => b.v - a.v);
-    box.replaceChildren(...d.map((r) => { const t = el('div', 't' + (r.label === 'Deutschland' ? ' de' : '') + (lum(.12 + r.v / 100 * .88) ? "" : " dark")); t.style.background = heat(.12 + r.v / 100 * .88); const pc = el('div', 'pc', nf(r.v, 0)); pc.append(el('small', null, '%')); t.append(el('div', 'code', r.code || ''), pc, el('div', 'nm', r.label)); t.title = `${r.label}: ${nf(r.v, 1)} % Ökostrom an der Last`; return t; }));
+    box.replaceChildren(...d.map((r) => { const t = el('div', 't' + (r.label === 'Deutschland' ? ' de' : '') + (lum(.12 + r.v / 100 * .88) ? "" : " dark")); t.style.background = heat(.12 + r.v / 100 * .88); const pc = el('div', 'pc', nf(r.v, 0)); pc.append(el('small', null, '%')); t.append(el('div', 'code', r.code || ''), pc, el('div', 'nm', r.label)); t.title = `${r.label}: ${nf(r.v, 1)} % Ökostrom an der Last`; t.dataset.code = r.code || ''; t.tabIndex = 0;
+      const go = () => { if (G.focusTo) G.focusTo(r.code); $$('#c-europa .t').forEach((x) => x.classList.toggle('on', x === t)); };
+      t.addEventListener('pointerenter', go); t.addEventListener('focus', go); t.addEventListener('click', go); return t; }));
+    box.onpointerleave = () => { if (G.focusTo) { G.focus = null; G.redraw(); } $$('#c-europa .t').forEach((x) => x.classList.remove('on')); };
+    if (G.redraw) G.redraw();
     $('#europa-stand').textContent = 'Stand ' + fmtDT.format(new Date(S.europa.stand)) + ' Uhr';
     const i = d.findIndex((r) => r.label === 'Deutschland');
     if (i >= 0) {
@@ -635,40 +646,102 @@
     if (d.length) hrows(box, d, { fmt: (v) => nf(v, 0) + ' %', max: 100 });
   }
 
-  /* Globus (monochrom) */
-  let globeStarted = false;
+  /* Europa-Globus: Länder nach heutigem Ökostrom-Anteil eingefärbt (Wärmebild-Skala).
+     Ziehen dreht, Antippen/Hover zeigt den Wert, Kacheln der Rangliste drehen den Globus zum Land. */
+  const G = { started: false, geo: null, rot: [-12, -44, 0], base: [-12, -44], drag: null, hover: null, focus: null, anim: null, t0: 0, dirty: true, size: 0 };
   async function startGlobe() {
-    if (globeStarted || !window.d3) return; globeStarted = true;
-    const cv = $('#globe'); const ctx = cv.getContext('2d'); let dots;
-    try { dots = await j('assets/globe-dots.json'); } catch (e) { return; }
-    const proj = d3.geoOrthographic().clipAngle(90); let rot = [-10, -22, 0]; let drag = null; let visible = true;
-    const MARK = [{ n: 'Deutschland', c: [10.4, 51.2] }, { n: 'China', c: [104, 35] }, { n: 'USA', c: [-98, 39] }, { n: 'Indien', c: [79, 22] }, { n: 'Brasilien', c: [-52, -10] }];
-    const size = () => { const s = cv.clientWidth; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = s * dpr; cv.height = s * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); proj.scale(s / 2 - 6).translate([s / 2, s / 2]); return s; };
-    let s = size(); addEventListener('resize', () => { s = size(); draw(); });
+    if (G.started || !window.d3) return; G.started = true;
+    const cv = $('#globe'); const ctx = cv.getContext('2d'); const tipEl = $('#globe-tip');
+    try { G.geo = await j('assets/geo.json', 20000); } catch (e) { G.started = false; return; }
+    const proj = d3.geoOrthographic().clipAngle(90).precision(.6); const path = d3.geoPath(proj, ctx);
+    const grat = d3.geoGraticule10(); const sphere = { type: 'Sphere' };
+    /* Ringe, die nach dem Runden falsch herum laufen, würden die ganze Kugel füllen: umdrehen */
+    const rew = (g) => { const big = (c) => d3.geoArea({ type: 'Polygon', coordinates: c }) > 2 * Math.PI; const rv = (c) => c.map((r) => r.slice().reverse());
+      if (g.type === 'Polygon' && big(g.coordinates)) g.coordinates = rv(g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((c) => big(c) ? rv(c) : c); };
+    const feats = G.geo.countries; const land = G.geo.land; feats.forEach((f) => rew(f.geometry)); rew(land);
+    const de = feats.find((f) => f.id === 'DE'); const deC = de ? d3.geoCentroid(de) : [10, 51];
+    feats.forEach((f) => { f.c = d3.geoCentroid(f); f.dist = d3.geoDistance(f.c, deC); });
+    const maxD = d3.max(feats, (f) => f.dist) || 1;
+    let visible = true; let s = 0, dpr = 1;
+    const size = () => { s = cv.clientWidth; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(s * dpr); cv.height = Math.round(s * dpr); proj.scale(s * .66).translate([s / 2, s * .62]); G.dirty = true; };
+    size(); addEventListener('resize', size);
     if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
-    const draw = () => {
-      proj.rotate(rot); ctx.clearRect(0, 0, s, s);
-      const [cx, cy] = proj.translate(), R = proj.scale();
-      ctx.strokeStyle = C.line2; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
-      const center = [-rot[0], -rot[1]];
-      ctx.fillStyle = C.o;
-      for (let i = 0; i < dots.length; i++) {
-        const p = dots[i]; const dist = d3.geoDistance(p, center); if (dist > 1.57) continue;
-        const xy = proj(p); if (!xy) continue; ctx.globalAlpha = .1 + .6 * Math.cos(dist);
-        ctx.fillRect(xy[0] - .9, xy[1] - .9, 1.8, 1.8);
-      }
-      ctx.globalAlpha = 1;
-      MARK.forEach((m) => {
-        if (d3.geoDistance(m.c, center) > 1.45) return; const xy = proj(m.c); if (!xy) return;
-        ctx.fillStyle = m.n === 'Deutschland' ? C.y : C.fg; ctx.beginPath(); ctx.arc(xy[0], xy[1], 3, 0, 2 * Math.PI); ctx.fill();
-        ctx.font = '400 11px Geist, sans-serif'; ctx.fillStyle = C.mute; const left = xy[0] > s - 80; ctx.textAlign = left ? 'right' : 'left'; ctx.fillText(m.n, xy[0] + (left ? -8 : 8), xy[1] + 4); ctx.textAlign = 'left';
+    const data = () => { const m = new Map(); (S.europa ? rows(S.europa) : []).forEach((r) => m.set(r.code, r)); return m; };
+    const rankOf = () => { const rs = (S.europa ? rows(S.europa) : []).slice().sort((x, y) => y.anteil - x.anteil); return new Map(rs.map((r, i) => [r.code, [i + 1, rs.length]])); };
+    G.t0 = performance.now();
+    const draw = (now) => {
+      const P = MOTION ? Math.min(1, (now - G.t0) / 1800) : 1;
+      proj.rotate(G.rot); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, s, s);
+      const [cx, cy] = proj.translate(), R = proj.scale(); const dm = data();
+      // Atmosphäre
+      let gr = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.08); gr.addColorStop(0, 'rgba(31,124,240,.0)'); gr.addColorStop(.45, 'rgba(31,124,240,.22)'); gr.addColorStop(1, 'rgba(31,124,240,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
+      // Kugel
+      gr = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R); gr.addColorStop(0, '#17172e'); gr.addColorStop(1, '#05050c');
+      ctx.fillStyle = gr; ctx.beginPath(); path(sphere); ctx.fill();
+      ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = .7; ctx.stroke();
+      ctx.beginPath(); path(land); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = .5; ctx.stroke();
+      // Länder
+      feats.forEach((f) => {
+        const r = dm.get(f.id); const k = Math.max(0, Math.min(1, P * 1.7 - f.dist / maxD * .7)); const e = 1 - Math.pow(1 - k, 3);
+        ctx.beginPath(); path(f);
+        if (r) { ctx.globalAlpha = .15 + .85 * e; ctx.fillStyle = heat(.12 + +r.anteil / 100 * .88); ctx.fill(); ctx.globalAlpha = 1; }
+        else { ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); }
+        ctx.strokeStyle = 'rgba(3,3,6,.75)'; ctx.lineWidth = .7; ctx.stroke();
       });
+      // Licht und Rand: wirkt wie eine Kugel
+      gr = ctx.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx, cy, R * 1.02); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(.85, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
+      ctx.fillStyle = gr; ctx.beginPath(); path(sphere); ctx.fill();
+      ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(120,170,255,.25)'; ctx.lineWidth = 1; ctx.stroke();
+      // Umrisse: Deutschland, Fokus, Hover
+      const outline = (f, w, a) => { if (!f) return; ctx.beginPath(); path(f); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = w; ctx.stroke(); };
+      outline(de, 1.4, .9); if (G.focus && G.focus !== G.hover) outline(G.focus, 2, .9); outline(G.hover, 2.2, 1);
+      // Kürzel
+      const center = [-G.rot[0], -G.rot[1]];
+      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      feats.forEach((f) => {
+        const r = dm.get(f.id); if (!r || d3.geoDistance(f.c, center) > 1.3) return; const a = path.area(f); if (a < 160) return;
+        const xy = proj(f.c); if (!xy) return; const t = .12 + +r.anteil / 100 * .88;
+        ctx.globalAlpha = Math.min(1, P * 1.4); ctx.fillStyle = lum(t) ? 'rgba(5,5,10,.85)' : 'rgba(255,255,255,.9)'; ctx.fillText(f.id, xy[0], xy[1]); ctx.globalAlpha = 1;
+      });
+      G.dirty = P < 1;
     };
-    const frame = () => { if (visible && !document.hidden) { if (!drag && MOTION) rot[0] += .1; draw(); } requestAnimationFrame(frame); };
-    cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, r: rot.slice() }; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', (e) => { if (!drag) return; rot = [drag.r[0] + (e.clientX - drag.x) * .35, Math.max(-60, Math.min(60, drag.r[1] - (e.clientY - drag.y) * .35)), 0]; if (!MOTION) draw(); });
-    cv.addEventListener('pointerup', () => { drag = null; }); cv.addEventListener('pointercancel', () => { drag = null; });
-    draw(); if (MOTION) requestAnimationFrame(frame);
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const frame = (now) => {
+      if (visible && !document.hidden) {
+        if (G.anim) { const k = Math.min(1, (now - G.anim.t) / G.anim.d); const e = ease(k); G.rot = [G.anim.a[0] + (G.anim.b[0] - G.anim.a[0]) * e, G.anim.a[1] + (G.anim.b[1] - G.anim.a[1]) * e, 0]; if (k >= 1) G.anim = null; G.dirty = true; }
+        else if (!G.drag && !G.focus && MOTION) { const t = now / 1000; G.rot = [G.base[0] + Math.sin(t * .12) * 9, G.base[1] + Math.sin(t * .09) * 3, 0]; G.dirty = true; }
+        if (G.dirty) draw(now);
+      }
+      requestAnimationFrame(frame);
+    };
+    const pick = (e) => { const b = cv.getBoundingClientRect(); const xy = [e.clientX - b.left, e.clientY - b.top]; const ll = proj.invert(xy); if (!ll || d3.geoDistance(ll, [-G.rot[0], -G.rot[1]]) > 1.57) return [null, xy]; return [feats.find((f) => d3.geoContains(f, ll)) || null, xy]; };
+    const showTip = (f, xy) => {
+      if (!f) { tipEl.hidden = true; return; }
+      const r = data().get(f.id); const rk = rankOf().get(f.id);
+      tipEl.replaceChildren(el('small', null, (r && r.land) || f.properties.name || f.id), el('b', null, r ? nf(+r.anteil, 1) + ' %' : 'keine Daten'), el('small', null, r ? `Ökostrom an der Last · Platz ${rk[0]}/${rk[1]}` : 'Energy-Charts liefert hier nichts'));
+      tipEl.style.left = (xy[0] + cv.offsetLeft) + 'px'; tipEl.style.top = (xy[1] + cv.offsetTop) + 'px'; tipEl.hidden = false;
+    };
+    const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
+    cv.addEventListener('pointerdown', (e) => { G.drag = { x: e.clientX, y: e.clientY, r: G.rot.slice(), moved: false }; G.anim = null; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', (e) => {
+      if (G.drag) {
+        const dx = e.clientX - G.drag.x, dy = e.clientY - G.drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) G.drag.moved = true;
+        G.rot = [G.drag.r[0] + dx * .3, Math.max(-80, Math.min(10, G.drag.r[1] - dy * .3)), 0]; G.base = [G.rot[0], G.rot[1]]; G.dirty = true; tipEl.hidden = true; return;
+      }
+      if (e.pointerType === 'mouse') { const [f, xy] = pick(e); if (f !== G.hover) { G.hover = f; G.dirty = true; tileOn(f && f.id); } showTip(f, xy); }
+    });
+    const up = (e) => { if (!G.drag) return; const moved = G.drag.moved; G.drag = null; cv.classList.remove('drag'); if (!moved) { const [f, xy] = pick(e); G.hover = f; G.dirty = true; tileOn(f && f.id); showTip(f, xy); } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { G.drag = null; cv.classList.remove('drag'); });
+    cv.addEventListener('pointerleave', () => { if (G.hover) { G.hover = null; G.dirty = true; tileOn(null); } tipEl.hidden = true; });
+    /* Kachel → Globus dreht sich zum Land (in einem Bogen, ease-out) */
+    G.focusTo = (id) => {
+      const f = feats.find((x) => x.id === id); G.focus = f || null; G.dirty = true; if (!f) return;
+      const b = [-f.c[0], Math.max(-80, Math.min(10, -(f.c[1] - 6)))];
+      G.anim = MOTION ? { a: G.rot.slice(), b, t: performance.now(), d: 700 } : null; if (!MOTION) G.rot = [b[0], b[1], 0]; G.base = b;
+    };
+    G.redraw = () => { G.dirty = true; };
+    requestAnimationFrame(frame);
   }
 
   /* Nachrichten */
@@ -707,37 +780,69 @@
 
   /* ---------------- Interaktion ---------------- */
   function interactions() {
-    const reveal = (n) => { n.classList.add('in'); if (n.querySelector('#globe')) startGlobe(); };
+    const reveal = (n) => { n.classList.add('in'); setTimeout(() => { n.style.transitionDelay = ''; }, 1400); if (n.querySelector('#globe')) startGlobe(); };
     if ('IntersectionObserver' in window && MOTION) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
-      $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 6) * 40 + 'ms'; io.observe(n); });
+      $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 8) * 30 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
-    const links = $$('.tnav a, .rail a, .menu a');
+    /* Navigation: gleitende Markierung, aktueller Abschnitt, Fortschritt */
+    const links = $$('.links a, .menu a'); const nav = $('.links'), ind = $('.links .ind'), cur = $('#cur-sec');
+    const NAMES = { top: 'Übersicht' }; $$('.menu a').forEach((a) => { NAMES[a.getAttribute('href').slice(1)] = a.querySelector('.t').textContent; });
+    let curId = null;
+    const moveInd = () => {
+      const a = nav && nav.querySelector('a.on'); if (!ind) return;
+      if (!a || !nav.offsetParent) { ind.classList.remove('on'); return; }
+      ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.classList.add('on');
+    };
+    const setCur = (id) => {
+      if (id === curId) return; curId = id;
+      links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+      moveInd();
+      if (cur) { cur.textContent = NAMES[id] || 'Übersicht'; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
+    };
     if ('IntersectionObserver' in window) {
-      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-35% 0px -60% 0px' });
-      links.forEach((a) => { const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) io2.observe(t); });
+      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setCur(e.target.id || 'top'); }), { rootMargin: '-40% 0px -55% 0px' });
+      $$('.sec').forEach((t) => io2.observe(t)); const h = $('.hero'); if (h) { h.id = h.id || ''; io2.observe(h); }
     }
-    // Kopfleiste, Thermometer-Leiste, Menü
-    const bar = $('#topbar'), rail = $('.rail');
+    addEventListener('resize', moveInd);
+    const bar = $('#topbar'), prog = $('#prog');
     let ticking = false;
     const onScroll = () => {
       ticking = false;
       const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
       if (bar) bar.classList.toggle('solid', y > 40);
-      if (rail) rail.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      if (prog) prog.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+      if (y < innerHeight * .4 && curId !== 'top') { curId = null; setCur('top'); }
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
+    /* Index: öffnet als Kreis aus dem Knopf heraus, schließt in den Knopf zurück (20 % schneller) */
     const menu = $('#menu'), mb = $('#menu-btn');
+    let closeT = 0;
     const setMenu = (open) => {
       if (!menu || !mb) return;
+      const r = mb.getBoundingClientRect(); menu.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); menu.style.setProperty('--my', (r.top + r.height / 2) + 'px');
       mb.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open);
+      mb.querySelector('.sr').textContent = open ? 'Index schließen' : 'Index öffnen';
+      clearTimeout(closeT);
       if (open) { menu.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('in'))); const f = menu.querySelector('a'); if (f) f.focus({ preventScroll: true }); }
-      else { menu.classList.remove('in'); menu.hidden = true; }
+      else { menu.classList.remove('in'); closeT = setTimeout(() => { menu.hidden = true; }, MOTION ? 400 : 0); }
     };
-    if (mb) mb.addEventListener('click', () => setMenu(menu.hidden));
-    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    if (mb) mb.addEventListener('click', () => setMenu(!menu.classList.contains('in')));
+    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a') || e.target === menu) setMenu(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) { setMenu(false); mb.focus(); } });
+    /* Heatmap-Umschalter */
+    const seg = $('.seg'), segInd = seg && $('.seg-ind', seg);
+    const segMove = () => { const b = seg && seg.querySelector('[aria-selected="true"]'); if (!b || !segInd) return; segInd.style.width = b.offsetWidth + 'px'; segInd.style.transform = `translateX(${b.offsetLeft - 4}px)`; segInd.style.left = '4px'; };
+    if (seg) {
+      $$('button', seg).forEach((b) => b.addEventListener('click', () => {
+        $$('button', seg).forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        $$('.heat-view').forEach((v) => v.classList.toggle('on', v.dataset.view === b.dataset.heat));
+        $('#he-tag').textContent = $(b.dataset.heat === 'preis' ? '#hp-tag' : '#he-tag').dataset.n || $('#he-tag').textContent;
+        segMove();
+      }));
+      requestAnimationFrame(segMove); addEventListener('resize', segMove); document.fonts && document.fonts.ready.then(() => { segMove(); moveInd(); });
+    }
     $$('.kpi[data-info]').forEach((b) => b.addEventListener('click', () => openInfo(b.dataset.info)));
     const ct = $('#pref-ct'), mo = $('#pref-motion');
     if (ct) { ct.checked = S.ct; ct.addEventListener('change', () => { S.ct = ct.checked; store.set('lagebild-ct', S.ct ? '1' : '0'); drawAll(); }); }

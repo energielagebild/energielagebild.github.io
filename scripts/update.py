@@ -228,7 +228,10 @@ except Exception as e:
 # 4) Europa live: EE-Anteil an der Last heute je Land
 EU = [("de", "Deutschland"), ("fr", "Frankreich"), ("es", "Spanien"), ("it", "Italien"), ("pl", "Polen"),
       ("nl", "Niederlande"), ("at", "Österreich"), ("se", "Schweden"), ("no", "Norwegen"),
-      ("ch", "Schweiz"), ("be", "Belgien"), ("cz", "Tschechien"), ("pt", "Portugal")]
+      ("ch", "Schweiz"), ("be", "Belgien"), ("cz", "Tschechien"), ("pt", "Portugal"),
+      ("dk", "Dänemark"), ("fi", "Finnland"), ("hu", "Ungarn"), ("gr", "Griechenland"), ("ro", "Rumänien"),
+      ("ie", "Irland"), ("sk", "Slowakei"), ("si", "Slowenien"), ("hr", "Kroatien"), ("bg", "Bulgarien"),
+      ("ee", "Estland"), ("lt", "Litauen"), ("lv", "Lettland")]
 try:
     out = []
     for code, name in EU:

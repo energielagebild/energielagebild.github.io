@@ -1,12 +1,12 @@
 {
   "name": "energie-lagebild",
   "private": true,
-  "description": "Baut die 3D-Wärmelandschaft (src/thermal.js) zu assets/thermal.js.",
+  "description": "Nur für einmalige Hilfsdateien: scripts/build_geo.mjs erzeugt assets/geo.json (Länderumrisse für den Europa-Globus).",
   "scripts": {
-    "build": "esbuild src/thermal.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=assets/thermal.js"
+    "geo": "node scripts/build_geo.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
-    "three": "^0.187.0"
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }
