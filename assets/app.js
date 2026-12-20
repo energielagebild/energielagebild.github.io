@@ -1856,6 +1856,62 @@
     });
   }
 
+  /* Stand und nächstes Update je Karte. Automatische Daten: Zeitpunkt des letzten Datenlaufs.
+     Von Hand gepflegte Jahreswerte: Erscheinungstermin der nächsten Ausgabe der Quelle (voraussichtlich). */
+  const fD = (iso) => { try { return new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso)); } catch (e) { return iso; } };
+  const autoT = () => (S.meta && S.meta.updated ? fmtDT.format(new Date(S.meta.updated)) + ' Uhr' : '');
+  const UPD = {
+    live15: () => [autoT(), 'alle 15 Minuten'],
+    std: () => [autoT(), 'stündlich automatisch'],
+    kw: () => [autoT(), 'Leistung stündlich, Kraftwerksliste monatlich (Marktstammdatenregister)'],
+    freq: () => [null, 'live, jede Sekunde'],
+    fst: () => ['Regelwerk der Netzbetreiber, Bericht 2023', 'nur bei neuen Regeln'],
+    da: () => [autoT(), 'stündlich, Preise für morgen ab etwa 13 Uhr'],
+    bdew_ev: () => ['BDEW, Jahr 2025 (vorläufig)', 'voraussichtlich Anfang 2027 mit den Zahlen für 2026'],
+    ageb_eev: () => ['AG Energiebilanzen 04/2026, Jahr 2024', 'voraussichtlich Frühjahr 2027 (Jahr 2025)'],
+    ageb_anw: () => ['Anwendungsbilanz 2024', 'voraussichtlich Herbst 2027 (Jahr 2025)'],
+    heiz: () => ['BDEW 06/2026', 'voraussichtlich Sommer 2027'],
+    pev: () => ['Jahr 2025, vorläufig', 'voraussichtlich Anfang 2027 mit den Zahlen für 2026'],
+    spa: () => ['BDEW-Strompreisanalyse 10/2026', 'voraussichtlich Anfang 2027'],
+    gasimp: () => ['Bundesnetzagentur, Jahr 2025', 'voraussichtlich Januar 2027 (Jahr 2026)'],
+    thg: () => ['UBA März 2026, Jahr 2025', 'voraussichtlich März 2027 (Jahr 2026)'],
+    bdew_ee: () => ['BDEW/ZSW 09.12.2026, vorläufig', 'endgültige Zahlen voraussichtlich März 2027 (UBA)'],
+    uba_ee: () => ['UBA, Jahr 2025; 2026 vorläufig', 'voraussichtlich März 2027'],
+    agsi: () => [(kRow('gas_de') && kRow('gas_de').quelle || '').replace(/^.*Gastag /, 'Gastag '), 'täglich, sobald der AGSI-Zugang eingerichtet ist; bis dahin von Hand'],
+    ntp: () => [autoT(), 'stündlich (Intraday-Index mit etwa einem Tag Verzug)'],
+    mw: () => [autoT(), 'monatlich, Anfang des Folgemonats'],
+    oil: () => [S.ks && S.ks.stand ? 'Preise vom ' + fD(S.ks.stand) : '', 'wöchentlich (EU Weekly Oil Bulletin)'],
+    h2: () => [S.zk && S.zk.h2 ? 'Stand ' + S.zk.h2.stand + ', ' + S.zk.h2.quelle : '', 'vierteljährlich mit dem nächsten Wasserstoffmonitor'],
+    h2c: () => [autoT(), 'stündlich (Strom-, Gas- und CO₂-Preise)'],
+    modi: () => ['Busse und Bahn 2025, Lkw 01.10.2025', 'voraussichtlich März 2027 (Bahn-Bericht, KBA)'],
+    kba_neu: () => [S.zk && S.zk.emob ? S.zk.emob.monat : '', 'monatlich, Anfang des Folgemonats (KBA)'],
+    kba_best: () => [S.zk && S.zk.emob ? S.zk.emob.bestand_stand : '', 'vierteljährlich, nächster Stichtag 01.01.2027'],
+    km100: () => [autoT(), 'mit jedem neuen Sprit- und Strompreis'],
+    lade: () => [S.zk && S.zk.emob ? S.zk.emob.lade_stand : '', 'monatlich (Ladesäulenregister)'],
+    gruen: () => ['Studie 11/2026, Strommix 2025, Netz live', 'Netzanteil stündlich, Rest bei neuen Studien'],
+    ember: () => ['Ember Global Electricity Review 2026', 'voraussichtlich April 2027'],
+    recht: () => ['20.12.2026', 'bei neuen Beschlüssen'],
+    fakt: () => [null, 'neue Jahreswerte voraussichtlich Frühjahr 2027'],
+    'tile:std': () => [null, 'stündlich automatisch'],
+    'tile:boerse': () => [null, 'stündlich automatisch'],
+    'tile:ttf': () => [null, 'stündlich automatisch'],
+    'tile:brent': () => [null, 'stündlich automatisch'],
+    'tile:co2': () => [null, 'automatisch, sobald neu gemeldet'],
+    'tile:ee_jahr': () => [null, 'endgültig voraussichtlich März 2027'],
+    'tile:strom_hh': () => [null, 'voraussichtlich Frühjahr 2027 (2. Halbjahr 2026)'],
+    'tile:gas_hh': () => [null, 'voraussichtlich Frühjahr 2027 (2. Halbjahr 2026)'],
+    'tile:welt_ee': () => [null, 'voraussichtlich April 2027'],
+    'tile:welt_solar': () => [null, 'voraussichtlich April 2027'],
+  };
+  function drawStamps() {
+    $$('[data-upd]').forEach((card) => {
+      const f = UPD[card.dataset.upd]; if (!f) return; let st, nx; try { [st, nx] = f(); } catch (e) { return; }
+      let p = card.querySelector(':scope > .stamp'); if (!p) p = el('p', 'stamp');
+      p.replaceChildren(); if (st) p.append(el('span', null, 'Stand ' + st.replace(/^Stand /, '')));
+      if (nx) p.append(el('span', null, 'Update: ' + nx));
+      card.append(p); /* immer ans Ende, auch nach Neuzeichnen */
+    });
+  }
   function drawAll() {
     readColors();
     drawText();
@@ -1869,6 +1925,7 @@
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    try { drawStamps(); } catch (e) { console.error('drawStamps', e); }
   }
 
   /* ---------------- Interaktion ---------------- */
