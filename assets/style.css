@@ -393,9 +393,12 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @media(max-width:720px){.foot{margin-bottom:96px}}
 
 /* ---------- Europa-Globus ---------- */
-.globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.globe-wrap{position:relative;margin:6px 0 0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.emap{display:block;width:100%;height:auto;border-radius:16px}
+.globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;min-height:460px}
+.globe-c>.c-h,.globe-c>.heat-leg{position:relative;z-index:1;pointer-events:none}
+.globe-c>.heat-leg{margin-top:auto!important}
+.globe-wrap{position:absolute;inset:0;margin:0;border-radius:inherit;overflow:hidden}
+.globe-wrap .globe-tip{z-index:5}
+.emap{display:block;position:absolute;inset:0;width:100%;height:100%}
 .emap .grat{fill:none;stroke:rgba(255,255,255,.05);stroke-width:.6}
 .emap .land{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.1);stroke-width:.5}
 .emap .cty{stroke:rgba(4,4,8,.75);stroke-width:.6;cursor:pointer;opacity:0;transition:opacity .7s var(--ease) var(--d),fill .6s var(--ease),stroke .2s}
@@ -662,9 +665,12 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @media(max-width:720px){.foot{margin-bottom:96px}}
 
 /* ---------- Europa-Globus ---------- */
-.globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.globe-wrap{position:relative;margin:6px 0 0;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.emap{display:block;width:100%;height:auto;border-radius:16px}
+.globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;min-height:460px}
+.globe-c>.c-h,.globe-c>.heat-leg{position:relative;z-index:1;pointer-events:none}
+.globe-c>.heat-leg{margin-top:auto!important}
+.globe-wrap{position:absolute;inset:0;margin:0;border-radius:inherit;overflow:hidden}
+.globe-wrap .globe-tip{z-index:5}
+.emap{display:block;position:absolute;inset:0;width:100%;height:100%}
 .emap .grat{fill:none;stroke:rgba(255,255,255,.05);stroke-width:.6}
 .emap .land{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.1);stroke-width:.5}
 .emap .cty{stroke:rgba(4,4,8,.75);stroke-width:.6;cursor:pointer;opacity:0;transition:opacity .7s var(--ease) var(--d),fill .6s var(--ease),stroke .2s}

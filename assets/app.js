@@ -1655,49 +1655,58 @@
     if (G.started || !window.d3) return; G.started = true;
     const wrap = $('.globe-wrap'); const tipEl = $('#globe-tip');
     try { G.geo = await loadGeo(); } catch (e) { G.started = false; return; }
-    /* Höhe an den freien Platz der Karte anpassen (die Nachbarkarte bestimmt die Zeilenhöhe), damit unten nichts leer bleibt */
-    const W = 640, ww = wrap.clientWidth, wh = wrap.clientHeight;
-    const H = ww > 200 && wh > ww * .5 ? Math.round(Math.min(Math.max(W * wh / ww, 560), 1000)) : 560;
-    const f = Math.min(H / 560, 1.3), bw = W * f / 2, bh = 280 * f; /* bei mehr Höhe Europa größer zeichnen, Ränder dürfen abgeschnitten werden */
-    const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[W / 2 - bw, H / 2 - bh], [W / 2 + bw, H / 2 + bh]], { type: 'MultiPoint', coordinates: [[-10, 36], [31, 36], [-10, 70.5], [31, 70.5]] });
-    const path = d3.geoPath(proj);
-    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'emap').attr('role', 'img').attr('aria-label', 'Karte: Europa, Länder eingefärbt nach Ökostrom-Anteil heute');
-    const defs = svg.append('defs');
-    const sea = defs.append('radialGradient').attr('id', 'emsea').attr('cx', '45%').attr('cy', '40%').attr('r', '75%');
-    sea.append('stop').attr('offset', 0).attr('stop-color', 'rgba(31,124,240,.16)'); sea.append('stop').attr('offset', 1).attr('stop-color', 'rgba(31,124,240,0)');
-    svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'url(#emsea)');
-    svg.append('path').datum(d3.geoGraticule().step([10, 10])()).attr('class', 'grat').attr('d', path);
-    svg.append('path').datum(G.geo.land).attr('class', 'land').attr('d', path);
     const feats = G.geo.countries; const de = feats.find((f) => f.id === 'DE'); const deC = de ? d3.geoCentroid(de) : [10, 51];
     feats.forEach((f) => { f.c = d3.geoCentroid(f); f.dist = d3.geoDistance(f.c, deC); });
-    const g = svg.append('g').attr('class', 'ctys');
-    const ps = g.selectAll('path').data(feats).join('path').attr('d', path).attr('class', (f) => 'cty' + (f.id === 'DE' ? ' de' : '')).style('--d', (f) => Math.round(f.dist * 900) + 'ms');
-    const labs = svg.append('g').attr('class', 'labs');
     const data = () => { const m = new Map(); (S.europa ? rows(S.europa) : []).forEach((r) => m.set(r.code, r)); return m; };
     const rankOf = () => { const rs = (S.europa ? rows(S.europa) : []).slice().sort((x, y) => y.anteil - x.anteil); return new Map(rs.map((r, i) => [r.code, [i + 1, rs.length]])); };
-    const paint = () => {
-      const dm = data();
-      ps.attr('fill', (f) => { const r = dm.get(f.id); return r ? heat(.12 + +r.anteil / 100 * .88) : 'rgba(255,255,255,.08)'; }).classed('nd', (f) => !dm.get(f.id));
-      labs.selectAll('text').data(feats.filter((f) => dm.get(f.id) && path.area(f) > 900), (f) => f.id).join('text')
-        .attr('x', (f) => path.centroid(f)[0]).attr('y', (f) => path.centroid(f)[1] + 3.5).attr('text-anchor', 'middle')
-        .attr('class', (f) => lum(.12 + +dm.get(f.id).anteil / 100 * .88) ? 'dk' : '').text((f) => f.id);
+    /* Ausschnitt nur aus den Ländern der Rangliste, ohne ferne Inseln und Überseegebiete (Svalbard, Kanaren, Französisch-Guayana …) */
+    const inEu = (p) => { const c = d3.geoCentroid({ type: 'Polygon', coordinates: p }); return c[0] > -25 && c[0] < 45 && c[1] > 34 && c[1] < 72 && !(c[0] < -5 && c[1] > 65); };
+    feats.forEach((f) => { const gm = f.geometry; const ps0 = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : []; f.eu = { type: 'Feature', id: f.id, properties: f.properties, geometry: { type: 'MultiPolygon', coordinates: ps0.filter(inEu) } }; });
+    const fitGeo = (dm) => {
+      const polys = [];
+      feats.filter((f) => dm.has(f.id)).forEach((f) => polys.push(...f.eu.geometry.coordinates));
+      return polys.length ? { type: 'MultiPolygon', coordinates: polys } : { type: 'MultiPoint', coordinates: [[-10, 36], [31, 36], [-10, 70.5], [31, 70.5]] };
     };
-    const showTip = (f, ev) => {
-      if (!f) { tipEl.hidden = true; return; }
-      const r = data().get(f.id); const rk = rankOf().get(f.id); const b = wrap.getBoundingClientRect();
-      tipEl.replaceChildren(el('small', null, (r && r.land) || f.properties.name || f.id), el('b', null, r ? nf(+r.anteil, 1) + ' %' : 'keine Daten'), el('small', null, r ? `Ökostrom an der Last · Platz ${rk[0]}/${rk[1]}` : 'Energy-Charts liefert hier nichts'));
-      tipEl.hidden = false; const tw = tipEl.offsetWidth / 2 + 8; tipEl.style.left = Math.min(Math.max(ev.clientX - b.left, tw), b.width - tw) + 'px'; tipEl.style.top = (ev.clientY - b.top) + 'px';
+    let size = '';
+    const build = () => {
+      const W = Math.max(280, Math.round(wrap.clientWidth || 640)), H = Math.max(320, Math.round(wrap.clientHeight || 560));
+      const dm = data(); size = W + 'x' + H + ':' + dm.size;
+      const top = W < 520 ? 64 : 74, bot = W < 520 ? 62 : 52;
+      const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[18, top], [W - 18, H - bot]], fitGeo(dm));
+      const path = d3.geoPath(proj);
+      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'emap').attr('role', 'img').attr('aria-label', 'Karte: Europa, Länder eingefärbt nach Ökostrom-Anteil heute');
+      svg.append('path').datum(d3.geoGraticule().step([10, 10])()).attr('class', 'grat').attr('d', path);
+      svg.append('path').datum(G.geo.land).attr('class', 'land').attr('d', path);
+      const g = svg.append('g').attr('class', 'ctys');
+      const ps = g.selectAll('path').data(feats.filter((f) => dm.has(f.id))).join('path').attr('d', (f) => path(f.eu)).attr('class', (f) => 'cty' + (f.id === 'DE' ? ' de' : '')).style('--d', (f) => Math.round(f.dist * 900) + 'ms');
+      const labs = svg.append('g').attr('class', 'labs');
+      const paint = () => {
+        const dm2 = data();
+        ps.attr('fill', (f) => { const r = dm2.get(f.id); return r ? heat(.12 + +r.anteil / 100 * .88) : 'rgba(255,255,255,.08)'; });
+        labs.selectAll('text').data(feats.filter((f) => dm2.get(f.id) && path.area(f.eu) > 700), (f) => f.id).join('text')
+          .attr('x', (f) => path.centroid(f.eu)[0]).attr('y', (f) => path.centroid(f.eu)[1] + 3.5).attr('text-anchor', 'middle')
+          .attr('class', (f) => lum(.12 + +dm2.get(f.id).anteil / 100 * .88) ? 'dk' : '').text((f) => f.id);
+      };
+      const showTip = (f, ev) => {
+        if (!f) { tipEl.hidden = true; return; }
+        const r = data().get(f.id); const rk = rankOf().get(f.id); const b = wrap.getBoundingClientRect();
+        tipEl.replaceChildren(el('small', null, (r && r.land) || f.properties.name || f.id), el('b', null, r ? nf(+r.anteil, 1) + ' %' : 'keine Daten'), el('small', null, r && rk ? `Ökostrom an der Last · Platz ${rk[0]}/${rk[1]}` : 'Energy-Charts liefert hier nichts'));
+        tipEl.hidden = false; const tw = tipEl.offsetWidth / 2 + 8; tipEl.style.left = Math.min(Math.max(ev.clientX - b.left, tw), b.width - tw) + 'px'; tipEl.style.top = (ev.clientY - b.top) + 'px';
+      };
+      const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
+      const mark = (id) => { ps.classed('on', (f) => f.id === id); g.select('.cty.de').raise(); if (id) ps.filter((f) => f.id === id).raise(); };
+      ps.on('pointerenter pointermove', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); })
+        .on('pointerleave', () => { mark(G.focus); tileOn(G.focus); tipEl.hidden = true; })
+        .on('click', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); });
+      const old = wrap.querySelector('svg.emap'); if (old) old.replaceWith(svg.node()); else wrap.prepend(svg.node());
+      G.focusTo = (id) => { G.focus = id || null; mark(G.focus); };
+      G.redraw = () => { if (data().size !== dm.size) { build(); return; } paint(); mark(G.focus); };
+      paint(); mark(G.focus);
     };
-    const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
-    const mark = (id) => { ps.classed('on', (f) => f.id === id); if (id) ps.filter((f) => f.id === id).raise(); g.select('.cty.de').raise(); if (id) ps.filter((f) => f.id === id).raise(); };
-    ps.on('pointerenter pointermove', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); })
-      .on('pointerleave', () => { mark(G.focus); tileOn(G.focus); tipEl.hidden = true; })
-      .on('click', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); });
-    wrap.querySelector('canvas')?.remove(); wrap.prepend(svg.node());
-    requestAnimationFrame(() => wrap.classList.add('drawn'));
-    G.focusTo = (id) => { G.focus = id || null; mark(G.focus); };
-    G.redraw = () => { paint(); mark(G.focus); };
-    paint();
+    build(); requestAnimationFrame(() => wrap.classList.add('drawn'));
+    /* Größe der Kachel ändert sich (Fenster, Rangliste) → neu zeichnen */
+    let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (Math.round(wrap.clientWidth) + 'x' + Math.round(wrap.clientHeight) + ':' + data().size !== size) build(); }, 160); }).observe(wrap);
   }
 
   /* Nachrichten */
