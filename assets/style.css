@@ -1013,3 +1013,25 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 @media (max-width:600px){.chart .sk-n{font-size:11.5px}.chart .sk-v{font-size:11.5px}}
 .sk-back{fill:#08080c;opacity:.95}
 @media (max-width:600px){.tl-read b{font-size:17px}.tl-read span{font-size:9.5px}}@media(max-width:1380px){.links a{padding:0 9px}}@media(max-width:1260px){.links a{padding:0 7px;font-size:12.5px}}
+
+/* Frequenzstufen */
+.fs-chart{margin:6px 0 4px}
+.fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.fs-st{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035);transition:background .2s ease-out,border-color .2s ease-out,transform .2s ease-out}
+.fs-st:hover,.fs-st.on{background:rgba(255,255,255,.08);border-color:var(--c)}
+.fs-st:active{transform:scale(.97)}
+.fs-st .k{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.fs-st b{font-weight:600;font-size:15px;color:var(--fg)}
+.fs-st p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.fs-info{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.fs-box{padding:18px 20px;border-radius:20px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.fs-box h4{margin:0 0 10px;font-weight:600;font-size:15px}
+.fs-box p{margin:0 0 10px;color:var(--mute);font-size:13.5px;line-height:1.55}
+.fs-box p:last-child{margin-bottom:0}
+.fs-box b{color:var(--fg);font-weight:600}
+.fs-ev{margin:14px 0 0;padding:12px 0 0 16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.5}
+.fs-ev li{margin-bottom:6px}
+.chart .fs-l{font:500 11px var(--mono);fill:var(--mute)}
+.chart .fs-n{font:600 12px var(--sans,inherit);fill:var(--fg)}
+@media (max-width:900px){.fs-grid{grid-template-columns:1fr 1fr}.fs-info{grid-template-columns:1fr}}
+@media (max-width:560px){.fs-grid{grid-template-columns:1fr}}

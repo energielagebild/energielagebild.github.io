@@ -212,9 +212,59 @@
     $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
+    fsNow(last.hz);
     const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
+  }
+  /* Frequenzleiter: Schutzstufen von 47 bis 52 Hz, aktueller Wert als Marker */
+  const FST = [
+    { a: 47, b: 47.5, h: 1, k: 'unter 47,5 Hz', t: 'Kraftwerke trennen sich', d: 'Darunter müssen Kraftwerke nicht mehr am Netz bleiben, die Turbinen würden Schaden nehmen. Große Blöcke fangen sich im Eigenbedarf ab. Für das Netz heißt das: Blackout.' },
+    { a: 48.1, b: 49, h: .86, k: '49,0 bis 48,1 Hz', t: 'Automatischer Lastabwurf', d: 'In zehn Stufen trennen Relais ganze Netzbereiche ab, je 4 bis 6 % der Last, zusammen rund 42 %. Besser einzelne dunkle Regionen als ein ganz dunkles Land.' },
+    { a: 49.5, b: 49.5, h: .66, k: 'um 49,5 Hz', t: 'Pumpen gehen vom Netz', d: 'Pumpspeicher, die gerade Wasser nach oben pumpen, schalten automatisch ab. Das entlastet sofort, ohne dass jemand ohne Strom ist.' },
+    { a: 49.8, b: 50.2, h: .3, k: '49,8 bis 50,2 Hz', t: 'Normalbetrieb mit Regelleistung', d: 'Regelkraftwerke und Batterien gleichen aus. Die Primärregelleistung, rund 3.000 MW in Kontinentaleuropa, ist bei ±0,2 Hz nach spätestens 30 Sekunden voll aktiv. Danach übernehmen Sekundär- und Minutenreserve.' },
+    { a: 50.2, b: 51.5, h: .66, k: '50,2 bis 51,5 Hz', t: 'Solar und Wind drosseln', d: 'Neuere Anlagen senken ihre Einspeisung automatisch, Solaranlagen um 40 % je Hertz. Früher schalteten sie bei 50,2 Hz alle gleichzeitig ab, deshalb wurden Hunderttausende nachgerüstet.' },
+    { a: 51.5, b: 52, h: 1, k: 'über 51,5 Hz', t: 'Erzeuger trennen sich', d: 'Erzeugungsanlagen gehen vom Netz, damit die Frequenz nicht weiter steigt und die Maschinen geschützt sind.' },
+  ];
+  let fsSel = 3;
+  function drawFStufen() {
+    const box = $('#c-fscale'), grid = $('#fs-grid'); if (!box || !grid) return;
+    if (!grid.childElementCount) {
+      FST.forEach((s, i) => { const b = el('button', 'fs-st'); b.type = 'button'; b.style.setProperty('--c', heat(s.h)); b.append(el('span', 'k', s.k), el('b', null, s.t), el('p', null, s.d)); b.addEventListener('click', () => { fsSel = i; drawFStufen(); }); b.addEventListener('mouseenter', () => { fsSel = i; fsMark(); }); grid.append(b); });
+    }
+    $$('.fs-st', grid).forEach((b, i) => b.classList.toggle('on', i === fsSel));
+    const mob = box.clientWidth < 560, H = mob ? 120 : 132, m = { l: 14, r: 14 }; const [svg, W] = svgIn(box, H);
+    const x = d3.scaleLinear().domain([47, 52]).range([m.l, W - m.r]).clamp(true); const yb = 52, bh = 16;
+    /* Band: Farbe nach Abstand von 50 Hz, wie das Wärmebild */
+    const gid = 'fsg' + Math.random().toString(36).slice(2, 7); const lg = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 1);
+    [[47, 1], [47.5, .97], [48.1, .9], [49, .8], [49.5, .62], [49.8, .42], [50, .2], [50.2, .42], [50.6, .58], [51.5, .82], [52, 1]].forEach(([f, h]) => lg.append('stop').attr('offset', (f - 47) / 5).attr('stop-color', heat(h)));
+    svg.append('rect').attr('x', m.l).attr('y', yb).attr('width', W - m.l - m.r).attr('height', bh).attr('rx', bh / 2).attr('fill', `url(#${gid})`).attr('opacity', .9);
+    const g = svg.append('g').attr('class', 'fs-sel');
+    const ticks = mob ? [47.5, 49, 50, 51.5] : [47.5, 48, 49, 49.5, 49.8, 50, 50.2, 51, 51.5];
+    ticks.forEach((f) => {
+      svg.append('line').attr('x1', x(f)).attr('x2', x(f)).attr('y1', yb + bh + 3).attr('y2', yb + bh + 8).attr('stroke', C.mute).attr('opacity', .7);
+      svg.append('text').attr('class', 'fs-l').attr('x', x(f)).attr('y', yb + bh + 22).attr('text-anchor', 'middle').text(nf(f, f % 1 ? (f * 10 % 1 ? 2 : 1) : 0));
+    });
+    svg.append('text').attr('class', 'fs-l').attr('x', m.l).attr('y', yb + bh + 40).text('← zu wenig Strom');
+    svg.append('text').attr('class', 'fs-l').attr('x', W - m.r).attr('y', yb + bh + 40).attr('text-anchor', 'end').text('zu viel Strom →');
+    const now = svg.append('g').attr('id', 'fs-now');
+    now.append('line').attr('y1', yb - 8).attr('y2', yb + bh + 2).attr('stroke', C.fg).attr('stroke-width', 2);
+    now.append('text').attr('class', 'fs-n').attr('y', yb - 14).attr('text-anchor', 'middle');
+    FS.x = x; FS.g = g; FS.yb = yb; FS.bh = bh; FS.W = W;
+    fsMark(); const r = S.freq.rows; if (r.length) fsNow(r[r.length - 1].hz);
+  }
+  const FS = {};
+  function fsMark() {
+    if (!FS.g) return; const s = FST[fsSel], x = FS.x; FS.g.selectAll('*').remove();
+    const x0 = x(s.a), x1 = Math.max(x(s.b), x0 + 4);
+    FS.g.append('rect').attr('x', x0 - 3).attr('y', FS.yb - 4).attr('width', x1 - x0 + 6).attr('height', FS.bh + 8).attr('rx', (FS.bh + 8) / 2).attr('fill', 'none').attr('stroke', C.fg).attr('stroke-width', 1.5).attr('opacity', .9);
+    $$('#fs-grid .fs-st').forEach((b, i) => b.classList.toggle('on', i === fsSel));
+  }
+  function fsNow(hz) {
+    if (!FS.x) return; const n = document.getElementById('fs-now'); if (!n) return; const px = FS.x(hz);
+    n.setAttribute('transform', `translate(${px},0)`);
+    const t = n.querySelector('text'); t.textContent = 'jetzt ' + nf(hz, 3) + ' Hz';
+    t.setAttribute('text-anchor', px < 70 ? 'start' : px > FS.W - 70 ? 'end' : 'middle');
   }
   function drawFreqSvg(rs, last, box) {
     stopCanvas();
@@ -1585,7 +1635,7 @@
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
-    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */

@@ -117,6 +117,30 @@
           <div class="chart f-chart" id="c-freq" role="img" aria-label="Linie: Netzfrequenz der letzten Minuten um die 50-Hz-Mittellinie"></div>
         </div>
       </article>
+      <article class="c glass s12 rv" id="card-fstufen">
+        <div class="c-h"><h3>Was bei welcher Frequenz passiert</h3><span class="tag">Kontinentaleuropa</span></div>
+        <p class="sub">Strom wird im selben Moment verbraucht, in dem er erzeugt wird. Fehlt Leistung, bremsen die Generatoren ab und die Frequenz sinkt. Ist zu viel da, drehen sie schneller und sie steigt. Für jede Abweichung gibt es feste Schutzstufen.</p>
+        <div class="chart fs-chart" id="c-fscale" role="img" aria-label="Frequenzleiter von 47 bis 52 Hertz mit Schutzstufen und dem aktuellen Wert"></div>
+        <div class="fs-grid" id="fs-grid"></div>
+        <div class="fs-info">
+          <div class="fs-box">
+            <h4>Ein Hertz zu wenig oder zu viel</h4>
+            <p><b>49 Hz</b> heißt: Europaweit fehlen viele Gigawatt, mehr als die Regelleistung auffangen kann. Genau hier beginnt der automatische Lastabwurf, die ersten Netzbereiche werden dunkel. Fällt die Frequenz weiter, folgen Stufe um Stufe weitere.</p>
+            <p><b>51 Hz</b> heißt: viel zu viel Einspeisung, etwa nach dem Ausfall einer großen Leitung in einem Exportgebiet. Solar- und Windanlagen drosseln dann automatisch stark, ab 51,5 Hz gehen Erzeuger ganz vom Netz.</p>
+            <p>Den Sturz bremst zuerst die <b>Schwungmasse</b>: Turbinen und Generatoren drehen schwer weiter und geben Energie ab. Das verschafft die Sekunden, bis die Regelleistung greift.</p>
+          </div>
+          <div class="fs-box">
+            <h4>Was Inselbetrieb ist</h4>
+            <p><b>Netzinsel:</b> Ein Teil des Netzes trennt sich vom Rest ab und läuft allein weiter, mit eigener Frequenz. Damit er stabil bleibt, müssen Erzeugung und Verbrauch in der Insel wieder ins Gleichgewicht kommen.</p>
+            <p><b>Eigenbedarfsinsel:</b> Fällt die Frequenz unter 47,5 Hz, trennt sich ein Kraftwerk vom Netz und versorgt nur noch sich selbst: Pumpen, Mühlen, Lüfter. So bleibt es warm und betriebsbereit und kann das Netz nach einem Blackout schnell wieder mit aufbauen. Klappt das nicht, braucht es einen <b>Schwarzstart</b> mit Anlagen, die ohne Netz anlaufen, etwa Wasserkraft.</p>
+            <ul class="fs-ev">
+              <li><b>4. Nov. 2006:</b> Nach einer Leitungsabschaltung über die Ems zerfiel das europäische Netz in drei Inseln. Im Westen fiel die Frequenz auf rund 49 Hz, der Lastabwurf traf etwa 15 Mio. Haushalte.</li>
+              <li><b>8. Jan. 2021:</b> Netzauftrennung in Kroatien. Im Nordwesten Europas sank die Frequenz auf 49,74 Hz, die Reserven fingen das ab.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Quellen: VDE FNN, Übertragungsnetzbetreiber (Bericht frequenzabhängiger Lastabwurf 2023), ENTSO-E</p>
+      </article>
       <article class="c glass s12 rv">
         <div class="c-h"><h3>Börsenstrompreis heute</h3><span class="tag" id="live-preis"></span></div>
         <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
