@@ -127,11 +127,9 @@
     const now = Math.floor(Date.now() / 1000);
     if (LIVE) {
       try {
-        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : Math.min(600, Math.max(30, Math.ceil((fclock.lag ?? 270) + 30)))}`, 4000));
+        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : Math.min(600, Math.max(30, Math.ceil(Date.now() / 1000 - (S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : now - 270) + 30)))}`, 4000));
         if (rs.length) {
-          const prev = S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : 0;
           S.freq.rows = first ? rs : mergeFreq(rs); S.freq.live = true; freqFails = 0; S.freq.at = new Date().toISOString();
-          const last = S.freq.rows[S.freq.rows.length - 1].t; if (last !== prev) freqSeen(last);
           drawFreq(true); return;
         }
       } catch (e) { /* unten */ }
@@ -140,7 +138,7 @@
       for (const p of cands) {
         try {
           const rs = parseFreq(await j(`${EC}${p}${p.includes('?') ? '&' : '?'}start=${now - 300}&end=${now}`, 8000));
-          if (rs.length) { freqPath = p; freqFails = 0; S.freq.rows = rs.slice(-300); S.freq.live = true; S.freq.at = new Date().toISOString(); freqSeen(rs[rs.length - 1].t); drawFreq(); return; }
+          if (rs.length) { freqPath = p; freqFails = 0; S.freq.rows = rs.slice(-300); S.freq.live = true; S.freq.at = new Date().toISOString(); drawFreq(); return; }
         } catch (e) { /* nächster Kandidat */ }
       }
     }
@@ -158,11 +156,8 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && LIVE) { clearTimeout(freqTimer); loop(); } });
   }
   /* Uhr des Graphen: läuft gleichmäßig mit der echten Zeit, versetzt um den Abstand zum neuesten Messwert. */
-  const fclock = { lag: null };
-  function freqSeen(t) {
-    const lag = Date.now() / 1000 - t;
-    fclock.lag = fclock.lag == null || Math.abs(lag - fclock.lag) > 5 ? lag : fclock.lag * 0.9 + lag * 0.1;
-  }
+
+
   function freqState(dev) {
     const a = Math.abs(dev);
     if (a <= 20) return ['ruhig', 'gut'];
@@ -203,7 +198,7 @@
   }
 
   /* Live-Graph: Canvas, läuft mit 60 fps nach links, neue Sekundenwerte kommen rechts dazu. */
-  const fc = { raf: 0, cv: null, ext: 0.06 };
+  const fc = { raf: 0, cv: null, ext: 0.06, tShow: null, pt: 0 };
   function stopCanvas() { if (fc.raf) cancelAnimationFrame(fc.raf); fc.raf = 0; if (fc.cv) { fc.cv.remove(); fc.cv = null; } }
   function freqCanvas(box) {
     if (fc.cv && fc.cv.isConnected) { if (!MOTION) paintFreq(); return; }
@@ -218,7 +213,11 @@
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const rs = S.freq.rows; if (rs.length < 2) return;
     const lastT = rs[rs.length - 1].t;
-    const tNow = Math.min(lastT + 1.5, Date.now() / 1000 - (fclock.lag ?? 0)); // nie weit über den letzten Wert hinaus
+    // Anzeige-Uhr gleitet zum neuesten Wert (nie rückwärts); kommen Werte im Paket, scrollt der Graph weich nach.
+    const pn = performance.now(), dt = fc.pt ? Math.min(0.25, (pn - fc.pt) / 1000) : 1; fc.pt = pn;
+    if (fc.tShow == null || lastT - fc.tShow > FREQ_WIN) fc.tShow = lastT;
+    fc.tShow = Math.max(fc.tShow, fc.tShow + (lastT - fc.tShow) * Math.min(1, dt * 2.2));
+    const tNow = fc.tShow;
     const m = { t: 8, r: 46, b: 20, l: 4 }, t0 = tNow - FREQ_WIN;
     const vis = rs.filter((r) => r.t >= t0 - 2);
     const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.25; fc.ext += (want - fc.ext) * 0.05; const ext = fc.ext;
