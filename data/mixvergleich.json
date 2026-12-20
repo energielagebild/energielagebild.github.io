@@ -1,0 +1,48 @@
+{
+ "stand": "2026-12-20T11:47:06Z",
+ "quelle": "Energy-Charts (Fraunhofer ISE), öffentliche Nettostromerzeugung",
+ "tage7": {
+  "twh": 10.4,
+  "anteile": {
+   "Braunkohle": 14.0,
+   "Steinkohle": 7.7,
+   "Erdgas": 16.8,
+   "Kernkraft": 0.0,
+   "Wind": 44.2,
+   "Solar": 2.5,
+   "Biomasse": 7.2,
+   "Wasser": 2.4,
+   "Sonstige": 5.3
+  }
+ },
+ "tage30": {
+  "twh": 43.3,
+  "anteile": {
+   "Braunkohle": 16.1,
+   "Steinkohle": 9.0,
+   "Erdgas": 22.4,
+   "Kernkraft": 0.0,
+   "Wind": 33.4,
+   "Solar": 3.5,
+   "Biomasse": 7.4,
+   "Wasser": 2.5,
+   "Sonstige": 5.6
+  }
+ },
+ "jahre": {
+  "2025": {
+   "twh": 426.9,
+   "anteile": {
+    "Braunkohle": 15.7,
+    "Steinkohle": 6.2,
+    "Erdgas": 11.6,
+    "Kernkraft": 0.0,
+    "Wind": 30.8,
+    "Solar": 16.6,
+    "Biomasse": 8.5,
+    "Wasser": 4.0,
+    "Sonstige": 6.5
+   }
+  }
+ }
+}
