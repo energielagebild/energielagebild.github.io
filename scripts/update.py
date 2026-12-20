@@ -497,9 +497,12 @@ try:
     proxy = m.group(1).rstrip("/") if m else ""
     if proxy:
         req = urllib.request.Request(proxy + "/frequenz?s=300", headers={**UA, "Origin": "https://toms865.github.io"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            cors = r.headers.get("Access-Control-Allow-Origin")
-            vals = freq_values(json.loads(r.read()))
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                cors = r.headers.get("Access-Control-Allow-Origin")
+                vals = freq_values(json.loads(r.read()))
+        except urllib.error.HTTPError as he:
+            raise ValueError(f"HTTP {he.code}: {he.read()[:300].decode('utf-8', 'replace')}")
         if not vals:
             raise ValueError("keine Werte")
         ok("live-proxy"); log.append(f"  live-proxy: n={len(vals)}, CORS={cors}, Alter letzter Wert {int(time.time()) - vals[-1][0]} s")

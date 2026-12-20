@@ -36,7 +36,7 @@ async function upstream(url, ttl) {
 }
 
 /* Frequenz-Puffer im Speicher des Workers (pro Instanz) */
-const FQ = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null };
+const FQ = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null, last: '' };
 async function refreshFreq() {
   const nowMs = Date.now();
   if (nowMs - FQ.fetchedAt < 10000 || nowMs < FQ.blockedUntil) return;
@@ -47,7 +47,8 @@ async function refreshFreq() {
     const from = FQ.t.length ? Math.max(now - 900, FQ.t[FQ.t.length - 1] - 30) : now - 900;
     try {
       const r = await fetch(`${UPSTREAM}/v2/frequency?start=${from}&end=${now}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' } });
-      if (r.status === 429) { FQ.blockedUntil = nowMs + 60000; return; }
+      FQ.last = `${r.status} ${new Date(nowMs).toISOString()}`;
+      if (r.status === 429) { const ra = parseInt(r.headers.get('Retry-After') || '60', 10); FQ.blockedUntil = nowMs + Math.min(600, Math.max(30, ra || 60)) * 1000; FQ.last += ` retry ${ra}`; return; }
       if (!r.ok) return;
       const js = await r.json();
       const ts = js.unix_seconds || [], vs = js.data || js.frequency || [];
@@ -55,7 +56,7 @@ async function refreshFreq() {
       ts.forEach((t, i) => { if (typeof vs[i] === 'number') m.set(t, vs[i]); });
       const keys = [...m.keys()].sort((a, b) => a - b).filter((t) => t >= now - 900);
       FQ.t = keys; FQ.v = keys.map((t) => m.get(t));
-    } catch (e) { /* Puffer bleibt */ } finally { FQ.pending = null; }
+    } catch (e) { FQ.last = 'Fehler ' + e.message; } finally { FQ.pending = null; }
   })();
   return FQ.pending;
 }
@@ -72,7 +73,7 @@ export default {
       const s = Math.min(900, Math.max(10, parseInt(url.searchParams.get('s') || '300', 10) || 300));
       await refreshFreq();
       const cut = Math.floor(Date.now() / 1000) - s; let i0 = 0; while (i0 < FQ.t.length && FQ.t[i0] < cut) i0++;
-      const body = JSON.stringify({ unix_seconds: FQ.t.slice(i0), data: FQ.v.slice(i0), fetched: Math.floor(FQ.fetchedAt / 1000) });
+      const body = JSON.stringify({ unix_seconds: FQ.t.slice(i0), data: FQ.v.slice(i0), fetched: Math.floor(FQ.fetchedAt / 1000), upstream: FQ.last });
       res = new Response(body, { status: FQ.t.length ? 200 : 503, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     } else if (PASS[url.pathname]) {
       const q = new URLSearchParams();
