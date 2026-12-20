@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-20T20:13:09Z",
+ "stand": "2026-12-20T22:16:24Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T22:00:00+00:00",
+   "titel": "How the Hormuz Crisis Is Redrawing India’s Energy Map",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/How-the-Hormuz-Crisis-Is-Redrawing-Indias-Energy-Map.html",
+   "teaser": "India, known for its strong refining industry, has long depended on imports from the Middle East for most of its liquefied natural gas (LNG). However, the war in Iran and the broader Middle East conflict have led India to rapidly diversify its energy imports over the last year. At the beginning, this appeared to be a temporary fix to ensure supplies.",
+   "titel_de": "Wie die Hormus-Krise Indiens Energiekarte neu zeichnet",
+   "teaser_de": "Indien, das für seine starke Raffinerieindustrie bekannt ist, ist für den Großteil seines Flüssigerdgases (LNG) seit langem auf Importe aus dem Nahen Osten angewiesen. Allerdings haben der Krieg im Iran und der umfassendere Nahostkonflikt Indien dazu veranlasst, seine Energieimporte im letzten Jahr rasch zu diversifizieren. Zu Beginn schien es sich hierbei um eine vorübergehende Lösung zur Sicherstellung der Versorgung zu handeln."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T19:00:00+00:00",
@@ -127,17 +138,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Gemini-Helium-Google-praesentiert-die-naechste-KI-11566710.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Googles neues KI-Modell Gemini Helium soll seinen Vorgänger Hydrogen in bestimmten Punkten deutlich toppen."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T21:30:00+00:00",
-   "titel": "Houthis Claim Attacks on Two Saudi Oil Refineries",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Two-Saudi-Oil-Refineries.html",
-   "teaser": "Yemen's Houthis claimed attacks on two Saudi oil refineries, two power stations, and a natural gas plant on Friday. Saudi Arabia has confirmed an attack on an electricity distribution station in Jazan, but has not reported damage to either refinery or the gas plant.",
-   "titel_de": "Houthis behaupten Angriffe auf zwei saudische Ölraffinerien",
-   "teaser_de": "Die jemenitischen Huthi behaupteten am Freitag Angriffe auf zwei saudische Ölraffinerien, zwei Kraftwerke und ein Erdgaswerk. Saudi-Arabien hat einen Angriff auf eine Stromverteilungsstation in Jazan bestätigt, jedoch weder Schäden an der Raffinerie noch am Gaswerk gemeldet."
   },
   {
    "datum": "2026-12-18",
@@ -296,6 +296,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T09:33:04+00:00",
+   "titel": "Klimaschutz: Peruaner reichen Klimaklage gegen RWE ein",
+   "region": "Industrie",
+   "quelle": "DIE ZEIT",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOVVcwalhvelBrUDJQS3h0b3ItTmt5Z0xkeFRTOHo1ZHVXX2Ezem5oMHBRZnRDd1RuaWF3TGthT3kxNFBTNk55dnBPckhGSWZtM3BiVjhiSmc1a3lxSVdBMG5BaEFleXl0aDVUOWFYM2Qxam5hMF9HT2FibVUwQTI3QXQ2QTJaaGN1NV8xUGU5emRvemQ4ZlJB?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T09:13:00+00:00",
    "titel": "Anbieter EnBW gibt Stromsteuersenkung weiter",
    "region": "Industrie",
@@ -332,15 +341,6 @@
    "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…",
    "titel_de": "Der Klimawandel wird in den nächsten sechs Monaten zu einer „katastrophalen“ Massenbleiche von Korallen führen",
    "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
-  },
-  {
-   "datum": "2026-12-16",
-   "ts": "2026-12-16T16:33:09+00:00",
-   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
-   "region": "Industrie",
-   "quelle": "SWR",
-   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-15",

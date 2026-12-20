@@ -1,83 +1,83 @@
 {
- "updated": "2026-12-20T20:13:09Z",
+ "updated": "2026-12-20T22:16:24Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 404: Not Found",
-   "tried": "2026-12-20T20:13:09Z"
+   "tried": "2026-12-20T22:16:24Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "agsi": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "live-proxy": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "energy-charts/mixvergleich": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "grenzfluss": {
    "ok": true,
-   "at": "2026-12-20T20:13:09Z"
+   "at": "2026-12-20T22:16:24Z"
   },
   "rekorde (26 Wochen neu)": {
    "ok": true,
