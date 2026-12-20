@@ -127,7 +127,7 @@
     const now = Math.floor(Date.now() / 1000);
     if (LIVE) {
       try {
-        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : 30}`, 4000));
+        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : Math.min(600, Math.max(30, Math.ceil((fclock.lag ?? 270) + 30)))}`, 4000));
         if (rs.length) {
           const prev = S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : 0;
           S.freq.rows = first ? rs : mergeFreq(rs); S.freq.live = true; freqFails = 0; S.freq.at = new Date().toISOString();

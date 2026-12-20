@@ -460,7 +460,7 @@ try:
         m = re.search(r'name="live-proxy" content="([^"]*)"', f.read())
     proxy = m.group(1).rstrip("/") if m else ""
     if proxy:
-        req = urllib.request.Request(proxy + "/frequenz?s=30", headers={**UA, "Origin": "https://toms865.github.io"})
+        req = urllib.request.Request(proxy + "/frequenz?s=300", headers={**UA, "Origin": "https://toms865.github.io"})
         with urllib.request.urlopen(req, timeout=20) as r:
             cors = r.headers.get("Access-Control-Allow-Origin")
             vals = freq_values(json.loads(r.read()))
