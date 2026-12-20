@@ -45,7 +45,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'rekorde', 'rekorde_welt'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -60,7 +60,7 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
-    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.rk = v.rekorde; S.rkw = v.rekorde_welt;
+    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss;
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
@@ -1139,81 +1139,6 @@
 
   /* Der Tag im Zeitraffer */
   const TL = { i: 0, play: false, raf: 0, init: false };
-  /* Rekorde */
-  const RK_COL = () => ({ wasser: heat(.3), solar: C.y, wind: C.cyan, offshore: '#5fb3ff', gas: C.o3, kern: '#e45fa8', kohle: '#a3a3b0', braunkohle: '#c96a35', steinkohle: '#a3a3b0', pump: C.cool, pumpspeicher: C.cool, bio: C.green, geo: C.red, oel: C.red, batterie: '#7ee0a0', h2: '#9ad7ff' });
-  const fmtZeit = (z) => { if (!z) return ''; const [d, h] = z.split(' '); const dt = new Date(d + 'T12:00:00'); const s = dt.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }); return h ? `${s}, ${+h.slice(0, 2)} Uhr` : s; };
-  function drawRekorde() {
-    const box = $('#rk-grid'); const R = S.rk; if (!box) return;
-    if (!R || !R.jahre) { hideCard('#card-rk', true); } else {
-      const ys = Object.keys(R.jahre).sort(); const y = ys[ys.length - 1], yp = String(+y - 1); const A = R.jahre[y], B = R.jahre[yp] || {};
-      $('#rk-h').textContent = `Stromjahr ${y}: die Spitzenwerte`; $('#rk-tag').textContent = R.vollstaendig ? `bis ${fmtZeit(R.stand ? R.stand.slice(0, 10) : '')}`.replace('bis ', 'Stand ') : 'wird noch ergänzt';
-      const ct = S.ct; const pr = (v) => (ct ? nf(v / 10, 1) : nf(v, 0)); const pu = ct ? 'ct/kWh' : '€/MWh';
-      const defs = [
-        ['pv_max', 'Höchste Solarleistung', (v) => nf(v / 1000, 1), 'GW', 'max', C.y],
-        ['wind_max', 'Höchste Windleistung', (v) => nf(v / 1000, 1), 'GW', 'max', C.cyan],
-        ['ee_anteil_max', 'Grünste Stunde', (v) => nf(Math.min(v, 999), 0), '% Ökostrom', 'max', C.green],
-        ['ee_tag_max', 'Grünster Tag', (v) => nf(v, 0), '% Ökostrom', 'max', C.green],
-        ['ee_tag_min', 'Dunkelster Tag', (v) => nf(v, 0), '% Ökostrom', 'min', C.g1],
-        ['last_max', 'Höchster Verbrauch', (v) => nf(v / 1000, 1), 'GW', 'max', C.fg],
-        ['preis_max', 'Teuerste Stunde', pr, pu, 'max', C.red],
-        ['preis_min', 'Billigste Stunde', pr, pu, 'min', C.cool],
-        ['neg_h', 'Stunden mit Minuspreis', (v) => nf(v, 0), 'Stunden', 'max', C.cool]];
-      box.replaceChildren(...defs.filter(([k]) => A[k] != null).map(([k, lab, f, u, dir, col]) => {
-        const a = typeof A[k] === 'object' ? A[k] : { wert: A[k] }, b = B[k] != null ? (typeof B[k] === 'object' ? B[k] : { wert: B[k] }) : null;
-        const rec = b && (dir === 'max' ? a.wert > b.wert : a.wert < b.wert) && k !== 'neg_h';
-        const d = el('div', 'rk-t' + (rec ? ' rec' : '')); const hd = el('div', 'rk-l'); const sw = el('i'); sw.style.background = col; hd.append(sw, lab); if (rec) hd.append(el('em', null, 'neuer Höchstwert'));
-        const v = el('div', 'rk-v'); v.append(el('b', null, f(a.wert)), el('small', null, u));
-        const when = el('div', 'rk-z', k === 'neg_h' ? (R.vollstaendig ? `bisher in ${y}` : 'bisher') : fmtZeit(a.zeit));
-        d.append(hd, v, when);
-        if (b) { /* Vergleich als zwei Balken */
-          const mx = Math.max(Math.abs(a.wert), Math.abs(b.wert)) || 1; const cmp = el('div', 'rk-c');
-          [[y, a.wert, col], [yp, b.wert, C.g2]].forEach(([jj, w, c]) => { const r = el('div', 'rk-r'); const tr = el('span', 'rk-bar'); const fl = el('i'); fl.style.background = c; fl.style.setProperty('--w', (Math.abs(w) / mx * 100).toFixed(1) + '%'); if (w < 0) fl.classList.add('neg'); tr.append(fl); r.append(el('span', 'rk-y', jj), tr, el('span', 'rk-n', f(w))); cmp.append(r); });
-          d.append(cmp);
-        }
-        return d; }));
-    }
-    drawRkDE(); drawRkWelt(); drawRkSuper();
-  }
-  function drawRkDE() {
-    const box = $('#rkde'); if (!box) return; const K = S.kw, W = S.rkw; const col = RK_COL(); const rows = [];
-    if (K && K.standorte) { const best = {}; K.standorte.forEach((s) => { if (!s.land || !(s.mw > 0) || s.typ === 'sonst') return; if (!best[s.typ] || s.mw > best[s.typ].mw) best[s.typ] = s; });
-      Object.values(best).forEach((s) => rows.push({ art: s.typ, kat: KW_L[s.typ] || s.typ, name: s.name, ort: s.ort, mw: s.mw, info: `${s.bloecke.length} ${s.bloecke.length === 1 ? 'Block' : 'Blöcke'}` })); }
-    if (W && W.de_extra) W.de_extra.forEach((r) => rows.push(r));
-    if (!rows.length) { hideCard('#card-rkde', true); return; }
-    rows.sort((a, b) => b.mw - a.mw); const mx = rows[0].mw;
-    box.replaceChildren(...rows.map((r) => { const d = el('div', 'rkde-r'); const top = el('div', 'rkde-t'); const k = el('span', 'rkde-k'); const sw = el('i'); sw.style.background = col[r.art] || C.g1; k.append(sw, r.kat); top.append(k, el('b', null, nf(r.mw, 0) + ' MW'));
-      const nm = el('div', 'rkde-n'); nm.append(el('strong', null, r.name), el('span', null, ` · ${r.ort}${r.info ? ' · ' + r.info : ''}`));
-      const bar = el('div', 'rkde-b'); const fl = el('i'); fl.style.background = col[r.art] || C.g1; fl.style.setProperty('--w', Math.max(1.5, r.mw / mx * 100).toFixed(1) + '%'); bar.append(fl); d.append(top, nm, bar); return d; }));
-  }
-  function drawRkWelt() {
-    const box = $('#rkw'); const W = S.rkw; if (!box || !W || !W.welt) { hideCard('#card-rkw', true); return; }
-    const col = RK_COL(); const data = W.welt.map((r) => ({ ...r }));
-    const K = S.kw; if (K && K.standorte) { const de = K.standorte.filter((s) => s.land).sort((a, b) => b.mw - a.mw)[0]; if (de) data.push({ art: 'de', kat: 'Größtes in Deutschland', name: de.name, land: 'Deutschland', mw: de.mw, info: KW_L[de.typ] || '' }); }
-    $('#rkw-tag').textContent = W.stand || '';
-    const Hh = box.clientWidth < 500 ? 340 : 400; const [svg, Wd] = svgIn(box, Hh);
-    const root = d3.pack().size([Wd, Hh]).padding(5)(d3.hierarchy({ children: data }).sum((d) => d.mw)); const t = tip(box);
-    const g = svg.selectAll('g').data(root.leaves()).join('g').attr('class', 'rkw-n').attr('transform', (d) => `translate(${d.x},${d.y})`);
-    const c = g.append('circle').attr('r', (d) => d.r).attr('fill', (d) => d.data.art === 'de' ? 'rgba(255,255,255,.12)' : col[d.data.art] || C.g1).attr('fill-opacity', (d) => d.data.art === 'de' ? 1 : .82).attr('stroke', (d) => d.data.art === 'de' ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.25)').attr('stroke-dasharray', (d) => d.data.art === 'de' ? '3 3' : null);
-    if (first('rkw') && MOTION) c.attr('r', 0).transition().delay((d, i) => i * 50).duration(800).ease(d3.easeBackOut.overshoot(1.1)).attr('r', (d) => d.r);
-    g.each(function (d) { const r = d.r; if (r < 24) return; const s = d3.select(this); const big = r > 60; const dark = ['solar', 'gas', 'bio', 'wind'].includes(d.data.art);
-      s.append('text').attr('class', 'rkw-v' + (dark ? ' dk' : '')).attr('text-anchor', 'middle').attr('y', big ? -2 : 2).style('font-size', big ? '22px' : r > 36 ? '15px' : '12px').text(nf(d.data.mw / 1000, 1) + ' GW');
-      if (r > 34) s.append('text').attr('class', 'rkw-l' + (dark ? ' dk' : '')).attr('text-anchor', 'middle').attr('y', big ? 18 : 16).style('font-size', big ? '12px' : '10px').text(r > 52 ? d.data.name : d.data.kat);
-      if (big) s.append('text').attr('class', 'rkw-k' + (dark ? ' dk' : '')).attr('text-anchor', 'middle').attr('y', 34).text(`${d.data.kat} · ${d.data.land}`); });
-    g.on('pointerenter pointermove', (ev, d) => { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[d.data.name, d.data.land, d.data.art === 'de' ? C.g1 : col[d.data.art]], [d.data.kat, '· ' + nf(d.data.mw, 0) + ' MW'], [d.data.info || '']], px, py - 14); }).on('pointerleave', () => { t.style.opacity = 0; });
-    const leg = el('div', 'rkw-leg'); [...data].sort((a, b) => b.mw - a.mw).forEach((r) => { const d = el('div'); const sw = el('i'); if (r.art === 'de') sw.classList.add('de'); else sw.style.background = col[r.art] || C.g1; const n = el('span'); n.append(el('strong', null, r.name), ` · ${r.art === 'de' ? 'Deutschland, ' + r.info : r.kat + ', ' + r.land}`); d.append(sw, n, el('b', null, nf(r.mw / 1000, 1) + ' GW')); leg.append(d); }); box.append(leg);
-  }
-  const RK_ICON = {
-    wind: '<path d="M16 30V15"/><circle cx="16" cy="14" r="1.6"/><path d="M16 14 9 4M16 14l11-2.5M16 14l-4 12"/>',
-    batt: '<rect x="5" y="9" width="20" height="14" rx="2.5"/><path d="M25 13.5h2.5v5H25M12 12l-2.5 5h5L12 21"/>',
-    line: '<path d="M4 28 12 6l8 22M7 20h10M20 28l8-22M12 6h16"/>',
-    h2: '<path d="M16 4c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15Z"/><path d="M12.5 16v6M12.5 19h4M16.5 16v6"/>' };
-  function drawRkSuper() {
-    const box = $('#rks'); const W = S.rkw; if (!box || !W || !W.superlative) { hideCard('#card-rks', true); return; }
-    box.replaceChildren(...W.superlative.map((r) => { const d = el('div', 'rks-t'); const ic = el('span', 'rks-i'); ic.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${RK_ICON[r.icon] || ''}</svg>`; ic.classList.add('ic-' + r.icon);
-      const v = el('div', 'rk-v'); v.append(el('b', null, r.wert), el('small', null, r.einheit)); d.append(ic, el('div', 'rk-l', r.titel), v, el('p', null, r.text)); return d; }));
-    const src = $('#rk-src'); if (src) src.textContent = `Quellen: ${(S.rk && S.rk.quelle) ? S.rk.quelle + '; ' : ''}${W.quellen || ''}. Stand ${W.stand || ''}.`;
-  }
-
   /* 30 Tage */
   function drawEE30() {
     const box = $('#c-ee30'); if (!S.ee30 || !S.ee30.length) { box.replaceChildren(el('p', 'err', 'Daten derzeit nicht verfügbar.')); return; }
@@ -1660,7 +1585,7 @@
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
-    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawRekorde].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */
