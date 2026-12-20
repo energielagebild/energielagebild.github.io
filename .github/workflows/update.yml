@@ -24,6 +24,7 @@ jobs:
       - name: Daten abrufen
         env:
           AGSI_KEY: ${{ secrets.AGSI_KEY }}
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: python scripts/update.py
       - name: Nachrichten zusammenfassen (nur mit ANTHROPIC_API_KEY)
         env:

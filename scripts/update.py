@@ -5,7 +5,7 @@ Läuft stündlich in GitHub Actions. Jede Quelle wird einzeln abgefragt; schläg
 eine fehl, bleiben ihre letzten Daten stehen. Nur Standardbibliothek.
 """
 import json, os, re, sys, html, time
-import urllib.request, urllib.error
+import urllib.request, urllib.error, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -109,9 +109,73 @@ def last_valid(xs):
 
 
 # 1) Strommix + EE-Anteil heute (Energy-Charts)
+SMARD_F = {410: "Load", 1223: "Fossil brown coal / lignite", 4069: "Fossil hard coal", 4071: "Fossil gas",
+           4067: "Wind onshore", 1225: "Wind offshore", 4068: "Solar", 4066: "Biomass", 1226: "Hydro Run-of-River",
+           1228: "Geothermal", 1227: "Others", 4070: "Hydro pumped storage"}
+SMARD_EE = {"Wind onshore", "Wind offshore", "Solar", "Biomass", "Hydro Run-of-River", "Geothermal"}
+
+
+def smard_mix(start, end):
+    """Strommix aus SMARD (Bundesnetzagentur) im Format von Energy-Charts; Werte MWh/15 min -> MW."""
+    S = "https://www.smard.de/app/chart_data"
+    series = {}
+    for f, name in SMARD_F.items():
+        idx = getjson(f"{S}/{f}/DE/index_quarterhour.json")["timestamps"]
+        first = [t for t in idx if t <= start * 1000]
+        files = ([first[-1]] if first else []) + [t for t in idx if start * 1000 < t < end * 1000]
+        m = {}
+        for ts in files:
+            for ms, v in getjson(f"{S}/{f}/DE/{f}_DE_quarterhour_{ts}.json").get("series", []):
+                t = ms // 1000
+                if start <= t < end and v is not None:
+                    m[t] = v * 4
+        series[name] = m
+    times = sorted({t for m in series.values() for t in m})
+    pts = [{"name": n, "data": [m.get(t) for t in times]} for n, m in series.items()]
+    load = series.get("Load", {})
+    share = []
+    for t in times:
+        ee = [series[n].get(t) for n in SMARD_EE if series[n].get(t) is not None]
+        share.append(round(sum(ee) / load[t] * 100, 1) if load.get(t) and ee else None)
+    pts.append({"name": "Renewable share of load", "data": share})
+    return {"unix_seconds": times, "production_types": pts}
+
+
+def last_load_t(pp):
+    for p in pp.get("production_types", []):
+        if p["name"] == "Load":
+            ts = [t for t, v in zip(pp["unix_seconds"], p["data"]) if v is not None]
+            return ts[-1] if ts else 0
+    return 0
+
+
+MIX_QUELLE = "Energy-Charts (Fraunhofer ISE)"
+
+
 def power_today(country):
+    """Energy-Charts und SMARD; genommen wird die Quelle mit den neueren Lastwerten."""
+    global MIX_QUELLE
     d = TODAY.isoformat()
-    return getjson(f"{EC}/public_power?country={country}&start={d}&end={d}")
+    cands = []
+    try:
+        cands.append((getjson(f"{EC}/public_power?country={country}&start={d}&end={d}"), "Energy-Charts (Fraunhofer ISE)"))
+    except Exception as e:
+        fail("energy-charts/public_power", e)
+    try:
+        t0 = int(datetime(TODAY.year, TODAY.month, TODAY.day, tzinfo=BERLIN).timestamp())
+        cands.append((smard_mix(t0, t0 + 86400), "SMARD (Bundesnetzagentur)"))
+        ok("smard/mix")
+    except Exception as e:
+        fail("smard/mix", e)
+    if not cands:
+        raise RuntimeError("keine Quelle für den Strommix")
+    pp, MIX_QUELLE = max(cands, key=lambda c: last_load_t(c[0]))
+    tl = last_load_t(pp)
+    if tl:
+        keep = [i for i, t in enumerate(pp["unix_seconds"]) if t <= tl]
+        pp = {"unix_seconds": [pp["unix_seconds"][i] for i in keep],
+              "production_types": [{"name": p["name"], "data": [p["data"][i] for i in keep]} for p in pp["production_types"]]}
+    return pp
 
 
 GROUPS = {
@@ -162,17 +226,17 @@ try:
     mix = [{**v, "gw": round(v["gw"], 2)} for v in agg.values() if v["gw"] >= 0.05]
     series = build_series(pp)
     if mix:
-        ts = [t for t, v in zip(pp["unix_seconds"], pp["production_types"][0]["data"]) if v is not None]
+        ts = pp["unix_seconds"]
         bis = datetime.fromtimestamp(ts[-1], BERLIN).strftime("%H:%M") if ts else ""
-        save("strommix", {"stand": stamp(), "zeitraum": f"heute 00:00–{bis} Uhr", "rows": mix, "series": series})
+        save("strommix", {"stand": stamp(), "zeitraum": f"heute 00:00–{bis} Uhr · {MIX_QUELLE.split(' (')[0]}", "rows": mix, "series": series, "quelle": MIX_QUELLE})
         if share is not None:
             setk("ee_heute", label="Erneuerbare an der Last heute", wert=round(share, 1), einheit="%",
                  kontext=f"Tagesmittel bis {bis} Uhr · zuletzt {de_num(share_now or share, 0)} %",
-                 bewertung="gut" if share >= 50 else "schlecht", quelle="Energy-Charts (Fraunhofer ISE), live",
+                 bewertung="gut" if share >= 50 else "schlecht", quelle=MIX_QUELLE + ", live",
                  link="https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE")
-        ok("energy-charts/public_power")
+        ok("strommix " + MIX_QUELLE)
 except Exception as e:
-    fail("energy-charts/public_power", e)
+    fail("strommix", e)
 
 # 2) Day-Ahead-Preis heute
 try:
@@ -515,6 +579,190 @@ try:
         ok("live-proxy"); log.append(f"  live-proxy: n={len(vals)}, CORS={cors}, Alter letzter Wert {int(time.time()) - vals[-1][0]} s")
 except Exception as e:
     fail("live-proxy", e)
+
+# 11) Strommix im Vergleich: letzte 7 und 30 Tage (stündlich neu), frühere Jahre (einmal berechnet, dann gespeichert)
+VGL = {"Braunkohle": ["Fossil brown coal / lignite"], "Steinkohle": ["Fossil hard coal"], "Erdgas": ["Fossil gas"],
+       "Kernkraft": ["Nuclear"], "Wind": ["Wind onshore", "Wind offshore"], "Solar": ["Solar"],
+       "Biomasse": ["Biomass", "Geothermal"], "Wasser": ["Hydro Run-of-River", "Hydro water reservoir"],
+       "Sonstige": ["Fossil oil", "Fossil coal-derived gas", "Others", "Waste", "Hydro pumped storage"]}
+
+
+def mix_anteile(start, end):
+    """Erzeugte Energie je Gruppe (TWh) und Anteile (%) zwischen zwei Tagen, in Quartalsstücken abgefragt."""
+    twh = {k: 0.0 for k in VGL}
+    a = start
+    while a <= end:
+        b = min(end, (a.replace(day=1) + timedelta(days=95)).replace(day=1) - timedelta(days=1))
+        pp = getjson(f"{EC}/public_power?country=de&start={a.isoformat()}&end={b.isoformat()}")
+        ts = pp["unix_seconds"]
+        step_h = (ts[1] - ts[0]) / 3600 if len(ts) > 1 else 0.25
+        by = {p["name"]: p["data"] for p in pp["production_types"]}
+        for k, names in VGL.items():
+            for n in names:
+                twh[k] += sum(v for v in by.get(n, []) if v is not None and v > 0) * step_h / 1e6
+        a = b + timedelta(days=1)
+        time.sleep(2)
+    tot = sum(twh.values()) or 1
+    return {"twh": round(tot, 1), "anteile": {k: round(v / tot * 100, 1) for k, v in twh.items()}}
+
+
+try:
+    try:
+        vgl = load("mixvergleich")
+    except Exception:
+        vgl = {"jahre": {}}
+    jahre = vgl.get("jahre", {})
+    for y in (2015, 2020, 2023, 2024, 2025):
+        if str(y) not in jahre and y < TODAY.year:
+            jahre[str(y)] = mix_anteile(datetime(y, 1, 1).date(), datetime(y, 12, 31).date())
+            log.append(f"  Mixvergleich: Jahr {y} berechnet")
+    vgl = {"stand": stamp(), "quelle": "Energy-Charts (Fraunhofer ISE), öffentliche Nettostromerzeugung",
+           "tage7": mix_anteile(TODAY - timedelta(days=7), TODAY - timedelta(days=1)),
+           "tage30": mix_anteile(TODAY - timedelta(days=30), TODAY - timedelta(days=1)),
+           "jahre": jahre}
+    save("mixvergleich", vgl)
+    ok("energy-charts/mixvergleich")
+except Exception as e:
+    fail("energy-charts/mixvergleich", e)
+
+
+# 12) Kraftwerke ab 100 MW: Liste aus dem Marktstammdatenregister (monatlich), Standorte über
+#     OpenStreetMap/Nominatim (einmal je Ort, gespeichert), Leistung je Block live über ENTSO-E,
+#     wenn das Secret ENTSOE_TOKEN gesetzt ist. Ohne Schlüssel schätzt die Website die Auslastung je Kraftwerksart.
+KW_TYP = {"Braunkohle": "braunkohle", "Steinkohle": "steinkohle", "Erdgas": "gas", "Mineralölprodukte": "oel",
+          "andere Gase": "gas", "Wärme": "sonst", "Speicher": None}
+EC_TYP = {"braunkohle": "Fossil brown coal / lignite", "steinkohle": "Fossil hard coal", "gas": "Fossil gas",
+          "oel": "Fossil oil", "pumpspeicher": "Hydro pumped storage", "batterie": "Battery storage (power)"}
+
+
+def norm(t):
+    t = (t or "").lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def mastr_gross():
+    q = urllib.parse.urlencode({"sort": "", "page": 1, "pageSize": 3000, "group": "",
+                                "filter": "Nettonennleistung der Einheit~gt~'99999'"})
+    d = getjson("https://www.marktstammdatenregister.de/MaStR/Einheit/EinheitJson/GetErweiterteOeffentlicheEinheitStromerzeugung?" + q,
+                headers={"User-Agent": "Mozilla/5.0 (energie-lagebild)"})
+    out = []
+    for x in d.get("Data", []):
+        if x.get("BetriebsStatusName") not in ("In Betrieb", "Vorübergehend stillgelegt"):
+            continue
+        et = x.get("EnergietraegerName")
+        if et not in KW_TYP:
+            continue
+        typ = KW_TYP[et]
+        if et == "Speicher":
+            st = (x.get("StromspeichertechnologieBezeichnung") or "").lower()
+            typ = "pumpspeicher" if "pump" in st else "batterie"
+        out.append({"id": x.get("MaStRNummer"), "name": x.get("EinheitName") or "", "kw": x.get("KraftwerkName") or "",
+                    "typ": typ, "mw": round((x.get("Nettonennleistung") or 0) / 1000, 1), "plz": x.get("Plz") or "",
+                    "ort": x.get("Ort") or x.get("Gemeinde") or "", "status": x.get("BetriebsStatusName")})
+    return out
+
+
+def geocode(plz, ort, cache):
+    key = f"{plz} {ort}".strip()
+    if key in cache:
+        return cache[key]
+    q = urllib.parse.urlencode({"postalcode": plz, "city": ort, "country": "de", "format": "json", "limit": 1})
+    res = getjson("https://nominatim.openstreetmap.org/search?" + q,
+                  headers={"User-Agent": "energie-lagebild/1.0 (github.com/toms865/energie-lagebild)"})
+    if not res and plz:
+        q = urllib.parse.urlencode({"postalcode": plz, "country": "de", "format": "json", "limit": 1})
+        res = getjson("https://nominatim.openstreetmap.org/search?" + q,
+                      headers={"User-Agent": "energie-lagebild/1.0 (github.com/toms865/energie-lagebild)"})
+    time.sleep(1.1)  # Nominatim: höchstens eine Anfrage pro Sekunde
+    cache[key] = [round(float(res[0]["lon"]), 4), round(float(res[0]["lat"]), 4)] if res else None
+    return cache[key]
+
+
+def entsoe_live(token):
+    """Erzeugung je Kraftwerksblock (A73) der letzten Stunden, je Block der neueste Wert in MW."""
+    end = NOW.replace(minute=0, second=0, microsecond=0)
+    start = end - timedelta(hours=6)
+    f = lambda t: t.strftime("%Y%m%d%H%M")
+    out = {}
+    for dom in ("10YDE-VE-------2", "10YDE-RWENET---I", "10YDE-EON------1", "10YDE-ENBW-----N"):
+        url = ("https://web-api.tp.entsoe.eu/api?" + urllib.parse.urlencode({
+            "securityToken": token, "documentType": "A73", "processType": "A16", "in_Domain": dom,
+            "periodStart": f(start), "periodEnd": f(end)}))
+        try:
+            root = ET.fromstring(get(url, timeout=90))
+        except Exception as e:
+            log.append(f"  ENTSO-E {dom}: {e}")
+            continue
+        ns = {"n": root.tag.split("}")[0].strip("{")}
+        for ts in root.findall("n:TimeSeries", ns):
+            name = ts.findtext(".//n:PowerSystemResources/n:name", default="", namespaces=ns)
+            eic = ts.findtext(".//n:PowerSystemResources/n:mRID", default="", namespaces=ns)
+            pts = ts.findall(".//n:Point", ns)
+            if not pts:
+                continue
+            v = float(pts[-1].findtext("n:quantity", default="0", namespaces=ns))
+            out[eic or name] = {"name": name, "mw": v}
+        time.sleep(1)
+    return out
+
+
+try:
+    try:
+        kw = load("kraftwerke")
+    except Exception:
+        kw = {}
+    try:
+        gcache = load("geocache")
+    except Exception:
+        gcache = {}
+    alt = kw.get("liste_stand", "")
+    if not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte"):
+        units = mastr_gross()
+        sites = {}
+        for u in units:
+            key = (u["plz"], u["typ"], norm(u["kw"]) or norm(re.sub(r"(?i)\b(block|einheit|maschine|turbine|gt|dt|kwk)\b.*$", "", u["name"])))
+            s = sites.setdefault(key, {"name": u["kw"] or re.sub(r"(?i)\s*(block|einheit)\s*\w*$", "", u["name"]).strip(),
+                                       "typ": u["typ"], "plz": u["plz"], "ort": u["ort"], "mw": 0, "bloecke": []})
+            s["mw"] = round(s["mw"] + u["mw"], 1)
+            s["bloecke"].append({"name": u["name"], "mw": u["mw"], "status": u["status"]})
+        out = []
+        for s in sites.values():
+            try:
+                s["lonlat"] = geocode(s["plz"], s["ort"], gcache)
+            except Exception as e:
+                s["lonlat"] = None
+                log.append(f"  Geocoding {s['plz']} {s['ort']}: {e}")
+            if s["lonlat"]:
+                out.append(s)
+        save("geocache", gcache)
+        kw = {"liste_stand": stamp(), "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
+              "standorte": sorted(out, key=lambda s: -s["mw"])}
+        log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten")
+    # installierte Leistung je Art (für die Schätzung der Auslastung)
+    ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
+    yi = max(i for i, t in enumerate(ipw["time"]) if int(t) <= TODAY.year)
+    inst = {p["name"]: p["data"][yi] for p in ipw["production_types"]}
+    kw["installiert_gw"] = {k: inst.get(v) for k, v in EC_TYP.items()}
+    token = os.environ.get("ENTSOE_TOKEN", "").strip()
+    kw["live"] = None
+    if token:
+        live = entsoe_live(token)
+        idx = {norm(v["name"]): v for v in live.values()}
+        n = 0
+        for s in kw["standorte"]:
+            for b in s["bloecke"]:
+                cand = [v for k, v in idx.items() if k and (k in norm(b["name"]) or norm(b["name"]) in k)]
+                b["live_mw"] = round(cand[0]["mw"], 1) if cand else None
+                n += 1 if cand else 0
+        kw["live"] = {"stand": stamp(), "quelle": "ENTSO-E Transparency Platform (A73)", "zugeordnet": n, "bloecke": len(live)}
+        log.append(f"  ENTSO-E: {len(live)} Blöcke, {n} zugeordnet")
+    kw["stand"] = stamp()
+    save("kraftwerke", kw)
+    ok("kraftwerke")
+except Exception as e:
+    fail("kraftwerke", e)
 
 save("meta", meta)
 print("\n".join(log))

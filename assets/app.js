@@ -21,6 +21,8 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const safeUrl = (u) => /^https?:\/\//.test(u || '') ? u : null;
   const berlinDay = (d = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d);
+  /* Mitternacht in Berlin als Unix-Sekunden (Sommer-/Winterzeit beachtet) */
+  const dayStartBerlin = (day) => { const u = Date.parse(day + 'T00:00:00Z'); const off = (new Date(u).toLocaleString('en-US', { timeZone: 'Europe/Berlin', timeZoneName: 'shortOffset' }).match(/GMT([+-]\d+)/) || [0, '+1'])[1]; return Math.floor(u / 1000) - (+off) * 3600; };
   const hhmm = (ts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(ts * 1000));
   const hhmmss = (ts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(ts * 1000));
   const fmtDT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -73,8 +75,21 @@
 
   async function loadLive() {
     const d = berlinDay();
+    /* Zwei Quellen: Energy-Charts (Fraunhofer ISE) und SMARD (Bundesnetzagentur). Genommen wird die,
+       deren Lastwerte weiter reichen; fällt eine aus, springt die andere ein. */
+    const t0 = dayStartBerlin(d), t1 = t0 + 86400;
+    const lastLoadT = (pp) => { const L = (pp.production_types || []).find((p) => p.name === 'Load'); if (!L) return 0; for (let i = L.data.length - 1; i >= 0; i--) if (L.data[i] != null) return pp.unix_seconds[i]; return 0; };
+    const [ec, sm] = await Promise.allSettled([
+      j(`${ECL}/public_power?country=de&start=${d}&end=${d}`),
+      LIVE ? j(`${LIVE}/smard/mix?start=${t0}&end=${t1}`) : Promise.reject(new Error('kein Proxy')),
+    ]);
+    const cands = [[ec, 'Energy-Charts (Fraunhofer ISE)'], [sm, 'SMARD (Bundesnetzagentur)']].filter(([r]) => r.status === 'fulfilled' && r.value && Array.isArray(r.value.unix_seconds) && r.value.unix_seconds.length).map(([r, q]) => [r.value, q, lastLoadT(r.value)]).sort((x, y) => y[2] - x[2]);
     try {
-      const pp = await j(`${ECL}/public_power?country=de&start=${d}&end=${d}`);
+      if (!cands.length) throw new Error('beide Quellen ohne Daten');
+      const [pp0, quelle, tLast] = cands[0];
+      /* Viertelstunden nach dem letzten Lastwert abschneiden (dort fehlen meist noch Werte) */
+      const keep = pp0.unix_seconds.map((t, i) => (t <= tLast || !tLast ? i : -1)).filter((i) => i >= 0);
+      const pp = { unix_seconds: keep.map((i) => pp0.unix_seconds[i]), production_types: pp0.production_types.map((p) => ({ name: p.name, data: keep.map((i) => p.data[i]) })) };
       const agg = {}; let share = null, shareNow = null; const by = {};
       pp.production_types.forEach((p) => {
         by[p.name] = p.data;
@@ -92,10 +107,10 @@
       const mix = Object.values(agg).filter((r) => r.gw >= 0.05);
       if (mix.length && series.length) {
         const bis = series[series.length - 1].t;
-        S.mix = { rows: mix, series, zeitraum: `heute 00:00–${bis} Uhr`, stand: new Date().toISOString() }; S.live.mix = true;
+        S.mix = { rows: mix, series, zeitraum: `heute 00:00–${bis} Uhr · ${quelle.split(' (')[0]}`, stand: new Date().toISOString(), quelle, by, unix: pp.unix_seconds }; S.live.mix = true;
         if (share != null) {
           let r = kRow('ee_heute'); if (!r) { r = { id: 'ee_heute', label: 'Erneuerbare an der Last heute', einheit: '%' }; S.k.push(r); }
-          Object.assign(r, { live: true, wert: Math.round(share * 10) / 10, kontext: `Tagesmittel bis ${bis} Uhr · zuletzt ${nf(shareNow ?? share, 0)} %`, bewertung: share >= 50 ? 'gut' : 'schlecht', quelle: 'Energy-Charts (Fraunhofer ISE), live' });
+          Object.assign(r, { live: true, wert: Math.round(share * 10) / 10, kontext: `Tagesmittel bis ${bis} Uhr · zuletzt ${nf(shareNow ?? share, 0)} %`, bewertung: share >= 50 ? 'gut' : 'schlecht', quelle: quelle + ', live' });
         }
       }
     } catch (e) { console.info('Live-Strommix nicht erreichbar, nutze gespeicherte Daten.', e); }

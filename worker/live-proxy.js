@@ -10,13 +10,45 @@
  *                     die letzten 15 Minuten im Speicher. Bei 429 bedient er aus dem Puffer.
  *   /ec/public_power  Strommix (Durchreiche, 5 min Cache)
  *   /ec/price         Day-Ahead-Preis (Durchreiche, 5 min Cache)
+ *   /ec/public_power_forecast  Prognose Last/Wind/Solar (Durchreiche, 15 min Cache)
+ *   /smard/mix?start=&end=     Strommix aus SMARD (Bundesnetzagentur) als zweite Quelle, im Format
+ *                     von Energy-Charts (unix_seconds + production_types). SMARD ist oft ~1 h aktueller.
  */
 const UPSTREAM = 'https://api.energy-charts.info';
 const ALLOWED_ORIGINS = [
   'https://toms865.github.io',
   'http://localhost:8767',
 ];
-const PASS = { '/ec/public_power': 300, '/ec/price': 300 };
+const PASS = { '/ec/public_power': 300, '/ec/price': 300, '/ec/public_power_forecast': 900 };
+
+/* SMARD-Filter -> Namen wie bei Energy-Charts. Werte sind MWh je Viertelstunde, daher x4 = MW. */
+const SMARD = 'https://www.smard.de/app/chart_data';
+const SMARD_F = { 410: 'Load', 1223: 'Fossil brown coal / lignite', 4069: 'Fossil hard coal', 4071: 'Fossil gas', 4067: 'Wind onshore', 1225: 'Wind offshore', 4068: 'Solar', 4066: 'Biomass', 1226: 'Hydro Run-of-River', 1228: 'Geothermal', 1227: 'Others', 4070: 'Hydro pumped storage' };
+const EE = new Set(['Wind onshore', 'Wind offshore', 'Solar', 'Biomass', 'Hydro Run-of-River', 'Geothermal']);
+async function smardJson(path, ttl) {
+  const r = await fetch(`${SMARD}/${path}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, cf: { cacheTtl: ttl, cacheEverything: true } });
+  if (!r.ok) throw new Error(`SMARD ${r.status} ${path}`);
+  return r.json();
+}
+async function smardMix(start, end) {
+  const out = await Promise.all(Object.entries(SMARD_F).map(async ([f, name]) => {
+    const idx = (await smardJson(`${f}/DE/index_quarterhour.json`, 1800)).timestamps || [];
+    const want = idx.filter((t) => t <= start * 1000).pop() ?? idx[idx.length - 1];
+    const files = [want, ...idx.filter((t) => t > want && t < end * 1000)];
+    const m = new Map();
+    for (const ts of files) {
+      const js = await smardJson(`${f}/DE/${f}_DE_quarterhour_${ts}.json`, 300);
+      for (const [ms, v] of js.series || []) { const t = Math.floor(ms / 1000); if (t >= start && t < end && v != null) m.set(t, v * 4); }
+    }
+    return [name, m];
+  }));
+  const times = [...new Set(out.flatMap(([, m]) => [...m.keys()]))].sort((a, b) => a - b);
+  const pts = out.map(([name, m]) => ({ name, data: times.map((t) => (m.has(t) ? Math.round(m.get(t) * 10) / 10 : null)) }));
+  const load = pts.find((p) => p.name === 'Load');
+  const share = times.map((t, i) => { const l = load && load.data[i]; if (!l) return null; let e = 0, any = false; for (const p of pts) if (EE.has(p.name) && p.data[i] != null) { e += p.data[i]; any = true; } return any ? Math.round(e / l * 1000) / 10 : null; });
+  pts.push({ name: 'Renewable share of load', data: share });
+  return { unix_seconds: times, production_types: pts, quelle: 'SMARD' };
+}
 
 function cors(origin) {
   const h = { 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff' };
@@ -85,9 +117,15 @@ export default {
       const cut = Math.floor(Date.now() / 1000) - s; let i0 = 0; while (i0 < FQ.t.length && FQ.t[i0] < cut) i0++;
       const body = JSON.stringify({ unix_seconds: FQ.t.slice(i0), data: FQ.v.slice(i0), fetched: Math.floor(FQ.fetchedAt / 1000), upstream: FQ.last });
       res = new Response(body, { status: FQ.t.length ? 200 : 503, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    } else if (url.pathname === '/smard/mix') {
+      const now = Math.floor(Date.now() / 1000);
+      const end = Math.min(now + 3600, parseInt(url.searchParams.get('end') || '0', 10) || now);
+      const start = Math.max(end - 3 * 86400, parseInt(url.searchParams.get('start') || '0', 10) || end - 86400);
+      try { res = new Response(JSON.stringify(await smardMix(start, end)), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }); }
+      catch (e) { res = new Response(JSON.stringify({ error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); }
     } else if (PASS[url.pathname]) {
       const q = new URLSearchParams();
-      for (const k of ['country', 'bzn', 'start', 'end']) { const v = url.searchParams.get(k); if (v && /^[\w:.+-]{1,40}$/.test(v)) q.set(k, v); }
+      for (const k of ['country', 'bzn', 'start', 'end', 'production_type', 'forecast_type']) { const v = url.searchParams.get(k); if (v && /^[\w:.+-]{1,40}$/.test(v)) q.set(k, v); }
       res = await upstream(`${UPSTREAM}${url.pathname.slice(3)}?${q}`, PASS[url.pathname]);
     } else {
       return new Response('Nicht gefunden', { status: 404, headers: cors(origin) });
