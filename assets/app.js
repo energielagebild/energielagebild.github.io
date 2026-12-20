@@ -828,7 +828,7 @@
     box.replaceChildren(...d.map((r) => { const t = el('div', 't' + (r.label === 'Deutschland' ? ' de' : '') + (lum(.12 + r.v / 100 * .88) ? "" : " dark")); t.style.background = heat(.12 + r.v / 100 * .88); const pc = el('div', 'pc', nf(r.v, 0)); pc.append(el('small', null, '%')); t.append(el('div', 'code', r.code || ''), pc, el('div', 'nm', r.label)); t.title = `${r.label}: ${nf(r.v, 1)} % Ökostrom an der Last`; t.dataset.code = r.code || ''; t.tabIndex = 0;
       const go = () => { if (G.focusTo) G.focusTo(r.code); $$('#c-europa .t').forEach((x) => x.classList.toggle('on', x === t)); };
       t.addEventListener('pointerenter', go); t.addEventListener('focus', go); t.addEventListener('click', go); return t; }));
-    box.onpointerleave = () => { if (G.focusTo) { G.focus = null; G.redraw(); } $$('#c-europa .t').forEach((x) => x.classList.remove('on')); };
+    box.onpointerleave = () => { if (G.focusTo) G.focusTo(null); $$('#c-europa .t').forEach((x) => x.classList.remove('on')); };
     if (G.redraw) G.redraw();
     $('#europa-stand').textContent = 'Stand ' + fmtDT.format(new Date(S.europa.stand)) + ' Uhr';
     const i = d.findIndex((r) => r.label === 'Deutschland');
@@ -845,102 +845,53 @@
     if (d.length) hrows(box, d, { fmt: (v) => nf(v, 0) + ' %', max: 100 });
   }
 
-  /* Europa-Globus: Länder nach heutigem Ökostrom-Anteil eingefärbt (Wärmebild-Skala).
-     Ziehen dreht, Antippen/Hover zeigt den Wert, Kacheln der Rangliste drehen den Globus zum Land. */
-  const G = { started: false, geo: null, rot: [-12, -42, 0], base: [-12, -42], drag: null, hover: null, focus: null, anim: null, t0: 0, dirty: true, size: 0 };
+  /* Europa-Karte: flach, einmal als SVG gezeichnet (keine Dauerberechnung), Länder nach heutigem
+     Ökostrom-Anteil eingefärbt (Wärmebild-Skala). Hover/Antippen zeigt den Wert, Kacheln heben das Land hervor. */
+  const G = { started: false, geo: null, focus: null };
   async function startGlobe() {
     if (G.started || !window.d3) return; G.started = true;
-    const cv = $('#globe'); const ctx = cv.getContext('2d'); const tipEl = $('#globe-tip');
+    const wrap = $('.globe-wrap'); const tipEl = $('#globe-tip');
     try { G.geo = await loadGeo(); } catch (e) { G.started = false; return; }
-    const proj = d3.geoOrthographic().clipAngle(90).precision(.6); const path = d3.geoPath(proj, ctx);
-    const grat = d3.geoGraticule10(); const sphere = { type: 'Sphere' };
-    /* Ringe, die nach dem Runden falsch herum laufen, würden die ganze Kugel füllen: umdrehen */
-    const rew = (g) => { const big = (c) => d3.geoArea({ type: 'Polygon', coordinates: c }) > 2 * Math.PI; const rv = (c) => c.map((r) => r.slice().reverse());
-      if (g.type === 'Polygon' && big(g.coordinates)) g.coordinates = rv(g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((c) => big(c) ? rv(c) : c); };
-    const feats = G.geo.countries; const land = G.geo.land; feats.forEach((f) => rew(f.geometry)); rew(land);
-    const de = feats.find((f) => f.id === 'DE'); const deC = de ? d3.geoCentroid(de) : [10, 51];
+    const W = 640, H = 560;
+    const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[0, 0], [W, H]], { type: 'MultiPoint', coordinates: [[-10, 36], [31, 36], [-10, 70.5], [31, 70.5]] });
+    const path = d3.geoPath(proj);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'emap').attr('role', 'img').attr('aria-label', 'Karte: Europa, Länder eingefärbt nach Ökostrom-Anteil heute');
+    const defs = svg.append('defs');
+    const sea = defs.append('radialGradient').attr('id', 'emsea').attr('cx', '45%').attr('cy', '40%').attr('r', '75%');
+    sea.append('stop').attr('offset', 0).attr('stop-color', 'rgba(31,124,240,.16)'); sea.append('stop').attr('offset', 1).attr('stop-color', 'rgba(31,124,240,0)');
+    svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'url(#emsea)');
+    svg.append('path').datum(d3.geoGraticule().step([10, 10])()).attr('class', 'grat').attr('d', path);
+    svg.append('path').datum(G.geo.land).attr('class', 'land').attr('d', path);
+    const feats = G.geo.countries; const de = feats.find((f) => f.id === 'DE'); const deC = de ? d3.geoCentroid(de) : [10, 51];
     feats.forEach((f) => { f.c = d3.geoCentroid(f); f.dist = d3.geoDistance(f.c, deC); });
-    const maxD = d3.max(feats, (f) => f.dist) || 1;
-    let visible = true; let s = 0, dpr = 1;
-    const size = () => { s = cv.clientWidth; dpr = Math.min(2.5, Math.max(1.5, devicePixelRatio || 1)); cv.width = Math.round(s * dpr); cv.height = Math.round(s * dpr); proj.scale(s * .82).translate([s / 2, s * .7]); G.dirty = true; };
-    size(); addEventListener('resize', size);
-    if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
+    const g = svg.append('g').attr('class', 'ctys');
+    const ps = g.selectAll('path').data(feats).join('path').attr('d', path).attr('class', (f) => 'cty' + (f.id === 'DE' ? ' de' : '')).style('--d', (f) => Math.round(f.dist * 900) + 'ms');
+    const labs = svg.append('g').attr('class', 'labs');
     const data = () => { const m = new Map(); (S.europa ? rows(S.europa) : []).forEach((r) => m.set(r.code, r)); return m; };
     const rankOf = () => { const rs = (S.europa ? rows(S.europa) : []).slice().sort((x, y) => y.anteil - x.anteil); return new Map(rs.map((r, i) => [r.code, [i + 1, rs.length]])); };
-    G.t0 = performance.now();
-    const draw = (now) => {
-      const P = MOTION ? Math.min(1, (now - G.t0) / 1800) : 1;
-      proj.rotate(G.rot); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, s, s);
-      const [cx, cy] = proj.translate(), R = proj.scale(); const dm = data();
-      // Atmosphäre
-      let gr = ctx.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.08); gr.addColorStop(0, 'rgba(31,124,240,.0)'); gr.addColorStop(.45, 'rgba(31,124,240,.22)'); gr.addColorStop(1, 'rgba(31,124,240,0)');
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 7); ctx.fill();
-      // Kugel
-      gr = ctx.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R); gr.addColorStop(0, '#17172e'); gr.addColorStop(1, '#05050c');
-      ctx.fillStyle = gr; ctx.beginPath(); path(sphere); ctx.fill();
-      ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = .7; ctx.stroke();
-      ctx.beginPath(); path(land); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = .5; ctx.stroke();
-      // Länder
-      feats.forEach((f) => {
-        const r = dm.get(f.id); const k = Math.max(0, Math.min(1, P * 1.7 - f.dist / maxD * .7)); const e = 1 - Math.pow(1 - k, 3);
-        ctx.beginPath(); path(f);
-        if (r) { ctx.globalAlpha = .15 + .85 * e; ctx.fillStyle = heat(.12 + +r.anteil / 100 * .88); ctx.fill(); ctx.globalAlpha = 1; }
-        else { ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); }
-        ctx.strokeStyle = 'rgba(3,3,6,.7)'; ctx.lineWidth = .5; ctx.stroke();
-      });
-      // Licht und Rand: wirkt wie eine Kugel
-      gr = ctx.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx, cy, R * 1.02); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(.85, 'rgba(0,0,0,.25)'); gr.addColorStop(1, 'rgba(0,0,0,.6)');
-      ctx.fillStyle = gr; ctx.beginPath(); path(sphere); ctx.fill();
-      ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(120,170,255,.25)'; ctx.lineWidth = 1; ctx.stroke();
-      // Umrisse: Deutschland, Fokus, Hover
-      const outline = (f, w, a) => { if (!f) return; ctx.beginPath(); path(f); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = w; ctx.stroke(); };
-      outline(de, 1.4, .9); if (G.focus && G.focus !== G.hover) outline(G.focus, 2, .9); outline(G.hover, 2.2, 1);
-      // Kürzel
-      const center = [-G.rot[0], -G.rot[1]];
-      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      feats.forEach((f) => {
-        const r = dm.get(f.id); if (!r || d3.geoDistance(f.c, center) > 1.3) return; const a = path.area(f); if (a < 160) return;
-        const xy = proj(f.c); if (!xy) return; const t = .12 + +r.anteil / 100 * .88;
-        ctx.globalAlpha = Math.min(1, P * 1.4); ctx.fillStyle = lum(t) ? 'rgba(5,5,10,.85)' : 'rgba(255,255,255,.9)'; ctx.fillText(f.id, xy[0], xy[1]); ctx.globalAlpha = 1;
-      });
-      G.dirty = P < 1;
+    const paint = () => {
+      const dm = data();
+      ps.attr('fill', (f) => { const r = dm.get(f.id); return r ? heat(.12 + +r.anteil / 100 * .88) : 'rgba(255,255,255,.08)'; }).classed('nd', (f) => !dm.get(f.id));
+      labs.selectAll('text').data(feats.filter((f) => dm.get(f.id) && path.area(f) > 900), (f) => f.id).join('text')
+        .attr('x', (f) => path.centroid(f)[0]).attr('y', (f) => path.centroid(f)[1] + 3.5).attr('text-anchor', 'middle')
+        .attr('class', (f) => lum(.12 + +dm.get(f.id).anteil / 100 * .88) ? 'dk' : '').text((f) => f.id);
     };
-    const ease = (x) => 1 - Math.pow(1 - x, 3);
-    const frame = (now) => {
-      if (visible && !document.hidden) {
-        if (G.anim) { const k = Math.min(1, (now - G.anim.t) / G.anim.d); const e = ease(k); G.rot = [G.anim.a[0] + (G.anim.b[0] - G.anim.a[0]) * e, G.anim.a[1] + (G.anim.b[1] - G.anim.a[1]) * e, 0]; if (k >= 1) G.anim = null; G.dirty = true; }
-        else if (!G.drag && !G.focus && MOTION) { const t = now / 1000; G.rot = [G.base[0] + Math.sin(t * .12) * 9, G.base[1] + Math.sin(t * .09) * 3, 0]; G.dirty = true; }
-        if (G.dirty) draw(now);
-      }
-      requestAnimationFrame(frame);
-    };
-    const pick = (e) => { const b = cv.getBoundingClientRect(); const xy = [e.clientX - b.left, e.clientY - b.top]; const ll = proj.invert(xy); if (!ll || d3.geoDistance(ll, [-G.rot[0], -G.rot[1]]) > 1.57) return [null, xy]; return [feats.find((f) => d3.geoContains(f, ll)) || null, xy]; };
-    const showTip = (f, xy) => {
+    const showTip = (f, ev) => {
       if (!f) { tipEl.hidden = true; return; }
-      const r = data().get(f.id); const rk = rankOf().get(f.id);
+      const r = data().get(f.id); const rk = rankOf().get(f.id); const b = wrap.getBoundingClientRect();
       tipEl.replaceChildren(el('small', null, (r && r.land) || f.properties.name || f.id), el('b', null, r ? nf(+r.anteil, 1) + ' %' : 'keine Daten'), el('small', null, r ? `Ökostrom an der Last · Platz ${rk[0]}/${rk[1]}` : 'Energy-Charts liefert hier nichts'));
-      tipEl.style.left = (xy[0] + cv.offsetLeft) + 'px'; tipEl.style.top = (xy[1] + cv.offsetTop) + 'px'; tipEl.hidden = false;
+      tipEl.hidden = false; const tw = tipEl.offsetWidth / 2 + 8; tipEl.style.left = Math.min(Math.max(ev.clientX - b.left, tw), b.width - tw) + 'px'; tipEl.style.top = (ev.clientY - b.top) + 'px';
     };
     const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
-    cv.addEventListener('pointerdown', (e) => { G.drag = { x: e.clientX, y: e.clientY, r: G.rot.slice(), moved: false }; G.anim = null; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', (e) => {
-      if (G.drag) {
-        const dx = e.clientX - G.drag.x, dy = e.clientY - G.drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) G.drag.moved = true;
-        G.rot = [G.drag.r[0] + dx * .3, Math.max(-80, Math.min(10, G.drag.r[1] - dy * .3)), 0]; G.base = [G.rot[0], G.rot[1]]; G.dirty = true; tipEl.hidden = true; return;
-      }
-      if (e.pointerType === 'mouse') { const [f, xy] = pick(e); if (f !== G.hover) { G.hover = f; G.dirty = true; tileOn(f && f.id); } showTip(f, xy); }
-    });
-    const up = (e) => { if (!G.drag) return; const moved = G.drag.moved; G.drag = null; cv.classList.remove('drag'); if (!moved) { const [f, xy] = pick(e); G.hover = f; G.dirty = true; tileOn(f && f.id); showTip(f, xy); } };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { G.drag = null; cv.classList.remove('drag'); });
-    cv.addEventListener('pointerleave', () => { if (G.hover) { G.hover = null; G.dirty = true; tileOn(null); } tipEl.hidden = true; });
-    /* Kachel → Globus dreht sich zum Land (in einem Bogen, ease-out) */
-    G.focusTo = (id) => {
-      const f = feats.find((x) => x.id === id); G.focus = f || null; G.dirty = true; if (!f) return;
-      const b = [-f.c[0], Math.max(-80, Math.min(10, -(f.c[1] - 9)))];
-      G.anim = MOTION ? { a: G.rot.slice(), b, t: performance.now(), d: 700 } : null; if (!MOTION) G.rot = [b[0], b[1], 0]; G.base = b;
-    };
-    G.redraw = () => { G.dirty = true; };
-    requestAnimationFrame(frame);
+    const mark = (id) => { ps.classed('on', (f) => f.id === id); if (id) ps.filter((f) => f.id === id).raise(); g.select('.cty.de').raise(); if (id) ps.filter((f) => f.id === id).raise(); };
+    ps.on('pointerenter pointermove', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); })
+      .on('pointerleave', () => { mark(G.focus); tileOn(G.focus); tipEl.hidden = true; })
+      .on('click', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); });
+    wrap.querySelector('canvas')?.remove(); wrap.prepend(svg.node());
+    requestAnimationFrame(() => wrap.classList.add('drawn'));
+    G.focusTo = (id) => { G.focus = id || null; mark(G.focus); };
+    G.redraw = () => { paint(); mark(G.focus); };
+    paint();
   }
 
   /* Nachrichten */
@@ -980,7 +931,7 @@
 
   /* ---------------- Interaktion ---------------- */
   function interactions() {
-    const reveal = (n) => { n.classList.add('in'); setTimeout(() => { n.style.transitionDelay = ''; }, 1400); if (n.querySelector('#globe')) startGlobe(); };
+    const reveal = (n) => { n.classList.add('in'); setTimeout(() => { n.style.transitionDelay = ''; }, 1400); if (n.querySelector('.globe-wrap')) startGlobe(); };
     if ('IntersectionObserver' in window && MOTION) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
       $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 8) * 30 + 'ms'; io.observe(n); });
