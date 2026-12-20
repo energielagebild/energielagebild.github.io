@@ -437,3 +437,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgba(14,14,20,.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
 .hero-txt,.sec-h{text-shadow:0 1px 20px rgba(0,0,0,.6)}.bg-note{color:var(--mute)}
+.hero-txt{position:relative}
+.hero-txt::before{content:"";position:absolute;inset:-12% -14% -12% -30%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,.28) 60%,transparent);filter:blur(10px)}
+.main{overflow-x:clip}

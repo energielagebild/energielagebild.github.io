@@ -318,6 +318,21 @@ def clean_text(raw, limit=420):
     return (cut[:end + 1] if end > 120 else cut.rsplit(" ", 1)[0] + " …").strip()
 
 
+EN_WORDS = re.compile(r"\b(the|and|of|to|in|for|is|are|with|on|as|by|from|that|will|has|its)\b", re.I)
+def looks_english(t):
+    words = re.findall(r"[A-Za-zÄÖÜäöüß]+", t)
+    return len(words) >= 3 and len(EN_WORDS.findall(t)) / len(words) > 0.08 and not re.search(r"[äöüß]", t)
+
+def translate(text):
+    """Übersetzt Englisch → Deutsch über den freien Google-Übersetzer-Endpunkt (ohne Schlüssel)."""
+    from urllib.parse import quote
+    url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=" + quote(text[:1800])
+    js = json.loads(get(url, timeout=20))
+    out = "".join(seg[0] for seg in js[0] if seg and seg[0]).strip()
+    if not out:
+        raise ValueError("leere Übersetzung")
+    return out
+
 def parse_date(s):
     from email.utils import parsedate_to_datetime
     try:
@@ -375,10 +390,28 @@ if feeds_ok and items:
             continue
         seen.add(k)
         prev = old_by_url.get(k) or {}
-        for f in ("zusammenfassung", "titel_de"):
+        for f in ("zusammenfassung", "titel_de", "teaser_de"):
             if prev.get(f):
                 it[f] = prev[f]
         rows.append(it)
+    # Englische Meldungen ins Deutsche übersetzen (bereits übersetzte werden aus dem alten Stand übernommen)
+    n_tr = 0
+    for it in rows[:36]:
+        if it.get("region") == "Deutschland" or (it.get("titel_de") and (it.get("teaser_de") or not it.get("teaser"))):
+            continue
+        if not looks_english(it["titel"] + " " + (it.get("teaser") or "")):
+            continue
+        try:
+            if not it.get("titel_de"):
+                it["titel_de"] = translate(it["titel"])[:200]
+            if it.get("teaser") and not it.get("teaser_de"):
+                it["teaser_de"] = translate(it["teaser"])
+            n_tr += 1
+            time.sleep(0.4)
+        except Exception as e:
+            log.append(f"  übersetzen: {e}")
+            break
+    log.append(f"  übersetzt: {n_tr}")
     save("news", {"stand": stamp(), "rows": rows[:36]})
     ok("news")
 else:

@@ -23,33 +23,41 @@ vec3 pal(float t){
   return c;
 }
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+/* Wertrauschen mit quintischer Glättung: keine Kanten, keine Ecken */
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-/* weicher Wärmefleck */
 float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 void main(){
   vec2 uv=gl_FragCoord.xy/uR;float a=uR.x/uR.y;vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;
-  float t=uT*.06;float sy=uS*.18;
-  /* wenige große, langsam wandernde Wärmequellen: rund und ruhig */
+  p/=mix(.62,1.,clamp(a,0.,1.)); /* Hochformat: Flecken kleiner, mehr Abwechslung */
+  float t=uT*.05;float sy=uS*.16;
+  /* Raum leicht verbiegen: Flecken werden organisch, aber bleiben rund */
+  vec2 q=p+.16*(vec2(n(p*1.1+vec2(t,0.)),n(p*1.1+vec2(4.3,-t)))-.5)+.06*(vec2(n(p*2.3-t*.7),n(p*2.3+vec2(9.1,t*.6)))-.5);
+  /* Wärmequellen, langsam wandernd (wie Körper vor einer Wärmebildkamera) */
   float f=0.;
-  f+=.95*blob(p,vec2(.38*a*sin(t*.70+1.0), .22*cos(t*.55)+.10-sy),.25);
-  f+=.8*blob(p,vec2(.42*a*cos(t*.43+2.0),-.25*sin(t*.61+.5)-sy*.6),.22);
-  f+=.70*blob(p,vec2(.30*a*sin(t*.37+4.0), .30*sin(t*.47+2.2)+sy*.4),.19);
-  f+=.60*blob(p,vec2(.46*a*cos(t*.29+5.1), .18*cos(t*.33+3.1)-.20),.21);
-  f+=.55*blob(p,vec2(.20*a*sin(t*.52+2.7),-.32*cos(t*.41+1.4)+.15),.17);
-  f+=.35*blob(p,uM,.14);
-  /* ganz leichte, weiche Unruhe am Rand der Flecken */
-  f*=.9+.2*n(p*2.2+t*.3);
-  float v=smoothstep(.04,1.,f);
-  float idx=min(.93,v*(.42+.48*uTemp)+uTemp*.16+.04);
-  vec3 col=pal(idx)*smoothstep(.0,.6,v)*.6;
-  /* Höhenlinien: gleichmäßige Ringe um die Wärmequellen */
-  float lv=f*11.;float w=fwidth(lv);
-  float line=1.-smoothstep(0.,w*1.4,abs(fract(lv)-.5)*2.-1.+w*1.4);
-  col+=pal(idx+.06)*line*.13*smoothstep(.08,.35,f);
+  f+=1.00*blob(q,vec2(.36*a*sin(t*.70+1.0), .20*cos(t*.55)+.12-sy),.36);
+  f+=.90*blob(q,vec2(.44*a*cos(t*.43+2.0),-.24*sin(t*.61+.5)-sy*.6),.32);
+  f+=.75*blob(q,vec2(.30*a*sin(t*.37+4.0), .30*sin(t*.47+2.2)+sy*.4),.28);
+  f+=.70*blob(q,vec2(.48*a*cos(t*.29+5.1), .22*cos(t*.33+3.1)-.24),.30);
+  f+=.60*blob(q,vec2(.18*a*sin(t*.52+2.7),-.34*cos(t*.41+1.4)+.18),.24);
+  f+=.55*blob(q,vec2(-.52*a+.06*sin(t*.6),.30*sin(t*.23+.7)),.30);
+  f+=.50*blob(q,vec2(.55*a+.06*cos(t*.5),-.28*cos(t*.27+2.)),.28);
+  f+=.30*blob(q,uM,.16);
+  /* Wärmebild-Skala: weiches Mapping, kühle Ränder, heiße Kerne */
+  float v=1.-exp(-f*1.15);
+  v=smoothstep(.05,.92,v);
+  float idx=v*(.50+.42*uTemp)+uTemp*.12+.03;
+  vec3 col=pal(idx)*(.18+.82*smoothstep(.0,.55,v));
+  col=mix(col,vec3(1.,.93,.82),smoothstep(.93,1.,idx)*.35);
+  col*=.56;
+  /* sehr feine Höhenlinien, nur als Hauch */
+  float lv=f*9.;float w=fwidth(lv);
+  float line=1.-smoothstep(0.,w*1.6,abs(fract(lv)-.5)*2.-1.+w*1.6);
+  col+=col*line*.18;
   /* Vignette */
   float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
   col*=.35+.65*vg;
+  col+=(h(gl_FragCoord.xy+fract(uT))-.5)/255.*2.;
   gl_FragColor=vec4(col,1.);
 }`;
   const ext = gl.getExtension('OES_standard_derivatives');
