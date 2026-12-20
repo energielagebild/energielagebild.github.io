@@ -974,39 +974,50 @@
   function drawSankey() {
     const box = $('#c-sankey'); if (!box) return; segInit('#sk-seg', 'skMode', drawSankey);
     const F = flowVals(S.skMode); if (!F) { box.replaceChildren(el('p', 'err', 'Daten zum Strommix fehlen gerade.')); return; }
-    const v = F.v; const L = SRC().filter(([k]) => v[k] > .05).map(([k, n, c]) => ({ k, n, c, v: v[k] }));
+    const narrow = box.clientWidth < 600; const SN = { bio: narrow ? 'Biomasse' : 'Biomasse & Wasser', rest: 'Sonstige' };
+    const v = F.v; const L = SRC().filter(([k]) => v[k] > .05).map(([k, n, c]) => ({ k, n: SN[k] || n, c, v: v[k] }));
     const tot = d3.sum(L, (d) => d.v); const sek = (S.vb && S.vb.strom_sektoren && S.vb.strom_sektoren.rows) || [{ name: 'Verbraucher', wert: 1 }];
     const sw = d3.sum(sek, (r) => r.wert); const use = tot - v.exp - v.pumpL;
     const RC = { Industrie: C.o3, Haushalte: C.y, 'Gewerbe, Handel, Dienstleistungen': C.green, Verkehr: C.cool };
-    const R = sek.map((r) => ({ n: r.name === 'Gewerbe, Handel, Dienstleistungen' ? 'Gewerbe & Handel' : r.name, c: RC[r.name] || C.g1, v: use * r.wert / sw }));
-    if (v.exp > .05) R.push({ n: 'Export', c: C.cyan, v: v.exp }); if (v.pumpL > .05) R.push({ n: 'Speicher laden', c: C.cool, v: v.pumpL });
-    const narrow = box.clientWidth < 560; const H = narrow ? 420 : 380, m = { t: 8, b: 8 }; const [svg, W] = svgIn(box, H);
-    const nw = 12, padL = narrow ? 6 : 8, colL = 0, colR = W - nw, mid = W / 2 - 14;
-    const k = (H - m.t - m.b - padL * Math.max(L.length, R.length)) / tot;
-    const place = (arr) => { const hsum = d3.sum(arr, (d) => d.v * k) + padL * (arr.length - 1); let y = m.t + (H - m.t - m.b - hsum) / 2; arr.forEach((d) => { d.y0 = y; d.h = Math.max(1.5, d.v * k); y += d.h + padL; }); };
-    place(L); place(R); const mh = tot * k, my = (H - mh) / 2;
+    const R = sek.map((r) => ({ n: r.name === 'Gewerbe, Handel, Dienstleistungen' ? (narrow ? 'Gewerbe' : 'Gewerbe & Handel') : r.name, c: RC[r.name] || C.g1, v: use * r.wert / sw }));
+    if (v.exp > .05) R.push({ n: 'Export', c: C.cyan, v: v.exp }); if (v.pumpL > .05) R.push({ n: narrow ? 'Speicher' : 'Speicher laden', c: C.cool, v: v.pumpL });
+    /* Kopfzeile: Anteile auf einen Blick */
+    const ee = (v.wind || 0) + (v.solar || 0) + (v.bio || 0), imp = v.imp || 0, fos = tot - ee - imp; const pc = (x) => nf(x / tot * 100, 0) + ' %';
+    const head = $('#sk-sum'); if (head) head.replaceChildren(...[['Erneuerbar', ee, C.green], ['Fossil', fos, C.o], [v.exp > .05 ? 'Export' : 'Import', v.exp > .05 ? v.exp : imp, C.cyan]].map(([a, x, c]) => {
+      const d = el('div', 'mo-k sk-k'); const l = el('span'); const i = el('i'); i.style.background = c; l.append(i, a); const b = el('b', null, pc(x)); d.append(l, b, el('em', null, nf(x, 1) + ' GW')); return d; }));
+    /* Maße */
+    const H = narrow ? 460 : 420, m = { t: 34, b: 8 }; const [svg, W] = svgIn(box, H);
+    const labW = narrow ? 78 : 168, nw = 8, gap = narrow ? 7 : 9, hubW = 8;
+    const xL = labW, xR = W - labW - nw, hx = (xL + nw + xR) / 2 - hubW / 2;
+    const k = (H - m.t - m.b - gap * (Math.max(L.length, R.length) - 1)) / tot;
+    const place = (arr) => { const hsum = d3.sum(arr, (d) => d.v * k) + gap * (arr.length - 1); let y = m.t + (H - m.t - m.b - hsum) / 2; arr.forEach((d) => { d.h = Math.max(2, d.v * k); d.y0 = y; y += d.h + gap; }); };
+    place(L); place(R); const mh = tot * k, my = m.t + (H - m.t - m.b - mh) / 2;
     const rib = (x0, a0, a1, x1, b0, b1) => { const xm = (x0 + x1) / 2; return `M${x0},${a0}C${xm},${a0} ${xm},${b0} ${x1},${b0}L${x1},${b1}C${xm},${b1} ${xm},${a1} ${x0},${a1}Z`; };
-    const ctr = (x0, a, x1, b) => { const xm = (x0 + x1) / 2; return `M${x0},${a}C${xm},${a} ${xm},${b} ${x1},${b}`; };
-    const defs = svg.append('defs'); const t = tip(box); const links = svg.append('g'); const flows = svg.append('g').attr('class', 'sk-flow');
-    let off = my; const all = [];
-    L.forEach((d) => { const gid = 'skg' + d.k; const g = defs.append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 1); g.append('stop').attr('offset', 0).attr('stop-color', d.c); g.append('stop').attr('offset', 1).attr('stop-color', d.c).attr('stop-opacity', .35);
-      all.push({ d: rib(colL + nw, d.y0, d.y0 + d.h, mid, off, off + d.h), c: `url(#${gid})`, cl: ctr(colL + nw, d.y0 + d.h / 2, mid, off + d.h / 2), w: d.h, n: d.n, v: d.v, o: d }); off += d.h; });
-    off = my; R.forEach((d, i) => { const gid = 'skr' + i; const g = defs.append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 1); g.append('stop').attr('offset', 0).attr('stop-color', d.c).attr('stop-opacity', .35); g.append('stop').attr('offset', 1).attr('stop-color', d.c);
-      all.push({ d: rib(mid + 28, off, off + d.h, colR, d.y0, d.y0 + d.h), c: `url(#${gid})`, cl: ctr(mid + 28, off + d.h / 2, colR, d.y0 + d.h / 2), w: d.h, n: d.n, v: d.v, o: d }); off += d.h; });
-    const ps = links.selectAll('path').data(all).join('path').attr('d', (a) => a.d).attr('fill', (a) => a.c).attr('opacity', .78);
-    flows.selectAll('path').data(all.filter((a) => a.w > 2.5)).join('path').attr('d', (a) => a.cl).attr('stroke-width', (a) => Math.min(4, Math.max(1.2, a.w * .16))).style('--sp', (a) => (2.6 + Math.random()).toFixed(2) + 's');
-    if (first('sankey')) { ps.attr('opacity', 0).transition().delay((a, i) => i * 45).duration(700).attr('opacity', .78); }
-    ps.on('pointerenter', function (ev, a) { ps.attr('opacity', (b) => b === a ? .95 : .25); const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.n], [nf(a.v, 1) + ' GW', `· ${nf(a.v / tot * 100, 0)} %`]], px, py - 10); })
-      .on('pointermove', function (ev, a) { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.n], [nf(a.v, 1) + ' GW', `· ${nf(a.v / tot * 100, 0)} %`]], px, py - 10); })
-      .on('pointerleave', () => { ps.attr('opacity', .78); t.style.opacity = 0; });
-    /* Knoten */
+    const cid = nid('skc'); const clip = svg.append('clipPath').attr('id', cid).append('rect').attr('x', 0).attr('y', 0).attr('height', H).attr('width', W);
+    const back = svg.append('g').attr('clip-path', `url(#${cid})`); const links = svg.append('g').attr('clip-path', `url(#${cid})`); const all = [];
+    let off = my; L.forEach((d) => { all.push({ d: rib(xL + nw, d.y0, d.y0 + d.h, hx, off, off + d.h), c: d.c, o: d }); d.link = all[all.length - 1]; off += d.h; });
+    off = my; R.forEach((d) => { all.push({ d: rib(hx + hubW, off, off + d.h, xR, d.y0, d.y0 + d.h), c: d.c, o: d }); d.link = all[all.length - 1]; off += d.h; });
+    back.selectAll('path').data(all).join('path').attr('class', 'sk-back').attr('d', (a) => a.d); const OP = .62; const ps = links.selectAll('path').data(all).join('path').attr('class', 'sk-rib').attr('d', (a) => a.d).attr('fill', (a) => a.c).attr('opacity', OP);
+    if (first('sankey') && MOTION) clip.attr('width', 0).transition().duration(1100).ease(d3.easeCubicInOut).attr('width', W);
+    /* Knoten und Netz */
     const nodes = svg.append('g');
-    L.forEach((d) => nodes.append('rect').attr('x', colL).attr('y', d.y0).attr('width', nw).attr('height', d.h).attr('rx', 3).attr('fill', d.c));
-    R.forEach((d) => nodes.append('rect').attr('x', colR).attr('y', d.y0).attr('width', nw).attr('height', d.h).attr('rx', 3).attr('fill', d.c));
-    nodes.append('rect').attr('x', mid).attr('y', my).attr('width', 28).attr('height', mh).attr('rx', 8).attr('class', 'sk-hub');
-    const hubT = nodes.append('text').attr('class', 'sk-hubt').attr('transform', `translate(${mid + 14},${H / 2}) rotate(-90)`).attr('text-anchor', 'middle').attr('dy', 4); hubT.text(`Netz · ${nf(tot, 1)} GW`);
-    const lab = (d, x, anchor) => { if (d.h < 9 && narrow) return; const tx = svg.append('text').attr('class', 'sk-l').attr('x', x).attr('y', d.y0 + d.h / 2 + 4).attr('text-anchor', anchor); tx.append('tspan').text(d.n + ' '); tx.append('tspan').attr('class', 'sk-v').text(nf(d.v, 1)); };
-    L.forEach((d) => lab(d, colL + nw + 8, 'start')); R.forEach((d) => lab(d, colR - 8, 'end'));
+    L.forEach((d) => nodes.append('rect').attr('x', xL).attr('y', d.y0).attr('width', nw).attr('height', d.h).attr('rx', Math.min(3, d.h / 2)).attr('fill', d.c));
+    R.forEach((d) => nodes.append('rect').attr('x', xR).attr('y', d.y0).attr('width', nw).attr('height', d.h).attr('rx', Math.min(3, d.h / 2)).attr('fill', d.c));
+    nodes.append('rect').attr('x', hx).attr('y', my).attr('width', hubW).attr('height', mh).attr('rx', 4).attr('class', 'sk-hub');
+    const ht = svg.append('text').attr('class', 'sk-hubt').attr('x', hx + hubW / 2).attr('y', my - 14).attr('text-anchor', 'middle'); ht.append('tspan').text('Netz '); ht.append('tspan').attr('class', 'sk-hv').text(nf(tot, 1) + ' GW');
+    /* Beschriftung außen, zweizeilig, ohne Überlappung */
+    const LH = narrow ? 31 : 34;
+    const relax = (arr) => { arr.forEach((d) => { d.ly = d.y0 + d.h / 2; }); for (let it = 0; it < 4; it++) { for (let i = 1; i < arr.length; i++) if (arr[i].ly - arr[i - 1].ly < LH) arr[i].ly = arr[i - 1].ly + LH; const over = arr[arr.length - 1].ly - (H - LH / 2); if (over > 0) { arr[arr.length - 1].ly -= over; for (let i = arr.length - 2; i >= 0; i--) if (arr[i + 1].ly - arr[i].ly < LH) arr[i].ly = arr[i + 1].ly - LH; } } };
+    relax(L); relax(R); const t = tip(box);
+    const hi = (a) => { ps.attr('opacity', (b) => (a ? (b === a ? .92 : .12) : OP)); labs.classed('dim', (d) => a && d.link !== a); };
+    const lab = (d, side) => { const g = svg.append('g').attr('class', 'sk-lab').datum(d); const x = side === 'l' ? xL - 10 : xR + nw + 10; const an = side === 'l' ? 'end' : 'start';
+      const cy = d.y0 + d.h / 2; if (Math.abs(d.ly - cy) > 3) g.append('path').attr('class', 'sk-lead').attr('d', side === 'l' ? `M${xL - 2},${cy}L${x + 4},${d.ly}` : `M${xR + nw + 2},${cy}L${x - 4},${d.ly}`);
+      g.append('text').attr('class', 'sk-n').attr('x', x).attr('y', d.ly - 3).attr('text-anchor', an).text(d.n);
+      const tv = g.append('text').attr('class', 'sk-v').attr('x', x).attr('y', d.ly + 13).attr('text-anchor', an); tv.append('tspan').text(nf(d.v, 1) + ' GW'); tv.append('tspan').attr('class', 'sk-p').text('  ' + pc(d.v));
+      g.on('pointerenter', () => hi(d.link)).on('pointerleave', () => hi(null)); return g.node(); };
+    const labs = d3.selectAll([...L.map((d) => lab(d, 'l')), ...R.map((d) => lab(d, 'r'))]);
+    ps.on('pointerenter', function (ev, a) { hi(a); }).on('pointermove', function (ev, a) { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.o.n, '', a.c], [nf(a.o.v, 1) + ' GW', `· ${pc(a.o.v)}`]], px, py - 12); })
+      .on('pointerleave', () => { hi(null); t.style.opacity = 0; });
     const tg = $('#sk-tag'); if (tg) tg.textContent = F.t;
   }
 
@@ -1129,61 +1140,64 @@
   /* Der Tag im Zeitraffer */
   const TL = { i: 0, play: false, raf: 0, init: false };
   function drawTL() {
-    const s = S.mix && S.mix.series; const box = $('#c-tl'); const sc = $('#tl-scene'); if (!box || !sc || !s || s.length < 4) return;
-    const keys = ['wind', 'solar', 'bio', 'gas', 'kohle', 'rest']; const COLS = COL();
-    /* Szene: Himmel, Sonne auf ihrer Bahn, Windräder, Kraftwerk mit Rauch, Stadt */
-    sc.replaceChildren(); const W = 420, H = 230; const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tl-svg' }); sc.append(svg);
-    const defs = sv('defs', {}, svg); const sky = sv('linearGradient', { id: 'tl-sky', x1: 0, x2: 0, y1: 0, y2: 1 }, defs); const s0 = sv('stop', { offset: 0, 'stop-color': '#0b1030' }, sky); const s1 = sv('stop', { offset: 1, 'stop-color': '#1a1440' }, sky);
-    const sg = sv('radialGradient', { id: 'tl-sun' }, defs); sv('stop', { offset: 0, 'stop-color': '#fff6c8' }, sg); sv('stop', { offset: .3, 'stop-color': '#f2ea32' }, sg); sv('stop', { offset: 1, 'stop-color': '#ff7a1a', 'stop-opacity': 0 }, sg);
-    sv('rect', { x: 0, y: 0, width: W, height: H, rx: 18, fill: 'url(#tl-sky)' }, svg);
-    const stars = sv('g', { class: 'tl-stars' }, svg); for (let i = 0; i < 26; i++) sv('circle', { cx: (i * 97) % W, cy: (i * 53) % 120 + 8, r: i % 3 ? .7 : 1.1 }, stars);
-    sv('path', { d: `M40 190 A 170 140 0 0 1 380 190`, class: 'tl-arc' }, svg);
-    const sun = sv('g', {}, svg); const sGlow = sv('circle', { r: 30, fill: 'url(#tl-sun)' }, sun); const sCore = sv('circle', { r: 9, fill: '#fff3b0' }, sun);
-    const moon = sv('path', { d: 'M356 30a12 12 0 1 0 6 21 10 10 0 1 1-6-21Z', class: 'moon' }, svg);
-    sv('path', { d: `M0 ${H - 34} Q 110 ${H - 58} 210 ${H - 40} T ${W} ${H - 44} V ${H} H 0 Z`, class: 'hill' }, svg);
-    const ts = [[52, H - 44, 110], [112, H - 52, 128], [170, H - 44, 96]].map(([x, y, h]) => turbine(svg, x, y, h)); const rots = ts.map((tt) => rotAdd(tt.r, tt.cx, tt.cy, 0));
-    /* Kraftwerk */
-    const pw = sv('g', { class: 'tl-pp' }, svg); sv('path', { d: `M262 ${H - 40} l4 -62 h14 l4 62 Z`, class: 'tl-ch' }, pw); sv('path', { d: `M292 ${H - 40} l3 -48 h12 l3 48 Z`, class: 'tl-ch' }, pw); sv('rect', { x: 250, y: H - 62, width: 70, height: 24, rx: 3, class: 'tl-ch' }, pw);
-    const smoke = sv('g', { class: 'tl-smoke' }, svg); const puffs = []; for (let i = 0; i < 8; i++) puffs.push(sv('circle', { cx: 273 + (i % 2) * 28, cy: H - 104, r: 6 + i % 3 * 2, style: `--d:${(i * .45).toFixed(2)}s` }, smoke));
-    /* Stadt: Fenster leuchten je nach Verbrauch */
-    const city = sv('g', { class: 'tl-city' }, svg); const wins = [];
-    [[336, 70], [358, 96], [382, 58], [402, 84]].forEach(([x, h]) => { sv('rect', { x, y: H - 38 - h, width: 18, height: h, class: 'tl-bld' }, city); for (let yy = H - 34 - h; yy < H - 44; yy += 9) for (let xx = x + 3; xx < x + 15; xx += 6) wins.push(sv('rect', { x: xx, y: yy, width: 3, height: 4, class: 'tl-win' }, city)); });
-    /* Diagramm mit Cursor */
-    const Hc = 150, m = { t: 10, r: 8, b: 22, l: 30 }; const [csvg, CW] = svgIn(box, Hc);
-    const x = d3.scaleLinear().domain([0, 95]).range([m.l, CW - m.r]); const st = d3.stack().keys(keys)(s);
-    const y = d3.scaleLinear().domain([0, Math.max(d3.max(st[st.length - 1], (d) => d[1]), d3.max(s, (d) => d.last || 0)) * 1.05]).range([Hc - m.b, m.t]);
-    csvg.append('g').attr('transform', `translate(0,${Hc - m.b})`).call(d3.axisBottom(x).tickValues([0, 24, 48, 72]).tickSize(0).tickPadding(8).tickFormat((i) => `${String(i / 4).padStart(2, '0')}:00`));
-    csvg.selectAll('path.a').data(st).join('path').attr('fill', (d) => COLS[d.key]).attr('opacity', .85).attr('d', d3.area().x((d, i) => x(i)).y0((d) => y(d[0])).y1((d) => y(d[1])).curve(d3.curveMonotoneX));
-    csvg.append('path').datum(s.map((d, i) => ({ i, v: d.last })).filter((d) => d.v != null)).attr('fill', 'none').attr('stroke', C.fg).attr('stroke-dasharray', '4 3').attr('d', d3.line().x((d) => x(d.i)).y((d) => y(d.v)).curve(d3.curveMonotoneX));
-    const shade = csvg.append('rect').attr('y', m.t).attr('height', Hc - m.t - m.b).attr('fill', 'rgba(0,0,0,.45)');
-    const cur = csvg.append('line').attr('y1', m.t - 4).attr('y2', Hc - m.b).attr('stroke', C.fg).attr('stroke-width', 1.5); const cdot = csvg.append('circle').attr('r', 4).attr('fill', C.fg);
-    const read = $('#tl-read'); const pr = S.preis && S.preis.datum === berlinDay() ? Object.fromEntries(S.preis.rows.map((r) => [r.zeit, +r.preis])) : {};
-    const prAt = (t) => pr[t] ?? pr[t.slice(0, 3) + '00'] ?? null;
-    const maxSol = Math.max(1, d3.max(s, (r) => r.solar)); const maxL = d3.max(s, (r) => r.last || 0) || 1, minL = d3.min(s.filter((r) => r.last), (r) => r.last) || 0;
-    const firstSun = s.findIndex((r) => r.solar > .2), lastSun = s.length - 1 - [...s].reverse().findIndex((r) => r.solar > .2);
+    const s = S.mix && S.mix.series; const box = $('#tl-ring'); if (!box || !s || s.length < 4) return;
+    const split = s.every((r) => r.bk != null);
+    const K = split ? [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse', C.green], ['gas', 'Erdgas', C.o], ['sk', 'Steinkohle', '#8f8f9c'], ['bk', 'Braunkohle', '#a5603a'], ['rest', 'Sonstige', C.g2]]
+      : [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse', C.green], ['gas', 'Erdgas', C.o], ['kohle', 'Kohle', '#a5603a'], ['rest', 'Sonstige', C.g2]];
+    const val = (r, k) => Math.max(0, +(r[k] || 0)); const genOf = (r) => d3.sum(K, ([k]) => val(r, k));
+    /* Uhr: 96 Viertelstunden im Kreis, Mitternacht oben */
+    box.replaceChildren(); const Z = 400, c = Z / 2, r0 = 74, R1 = 158, P0 = 166, P1 = 173; const N = 96, step = Math.PI * 2 / N, pad = .0045;
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${Z} ${Z}`).attr('class', 'tl-svg'); const g = svg.append('g').attr('transform', `translate(${c},${c})`);
+    const maxT = d3.max(s, genOf) * 1.04; const rad = d3.scaleRadial().domain([0, maxT]).range([r0, R1]);
+    const arc = d3.arc();
+    /* Hilfskreise und Stunden */
+    [.25, .5, .75, 1].forEach((f) => g.append('circle').attr('r', rad(maxT * f)).attr('class', 'tl-gr'));
+    g.append('circle').attr('r', r0 - 4).attr('class', 'tl-in');
+    for (let h = 0; h < 24; h++) { const a = h / 24 * Math.PI * 2; const big = h % 6 === 0; g.append('line').attr('class', big ? 'tl-tk big' : 'tl-tk').attr('x1', Math.sin(a) * (P1 + 4)).attr('y1', -Math.cos(a) * (P1 + 4)).attr('x2', Math.sin(a) * (P1 + (big ? 11 : 7))).attr('y2', -Math.cos(a) * (P1 + (big ? 11 : 7)));
+      if (big) g.append('text').attr('class', 'tl-hl').attr('x', Math.sin(a) * (P1 + 21)).attr('y', -Math.cos(a) * (P1 + 21) + 4).attr('text-anchor', 'middle').text(String(h).padStart(2, '0')); }
+    /* Börsenpreis als äußerer Ring (ganzer Tag, auch Zukunft) */
+    const prs = S.preis && S.preis.datum === berlinDay() ? S.preis.rows : []; const pr = {};
+    if (prs.length) { const q = prs.length <= 25 ? 4 : 1; prs.forEach((r) => { const [hh, mm] = r.zeit.split(':').map(Number); const i0 = hh * 4 + Math.floor(mm / 15); for (let j = 0; j < q; j++) pr[i0 + j] = +r.preis; }); }
+    const pmax = Math.max(150, d3.max(Object.values(pr)) || 0); const pcol = (p) => heat(.15 + Math.min(1, Math.max(0, p / pmax)) * .85);
+    const pg = g.append('g').attr('class', 'tl-pr');
+    for (let i = 0; i < N; i++) if (pr[i] != null) pg.append('path').attr('d', arc({ innerRadius: P0, outerRadius: P1, startAngle: i * step + pad, endAngle: (i + 1) * step - pad })).attr('fill', pcol(pr[i]));
+    /* Leere Spur für den Rest des Tages */
+    const ghost = g.append('g').attr('class', 'tl-ghost'); for (let i = s.length; i < N; i++) ghost.append('path').attr('d', arc({ innerRadius: r0, outerRadius: r0 + 5, startAngle: i * step + pad, endAngle: (i + 1) * step - pad }));
+    /* Strahlen: je Viertelstunde ein gestapelter Balken */
+    const qs = s.map((r, i) => { const q = g.append('g').attr('class', 'tl-q'); let acc = 0; K.forEach(([k, , col]) => { const a = val(r, k); if (a <= 0) return; q.append('path').attr('d', arc({ innerRadius: rad(acc), outerRadius: rad(acc + a), startAngle: i * step + pad, endAngle: (i + 1) * step - pad })).attr('fill', col); acc += a; }); return q.node(); });
+    /* Verbrauch als Linie */
+    const lastPts = s.map((r, i) => (r.last != null ? [i, r.last] : null)).filter(Boolean);
+    const lpath = g.append('path').attr('class', 'tl-last').attr('d', d3.lineRadial().angle((d) => (d[0] + .5) * step).radius((d) => rad(Math.min(maxT, d[1]))).curve(d3.curveCardinal.tension(.6))(lastPts));
+    const lLen = lpath.node().getTotalLength ? lpath.node().getTotalLength() : 0;
+    /* Zeiger */
+    const hand = g.append('g').attr('class', 'tl-hand'); hand.append('line').attr('y1', -(r0 - 2)).attr('y2', -(P1 + 3)); hand.append('circle').attr('cy', -(P1 + 3)).attr('r', 3.5);
+    /* Mitte (HTML über dem SVG) */
+    const mid = el('div', 'tl-mid'); const mt = el('b', null, '00:00'); const me = el('span'); const mp = el('em'); mid.append(mt, me, mp); box.append(mid);
+    /* Seite */
+    const mixBar = $('#tl-mix'); const read = $('#tl-read'); mixBar.replaceChildren(); read.replaceChildren(); const segs = K.map(([k, n, col]) => { const d = el('i'); d.style.background = col; mixBar.append(d); return d; });
+    const cells = [...K.filter(([k]) => d3.max(s, (r) => val(r, k)) > .3), ['last', 'Verbrauch', C.fg], ['co2', 'CO₂', C.g1]].map(([k, n, col]) => { const d = el('div'); const sw = el('i'); sw.style.background = col; if (k === 'last') sw.classList.add('ln'); const l = el('span'); l.append(sw, n); const b = el('b', null, '–'); d.append(l, b); read.append(d); return [k, b]; });
+    let lastI = -1;
     const set = (i) => {
-      i = Math.max(0, Math.min(s.length - 1, Math.round(i))); TL.i = i; const r = s[i]; const gen = keys.reduce((a, k) => a + r[k], 0); const ee = r.wind + r.solar + r.bio; const fos = r.gas + r.kohle;
-      $('#tl-t').textContent = r.t; $('#tl-ee').textContent = `${nf(ee / gen * 100, 0)} % Ökostrom`;
-      const p = prAt(r.t); const cells = [['Wind', nf(r.wind, 1) + ' GW', COLS.wind], ['Sonne', nf(r.solar, 1) + ' GW', COLS.solar], ['Kohle & Gas', nf(fos, 1) + ' GW', COLS.kohle], ['Verbrauch', r.last != null ? nf(r.last, 1) + ' GW' : '–', C.fg], ['Börsenpreis', p != null ? nf(S.ct ? p / 10 : p, S.ct ? 1 : 0) + (S.ct ? ' ct/kWh' : ' €/MWh') : '–', heat(p != null ? .2 + Math.min(1, Math.max(0, p / 250)) * .8 : .3)], ['CO₂', nf(co2Of(r) / gen * 1000, 0) + ' g/kWh', C.g2]];
-      read.replaceChildren(...cells.map(([a, b, c]) => { const d = el('div'); const sw = el('i'); sw.style.background = c; const l = el('span'); l.append(sw, a); d.append(l, el('b', null, b)); return d; }));
-      /* Szene */
-      const sf = r.solar / maxSol; const day = firstSun >= 0 && i >= firstSun - 2 && i <= lastSun + 2; const f = firstSun >= 0 ? (i - firstSun) / Math.max(1, lastSun - firstSun) : .5; const ang = Math.PI * (1 - Math.max(0, Math.min(1, f)));
-      const sx = 210 + Math.cos(ang) * 170, sy = 190 - Math.sin(ang) * 140; sun.setAttribute('transform', `translate(${sx},${sy})`); sun.style.opacity = day ? .25 + sf * .75 : 0; sGlow.setAttribute('r', 14 + sf * 30); moon.style.opacity = day ? 0 : .85; stars.style.opacity = day ? .1 : .9;
-      s0.setAttribute('stop-color', d3.interpolateRgb('#070a1e', '#1f5fb8')(day ? .25 + sf * .75 : 0)); s1.setAttribute('stop-color', d3.interpolateRgb('#171236', '#f0a35a')(day ? sf * .55 : 0));
-      rots.forEach((o, k) => { o.speed = windSpeed(r.wind) * (1 + k * .07); });
-      const fk = Math.min(1, fos / 40); puffs.forEach((pf, k) => { pf.style.opacity = k < Math.round(fk * puffs.length) ? '' : 0; });
-      const lk = r.last ? (r.last - minL) / Math.max(1, maxL - minL) : .5; wins.forEach((w, k) => w.classList.toggle('on', ((k * 37) % 100) / 100 < .25 + lk * .7));
-      cur.attr('x1', x(i)).attr('x2', x(i)); cdot.attr('cx', x(i)).attr('cy', y(r.last != null ? r.last : gen)); shade.attr('x', x(i)).attr('width', Math.max(0, x(s.length - 1) - x(i)));
-      const rg = $('#tl-range'); if (rg && +rg.value !== i) rg.value = i;
+      i = Math.max(0, Math.min(s.length - 1, Math.round(i))); TL.i = i; if (i === lastI) return;
+      const r = s[i]; const gen = genOf(r); const ee = val(r, 'wind') + val(r, 'solar') + val(r, 'bio');
+      qs.forEach((q, j) => { const on = j <= i; if (q.__on !== on) { q.__on = on; q.classList.toggle('on', on); } q.classList.toggle('cur', j === i); });
+      hand.attr('transform', `rotate(${(i + .5) * 360 / N})`);
+      if (lLen) { const f = lastPts.length > 1 ? Math.min(1, (i + .5) / (lastPts[lastPts.length - 1][0] + .5)) : 1; lpath.attr('stroke-dasharray', `${lLen * f} ${lLen}`); }
+      mt.textContent = r.t; me.textContent = `${nf(ee / gen * 100, 0)} % Ökostrom`; const p = pr[i];
+      mp.textContent = p != null ? (S.ct ? nf(p / 10, 1) + ' ct/kWh' : nf(p, 0) + ' €/MWh') : ''; mp.style.color = p != null ? pcol(p) : '';
+      K.forEach(([k], j) => { segs[j].style.flexGrow = (val(r, k) / gen).toFixed(4); });
+      cells.forEach(([k, b]) => { b.textContent = k === 'last' ? (r.last != null ? nf(r.last, 1) + ' GW' : '–') : k === 'co2' ? nf(co2Of(r) / gen * 1000, 0) + ' g/kWh' : nf(val(r, k), 1) + ' GW'; });
+      const rg = $('#tl-range'); if (rg && +rg.value !== i) rg.value = i; lastI = i;
     };
+    /* Zeigen mit Maus oder Finger */
+    svg.on('pointermove pointerdown', (ev) => { const [px, py] = d3.pointer(ev, g.node()); const d = Math.hypot(px, py); if (d < r0 - 6 || d > P1 + 14) return; let a = Math.atan2(px, -py); if (a < 0) a += Math.PI * 2; const i = Math.floor(a / step); if (i < s.length) { TL.stop && TL.stop(); TL.set(i); } });
     const rg = $('#tl-range'), btn = $('#tl-play'); rg.max = s.length - 1;
     const stop = () => { TL.play = false; cancelAnimationFrame(TL.raf); btn.classList.remove('on'); btn.setAttribute('aria-label', 'Abspielen'); };
-    const play = () => { if (TL.i >= s.length - 1) TL.i = 0; TL.play = true; btn.classList.add('on'); btn.setAttribute('aria-label', 'Anhalten'); let last = performance.now(); let pos = TL.i;
-      const step = (now) => { if (!TL.play) return; pos += (now - last) / 1000 * (TL.n / 12); last = now; if (pos >= TL.n - 1) { TL.set(TL.n - 1); stop(); return; } TL.set(pos); TL.raf = requestAnimationFrame(step); }; TL.raf = requestAnimationFrame(step); };
+    const play = () => { if (TL.i >= TL.n - 1) TL.i = 0; TL.play = true; btn.classList.add('on'); btn.setAttribute('aria-label', 'Anhalten'); let last = performance.now(); let pos = TL.i;
+      const stepF = (now) => { if (!TL.play) return; pos += (now - last) / 1000 * (TL.n / 10); last = now; if (pos >= TL.n - 1) { TL.set(TL.n - 1); stop(); return; } TL.set(pos); TL.raf = requestAnimationFrame(stepF); }; TL.raf = requestAnimationFrame(stepF); };
     TL.set = set; TL.n = s.length; TL.start = play; TL.stop = stop;
-    if (!TL.init) { TL.init = true; rg.addEventListener('input', () => { stop(); TL.set(+rg.value); }); btn.addEventListener('click', () => (TL.play ? TL.stop() : TL.start()));
-      /* beim ersten Hinsehen einmal abspielen */
-      const card = $('#card-tl'); if ('IntersectionObserver' in window && MOTION) { const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { TL.i = 0; TL.start(); }, 500); } }, { threshold: .5 }); io.observe(card); } }
+    if (!TL.init) { TL.init = true; rg.addEventListener('input', () => { TL.stop(); TL.set(+rg.value); }); btn.addEventListener('click', () => (TL.play ? TL.stop() : TL.start()));
+      const card = $('#card-tl'); if ('IntersectionObserver' in window && MOTION) { const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { TL.i = 0; TL.start(); }, 400); } }, { threshold: .45 }); io.observe(card); } }
     set(TL.play ? TL.i : (TL.i || s.length - 1)); $('#tl-tag').textContent = `heute bis ${s[s.length - 1].t} Uhr`;
   }
 

@@ -138,15 +138,15 @@
     <div class="grid">
       <article class="c glass s12 rv tl-card" id="card-tl">
         <div class="c-h"><h3>Der Tag im Zeitraffer</h3><span class="tag" id="tl-tag"></span></div>
-        <p class="sub">Der heutige Tag, Viertelstunde für Viertelstunde: Sonne, Wind, Kraftwerke, Verbrauch und Preis.</p>
+        <p class="sub">Jeder Strahl der Uhr ist eine Viertelstunde von heute. Je länger der Strahl, desto mehr Strom wurde erzeugt. Fahre mit der Maus oder dem Finger über die Uhr.</p>
         <div class="tl">
-          <div class="tl-scene" id="tl-scene"></div>
+          <div class="tl-ring" id="tl-ring" role="img" aria-label="Tagesuhr: jeder Strahl ist eine Viertelstunde Stromerzeugung"></div>
           <div class="tl-side">
-            <div class="tl-time"><b id="tl-t">00:00</b><span id="tl-ee"></span></div>
+            <div class="tl-mix" id="tl-mix" aria-hidden="true"></div>
             <div class="tl-read" id="tl-read"></div>
+            <p class="tl-key"><i class="k-pr"></i>Äußerer Ring: Börsenpreis, rot ist teuer <i class="k-ln"></i>Verbrauch</p>
           </div>
         </div>
-        <div class="chart" id="c-tl"></div>
         <div class="tl-ctrl"><button type="button" class="tl-play" id="tl-play" aria-label="Abspielen"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.5v13l10.5-6.5Z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button><input type="range" id="tl-range" min="0" max="1" value="0" step="1" aria-label="Uhrzeit wählen"></div>
       </article>
       <article class="c glass s12 rv" id="card-sankey">
@@ -155,7 +155,8 @@
           <span class="tag" id="sk-tag"></span>
         </div>
         <h3 class="c-t2">Woher der Strom kommt, wohin er geht</h3>
-        <p class="sub">Die Breite jedes Stroms zeigt die Leistung in Gigawatt. Der Verbrauch ist nach den Jahresanteilen der Sektoren aufgeteilt.</p>
+        <p class="sub">Links die Quellen, rechts die Verbraucher. Die Breite zeigt die Leistung. Der Verbrauch ist nach den Jahresanteilen der Sektoren aufgeteilt.</p>
+        <div class="mo-head sk-sum" id="sk-sum"></div>
         <div class="chart" id="c-sankey" role="img" aria-label="Sankey-Diagramm: Stromquellen fließen ins Netz und von dort zu den Verbrauchern"></div>
       </article>
       <article class="c glass s12 rv" id="card-merit">
