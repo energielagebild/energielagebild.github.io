@@ -192,7 +192,7 @@
     $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
-    $('#f-mark').style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
+    setGauge(dev);
     const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
@@ -303,7 +303,7 @@
     });
     $$('[data-punit]').forEach((e) => { e.textContent = S.ct ? 'ct/kWh' : '€/MWh'; });
     $$('[data-tile]').forEach((card) => { const r = kRow(card.dataset.tile); card.hidden = !r; if (r) tile(card, r); });
-    if (S.vb) $$('[data-fakt]').forEach((card) => { const r = (S.vb.fakten || []).find((f) => f.id === card.dataset.fakt); card.hidden = !r; if (r) tile(card, r, { info: false }); });
+    if (S.vb) $$('[data-fakt]').forEach((card) => { const r = (S.vb.fakten || []).find((f) => f.id === card.dataset.fakt); card.hidden = !r; if (r) { tile(card, r, { info: false }); addIcon(card, r.id); } });
     const ee = kRow('ee_heute'); if (ee) $('#kpi-ee-s').textContent = ee.kontext && ee.kontext.includes('zuletzt') ? 'zuletzt ' + ee.kontext.split('zuletzt ')[1] : 'Anteil an der Last';
     const g = kRow('gas_de'); if (g) $('#kpi-gas-s').textContent = g.kontext || 'Füllstand Deutschland';
     if (S.ee30 && S.ee30.length) {
@@ -410,17 +410,6 @@
     });
     box.append(ul);
     if (box.dataset.bars === 'ee_sektoren') { const n = el('p', 'note', blk.quelle); box.append(n); } else box.append(el('p', 'note', blk.quelle));
-  }
-
-  function drawThg() {
-    const box = $('[data-thg]'); const blk = S.vb && S.vb.thg; if (!box || !blk) return; box.replaceChildren();
-    const max = Math.max(...blk.rows.map((r) => r.wert)); const ul = el('ul', 'hb');
-    blk.rows.forEach((r, i) => {
-      const li = el('li', i === 0 ? 'hi' : 'ee'); const t = el('span', 't'); const b = el('i'); b.style.width = r.wert / max * 100 + '%'; b.style.transitionDelay = i * 60 + 'ms'; t.append(b);
-      const p = el('span', 'p', nf(r.wert, 1) + ' Mt'); if (r.delta) p.append(el('em', r.delta < 0 ? 't-gut' : 't-schlecht', (r.delta > 0 ? '+' : '−') + nf(Math.abs(r.delta), 1)));
-      li.append(el('span', 'n', r.name), p, t); ul.append(li);
-    });
-    box.append(ul, el('p', 'note', blk.quelle + ' · Veränderung zum Vorjahr in Mt'));
   }
 
   /* Heatmaps */
@@ -642,15 +631,198 @@
     hrows(box, d, { fmt: (v) => nf(v, 1) + ' TWh' });
   }
 
+  /* ---------------- Bildliche Darstellungen ---------------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, at = {}, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) if (v != null) e.setAttribute(k, v); if (parent) parent.append(e); return e; };
+  let uid = 0; const nid = (p) => `${p}${++uid}`;
+
+  /* Gasspeicher als stehende Tanks: Füllstand steigt beim Einblenden, Oberfläche wogt leicht */
   function drawTanks() {
     const box = $('#tanks'); box.replaceChildren();
-    [['gas_de', 'Deutschland'], ['gas_eu', 'EU']].forEach(([id, name]) => {
-      const r = kRow(id); if (!r) return; const v = +r.wert;
-      const t = el('div', 'tank'); const top = el('div', 'top'); const b = el('b', null, nf(v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, name), b);
-      const bar = el('div', 't'); const i = el('i'); i.style.width = Math.min(100, v) + '%'; i.style.background = `linear-gradient(90deg, ${C.o2}, ${heat(.35 + v / 100 * .6)})`; bar.append(i);
-      const ticks = el('div', 'ticks'); ['0', '25', '50', '75', '100 %'].forEach((s) => ticks.append(el('span', null, s)));
-      t.append(top, bar, ticks, el('div', 'c2 t-' + (r.bewertung || 'neutral'), r.kontext || ''), srcNode(r, 'src')); box.append(t);
+    [['gas_de', 'Deutschland'], ['gas_eu', 'EU']].forEach(([id, name], ix) => {
+      const r = kRow(id); if (!r) return; const v = Math.max(0, Math.min(100, +r.wert));
+      const t = el('div', 'tank');
+      const W = 160, X0 = 22, X1 = 138, RX = (X1 - X0) / 2, RY = 10, TOP = 26, BOT = 222, H = BOT - TOP;
+      const lvl = BOT - H * v / 100;
+      const svg = sv('svg', { viewBox: `0 0 ${W} 250`, role: 'img', 'aria-label': `Gasspeicher ${name}: ${nf(v, 1)} Prozent gefüllt` });
+      const defs = sv('defs', {}, svg); const cid = nid('tc'), gid = nid('tg'), sid = nid('ts');
+      const body = `M${X0},${TOP} a${RX},${RY} 0 0 1 ${2 * RX},0 V${BOT} a${RX},${RY} 0 0 1 ${-2 * RX},0 Z`;
+      sv('path', { d: body }, sv('clipPath', { id: cid }, defs));
+      const lg = sv('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: BOT, y2: BOT + Math.max(20, BOT - lvl) }, defs);
+      sv('stop', { offset: 0, 'stop-color': heat(.35 + v / 100 * .6) }, lg); sv('stop', { offset: 1, 'stop-color': heat(.14), 'stop-opacity': .9 }, lg);
+      const sg = sv('linearGradient', { id: sid, x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+      [[0, .0], [.12, .16], [.3, .03], [.8, 0], [1, .1]].forEach(([o, a]) => sv('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, sg));
+      /* Körper */
+      sv('path', { d: body, fill: 'rgba(255,255,255,.035)', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+      /* Füllung */
+      const cl = sv('g', { 'clip-path': `url(#${cid})` }, svg);
+      const lv = sv('g', { class: 'lv', style: `--lv:${lvl - BOT}px` }, cl);
+      const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 260} H${X0 - len * 2} Z`; };
+      sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: heat(.35 + v / 100 * .6), opacity: .35 }, sv('g', {}, lv));
+      sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: `url(#${gid})` }, sv('g', {}, lv));
+      sv('rect', { x: X0, y: TOP - RY, width: X1 - X0, height: H + 2 * RY, fill: `url(#${sid})` }, cl);
+      /* Ringe bei 25/50/75 % mit Beschriftung */
+      [25, 50, 75].forEach((p) => { const y = BOT - H * p / 100; sv('path', { d: `M${X0},${y} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.12)', 'stroke-dasharray': '2 4' }, svg); const tx = sv('text', { x: X1 + 6, y: y + 3, class: 'tk' }, svg); tx.textContent = p; });
+      sv('path', { d: `M${X0},${TOP} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+      sv('ellipse', { cx: W / 2, cy: BOT + 18, rx: RX + 8, ry: 5, fill: 'rgba(0,0,0,.35)' }, svg);
+      const fig = el('div', 'tk-fig'); fig.append(svg); fig.style.setProperty('--d', ix * 160 + 'ms');
+      const top = el('div', 'top'); const b = el('b', null, nf(v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, name), b);
+      t.append(fig, top, el('div', 'c2 t-' + (r.bewertung || 'neutral'), r.kontext || ''), srcNode(r, 'src')); box.append(t);
     });
+  }
+
+  /* Netzfrequenz als Zeigerinstrument (±100 mHz) */
+  function initGauge() {
+    const box = $('#f-gauge'); if (!box || box.firstChild) return;
+    const cx = 130, cy = 128, R = 104; const A = (dev) => Math.max(-100, Math.min(100, dev)) / 100 * 90;
+    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    const arc = (d0, d1, r) => { const [x0, y0] = pt(A(d0), r), [x1, y1] = pt(A(d1), r); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+    const svg = sv('svg', { viewBox: '0 0 260 150' });
+    sv('path', { d: arc(-100, 100, R), fill: 'none', stroke: 'rgba(255,255,255,.07)', 'stroke-width': 12 }, svg);
+    [[-100, -50, .86], [-50, -20, .68], [-20, 20, .45], [20, 50, .68], [50, 100, .86]].forEach(([a, b, h]) => sv('path', { d: arc(a + .8, b - .8, R), fill: 'none', stroke: heat(h), 'stroke-width': 12, opacity: .8 }, svg));
+    for (let d = -100; d <= 100; d += 10) { const big = d % 50 === 0; const [x0, y0] = pt(A(d), R - 10), [x1, y1] = pt(A(d), R - (big ? 22 : 16)); sv('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: big ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.22)', 'stroke-width': big ? 1.4 : 1 }, svg); }
+    [[-100, '49,90'], [-50, '49,95'], [0, '50,00'], [50, '50,05'], [100, '50,10']].forEach(([d, s]) => { const [x, y] = pt(A(d), R - 34); const t = sv('text', { x, y: y + 3, class: 'gl', 'text-anchor': 'middle' }, svg); t.textContent = s; });
+    const nd = sv('g', { id: 'f-needle', class: 'needle' }, svg);
+    sv('path', { d: `M${cx - 3},${cy} L${cx},${cy - R + 8} L${cx + 3},${cy} Z`, fill: '#fff' }, nd);
+    sv('circle', { cx, cy, r: 7, fill: '#fff' }, svg); sv('circle', { cx, cy, r: 3, fill: '#000' }, svg);
+    box.append(svg);
+  }
+  function setGauge(dev) { const n = $('#f-needle'); if (n) n.style.transform = `rotate(${Math.max(-100, Math.min(100, dev)) / 100 * 90}deg)`; }
+
+  /* Wie Deutschland heizt: 100 Häuser, jedes steht für 1 % der Wohnungen */
+  function drawHouses(box) {
+    const blk = S.vb && S.vb[box.dataset.houses]; if (!blk) return; box.replaceChildren(); box.classList.add('houses');
+    const rs = blk.rows.map((r) => ({ ...r })); const fl = rs.map((r) => Math.floor(r.wert)); let left = 100 - fl.reduce((a, b) => a + b, 0);
+    rs.map((r, i) => [r.wert - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
+    const hot = [.9, .98, .72, .8], cool = [.44, .56, .3]; let hi = 0, ci = 0;
+    rs.forEach((r) => { r.col = r.ee ? heat(cool[ci++ % 3]) : /Strom/.test(r.name) ? C.g1 : /Sonst/.test(r.name) ? C.g3 : heat(hot[hi++ % 4]); });
+    const COLS = box.clientWidth && box.clientWidth < 460 ? 10 : 20, cw = 20, chh = 20; const svg = sv('svg', { viewBox: `0 0 ${COLS * cw} ${100 / COLS * chh}`, role: 'img', 'aria-label': rs.map((r) => `${r.name} ${nf(r.wert, 1)} %`).join(', ') });
+    const sym = sv('symbol', { id: 'hs', viewBox: '0 0 20 20' }, sv('defs', {}, svg));
+    sv('path', { d: 'M3 9.5 10 3.5 17 9.5V17H3Z' }, sym); sv('rect', { x: 8.4, y: 12, width: 3.2, height: 5, fill: 'rgba(0,0,0,.35)' }, sym);
+    let k = 0; const groups = [];
+    rs.forEach((r, ri) => { const g = sv('g', { 'data-i': ri }, svg); groups.push(g); for (let n = 0; n < fl[ri]; n++, k++) { const x = (k % COLS) * cw, y = Math.floor(k / COLS) * chh; sv('use', { href: '#hs', x, y, width: cw, height: chh, fill: r.col, class: 'h', style: `--d:${k * 9}ms` }, g); } });
+    const ul = el('ul', 'rows');
+    rs.forEach((r, i) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', nf(blk.wohnungen_mio * r.wert / 100, 1) + ' Mio.'), el('span', 'p', nf(r.wert, 1) + ' %'));
+      const on = (x) => { svg.classList.toggle('focus', x); groups.forEach((g, gi) => g.classList.toggle('on', x && gi === i)); li.classList.toggle('on', x); };
+      li.addEventListener('pointerenter', () => on(true)); li.addEventListener('pointerleave', () => on(false)); groups[i].addEventListener('pointerenter', () => on(true)); groups[i].addEventListener('pointerleave', () => on(false)); ul.append(li); });
+    const fig = el('div', 'h-fig'); fig.append(svg);
+    box.append(fig, el('p', 'note', `Ein Haus ≈ ${nf(blk.wohnungen_mio * 10, 0)}.000 Wohnungen`), ul);
+  }
+
+  /* Woraus der Strompreis besteht: Münzstapel, eine Münze = 1 Cent */
+  function drawCoins(box) {
+    const blk = S.vb && S.vb[box.dataset.coins]; if (!blk) return; box.replaceChildren(); box.classList.add('coins', 'share');
+    const cols = [C.o2, C.o, C.o3, C.y, heat(.45), heat(.3)];
+    const rs = blk.rows.map((r, i) => ({ ...r, col: cols[i % cols.length] })); const n = rs.length;
+    const CW = 64, RX = 21, RY = 6.5, TH = 4.6, base = 196, W = n * CW;
+    const maxC = Math.ceil(Math.max(...rs.map((r) => r.wert))); const y0 = Math.max(0, base - maxC * TH - RY - 30);
+    const svg = sv('svg', { viewBox: `0 ${y0} ${W} ${212 - y0}`, role: 'img', 'aria-label': rs.map((r) => `${r.name} ${nf(r.wert, 2)} Cent`).join(', ') });
+    rs.forEach((r, ci) => {
+      const cx = ci * CW + CW / 2; const full = Math.floor(r.wert), frac = r.wert - full; const cnt = full + (frac > .05 ? 1 : 0);
+      sv('ellipse', { cx, cy: base + RY - 1, rx: RX + 3, ry: RY + 1.5, fill: 'rgba(0,0,0,.35)' }, svg);
+      for (let k = 0; k < cnt; k++) {
+        const y = base - k * TH - TH; const part = k === full; const g = sv('g', { class: 'coin' + (part ? ' part' : ''), style: `--d:${ci * 70 + k * 28}ms` }, svg);
+        sv('path', { d: `M${cx - RX},${y} v${TH} a${RX},${RY} 0 0 0 ${2 * RX},0 v${-TH} Z`, fill: r.col, opacity: .62 }, g);
+        sv('ellipse', { cx, cy: y, rx: RX, ry: RY, fill: r.col, stroke: 'rgba(255,255,255,.38)', 'stroke-width': .6 }, g);
+        sv('ellipse', { cx, cy: y, rx: RX - 5, ry: RY - 1.8, fill: 'none', stroke: 'rgba(0,0,0,.22)', 'stroke-width': .8 }, g);
+      }
+      const t = sv('text', { x: cx, y: base - cnt * TH - RY - 8, class: 'cv', 'text-anchor': 'middle' }, svg); t.textContent = nf(r.wert, 1).replace(/,0$/, '');
+    });
+    const tot = rs.reduce((a, r) => a + r.wert, 0);
+    const ul = el('ul', 'rows');
+    rs.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', nf(r.wert, 2) + ' ct'), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); ul.append(li); });
+    const fig = el('div', 'c-fig'); fig.append(svg);
+    box.append(fig, el('p', 'note', `Eine Münze = 1 Cent je Kilowattstunde, zusammen ${nf(tot, 1)} ct`), ul);
+  }
+
+  /* Woher das Gas kommt: Karte mit fließenden Leitungen */
+  let geoP = null; const rewGeo = (g) => { const big = (c) => d3.geoArea({ type: 'Polygon', coordinates: c }) > 2 * Math.PI; const rv = (c) => c.map((r) => r.slice().reverse());
+    if (g.type === 'Polygon' && big(g.coordinates)) g.coordinates = rv(g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((c) => big(c) ? rv(c) : c); };
+  const loadGeo = () => (geoP = geoP || j('assets/geo.json', 20000).then((g) => { g.countries.forEach((f) => rewGeo(f.geometry)); rewGeo(g.land); return g; }).catch((e) => { geoP = null; throw e; }));
+  async function drawGasFlow(box) {
+    const blk = S.vb && S.vb.gas_import; if (!blk || !window.d3) return;
+    let geo; try { geo = await loadGeo(); } catch (e) { return; }
+    box.replaceChildren(); box.classList.add('gasflow');
+    const W = 420, H = 330; const share = (k) => (blk.rows.find((r) => r.name.startsWith(k)) || {}).wert || 0;
+    const feats = geo.countries.filter((f) => ['DE', 'NL', 'BE', 'LU', 'FR', 'DK', 'NO', 'SE', 'PL', 'CZ', 'AT', 'CH', 'GB'].includes(f.id));
+    const proj = d3.geoConicConformal().parallels([48, 58]).rotate([-9, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: 'MultiPoint', coordinates: [[1.6, 47.4], [17, 47.4], [1.6, 59.6], [17, 59.6]] });
+    const path = d3.geoPath(proj);
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Karte: Gasimporte nach Deutschland. ' + blk.rows.map((r) => `${r.name} ${nf(r.wert, 1)} %`).join(', ') });
+    const defs = sv('defs', {}, svg); const gl = nid('gf'); const f = sv('filter', { id: gl, x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs); sv('feGaussianBlur', { stdDeviation: 3.5 }, f);
+    const cp = nid('gc'); sv('rect', { x: 0, y: 0, width: W, height: H, rx: 14 }, sv('clipPath', { id: cp }, defs));
+    const map = sv('g', { 'clip-path': `url(#${cp})` }, svg);
+    feats.forEach((ft) => { const src = ['NO', 'NL', 'BE'].includes(ft.id); sv('path', { d: path(ft), class: 'cty' + (ft.id === 'DE' ? ' de' : src ? ' src' : '') }, map); });
+    const P = (lon, lat) => proj([lon, lat]); const hub = P(10.2, 51.1);
+    const curve = (a, b, bend = .18) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1]; return `M${a[0]},${a[1]} Q${mx - dy * bend},${my + dx * bend} ${b[0]},${b[1]}`; };
+    const flows = [
+      { k: 'Norwegen', a: P(3.2, 58.6), via: P(7.25, 53.6), lab: P(6.6, 59.4), anchor: 'start' },
+      { k: 'Niederlande', a: P(5.4, 52.6), lab: P(3.4, 53.15), anchor: 'middle' },
+      { k: 'Belgien', a: P(4.4, 50.75), lab: P(3.0, 49.95), anchor: 'middle' },
+    ];
+    const w = (s) => 1.5 + s * .3; const col = (s) => heat(.6 + s / 100 * .8);
+    const fl = sv('g', { class: 'flows' }, map);
+    flows.forEach((o, i) => {
+      const s = share(o.k); const d = o.via ? `${curve(o.a, o.via, .12)} ${curve(o.via, hub, -.1).replace(/^M[^Q]+/, '')}` : curve(o.a, hub, .14);
+      sv('path', { d, class: 'glow', stroke: col(s), 'stroke-width': w(s) + 6, filter: `url(#${gl})` }, fl);
+      sv('path', { d, class: 'pipe', stroke: col(s), 'stroke-width': w(s) }, fl);
+      sv('path', { d, class: 'gas', 'stroke-width': Math.max(1.2, w(s) * .42), style: `--sp:${2.2 + i * .3}s` }, fl);
+      sv('circle', { cx: o.a[0], cy: o.a[1], r: 3, fill: col(s) }, fl);
+      const t = sv('text', { x: o.lab[0], y: o.lab[1], class: 'fl', 'text-anchor': o.anchor }, svg); t.textContent = o.k; const p = sv('tspan', { x: o.lab[0], dy: 15, class: 'fp' }, t); p.textContent = nf(s, 0) + ' %';
+    });
+    /* LNG: Schiffe vor der Küste, Terminals an Nord- und Ostsee */
+    const lng = share('LNG'); const terms = [[8.13, 53.58, 7.6, 54.55], [9.14, 53.89, 8.6, 54.75], [13.62, 54.5, 13.9, 55.25], [13.65, 54.14, 14.6, 54.75]];
+    terms.forEach(([lo, la, slo, sla], i) => {
+      const a = P(slo, sla), b = P(lo, la); const d = curve(a, b, .1);
+      sv('path', { d, class: 'pipe', stroke: heat(.42), 'stroke-width': 1.6 }, fl);
+      sv('path', { d, class: 'gas lng', 'stroke-width': 1.2, style: `--sp:${2.6 + i * .2}s` }, fl);
+      const sh = sv('g', { class: 'ship', style: `--d:${i * .7}s` }, sv('g', { transform: `translate(${a[0]} ${a[1]})` }, fl));
+      sv('path', { d: 'M-7 -1h14l-3 4h-8z M-3 -1v-4h5l2 4', fill: heat(.42) }, sh);
+      sv('circle', { cx: b[0], cy: b[1], r: 2.6, fill: '#fff' }, fl);
+      sv('path', { d: curve(b, hub, .05), class: 'pipe thin', stroke: heat(.42), 'stroke-width': 1 }, fl);
+    });
+    const lp = P(16.2, 55.75); const lt = sv('text', { x: lp[0], y: lp[1], class: 'fl', 'text-anchor': 'middle' }, svg); lt.textContent = 'LNG-Schiffe'; const lpp = sv('tspan', { x: lp[0], dy: 15, class: 'fp' }, lt); lpp.textContent = nf(lng, 0) + ' %';
+    sv('circle', { cx: hub[0], cy: hub[1], r: 22, class: 'hub-ring' }, svg); sv('circle', { cx: hub[0], cy: hub[1], r: 15, class: 'hub' }, svg);
+    const ht = sv('text', { x: hub[0], y: hub[1] + 4, class: 'hl', 'text-anchor': 'middle' }, svg); ht.textContent = 'DE';
+    const fig = el('div', 'g-fig'); fig.append(svg);
+    const rest = blk.rows.filter((r) => /Sonst/.test(r.name)).map((r) => `Sonstige ${nf(r.wert, 1)} %`).join('');
+    box.append(fig, el('p', 'note', `Linienstärke = Anteil an den Importen${rest ? ' · ' + rest : ''} · ${blk.quelle}`));
+  }
+
+  /* Treibhausgase als Wolken: Fläche = Ausstoß, Farbe = Trend */
+  function drawThg() {
+    const box = $('[data-thg]'); const blk = S.vb && S.vb.thg; if (!box || !blk || !window.d3) return; box.replaceChildren(); box.classList.add('thg');
+    const W = 360, H = 300; const root = d3.pack().size([W, H]).padding(6)(d3.hierarchy({ children: blk.rows }).sum((d) => d.wert || 0));
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': blk.rows.map((r) => `${r.name} ${nf(r.wert, 1)} Mt`).join(', ') });
+    const defs = sv('defs', {}, svg);
+    root.leaves().forEach((n, i) => {
+      const r = n.data; const dl = r.delta || 0; const c = dl > 0 ? heat(.8 + Math.min(.18, dl / 20)) : dl < 0 ? heat(.32 - Math.min(.12, -dl / 40)) : C.g1;
+      const gid = nid('cg'); const rg = sv('radialGradient', { id: gid, cx: '35%', cy: '30%', r: '75%' }, defs);
+      sv('stop', { offset: 0, 'stop-color': c, 'stop-opacity': .55 }, rg); sv('stop', { offset: .7, 'stop-color': c, 'stop-opacity': .2 }, rg); sv('stop', { offset: 1, 'stop-color': c, 'stop-opacity': .06 }, rg);
+      const g = sv('g', { class: 'bub', style: `--d:${i * 70}ms;--f:${5 + i * 1.3}s` }, svg); const gi = sv('g', { transform: `translate(${n.x} ${n.y})` }, g);
+      sv('circle', { r: n.r, fill: `url(#${gid})`, stroke: c, 'stroke-opacity': .55, 'stroke-width': 1 }, gi);
+      const tt = sv('title', {}, gi); tt.textContent = `${r.name}: ${nf(r.wert, 1)} Mt CO₂e, ${dl > 0 ? '+' : dl < 0 ? '−' : '±'}${nf(Math.abs(dl), 1)} % zum Vorjahr`;
+      const big = n.r > 44; const lab = big && r.name.length * 6.4 < 2 * n.r - 12 ? r.name : r.name.split(/[ &]/)[0]; const nm = sv('text', { y: -6, class: 'bn', 'text-anchor': 'middle' }, gi); nm.textContent = lab; const fs = Math.min(11, (2 * n.r - 14) / (lab.length * .58)); if (fs < 11) nm.style.fontSize = fs.toFixed(1) + 'px';
+      const v = sv('text', { y: 14, class: 'bv', 'text-anchor': 'middle' }, gi); v.textContent = nf(r.wert, 0) + ' Mt';
+      if (dl) { const e = sv('tspan', { class: dl > 0 ? 'up' : 'dn', dx: 5 }, v); e.textContent = (dl > 0 ? '+' : '−') + nf(Math.abs(dl), 1) + ' %'; }
+    });
+    const fig = el('div', 'b-fig'); fig.append(svg);
+    box.append(fig, el('p', 'note', `Fläche = Ausstoß · warm = gestiegen, kühl = gesunken · ${blk.quelle}`));
+  }
+
+  /* Symbole für die Kennzahl-Kacheln */
+  const ICONS = {
+    brutto: ['y', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+    saldo: ['c', '<path d="M3 8h15m-4-4 4 4-4 4M21 16H6m4-4-4 4 4 4"/>'],
+    pv: ['y', '<g class="sun"><circle cx="18" cy="5" r="2"/><path d="M18 0.5v1.2M18 8.3v1.2M13.5 5h1.2M21.3 5h1.2M14.8 1.8l.8.8M20.4 7.4l.8.8M14.8 8.2l.8-.8M20.4 2.6l.8-.8"/></g><path d="M3 11h14l2 7H1z M2 14.5h16 M7.6 11 6.8 18 M12.4 11l.8 7 M10 18v3 M6 21h8"/>'],
+    wind: ['b', '<path d="M12 11.5 11.4 22h1.2z M9 22h6"/><g class="rot"><path d="M12 10.8c-.6-2.4-.5-6.2 0-8.8.5 2.6.6 6.4 0 8.8zM12.6 11.6c2.3.8 5.5 2.8 7.5 4.6-2.5-.9-5.8-2.7-7.5-4.6zM11.4 11.6c-1.7 1.9-5 3.7-7.5 4.6 2-1.8 5.2-3.8 7.5-4.6z"/><circle cx="12" cy="11.2" r="1"/></g>'],
+    speicher: ['g', '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M21 10.5v3"/><rect class="chg" x="4" y="9" width="13" height="6" rx="1"/>'],
+    gasverbrauch: ['o', '<path class="flm" d="M12 2.5c3.5 4 5.5 6.8 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1-3.9 2.2-5.1-.1 2.1.9 3.4 2.2 3.6-.4-3.2.1-6 1.1-9z"/>'],
+    lng: ['c', '<g class="bob"><path d="M2 15h20l-2.5 4.5h-15z M5 15v-4h11l3 4 M8 11V7.5h3.5V11"/></g><path class="wav" d="M1 22c2 0 2-1.2 4-1.2s2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2"/>'],
+    thg: ['m', '<path class="drift" d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6.2 6.2 0 0 0 6 10.8a3.9 3.9 0 0 0 1 7.7z"/><path d="M9.5 14.8h1.6M13 14.8h1.6" stroke-linecap="round"/>'],
+  };
+  const ICOL = { y: () => C.y, c: () => heat(.42), b: () => heat(.3), g: () => heat(.55), o: () => C.o, m: () => C.g1 };
+  function addIcon(card, id) {
+    const ic = ICONS[id]; if (!ic) return; const s = sv('svg', { viewBox: '0 0 24 24', class: 'ico ico-' + id, 'aria-hidden': 'true' }); s.style.setProperty('--ic', ICOL[ic[0]]()); s.innerHTML = ic[1]; card.prepend(s); card.classList.add('has-ico');
   }
 
   function drawEuropa() {
@@ -683,7 +855,7 @@
   async function startGlobe() {
     if (G.started || !window.d3) return; G.started = true;
     const cv = $('#globe'); const ctx = cv.getContext('2d'); const tipEl = $('#globe-tip');
-    try { G.geo = await j('assets/geo.json', 20000); } catch (e) { G.started = false; return; }
+    try { G.geo = await loadGeo(); } catch (e) { G.started = false; return; }
     const proj = d3.geoOrthographic().clipAngle(90).precision(.6); const path = d3.geoPath(proj, ctx);
     const grat = d3.geoGraticule10(); const sphere = { type: 'Sphere' };
     /* Ringe, die nach dem Runden falsch herum laufen, würden die ganze Kugel füllen: umdrehen */
@@ -801,12 +973,14 @@
   function drawAll() {
     readColors();
     drawText();
-    $$('[data-share]').forEach(drawShare); $$('[data-bars]').forEach(drawBars); drawThg();
+    $$('[data-share]').forEach(drawShare); $$('[data-bars]').forEach(drawBars); $$('[data-houses]').forEach(drawHouses); $$('[data-coins]').forEach(drawCoins);
+    try { initGauge(); } catch (e) { console.error(e); }
     $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     drawNews();
     if (!window.d3) return;
-    [drawStack, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawFreq].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
+    [drawStack, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */
