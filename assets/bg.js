@@ -11,6 +11,8 @@ const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth
 if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision mediump float;
+#define VK 1.65
+#define VP .82
 uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
@@ -27,34 +29,43 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.42;}return s/.7882;}
 float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 /* Die Wärmebild-Szene an einer Bildschirmstelle fc (Pixel) */
 vec3 scene(vec2 fc){
   float a=uR.x/uR.y;vec2 p=(fc-.5*uR)/uR.y;
   p/=mix(.7,1.,clamp(a,0.,1.)); /* Hochformat: Flecken etwas kleiner */
   float t=uT;
-  /* Raum leicht verbiegen: Flecken werden organisch, aber bleiben rund */
-  vec2 q=p+vec2(0.,uS*.55)+.14*(vec2(n(p*1.3+vec2(t*.05,0.)),n(p*1.3+vec2(4.3,-t*.05)))-.5)+.05*(vec2(n(p*2.7-t*.04),n(p*2.7+vec2(9.1,t*.03)))-.5);
-  /* Gleichmäßiges Muster: auf einem unregelmäßigen Raster sitzt je Zelle eine Wärmequelle,
-     die wandert und atmet. So ist die Wärme überall ähnlich verteilt, ohne einen großen Fleck. */
-  float f=0.;const float S=.36;vec2 g=floor(q/S);
+  /* Konvektion: warme Luft steigt, das ganze Feld treibt langsam nach oben; beim Scrollen läuft es mit */
+  vec2 q=p+vec2(0.,uS*.55-t*.012);
+  /* 1) Umgebungswärme: verwirbeltes Rauschen (Domain Warping nach Inigo Quilez), sehr langsam */
+  vec2 w1=vec2(fbm(q*1.6+vec2(0.,t*.02)),fbm(q*1.6+vec2(5.2,1.3)-t*.017));
+  vec2 w2=vec2(fbm(q*1.6+.9*w1+vec2(1.7,9.2)+t*.025),fbm(q*1.6+.9*w1+vec2(8.3,2.8)-t*.02));
+  float amb=fbm(q*1.6+1.0*w2);
+  vec2 qw=q+.17*(w2-.5);
+  /* 2) Wärmequellen auf einem unregelmäßigen Raster: jede heizt auf, gibt die Wärme ab und
+        zerfließt dabei wie bei echter Wärmeleitung (Radius wächst mit der Wurzel der Zeit, Spitze sinkt) */
+  float f=0.;const float S=.38;vec2 g=floor(qw/S);
   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
     vec2 c=g+vec2(float(i),float(j));vec2 r=h2(c);vec2 r2=h2(c+17.3);
-    vec2 pos=(c+.5+.26*(r-.5)+.12*vec2(sin(t*(.10+.14*r2.x)+6.283*r.y),cos(t*(.08+.14*r2.y)+6.283*r.x)))*S;
-    float amp=.40+.85*(.5+.5*sin(t*(.22+.30*r.x)+6.283*r2.x));
-    f+=amp*blob(q,pos,S*(.42+.13*r2.y));
+    float per=11.+10.*r2.x;float ag=fract(t/per+r.x*3.7);
+    float amp=smoothstep(0.,.22,ag)*(1.-smoothstep(.45,1.,ag))*(.55+.75*r2.y);
+    float rad=S*(.22+.30*sqrt(ag))*(.85+.3*r.y);
+    vec2 pos=(c+.5+.28*(r-.5))*S+vec2(.03*sin(t*.2+6.283*r2.y),.06*ag);
+    f+=amp*(.55+.45/(.6+ag*1.6))*blob(qw,pos,rad);
   }
+  f=f*1.05+smoothstep(.3,.85,amb)*.5;
   /* Cursor: eine Wärmespur, die dem Zeiger ohne Verzögerung folgt und nachglüht */
   for(int i=0;i<6;i++){f+=uP[i].z*blob(p,uP[i].xy,.075+.018*float(i));}
-  /* Wärmebild-Skala: weiches Mapping, kühle Ränder, heiße Kerne */
-  float v=1.-exp(-f*1.38);
-  v=smoothstep(.05,.92,v);
-  float idx=v*(.50+.42*uTemp)+uTemp*.12+.03;
-  vec3 col=pal(idx)*(.18+.82*smoothstep(.0,.55,v));
-  col=mix(col,vec3(1.,.93,.82),smoothstep(.93,1.,idx)*.35);
-  col*=.56;
+  /* Wärmebild-Skala über den ganzen Bereich bis Rot und Weißglut */
+  float v=1.-exp(-f*VK);
+  v=smoothstep(.04,.97,v);
+  float idx=.02+.98*pow(v,VP);
+  vec3 col=pal(idx)*(.16+.84*smoothstep(.0,.5,v));
+  col=mix(col,vec3(1.,.93,.82),smoothstep(.95,1.,idx)*.4);
+  col*=.56+.22*smoothstep(.72,1.,idx);
   /* feine Höhenlinien: zeigen im Glas schön, wie es das Licht bricht */
-  float lv=f*9.-uT*.18;float w=fwidth(lv);
+  float lv=f*8.;float w=fwidth(lv);
   float line=1.-smoothstep(0.,w*1.6,abs(fract(lv)-.5)*2.-1.+w*1.6);
   col+=col*line*.22;
   return col;
