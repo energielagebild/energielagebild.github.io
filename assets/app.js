@@ -734,13 +734,13 @@
       const lv = sv('g', { class: 'lv', style: `--lv:${lvl - BOT}px` }, cl);
       /* Schichten von oben nach unten: Mehrwertsteuer, Energiesteuer, Produkt (das Produkt reicht bis unter den Boden) */
       const parts = [[mwst, 2], [steuer, 1], [prod, 0]]; let y = BOT;
-      parts.forEach(([v, ci], j) => { const h = v * px + (j === 2 ? 260 : 0); if (v <= 0) return; sv('rect', { x: X0 - 4, y, width: X1 - X0 + 8, height: h, fill: cols[ci] }, lv);
+      let topC = null; parts.forEach(([v, ci], j) => { const h = v * px + (j === 2 ? 260 : 0); if (v <= 0) return; const tp = topC == null ? 4 : 0; if (topC == null) topC = cols[ci]; sv('rect', { x: X0 - 4, y: y + tp, width: X1 - X0 + 8, height: Math.max(0, h - tp), fill: cols[ci] }, lv);
         if (j < 2) sv('rect', { x: X0 - 4, y: y + v * px - .6, width: X1 - X0 + 8, height: 1.2, fill: 'rgba(0,0,0,.25)' }, lv);
         if (v * px > 22) { const tx = sv('text', { x: W / 2, y: y + Math.min(v * px, 120) / 2 + 4, class: 'lval' }, lv); tx.textContent = nf(v, 2); }
         y += v * px; });
       const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 8} H${X0 - len * 2} Z`; };
-      sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: cols[2], opacity: .45 }, sv('g', {}, lv));
-      sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: cols[2] }, sv('g', {}, lv));
+      sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: topC || cols[2], opacity: .45 }, sv('g', {}, lv));
+      sv('path', { class: 'wv', d: wave(2.6, 58, 1.5), style: '--wl:-58px', fill: topC || cols[2] }, sv('g', {}, lv));
       /* Bläschen im Liter */
       for (let q = 0; q < 5; q++) sv('circle', { class: 'bub', cx: X0 + 14 + q * 17, cy: BOT + 62 + (q % 3) * 20, r: 1.2 + (q % 2), style: `--bd:${(q * .9).toFixed(1)}s;--bt:${(4 + q % 3).toFixed(1)}s` }, lv);
       sv('rect', { x: X0, y: TOP - RY, width: X1 - X0, height: H + 2 * RY, fill: `url(#${sid})` }, cl);

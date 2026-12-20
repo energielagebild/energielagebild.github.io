@@ -55,6 +55,7 @@ vec3 scene(vec2 fc){
     f+=amp*(.55+.45/(.6+ag*1.6))*blob(qw,pos,rad);
   }
   f=f*1.05+smoothstep(.3,.85,amb)*.5;
+  f*=.9; /* etwas zurückgenommen (Toms Wunsch: rund 20 % weniger Wärmebild) */
   /* Cursor: eine Wärmespur, die dem Zeiger ohne Verzögerung folgt und nachglüht */
   for(int i=0;i<6;i++){f+=uP[i].z*blob(p,uP[i].xy,.075+.018*float(i));}
   /* Wärmebild-Skala über den ganzen Bereich bis Rot und Weißglut */
