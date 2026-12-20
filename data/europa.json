@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-20T12:36:59Z",
+ "stand": "2026-12-20T12:43:43Z",
  "rows": [
   {
    "land": "Portugal",
@@ -52,19 +52,19 @@
    "anteil": 52.0
   },
   {
-   "land": "Italien",
-   "code": "IT",
-   "anteil": 51.3
-  },
-  {
    "land": "Litauen",
    "code": "LT",
-   "anteil": 48.5
+   "anteil": 46.8
+  },
+  {
+   "land": "Italien",
+   "code": "IT",
+   "anteil": 46.3
   },
   {
    "land": "Deutschland",
    "code": "DE",
-   "anteil": 44.8
+   "anteil": 44.6
   },
   {
    "land": "Finnland",
