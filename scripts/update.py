@@ -965,5 +965,63 @@ if ntp_id and ntp_sec:
     except Exception as e:
         fail("netztransparenz", e)
 
+# 14) Sprit- und Heizölpreise (EU Weekly Oil Bulletin, wöchentlich montags, Landesdurchschnitt inkl. Steuern).
+#     Die Dateien ändern sich nur einmal pro Woche, daher höchstens alle 12 Stunden laden.
+OB_HIST = "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx"
+OB_CUR = "https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en?filename=Weekly%20Oil%20Bulletin%20Weekly%20prices%20with%20Taxes%20-%202026-09-21.xlsx"
+LAND_DE = {"Austria": "Österreich", "Belgium": "Belgien", "Bulgaria": "Bulgarien", "Croatia": "Kroatien", "Cyprus": "Zypern",
+           "Czechia": "Tschechien", "Czech Republic": "Tschechien", "Denmark": "Dänemark", "Estonia": "Estland", "Finland": "Finnland",
+           "France": "Frankreich", "Germany": "Deutschland", "Greece": "Griechenland", "Hungary": "Ungarn", "Ireland": "Irland",
+           "Italy": "Italien", "Latvia": "Lettland", "Lithuania": "Litauen", "Luxembourg": "Luxemburg", "Malta": "Malta",
+           "Netherlands": "Niederlande", "Poland": "Polen", "Portugal": "Portugal", "Romania": "Rumänien", "Slovakia": "Slowakei",
+           "Slovenia": "Slowenien", "Spain": "Spanien", "Sweden": "Schweden"}
+try:
+    alt = None
+    try:
+        alt = load("kraftstoff")
+    except Exception:
+        pass
+    frisch = alt and (NOW - datetime.fromisoformat(alt["abgerufen"].replace("Z", "+00:00"))).total_seconds() < 12 * 3600
+    if not frisch:
+        import io
+        import openpyxl
+
+        def ob_reihe(ws, land):
+            kopf = next(ws.iter_rows(min_row=1, max_row=1, values_only=True))
+            idx = {k: kopf.index(f"{land}_price_{'with_tax' if 'with' in ws.title else 'wo_tax'}_{k}") for k in ("euro95", "diesel", "heating_oil")}
+            out = {}
+            for row in ws.iter_rows(min_row=4, values_only=True):
+                if not isinstance(row[0], datetime):
+                    continue
+                out[row[0].date().isoformat()] = {k: (row[i] / 1000 if isinstance(row[i], (int, float)) else None) for k, i in idx.items()}
+                if row[0].year < TODAY.year - 3:
+                    break
+            return out
+        wb = openpyxl.load_workbook(io.BytesIO(get(OB_HIST, {"User-Agent": "Mozilla/5.0"}, timeout=120)), read_only=True, data_only=True)
+        brutto, netto, eu = ob_reihe(wb["Prices with taxes"], "DE"), ob_reihe(wb["Prices wo taxes"], "DE"), ob_reihe(wb["Prices with taxes"], "EU")
+        reihe = []
+        for d in sorted(brutto):
+            b, n, e = brutto[d], netto.get(d, {}), eu.get(d, {})
+            reihe.append({"datum": d, "super": b["euro95"], "diesel": b["diesel"], "heizoel": b["heating_oil"],
+                          "super_netto": n.get("euro95"), "diesel_netto": n.get("diesel"), "heizoel_netto": n.get("heating_oil"),
+                          "super_eu": e.get("euro95"), "diesel_eu": e.get("diesel")})
+        # Ländervergleich aus der aktuellen Wochendatei
+        wc = openpyxl.load_workbook(io.BytesIO(get(OB_CUR, {"User-Agent": "Mozilla/5.0"}, timeout=60)), read_only=True, data_only=True).worksheets[0]
+        laender, stichtag = [], None
+        for i, row in enumerate(wc.iter_rows(values_only=True)):
+            if i == 1:
+                stichtag = str(row[0])[:10]
+            name = str(row[0] or "").strip()
+            if name in LAND_DE and isinstance(row[1], (int, float)):
+                laender.append({"land": LAND_DE[name], "super": round(row[1] / 1000, 3),
+                                "diesel": round(row[2] / 1000, 3) if isinstance(row[2], (int, float)) else None})
+        save("kraftstoff", {"stand": reihe[-1]["datum"] if reihe else stichtag, "abgerufen": stamp(), "stichtag_laender": stichtag,
+                            "quelle": "EU-Kommission, Weekly Oil Bulletin (Landesdurchschnitt inkl. Steuern)",
+                            "mwst": 0.19, "reihe": reihe, "laender": laender})
+        log.append(f"  Kraftstoff: {len(reihe)} Wochen, {len(laender)} Länder, Stand {reihe[-1]['datum'] if reihe else '?'}")
+    ok("oil-bulletin")
+except Exception as e:
+    fail("oil-bulletin", e)
+
 save("meta", meta)
 print("\n".join(log))
