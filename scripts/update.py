@@ -444,7 +444,7 @@ for path in (f"/v2/frequency?start={t0}&end={t1}", f"/frequency?region=DE-Freibu
             step = max(1, len(vals) // 180)
             save("frequenz", {"stand": stamp(), "endpoint": path.split("?")[0] + ("?region=DE-Freiburg" if "region" in path else ""),
                               "cors": cors, "rows": [{"t": t, "hz": round(v, 4)} for t, v in vals[::step]]})
-            ok("energy-charts/frequency"); log.append(f"  frequency via {path.split('&')[0]}, CORS={cors}, n={len(vals)}")
+            ok("energy-charts/frequency"); log.append(f"  frequency via {path.split('&')[0]}, CORS={cors}, n={len(vals)}, Alter letzter Wert {int(time.time()) - vals[-1][0]} s")
             freq_ok = True
             break
         log.append(f"  frequency {path}: keine Werte")
@@ -453,6 +453,22 @@ for path in (f"/v2/frequency?start={t0}&end={t1}", f"/frequency?region=DE-Freibu
     time.sleep(2.5)
 if not freq_ok:
     fail("energy-charts/frequency", "keine Daten")
+
+# 10) Kontrolle des Live-Proxys (Cloudflare Worker), dessen Adresse in index.html steht.
+try:
+    with open(os.path.join(DATA, "..", "index.html"), encoding="utf-8") as f:
+        m = re.search(r'name="live-proxy" content="([^"]*)"', f.read())
+    proxy = m.group(1).rstrip("/") if m else ""
+    if proxy:
+        req = urllib.request.Request(proxy + "/frequenz?s=30", headers={**UA, "Origin": "https://toms865.github.io"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            cors = r.headers.get("Access-Control-Allow-Origin")
+            vals = freq_values(json.loads(r.read()))
+        if not vals:
+            raise ValueError("keine Werte")
+        ok("live-proxy"); log.append(f"  live-proxy: n={len(vals)}, CORS={cors}, Alter letzter Wert {int(time.time()) - vals[-1][0]} s")
+except Exception as e:
+    fail("live-proxy", e)
 
 save("meta", meta)
 print("\n".join(log))
