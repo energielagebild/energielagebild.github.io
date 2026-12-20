@@ -1,0 +1,74 @@
+{
+ "stand": "14:00",
+ "datum": "2026-12-20",
+ "art": "physikalische Flüsse",
+ "quelle": "Energy-Charts (Fraunhofer ISE), ENTSO-E",
+ "laender": [
+  {
+   "code": "AT",
+   "land": "Österreich",
+   "gw": 0.049,
+   "tag_gw": -0.776
+  },
+  {
+   "code": "BE",
+   "land": "Belgien",
+   "gw": 0.993,
+   "tag_gw": 0.948
+  },
+  {
+   "code": "CZ",
+   "land": "Tschechien",
+   "gw": 1.289,
+   "tag_gw": 0.305
+  },
+  {
+   "code": "DK",
+   "land": "Dänemark",
+   "gw": 0.282,
+   "tag_gw": 0.227
+  },
+  {
+   "code": "FR",
+   "land": "Frankreich",
+   "gw": 2.228,
+   "tag_gw": 3.02
+  },
+  {
+   "code": "LU",
+   "land": "Luxemburg",
+   "gw": -0.277,
+   "tag_gw": -0.087
+  },
+  {
+   "code": "NL",
+   "land": "Niederlande",
+   "gw": -2.021,
+   "tag_gw": -2.614
+  },
+  {
+   "code": "NO",
+   "land": "Norwegen",
+   "gw": 1.248,
+   "tag_gw": 0.486
+  },
+  {
+   "code": "PL",
+   "land": "Polen",
+   "gw": -0.089,
+   "tag_gw": -0.742
+  },
+  {
+   "code": "SE",
+   "land": "Schweden",
+   "gw": 0,
+   "tag_gw": 0.118
+  },
+  {
+   "code": "CH",
+   "land": "Schweiz",
+   "gw": 0.278,
+   "tag_gw": -1.367
+  }
+ ]
+}

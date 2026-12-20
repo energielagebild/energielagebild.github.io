@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-20T13:58:11Z",
+ "stand": "2026-12-20T14:45:38Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T14:23:16+00:00",
+   "titel": "Senkt mehr Kooperation zwischen Stadtwerken die Stromkosten?",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/energie/stadtwerke-stromkosten-kooperationen-100.html",
+   "teaser": "Mehr als 850 Netzbetreiber bringen in Deutschland den Strom in jeden Haushalt - historisch gewachsen und oft ineffizient. Kooperationen und Fusionen könnten die Kosten für Verbraucher senken. Doch es gibt auch Bedenken. Von Steffen Clement."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T07:08:00+00:00",
