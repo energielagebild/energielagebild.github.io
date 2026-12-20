@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-20T09:10:33Z",
+ "stand": "2026-12-20T09:15:15Z",
  "rows": [
   {
    "land": "Portugal",
@@ -19,7 +19,7 @@
   {
    "land": "Österreich",
    "code": "AT",
-   "anteil": 85.5
+   "anteil": 85.2
   },
   {
    "land": "Norwegen",
@@ -124,7 +124,7 @@
   {
    "land": "Bulgarien",
    "code": "BG",
-   "anteil": 4.6
+   "anteil": 4.7
   }
  ]
 }

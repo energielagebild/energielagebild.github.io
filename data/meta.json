@@ -1,56 +1,56 @@
 {
- "updated": "2026-12-20T09:10:33Z",
+ "updated": "2026-12-20T09:15:15Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "agsi": {
    "ok": false,
    "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"access denied\",\"message\":\"Invalid or missing API key\",\"data\":[]}",
-   "tried": "2026-12-20T09:10:33Z"
+   "tried": "2026-12-20T09:15:15Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T09:10:33Z"
+   "at": "2026-12-20T09:15:15Z"
   },
   "live-proxy": {
    "ok": false,
    "at": "2026-12-20T05:56:36Z",
-   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797758051,\"upstream\":\"200 2026-12-20T09:14:11.991Z n=0 keys=schema_version,endpoint,country,bidding_zone,timezone,resolution,interval_minutes,unit,gen",
-   "tried": "2026-12-20T09:10:33Z"
+   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797758333,\"upstream\":\"429 2026-12-20T09:18:53.961Z retry 8\"}",
+   "tried": "2026-12-20T09:15:15Z"
   }
  }
 }
