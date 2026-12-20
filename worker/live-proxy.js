@@ -51,10 +51,19 @@ async function refreshFreq() {
       if (r.status === 429) { const ra = parseInt(r.headers.get('Retry-After') || '60', 10); FQ.blockedUntil = nowMs + Math.min(600, Math.max(30, ra || 60)) * 1000; FQ.last += ` retry ${ra}`; return; }
       if (!r.ok) return;
       const js = await r.json();
-      const ts = js.unix_seconds || [], vs = js.data || js.frequency || [];
-      FQ.last += ` n=${ts.length} keys=${Object.keys(js).join(',')} v0=${JSON.stringify(vs.slice(-2))}`;
+      let ts = [], vs = [];
+      if (Array.isArray(js.unix_seconds)) { ts = js.unix_seconds; vs = js.data || js.frequency || []; }
+      else if (Array.isArray(js.data)) {
+        // Schema v2: data = [{ timestamp: ISO, values: { <Reihe>: Hz } }]
+        for (const d of js.data) {
+          const t = Math.floor(Date.parse(d && d.timestamp) / 1000);
+          const v = Object.values((d && d.values) || {}).find((x) => typeof x === 'number');
+          if (Number.isFinite(t) && v !== undefined) { ts.push(t); vs.push(v); }
+        }
+      }
+      FQ.last += ` n=${ts.length}`;
       const m = new Map(FQ.t.map((t, i) => [t, FQ.v[i]]));
-      ts.forEach((t, i) => { if (typeof vs[i] === 'number') m.set(t, vs[i]); });
+      ts.forEach((t, i) => { if (typeof vs[i] === 'number' && vs[i] > 49 && vs[i] < 51) m.set(t, vs[i]); });
       const keys = [...m.keys()].sort((a, b) => a - b).filter((t) => t >= now - 900);
       FQ.t = keys; FQ.v = keys.map((t) => m.get(t));
     } catch (e) { FQ.last = 'Fehler ' + e.message; } finally { FQ.pending = null; }
