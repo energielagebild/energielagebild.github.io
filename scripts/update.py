@@ -187,6 +187,9 @@ GROUPS = {
     "bio": ["Biomass", "Hydro Run-of-River", "Hydro water reservoir", "Geothermal"],
     "gas": ["Fossil gas"], "kohle": ["Fossil brown coal / lignite", "Fossil hard coal"],
     "rest": ["Fossil oil", "Fossil coal-derived gas", "Others", "Waste", "Hydro pumped storage", "Nuclear"],
+    # Unterteilungen für CO₂-Rechnung und Stromfluss (zusätzlich zu den Gruppen oben)
+    "bk": ["Fossil brown coal / lignite"], "sk": ["Fossil hard coal"], "oel": ["Fossil oil", "Fossil coal-derived gas"],
+    "pump": ["Hydro pumped storage"],
 }
 
 
@@ -201,7 +204,9 @@ def build_series(pp):
             s = 0.0
             for n in names:
                 v = by.get(n, [None] * (i + 1))[i]
-                if v is not None and v > 0:
+                if g == "pump":  # Pumpspeicher beim Laden (negativ)
+                    s += min(v or 0, 0)
+                elif v is not None and v > 0:
                     s += v; anyv = True
             row[g] = round(s / 1000, 2)
         lv = by.get("Load", [None] * (i + 1))[i]
@@ -1022,6 +1027,39 @@ try:
     ok("oil-bulletin")
 except Exception as e:
     fail("oil-bulletin", e)
+
+# 15) Stromaustausch mit den Nachbarländern (physikalische Flüsse, Energy-Charts). Positiv = Import nach Deutschland.
+LAND_CB = {"Austria": ("AT", "Österreich"), "Belgium": ("BE", "Belgien"), "Czech Republic": ("CZ", "Tschechien"), "Denmark": ("DK", "Dänemark"),
+           "France": ("FR", "Frankreich"), "Luxembourg": ("LU", "Luxemburg"), "Netherlands": ("NL", "Niederlande"), "Norway": ("NO", "Norwegen"),
+           "Poland": ("PL", "Polen"), "Sweden": ("SE", "Schweden"), "Switzerland": ("CH", "Schweiz")}
+try:
+    out = None
+    for ep in ("cbpf", "cbet"):
+        try:
+            cb = getjson(f"{EC}/{ep}?country=de&start={(TODAY - timedelta(days=1)).isoformat()}&end={TODAY.isoformat()}")
+        except Exception as e:
+            log.append(f"  {ep}: {e}")
+            continue
+        ts = cb["unix_seconds"]; cs = [c for c in cb["countries"] if c["name"] in LAND_CB]
+        # letzter Zeitpunkt, an dem die meisten Grenzen schon Werte haben
+        k = None
+        for i in range(len(ts) - 1, -1, -1):
+            if sum(1 for c in cs if c["data"][i] not in (None, 0)) >= max(4, len(cs) // 2):
+                k = i; break
+        if k is None:
+            continue
+        heute = [i for i, t in enumerate(ts) if datetime.fromtimestamp(t, BERLIN).date() == TODAY and i <= k] or [k]
+        out = {"stand": datetime.fromtimestamp(ts[k], BERLIN).strftime("%H:%M"), "datum": datetime.fromtimestamp(ts[k], BERLIN).date().isoformat(),
+               "art": "physikalische Flüsse" if ep == "cbpf" else "Handelsflüsse", "quelle": "Energy-Charts (Fraunhofer ISE), ENTSO-E",
+               "laender": [{"code": LAND_CB[c["name"]][0], "land": LAND_CB[c["name"]][1], "gw": round(c["data"][k] or 0, 3),
+                            "tag_gw": round(sum((c["data"][i] or 0) for i in heute) / len(heute), 3)} for c in cs]}
+        break
+    if out:
+        save("grenzfluss", out); ok("grenzfluss")
+    else:
+        raise ValueError("keine vollständigen Grenzflüsse")
+except Exception as e:
+    fail("grenzfluss", e)
 
 save("meta", meta)
 print("\n".join(log))
