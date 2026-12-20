@@ -26,41 +26,35 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* Wertrauschen mit quintischer Glättung: keine Kanten, keine Ecken */
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
 float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 /* Die Wärmebild-Szene an einer Bildschirmstelle fc (Pixel) */
 vec3 scene(vec2 fc){
   float a=uR.x/uR.y;vec2 p=(fc-.5*uR)/uR.y;
-  p/=mix(.62,1.,clamp(a,0.,1.)); /* Hochformat: Flecken kleiner, mehr Abwechslung */
-  float t=uTm*.05;float sy=uS*.16;
+  p/=mix(.7,1.,clamp(a,0.,1.)); /* Hochformat: Flecken etwas kleiner */
+  float t=uT;
   /* Raum leicht verbiegen: Flecken werden organisch, aber bleiben rund */
-  vec2 q=p+.16*(vec2(n(p*1.1+vec2(t,0.)),n(p*1.1+vec2(4.3,-t)))-.5)+.06*(vec2(n(p*2.3-t*.7),n(p*2.3+vec2(9.1,t*.6)))-.5);
-  /* Wärmequellen, langsam wandernd (wie Körper vor einer Wärmebildkamera) */
-  float f=0.;
-  f+=1.00*blob(q,vec2(.36*a*sin(t*.70+1.0), .20*cos(t*.55)+.12-sy),.36);
-  f+=.90*blob(q,vec2(.44*a*cos(t*.43+2.0),-.24*sin(t*.61+.5)-sy*.6),.32);
-  f+=.75*blob(q,vec2(.30*a*sin(t*.37+4.0), .30*sin(t*.47+2.2)+sy*.4),.28);
-  f+=.70*blob(q,vec2(.48*a*cos(t*.29+5.1), .22*cos(t*.33+3.1)-.24),.30);
-  f+=.60*blob(q,vec2(.18*a*sin(t*.52+2.7),-.34*cos(t*.41+1.4)+.18),.24);
-  f+=.55*blob(q,vec2(-.52*a+.06*sin(t*.6),.30*sin(t*.23+.7)),.30);
-  f+=.50*blob(q,vec2(.55*a+.06*cos(t*.5),-.28*cos(t*.27+2.)),.28);
-  /* Ab den Heatmaps: eigene Wärmeflecken, die ständig wandern und atmen */
-  if(uA>.001){
-    f+=uA*(.62+.3*sin(uT*.9))*blob(q,vec2(.50*a*sin(uT*.23),.32*sin(uT*.31+1.)),.22);
-    f+=uA*(.55+.3*sin(uT*.7+2.))*blob(q,vec2(.45*a*cos(uT*.19+3.),.30*cos(uT*.27)),.20);
-    f+=uA*(.50+.25*sin(uT*1.1+4.))*blob(q,vec2(-.40*a*sin(uT*.29+1.5),.26*sin(uT*.21+4.)),.18);
-    f+=uA*(.45+.25*sin(uT*.8+1.))*blob(q,vec2(.30*a*cos(uT*.33+5.),-.30*sin(uT*.17+2.5)),.16);
+  vec2 q=p+vec2(0.,uS*.55)+.14*(vec2(n(p*1.3+vec2(t*.05,0.)),n(p*1.3+vec2(4.3,-t*.05)))-.5)+.05*(vec2(n(p*2.7-t*.04),n(p*2.7+vec2(9.1,t*.03)))-.5);
+  /* Gleichmäßiges Muster: auf einem unregelmäßigen Raster sitzt je Zelle eine Wärmequelle,
+     die wandert und atmet. So ist die Wärme überall ähnlich verteilt, ohne einen großen Fleck. */
+  float f=0.;const float S=.36;vec2 g=floor(q/S);
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+    vec2 c=g+vec2(float(i),float(j));vec2 r=h2(c);vec2 r2=h2(c+17.3);
+    vec2 pos=(c+.5+.26*(r-.5)+.12*vec2(sin(t*(.10+.14*r2.x)+6.283*r.y),cos(t*(.08+.14*r2.y)+6.283*r.x)))*S;
+    float amp=.40+.85*(.5+.5*sin(t*(.22+.30*r.x)+6.283*r2.x));
+    f+=amp*blob(q,pos,S*(.42+.13*r2.y));
   }
   /* Cursor: eine Wärmespur, die dem Zeiger ohne Verzögerung folgt und nachglüht */
   for(int i=0;i<6;i++){f+=uP[i].z*blob(p,uP[i].xy,.075+.018*float(i));}
   /* Wärmebild-Skala: weiches Mapping, kühle Ränder, heiße Kerne */
-  float v=1.-exp(-f*1.15);
+  float v=1.-exp(-f*1.38);
   v=smoothstep(.05,.92,v);
   float idx=v*(.50+.42*uTemp)+uTemp*.12+.03;
   vec3 col=pal(idx)*(.18+.82*smoothstep(.0,.55,v));
   col=mix(col,vec3(1.,.93,.82),smoothstep(.93,1.,idx)*.35);
   col*=.56;
   /* feine Höhenlinien: zeigen im Glas schön, wie es das Licht bricht */
-  float lv=f*9.-uA*uT*.35;float w=fwidth(lv);
+  float lv=f*9.-uT*.18;float w=fwidth(lv);
   float line=1.-smoothstep(0.,w*1.6,abs(fract(lv)-.5)*2.-1.+w*1.6);
   col+=col*line*.22;
   return col;
@@ -107,7 +101,7 @@ void main(){
     /* Temperatur je Abschnitt */
     const BASE = { hero: .7, jetzt: .62, system: .68, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, kraftstoff: .6, wasserstoff: .52, emobil: .44, europa: .46, welt: .36, news: .56, glossar: .44 };
     let target = BASE.hero, temp = 0; // startet kalt und wärmt auf
-    const tempOf = (k) => (k === 'hero' && root.dataset.heroTemp ? Math.max(.35, Math.min(1, +root.dataset.heroTemp)) : BASE[k] ?? .6);
+    const tempRaw = (k) => (k === 'hero' && root.dataset.heroTemp ? Math.max(.35, Math.min(1, +root.dataset.heroTemp)) : BASE[k] ?? .6); const tempOf = () => .62; /* überall gleiche Farbverhältnisse (Toms Wunsch) */
     let active = 'hero'; const CALM = new Set(['hero', 'jetzt', 'system']); let act = 0, tm = 0;
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { active = e.target.dataset.temp; target = tempOf(active); } }), { rootMargin: '-45% 0px -50% 0px' });

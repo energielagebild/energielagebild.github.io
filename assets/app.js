@@ -1139,64 +1139,6 @@
 
   /* Der Tag im Zeitraffer */
   const TL = { i: 0, play: false, raf: 0, init: false };
-  function drawTL() {
-    const s = S.mix && S.mix.series; const box = $('#tl-ring'); if (!box || !s || s.length < 4) return;
-    const split = s.every((r) => r.bk != null);
-    const K = split ? [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse', C.green], ['gas', 'Erdgas', C.o], ['sk', 'Steinkohle', '#8f8f9c'], ['bk', 'Braunkohle', '#a5603a'], ['rest', 'Sonstige', C.g2]]
-      : [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse', C.green], ['gas', 'Erdgas', C.o], ['kohle', 'Kohle', '#a5603a'], ['rest', 'Sonstige', C.g2]];
-    const val = (r, k) => Math.max(0, +(r[k] || 0)); const genOf = (r) => d3.sum(K, ([k]) => val(r, k));
-    /* Uhr: 96 Viertelstunden im Kreis, Mitternacht oben */
-    box.replaceChildren(); const Z = 400, c = Z / 2, r0 = 74, R1 = 158, P0 = 166, P1 = 173; const N = 96, step = Math.PI * 2 / N, pad = .0045;
-    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${Z} ${Z}`).attr('class', 'tl-svg'); const g = svg.append('g').attr('transform', `translate(${c},${c})`);
-    const maxT = d3.max(s, genOf) * 1.04; const rad = d3.scaleRadial().domain([0, maxT]).range([r0, R1]);
-    const arc = d3.arc();
-    /* Hilfskreise und Stunden */
-    [.25, .5, .75, 1].forEach((f) => g.append('circle').attr('r', rad(maxT * f)).attr('class', 'tl-gr'));
-    g.append('circle').attr('r', r0 - 4).attr('class', 'tl-in');
-    for (let h = 0; h < 24; h++) { const a = h / 24 * Math.PI * 2; const big = h % 6 === 0; g.append('line').attr('class', big ? 'tl-tk big' : 'tl-tk').attr('x1', Math.sin(a) * (P1 + 4)).attr('y1', -Math.cos(a) * (P1 + 4)).attr('x2', Math.sin(a) * (P1 + (big ? 11 : 7))).attr('y2', -Math.cos(a) * (P1 + (big ? 11 : 7)));
-      if (big) g.append('text').attr('class', 'tl-hl').attr('x', Math.sin(a) * (P1 + 21)).attr('y', -Math.cos(a) * (P1 + 21) + 4).attr('text-anchor', 'middle').text(String(h).padStart(2, '0')); }
-    /* Börsenpreis als äußerer Ring (ganzer Tag, auch Zukunft) */
-    const prs = S.preis && S.preis.datum === berlinDay() ? S.preis.rows : []; const pr = {};
-    if (prs.length) { const q = prs.length <= 25 ? 4 : 1; prs.forEach((r) => { const [hh, mm] = r.zeit.split(':').map(Number); const i0 = hh * 4 + Math.floor(mm / 15); for (let j = 0; j < q; j++) pr[i0 + j] = +r.preis; }); }
-    const pmax = Math.max(150, d3.max(Object.values(pr)) || 0); const pcol = (p) => heat(.15 + Math.min(1, Math.max(0, p / pmax)) * .85);
-    const pg = g.append('g').attr('class', 'tl-pr');
-    for (let i = 0; i < N; i++) if (pr[i] != null) pg.append('path').attr('d', arc({ innerRadius: P0, outerRadius: P1, startAngle: i * step + pad, endAngle: (i + 1) * step - pad })).attr('fill', pcol(pr[i]));
-    /* Leere Spur für den Rest des Tages */
-    const ghost = g.append('g').attr('class', 'tl-ghost'); for (let i = s.length; i < N; i++) ghost.append('path').attr('d', arc({ innerRadius: r0, outerRadius: r0 + 5, startAngle: i * step + pad, endAngle: (i + 1) * step - pad }));
-    /* Strahlen: je Viertelstunde ein gestapelter Balken */
-    const qs = s.map((r, i) => { const q = g.append('g').attr('class', 'tl-q'); let acc = 0; K.forEach(([k, , col]) => { const a = val(r, k); if (a <= 0) return; q.append('path').attr('d', arc({ innerRadius: rad(acc), outerRadius: rad(acc + a), startAngle: i * step + pad, endAngle: (i + 1) * step - pad })).attr('fill', col); acc += a; }); return q.node(); });
-    /* Verbrauch als Linie */
-    const lastPts = s.map((r, i) => (r.last != null ? [i, r.last] : null)).filter(Boolean);
-    const lpath = g.append('path').attr('class', 'tl-last').attr('d', d3.lineRadial().angle((d) => (d[0] + .5) * step).radius((d) => rad(Math.min(maxT, d[1]))).curve(d3.curveCardinal.tension(.6))(lastPts));
-    const lLen = lpath.node().getTotalLength ? lpath.node().getTotalLength() : 0;
-    /* Zeiger */
-    const hand = g.append('g').attr('class', 'tl-hand'); hand.append('line').attr('y1', -(r0 - 2)).attr('y2', -(P1 + 3)); hand.append('circle').attr('cy', -(P1 + 3)).attr('r', 3.5);
-    /* Mitte (HTML über dem SVG) */
-    const mid = el('div', 'tl-mid'); const mt = el('b', null, '00:00'); const me = el('span'); const mp = el('em'); mid.append(mt, me, mp); box.append(mid);
-    /* Seite */
-    const mixBar = $('#tl-mix'); const read = $('#tl-read'); mixBar.replaceChildren(); read.replaceChildren(); const segs = K.map(([k, n, col]) => { const d = el('i'); d.style.background = col; mixBar.append(d); return d; });
-    const cells = [...K.filter(([k]) => d3.max(s, (r) => val(r, k)) > .3), ['last', 'Verbrauch', C.fg], ['co2', 'CO₂', C.g1]].map(([k, n, col]) => { const d = el('div'); const sw = el('i'); sw.style.background = col; if (k === 'last') sw.classList.add('ln'); const l = el('span'); l.append(sw, n); const b = el('b', null, '–'); d.append(l, b); read.append(d); return [k, b]; });
-    let lastI = -1;
-    const set = (i) => {
-      i = Math.max(0, Math.min(s.length - 1, Math.round(i))); TL.i = i; if (i === lastI) return;
-      const r = s[i]; const gen = genOf(r); const ee = val(r, 'wind') + val(r, 'solar') + val(r, 'bio');
-      qs.forEach((q, j) => { q.classList.toggle('cur', j === i); q.classList.toggle('after', j > i); });
-      hand.attr('transform', `rotate(${(i + .5) * 360 / N})`);
-      if (lLen) { const f = lastPts.length > 1 ? Math.min(1, (i + .5) / (lastPts[lastPts.length - 1][0] + .5)) : 1; lpath.attr('stroke-dasharray', `${lLen * f} ${lLen}`); }
-      mt.textContent = r.t; me.textContent = `${nf(ee / gen * 100, 0)} % Ökostrom`; const p = pr[i];
-      mp.textContent = p != null ? (S.ct ? nf(p / 10, 1) + ' ct/kWh' : nf(p, 0) + ' €/MWh') : ''; mp.style.color = p != null ? pcol(p) : '';
-      K.forEach(([k], j) => { segs[j].style.flexGrow = (val(r, k) / gen).toFixed(4); });
-      cells.forEach(([k, b]) => { b.textContent = k === 'last' ? (r.last != null ? nf(r.last, 1) + ' GW' : '–') : k === 'co2' ? nf(co2Of(r) / gen * 1000, 0) + ' g/kWh' : nf(val(r, k), 1) + ' GW'; });
-      const rg = $('#tl-range'); if (rg && +rg.value !== i) rg.value = i; lastI = i;
-    };
-    /* Zeigen mit Maus oder Finger */
-    svg.on('pointermove pointerdown', (ev) => { const [px, py] = d3.pointer(ev, g.node()); const d = Math.hypot(px, py); if (d < r0 - 6 || d > P1 + 14) return; let a = Math.atan2(px, -py); if (a < 0) a += Math.PI * 2; const i = Math.floor(a / step); if (i < s.length) { TL.stop && TL.stop(); TL.set(i); } });
-    const rg = $('#tl-range'); rg.max = s.length - 1;
-    TL.set = set; TL.n = s.length; TL.stop = () => {};
-    if (!TL.init) { TL.init = true; rg.addEventListener('input', () => TL.set(+rg.value)); }
-    set(TL.i || s.length - 1); $('#tl-tag').textContent = `heute bis ${s[s.length - 1].t} Uhr`;
-  }
-
   /* 30 Tage */
   function drawEE30() {
     const box = $('#c-ee30'); if (!S.ee30 || !S.ee30.length) { box.replaceChildren(el('p', 'err', 'Daten derzeit nicht verfügbar.')); return; }
@@ -1643,7 +1585,7 @@
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
-    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawTL].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */
