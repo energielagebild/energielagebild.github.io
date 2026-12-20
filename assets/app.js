@@ -223,8 +223,10 @@
   function freqCanvas(box) {
     if (fc.cv && fc.cv.isConnected) { if (!MOTION) paintFreq(); return; }
     box.replaceChildren(); const cv = document.createElement('canvas'); cv.className = 'f-canvas'; box.append(cv); fc.cv = cv;
-    const tick = () => { paintFreq(); fc.raf = MOTION ? requestAnimationFrame(tick) : 0; };
-    tick();
+    const tick = () => { if (fc.off) { fc.raf = 0; return; } paintFreq(); fc.raf = MOTION ? requestAnimationFrame(tick) : 0; };
+    fc.tick = tick; tick();
+    /* außerhalb des Bildes nicht zeichnen */
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { fc.off = !e.isIntersecting; if (!fc.off && !fc.raf && fc.cv && MOTION) fc.tick(); }).observe(box);
   }
   function paintFreq() {
     const cv = fc.cv; if (!cv) return; const box = cv.parentNode;
@@ -931,12 +933,14 @@
 
   /* ---------------- Interaktion ---------------- */
   function interactions() {
-    const reveal = (n) => { n.classList.add('in'); setTimeout(() => { n.style.transitionDelay = ''; }, 1400); if (n.querySelector('.globe-wrap')) startGlobe(); };
+    const reveal = (n) => { n.classList.add('in'); setTimeout(() => { n.style.transitionDelay = ''; }, 1400); };
     if ('IntersectionObserver' in window && MOTION) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
       $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 8) * 30 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
     /* Navigation: gleitende Markierung, aktueller Abschnitt, Fortschritt */
+    /* Europakarte nicht erst beim Hinscrollen zeichnen (das ruckelte), sondern in einer Ruhepause nach dem Laden */
+    (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => startGlobe(), { timeout: 2500 });
     const links = $$('.links a, .menu a'); const nav = $('.links'), ind = $('.links .ind'), cur = $('#cur-sec');
     const NAMES = { top: 'Übersicht' }; $$('.menu a').forEach((a) => { NAMES[a.getAttribute('href').slice(1)] = a.querySelector('.t').textContent; });
     let curId = null;
@@ -951,6 +955,11 @@
       moveInd();
       if (cur) { cur.textContent = NAMES[id] || 'Übersicht'; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
     };
+    if ('IntersectionObserver' in window) {
+      /* Animationen in Abschnitten außerhalb des Bildes anhalten */
+      const io3 = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('idle', !e.isIntersecting)), { rootMargin: '15% 0px 15% 0px' });
+      $$('.sec').forEach((x) => io3.observe(x));
+    }
     if ('IntersectionObserver' in window) {
       const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setCur(e.target.id || 'top'); }), { rootMargin: '-40% 0px -55% 0px' });
       $$('.sec').forEach((t) => io2.observe(t)); const h = $('.hero'); if (h) { h.id = h.id || ''; io2.observe(h); }

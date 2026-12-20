@@ -5,6 +5,9 @@
    deshalb springt nichts. Nur Chromium-Browser (Chrome, Brave, Edge) können SVG-Filter als
    backdrop-filter; andere behalten das bisherige Milchglas. */
 const root = document.documentElement;
+/* Leistung: Glas wird nur für Karten berechnet, die gerade (fast) im Bild sind. Alles andere hat keinen
+   backdrop-filter, denn jeder davon muss bei animiertem Hintergrund in jedem Frame neu gerechnet werden. */
+const GLASS = { on: null, ro: null };
 const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
 if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -43,18 +46,17 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
     f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', String(w)); f.setAttribute('height', String(h));
     f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
     f.innerHTML = `<feImage href="${mapURL(w, h, r)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
-      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
-      <feDisplacementMap in="b" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-      <feDisplacementMap in="b" in2="m" scale="${S * 1.12}" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-      <feDisplacementMap in="b" in2="m" scale="${S * 1.25}" xChannelSelector="R" yChannelSelector="G" result="db"/>
-      <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-      <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+      <feDisplacementMap in="b" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feDisplacementMap in="b" in2="m" scale="${S * 1.22}" xChannelSelector="R" yChannelSelector="G" result="db"/>
       <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bb"/>
-      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bb" mode="screen"/>`;
+      <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rg"/>
+      <feBlend in="rg" in2="bb" mode="screen"/>`;
     defs.append(f); made.set(key, id); return id;
   }
 
   function apply(el) {
+    if (!el.classList.contains('vis')) return;
     const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return;
     const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     const id = filterFor(w, h, Math.min(r, h / 2, w / 2));
@@ -63,9 +65,9 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
   }
 
   const ro = new ResizeObserver((es) => es.forEach((e) => apply(e.target)));
-  const seen = new WeakSet();
-  const scan = () => document.querySelectorAll('.glass, .news, .foot').forEach((el) => { if (!seen.has(el)) { seen.add(el); ro.observe(el); apply(el); } });
-  scan(); root.classList.add('lg');
+  /* Verschiebungskarten vorab in Ruhepausen erzeugen, damit beim Scrollen nichts mehr berechnet werden muss */
+  GLASS.prep = (el) => { const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return; const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0; filterFor(w, h, Math.min(r, h / 2, w / 2)); };
+  GLASS.on = apply; GLASS.ro = ro; root.classList.add('lg');
   /* Lichtreflex folgt dem Zeiger über der Karte */
   let cur = null;
   addEventListener('pointermove', (e) => {
@@ -74,5 +76,22 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
     cur = el; if (!el) return;
     const b = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - b.left) + 'px'); el.style.setProperty('--my', (e.clientY - b.top) + 'px'); el.classList.add('lit');
   }, { passive: true });
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
 }
+
+const seen = new WeakSet();
+const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
+  const el = e.target; el.classList.toggle('vis', e.isIntersecting);
+  if (e.isIntersecting && GLASS.on) GLASS.on(el);
+}), { rootMargin: '25% 0px 25% 0px' }) : null;
+const scan = () => document.querySelectorAll('.glass, .news, .foot').forEach((el) => {
+  if (seen.has(el)) return; seen.add(el);
+  if (io) io.observe(el); else el.classList.add('vis');
+  if (GLASS.ro) GLASS.ro.observe(el);
+});
+if (io) root.classList.add('io');
+const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8 }), 200));
+const queue = [];
+const pump = (d) => { while (queue.length && d.timeRemaining() > 4) { const el = queue.shift(); if (GLASS.prep && el.isConnected) GLASS.prep(el); } if (queue.length) idle(pump); };
+const prepAll = () => { if (!GLASS.prep) return; queue.push(...document.querySelectorAll('.glass, .news, .foot')); idle(pump); };
+addEventListener('load', () => setTimeout(prepAll, 300));
+scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });

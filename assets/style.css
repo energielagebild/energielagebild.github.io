@@ -249,7 +249,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .heat-sum{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font-size:13px;color:var(--mute)}
 .heat-sum b{color:var(--fg);font-family:var(--mono);font-weight:500}
 @media(max-width:700px){.heat-g{grid-template-columns:44px repeat(24,minmax(0,1fr));gap:1px}.heat-g .cell{aspect-ratio:.9}.heat-g .x:not(:nth-child(6n+2)){visibility:hidden}.heat-g .d{font-size:9.5px;padding-right:2px}.heat-g .wd{display:none}}
-.js .rv:not(.in) .heat-g .cell{opacity:0;transform:scale(.4);filter:blur(4px)}
+.js .rv:not(.in) .heat-g .cell{opacity:0;transform:scale(.4)}
 
 /* Anteile */
 .share .stack{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin-bottom:16px}
@@ -418,7 +418,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .eu-tiles .t.on{outline:2px solid var(--fg);outline-offset:-2px;transform:scale(1.03);z-index:2}
 
 /* ---------- Einblenden: weich, mit Unschärfe ---------- */
-.js .rv{opacity:0;transform:translateY(22px) scale(.985);filter:blur(6px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
+.js .rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .9s var(--ease),transform 1s var(--ease)}
 .js .rv.in{opacity:1;transform:none;filter:none}
 .js .rv.in.done{filter:none;transition:border-color .3s var(--ease)}
 .js .sec-h.rv h2{clip-path:inset(0 0 100% 0);transition:clip-path 1s var(--ease) .1s}
@@ -517,7 +517,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .heat-sum{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font-size:13px;color:var(--mute)}
 .heat-sum b{color:var(--fg);font-family:var(--mono);font-weight:500}
 @media(max-width:700px){.heat-g{grid-template-columns:44px repeat(24,minmax(0,1fr));gap:1px}.heat-g .cell{aspect-ratio:.9}.heat-g .x:not(:nth-child(6n+2)){visibility:hidden}.heat-g .d{font-size:9.5px;padding-right:2px}.heat-g .wd{display:none}}
-.js .rv:not(.in) .heat-g .cell{opacity:0;transform:scale(.4);filter:blur(4px)}
+.js .rv:not(.in) .heat-g .cell{opacity:0;transform:scale(.4)}
 
 /* Anteile */
 .share .stack{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;margin-bottom:16px}
@@ -686,7 +686,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .eu-tiles .t.on{outline:2px solid var(--fg);outline-offset:-2px;transform:scale(1.03);z-index:2}
 
 /* ---------- Einblenden: weich, mit Unschärfe ---------- */
-.js .rv{opacity:0;transform:translateY(22px) scale(.985);filter:blur(6px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
+.js .rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .9s var(--ease),transform 1s var(--ease)}
 .js .rv.in{opacity:1;transform:none;filter:none}
 .js .rv.in.done{filter:none;transition:border-color .3s var(--ease)}
 .js .sec-h.rv h2{clip-path:inset(0 0 100% 0);transition:clip-path 1s var(--ease) .1s}
@@ -810,3 +810,13 @@ svg text{font-family:var(--mono)}
 @keyframes flick{50%{transform:scale(.94,1.06)}}
 @keyframes flowx{50%{transform:translateX(-1px)}}
 @media (max-width:720px){.tanks{gap:10px}.tank .top b{font-size:28px}.k .ico{width:28px;height:28px;top:14px;right:14px}}
+
+/* Leistung (20.12.): Glas nur für sichtbare Karten, keine Unschärfe auf kleinen Einblendungen,
+   Animationen außerhalb des Bildes angehalten, entfernte Abschnitte werden nicht gezeichnet. */
+.io .glass:not(.vis),.io .news:not(.vis),.io .foot:not(.vis){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tip,.globe-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,10,16,.92)!important}
+.filter,.search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,14,22,.6)!important}
+.sec.idle *,.sec.idle *::before,.sec.idle *::after{animation-play-state:paused!important}
+.sec{padding-top:clamp(84px,11vw,150px)}
+.grid,.sub2{gap:18px}
+@media(max-width:720px){.grid,.sub2{gap:12px}}
