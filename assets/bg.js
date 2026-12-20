@@ -17,7 +17,7 @@ uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm;uniform vec2 uM;uniform vec3 uP
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
-       c4=vec3(.12,.82,.82),c5=vec3(.34,.89,.42),c6=vec3(.95,.92,.2),c7=vec3(1.,.48,.1),c8=vec3(.94,.12,.14);
+       c4=vec3(.12,.82,.82),c5=vec3(.34,.89,.42),c6=vec3(.95,.92,.2),c7=vec3(1.,.36,.05),c8=vec3(.86,.0,.05);
   float s=t*8.;
   vec3 c=mix(c0,c1,clamp(s,0.,1.));
   c=mix(c,c2,clamp(s-1.,0.,1.));c=mix(c,c3,clamp(s-2.,0.,1.));c=mix(c,c4,clamp(s-3.,0.,1.));
@@ -60,10 +60,11 @@ vec3 scene(vec2 fc){
   /* Wärmebild-Skala über den ganzen Bereich bis Rot und Weißglut */
   float v=1.-exp(-f*VK);
   v=smoothstep(.04,.97,v);
-  float idx=.02+.98*pow(v,VP);
+  float idx=.02+.98*pow(v,VP);float hot=smoothstep(.93,1.15,idx+.07*smoothstep(.72,.9,idx));idx=min(1.,idx+.07*smoothstep(.72,.9,idx));
   vec3 col=pal(idx)*(.16+.84*smoothstep(.0,.5,v));
-  col=mix(col,vec3(1.,.93,.82),smoothstep(.95,1.,idx)*.4);
-  col*=.56+.22*smoothstep(.72,1.,idx);
+  /* Lavakern: tiefes, sattes Rot mit leicht glühender Maserung statt flacher Fläche */
+  col=mix(col,mix(vec3(.62,0.,.03),vec3(1.,.16,.04),smoothstep(.35,.75,amb)),hot*.75);
+  col*=.56+.46*smoothstep(.74,.93,idx);
   /* feine Höhenlinien: zeigen im Glas schön, wie es das Licht bricht */
   float lv=f*8.;float w=fwidth(lv);
   float line=1.-smoothstep(0.,w*1.6,abs(fract(lv)-.5)*2.-1.+w*1.6);
