@@ -480,13 +480,27 @@
 
   /* ---------------- Verbrauch (HTML-Komponenten) ---------------- */
   const SHADES = () => [C.o, C.g1, C.g2, C.g3, C.g4, '#2a221d'];
+  /* Kurze Erklärung je Zeile, damit klar ist, was dahintersteckt */
+  const DESC = {
+    'Wärme (Raumwärme, Warmwasser, Prozesswärme)': 'Heizungen, Duschen, aber auch Hochöfen, Trockner und Dampf in der Industrie',
+    'Mechanische Energie (Motoren, Fahrzeuge)': 'Autos, Lkw, Flugzeuge, Pumpen, Förderbänder und Maschinen',
+    'Information und Kommunikation': 'Computer, Rechenzentren, Handys, Fernseher und Netze',
+    'Beleuchtung': 'Lampen in Wohnungen, Büros, Hallen und auf Straßen',
+    'Kälte': 'Kühlschränke, Klimaanlagen und Kühlhäuser',
+    'Mineralöl': 'Benzin, Diesel, Kerosin, Heizöl und Rohstoff für die Chemie',
+    'Erdgas': 'Heizungen, Industriewärme und Gaskraftwerke',
+    'Erneuerbare': 'Wind, Sonne, Biomasse, Wasser und Umweltwärme',
+    'Braunkohle': 'fast nur in Kraftwerken im Rheinland und in der Lausitz',
+    'Steinkohle': 'Kraftwerke und Koks für die Stahlherstellung',
+    'Sonstige': 'Müll, Stromhandel mit dem Ausland und Rest',
+  };
   function drawShare(box) {
     const blk = S.vb && S.vb[box.dataset.share]; if (!blk) return; box.className = 'share'; box.replaceChildren();
     const tot = blk.rows.reduce((a, r) => a + r.wert, 0); const unit = box.dataset.unit; const sh = unit ? [C.o2, C.o, C.o3, C.y, C.g1, C.g2] : SHADES(); let gi = 0;
     const carr = box.dataset.share === 'primaer'; const items = blk.rows.map((r) => ({ ...r, col: carr ? etOf(r.name, sh[gi++]) : r.ee ? C.y : sh[gi++] }));
     const bar = el('div', 'stack'); items.forEach((r, i) => { const s = el('i'); s.style.width = r.wert / tot * 100 + '%'; s.style.background = r.col; s.style.transitionDelay = i * 60 + 'ms'; s.title = r.name; bar.append(s); });
     const ul = el('ul', 'rows');
-    items.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', box.hasAttribute('data-abs') ? nf(r.wert, 1) + ' TWh' : unit ? nf(r.wert, 2) + ' ' + unit : ''), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); ul.append(li); });
+    items.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', box.hasAttribute('data-abs') ? nf(r.wert, 1) + ' TWh' : unit ? nf(r.wert, 2) + ' ' + unit : ''), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); if (box.hasAttribute('data-desc') && DESC[r.name]) li.append(el('span', 'd', DESC[r.name])); ul.append(li); });
     box.append(bar, ul);
   }
   function drawBars(box) {
@@ -496,7 +510,7 @@
     blk.rows.forEach((r, i) => {
       const li = el('li', r.ee ? 'ee' : (box.dataset.bars === 'ee_sektoren' && i === 0) || (box.dataset.bars === 'anwendung' && i === 0) ? 'hi' : '');
       const t = el('span', 't'); const b = el('i'); b.style.width = r.wert / max * 100 + '%'; b.style.transitionDelay = i * 60 + 'ms'; t.append(b);
-      li.append(el('span', 'n', r.name), el('span', 'p', nf(r.wert, 1) + ' %'), t); ul.append(li);
+      li.append(el('span', 'n', r.name), el('span', 'p', nf(r.wert, 1) + ' %')); if (box.hasAttribute('data-desc') && DESC[r.name]) li.append(el('span', 'd', DESC[r.name])); li.append(t); ul.append(li);
     });
     box.append(ul);
     if (box.dataset.bars === 'ee_sektoren') { const n = el('p', 'note', blk.quelle); box.append(n); } else box.append(el('p', 'note', blk.quelle));
@@ -1050,12 +1064,14 @@
   }
 
   /* Elektrisch unterwegs: Pkw, Bus, Lkw, Bahn */
+  /* Symbole: Phosphor Icons (duotone, MIT-Lizenz) */
   const MODI = [
-    { k: 'pkw', name: 'Pkw', icon: 'M6 22h4m34 0h12M4 22v-5l6-1 7-7h20l9 7 8 2v4M18 9l-2 7h28', w: [14, 50] },
-    { k: 'bus', name: 'Busse', icon: 'M4 22V7a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v15zM8 9h8v6H8zm12 0h8v6h-8zm12 0h8v6h-8zm12 0h8v6h-8z', w: [14, 48] },
-    { k: 'lkw', name: 'Lkw und Transporter', icon: 'M4 22V5h34v17M38 10h10l8 7v5H38M42 12h5l4 4h-9z', w: [12, 24, 48] },
-    { k: 'bahn', name: 'Bahn', icon: 'M8 21V9a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v12zM14 9h10v6H14zm14 0h10v6H28zm14 0h10v6H42zM30 4l-4-3h12', w: [16, 48], rail: true },
+    { k: 'pkw', name: 'Pkw', bg: 'M88,176a24,24,0,1,1-24-24A24,24,0,0,1,88,176Zm104-24a24,24,0,1,0,24,24A24,24,0,0,0,192,152ZM162.34,74.34A8,8,0,0,0,156.69,72H44.28a8,8,0,0,0-6.66,3.56L8,120H208Z', fg: 'M240,112H211.31L168,68.69A15.86,15.86,0,0,0,156.69,64H44.28A16,16,0,0,0,31,71.12L1.34,115.56A8.07,8.07,0,0,0,0,120v48a16,16,0,0,0,16,16H33a32,32,0,0,0,62,0h66a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V128A16,16,0,0,0,240,112ZM44.28,80H156.69l32,32H23ZM64,192a16,16,0,1,1,16-16A16,16,0,0,1,64,192Zm128,0a16,16,0,1,1,16-16A16,16,0,0,1,192,192Zm48-24H223a32,32,0,0,0-62,0H95a32,32,0,0,0-62,0H16V128H240Z' },
+    { k: 'bus', name: 'Busse', bg: 'M48,184H88v24a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8Zm120,24a8,8,0,0,0,8,8h24a8,8,0,0,0,8-8V184H168ZM48,72v40H208V72Z', fg: 'M184,32H72A32,32,0,0,0,40,64V208a16,16,0,0,0,16,16H80a16,16,0,0,0,16-16V192h64v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V64A32,32,0,0,0,184,32ZM56,176V120H200v56Zm0-96H200v24H56ZM72,48H184a16,16,0,0,1,16,16H56A16,16,0,0,1,72,48Zm8,160H56V192H80Zm96,0V192h24v16Zm-72-60a12,12,0,1,1-12-12A12,12,0,0,1,104,148Zm72,0a12,12,0,1,1-12-12A12,12,0,0,1,176,148Zm72-68v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0ZM24,80v24a8,8,0,0,1-16,0V80a8,8,0,0,1,16,0Z' },
+    { k: 'lkw', name: 'Lkw und Transporter', bg: 'M248,120v64a8,8,0,0,1-8,8H216a24,24,0,0,0-48,0H104a24,24,0,0,0-48,0H32a8,8,0,0,1-8-8V144H184V120Z', fg: 'M255.42,117l-14-35A15.93,15.93,0,0,0,226.58,72H192V64a8,8,0,0,0-8-8H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V120A7.94,7.94,0,0,0,255.42,117ZM192,88h34.58l9.6,24H192ZM32,72H176v64H32ZM80,208a16,16,0,1,1,16-16A16,16,0,0,1,80,208Zm81-24H111a32,32,0,0,0-62,0H32V152H176v12.31A32.11,32.11,0,0,0,161,184Zm31,24a16,16,0,1,1,16-16A16,16,0,0,1,192,208Zm48-24H223a32.06,32.06,0,0,0-31-24V128h48Z' },
+    { k: 'bahn', name: 'Bahn', bg: 'M208,72v56H48V72Z', fg: 'M184,24H72A32,32,0,0,0,40,56V184a32,32,0,0,0,32,32h8L65.6,235.2a8,8,0,1,0,12.8,9.6L100,216h56l21.6,28.8a8,8,0,1,0,12.8-9.6L176,216h8a32,32,0,0,0,32-32V56A32,32,0,0,0,184,24ZM56,120V80h64v40Zm80-40h64v40H136ZM72,40H184a16,16,0,0,1,16,16v8H56V56A16,16,0,0,1,72,40ZM184,200H72a16,16,0,0,1-16-16V136H200v48A16,16,0,0,1,184,200ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z' },
   ];
+  const BOLT = 'M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z';
   function drawModi() {
     const box = $('#modi'); if (!box) return; const E = S.zk && S.zk.emob; box.replaceChildren();
     const M = (E && E.modi) || {};
@@ -1064,11 +1080,9 @@
     MODI.forEach((m, i) => {
       const d = val[m.k]; if (!d) return;
       const c = el('div', 'mode'); c.style.setProperty('--d', i * 90 + 'ms');
-      const ic = sv('svg', { viewBox: '0 0 60 30', class: 'mode-ic', 'aria-hidden': 'true' });
-      if (m.rail) sv('path', { d: 'M0 28h60', class: 'rail' }, ic);
-      const g = sv('g', { class: 'veh' }, ic); sv('path', { d: m.icon }, g);
-      m.w.forEach((x) => sv('circle', { cx: x, cy: m.rail ? 23.5 : 23, r: m.rail ? 2.4 : 3.2, class: 'wh' }, g));
-      sv('path', { d: 'M31 1 26 9h4l-2 6 6-8h-4l2-6z', class: 'bolt' }, ic);
+      const ic = sv('svg', { viewBox: '0 0 256 256', class: 'mode-ic', 'aria-hidden': 'true' });
+      const g = sv('g', { class: 'veh' }, ic); sv('path', { d: m.bg, class: 'bg' }, g); sv('path', { d: m.fg, class: 'fg' }, g);
+      const bw = sv('g', { class: 'bolt-w' }, ic); sv('path', { d: BOLT, class: 'bolt', transform: 'translate(176 -8) scale(.36)' }, bw);
       const hd = el('div', 'mode-h'); hd.append(el('span', null, m.name), el('small', null, d.st || ''));
       const big = el('div', 'mode-big', d.big);
       const bar = el('div', 'mode-bar'); const f = el('i'); f.style.width = Math.max(1.5, d.v) + '%'; bar.append(f);
@@ -1086,8 +1100,8 @@
     rows.forEach((r, i) => {
       const li = el('div', 'gr-r' + (r.live ? ' gr-live' : '') + (r.hi ? ' hi' : '')); li.style.setProperty('--d', i * 70 + 'ms');
       const n = el('div', 'gr-n'); n.append(el('b', null, r.name), el('span', null, r.txt || ''));
-      const bt = el('div', 'gr-bt'); const f = el('i', 'f'); f.style.width = r.v + '%'; bt.append(f);
-      if (r.bis) { const rg = el('i', 'rg'); rg.style.left = r.v + '%'; rg.style.width = (r.bis - r.v) + '%'; bt.append(rg); }
+      /* ein einziger Balken: fester Teil bis zum unteren Wert, gestreift bis zum oberen, nahtlos */
+      const bt = el('div', 'gr-bt'); const f = el('i', 'f' + (r.bis ? ' rng' : '')); f.style.setProperty('--w', (r.bis || r.v) / 100); if (r.bis) f.style.setProperty('--s', r.v / r.bis * 100 + '%'); bt.append(f);
       const p = el('div', 'gr-p', r.bis ? `${nf(r.v, 0)}–${nf(r.bis, 0)} %` : nf(r.v, r.v % 1 ? 1 : 0) + ' %');
       li.append(n, bt, p); box.append(li);
     });

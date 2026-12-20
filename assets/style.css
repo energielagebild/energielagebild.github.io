@@ -1117,14 +1117,14 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 /* Elektrisch unterwegs */
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:10px}
 .mode{display:flex;flex-direction:column;padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.mode-ic{width:84px;height:42px;overflow:visible;margin-bottom:10px}
-.mode-ic .veh path{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.mode-ic .wh{fill:#0b0b12;stroke:var(--fg);stroke-width:1.6}
-.mode-ic .rail{stroke:rgba(255,255,255,.35);stroke-width:1.2;stroke-dasharray:3 3}
-.mode-ic .bolt{fill:var(--lv-b,#ffd60a);opacity:0;transform-origin:30px 8px}
+.mode-ic{width:56px;height:56px;overflow:visible;margin-bottom:8px}
+.mode-ic .fg{fill:var(--fg)}
+.mode-ic .bg{fill:#57e36b;opacity:.45}
+.mode-ic .bolt{fill:#ffd60a}
+.mode-ic .bolt-w{opacity:0;transform-box:fill-box;transform-origin:center}
+.rv.in .mode-ic .bolt-w{animation:boltp 2.8s var(--ease) calc(var(--d) + .9s) infinite}
 .mode-ic .veh{transform:translateX(-14px);opacity:0;transition:transform .9s var(--ease) var(--d),opacity .6s var(--ease) var(--d)}
 .rv.in .mode-ic .veh{transform:none;opacity:1}
-.rv.in .mode-ic .bolt{animation:boltp 2.8s var(--ease) calc(var(--d) + .9s) infinite}
 @keyframes boltp{0%,100%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1)}40%{opacity:0}}
 .mode-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .mode-h span{font-weight:600;font-size:14px}.mode-h small{font:400 10.5px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
@@ -1145,10 +1145,25 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .gr-r.gr-live .gr-n b::after{content:"live";font:500 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#57e36b;border:1px solid rgba(87,227,107,.45);border-radius:99px;padding:1px 6px;margin-left:8px;vertical-align:2px}
 .gr-bt{position:relative;height:26px;border:1.5px solid rgba(255,255,255,.3);border-radius:8px;padding:3px;margin-right:6px}
 .gr-bt::after{content:"";position:absolute;right:-6px;top:7px;width:4px;height:9px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.3)}
-.gr-bt .f,.gr-bt .rg{position:absolute;top:3px;bottom:3px;border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform 1.3s var(--ease) var(--d)}
-.gr-bt .f{left:3px;max-width:calc(100% - 6px);background:linear-gradient(90deg,#1f9e55,#57e36b)}
-.gr-bt .rg{margin-left:3px;background:repeating-linear-gradient(135deg,rgba(87,227,107,.55) 0 5px,rgba(87,227,107,.2) 5px 10px);transition-delay:calc(var(--d) + .9s)}
-.rv.in .gr-bt .f,.rv.in .gr-bt .rg{transform:none}
+.gr-bt .f{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) * var(--w));border-radius:5px;transform-origin:left;transform:scaleX(0);transition:transform 1.3s var(--ease) var(--d)}
+.gr-bt .f{background:linear-gradient(90deg,#1f9e55,#57e36b)}
+.gr-bt .f.rng{background:linear-gradient(90deg,#1f9e55,#57e36b) 0 0/var(--s) 100% no-repeat,repeating-linear-gradient(135deg,rgba(87,227,107,.55) 0 5px,rgba(87,227,107,.22) 5px 10px)}
+.rv.in .gr-bt .f{transform:none}
 .gr-r.hi .gr-bt{border-color:rgba(87,227,107,.7)}
 .gr-p{font-weight:650;font-size:20px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
 @media(max-width:700px){.gr-r{grid-template-columns:1fr 84px;gap:6px 12px}.gr-n{grid-column:1/-1}}
+/* Nahtlose Balken: Segmente ohne Lücken, gemeinsames Einblenden statt Einzelanimation */
+.share .stack{gap:0}
+.share .stack i,.vbar i{transform:none!important;transition:none!important;box-shadow:none;margin-right:-.5px}
+.share .stack,.vbar{clip-path:inset(0 0 0 0 round 7px);transition:clip-path 1.1s var(--ease)}
+.js .rv:not(.in) .share .stack,.js .rv:not(.in) .vbar{clip-path:inset(0 100% 0 0 round 7px)}
+.ees-bar{gap:0}.ees-bar i{margin-right:-.5px}
+.tube .flow{border-radius:99px 0 0 99px}
+/* Karten, deren Inhalt die Höhe der Nachbarkarte ausfüllt */
+.c.fill{display:flex;flex-direction:column}
+.c.fill>[data-bars],.c.fill>.share{flex:1;display:flex;flex-direction:column}
+.c.fill .hb,.c.fill .rows{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.c.fill .hb{gap:18px;margin-top:6px}
+.c.fill>[data-bars]>.note{margin-top:18px}
+.hb li .d{grid-column:1/-1;font-size:12px;color:var(--faint);line-height:1.4;margin-top:-4px}
+.rows li .d{grid-column:2/-1;font-size:12px;color:var(--faint);line-height:1.4;margin-top:-6px}
