@@ -52,6 +52,7 @@ async function refreshFreq() {
       if (!r.ok) return;
       const js = await r.json();
       const ts = js.unix_seconds || [], vs = js.data || js.frequency || [];
+      FQ.last += ` n=${ts.length} keys=${Object.keys(js).join(',')} v0=${JSON.stringify(vs.slice(-2))}`;
       const m = new Map(FQ.t.map((t, i) => [t, FQ.v[i]]));
       ts.forEach((t, i) => { if (typeof vs[i] === 'number') m.set(t, vs[i]); });
       const keys = [...m.keys()].sort((a, b) => a - b).filter((t) => t >= now - 900);
