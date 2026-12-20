@@ -719,7 +719,7 @@ def nominatim(params):
 
 def locate(site, cache):
     """1) Open Power System Data nach Namen, 2) OpenStreetMap nach Kraftwerksnamen, 3) Gemeinde/Landkreis."""
-    key = f"v8|{site['typ']}|{norm(site['name'])}|{norm(site.get('kreis'))}"
+    key = f"v9|{site['typ']}|{norm(site['name'])}|{norm(site.get('kreis'))}"
     if cache.get(key):
         return cache[key], False
     names = [site["name"]] + [b["name"] for b in site["bloecke"]]
@@ -748,23 +748,22 @@ def locate(site, cache):
             used_net = True
         lb = cache.get(lk)
         in_land = lambda p: p and (not lb or (lb[0] - .05 <= p[1] <= lb[1] + .05 and lb[2] - .05 <= p[0] <= lb[3] + .05))
-        kk = f"kreis4|{norm(kreis)}|{norm(land_)}"
+        kk = f"kreis5|{norm(kreis)}|{norm(land_)}"
         if kk not in cache:
             kname = re.sub(r"\ba\.\s?d\.\s?", "an der ", kreis).replace("i.d.", "in der ")
             cache[kk] = None
-            for q in (f"{kname}, {land_}", f"Kreis {kname}, {land_}", f"Landkreis {kname}, {land_}"):
+            for q in (f"Landkreis {kname}, {land_}", f"Kreis {kname}, {land_}", f"{kname}, {land_}"):
                 try:
-                    r = nominatim_raw({"q": q})
+                    r = nominatim({"q": q})
                 except Exception:
                     r = None
-                p_ = [round(float(r["lon"]), 4), round(float(r["lat"]), 4)] if r else None
-                if in_de(p_) and in_land(p_):
-                    cache[kk] = {"ll": p_, "bb": [float(x) for x in r["boundingbox"]]}
+                if in_de(r) and in_land(r):
+                    cache[kk] = r
                     break
             used_net = True
         kc = cache[kk]
-    # Treffer muss im Landkreis liegen (Grenzrechteck plus etwa 5 km Rand)
-    near = lambda p: not kc or not p or (kc["bb"][0] - .05 <= p[1] <= kc["bb"][1] + .05 and kc["bb"][2] - .07 <= p[0] <= kc["bb"][3] + .07)
+    # Treffer muss nah am Mittelpunkt des Landkreises liegen (höchstens 38 km)
+    near = lambda p: not kc or not p or (abs(p[0] - kc[0]) * 68) ** 2 + (abs(p[1] - kc[1]) * 111) ** 2 < 38 ** 2
     if ll and not near(ll):
         ll = None
     if not ll:
@@ -779,7 +778,7 @@ def locate(site, cache):
                 break
             ll = None
         if not ll and kc:
-            ll = kc["ll"]
+            ll = kc
     cache[key] = ll if in_de(ll) else None
     return cache[key], used_net
 
@@ -819,12 +818,12 @@ try:
         kw = {}
     try:
         gcache = load("geocache")
-        gcache = {k: v for k, v in gcache.items() if k.startswith(("v8|", "kreis4|", "land|"))}  # ältere Schlüssel verwerfen
+        gcache = {k: v for k, v in gcache.items() if k.startswith(("v9|", "kreis5|", "land|"))}  # ältere Schlüssel verwerfen
     except Exception:
         gcache = {}
     alt = kw.get("liste_stand", "")
     if (not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte")
-            or kw.get("ohne_ort") or kw.get("version") != 8):
+            or kw.get("ohne_ort") or kw.get("version") != 9):
         units = mastr_gross()
         sites = {}
         for u in units:
@@ -851,7 +850,7 @@ try:
         out, neu, offen = [], 0, 0
         for s in sites.values():
             if neu >= 90:  # Nominatim schonen: Rest im nächsten Lauf
-                if not gcache.get(f"v8|{s['typ']}|{norm(s['name'])}|{norm(s.get('kreis'))}"):
+                if not gcache.get(f"v9|{s['typ']}|{norm(s['name'])}|{norm(s.get('kreis'))}"):
                     offen += 1
                     continue
             try:
@@ -866,7 +865,7 @@ try:
                 log.append(f"  ohne Ort: {s['name']} ({s['typ']}, {s['mw']} MW)")
         save("geocache", gcache)
         kw = {"liste_stand": stamp(), "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
-              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 8}
+              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 9}
         log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten")
     # installierte Leistung je Art (für die Schätzung der Auslastung)
     ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
