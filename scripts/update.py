@@ -374,6 +374,9 @@ FEEDS = [
     ("https://www.cleanenergywire.org/rss.xml", "Clean Energy Wire", "Europa", False),
     ("https://www.carbonbrief.org/feed/", "Carbon Brief", "Welt", False),
     ("https://oilprice.com/rss/main", "OilPrice.com", "Welt", True),
+    # Industrie: Meldungen der großen Energieunternehmen über die Google-News-Suche (deutsch und international)
+    ("https://news.google.com/rss/search?q=" + urllib.parse.quote('RWE OR EnBW OR Uniper OR "E.ON" OR Amprion OR TenneT OR 50Hertz OR TransnetBW OR "Siemens Energy" OR SEFE OR Vattenfall OR Ørsted OR Equinor when:7d') + "&hl=de&gl=DE&ceid=DE:de", "Google News", "Industrie", False),
+    ("https://news.google.com/rss/search?q=" + urllib.parse.quote('ExxonMobil OR Shell OR BP OR Chevron OR TotalEnergies OR "Saudi Aramco" OR Equinor energy when:7d') + "&hl=en-US&gl=US&ceid=US:en", "Google News", "Industrie", False),
 ]
 KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
 
@@ -396,15 +399,42 @@ def looks_english(t):
     words = re.findall(r"[A-Za-zÄÖÜäöüß]+", t)
     return len(words) >= 3 and len(EN_WORDS.findall(t)) / len(words) > 0.08 and not re.search(r"[äöüß]", t)
 
+TR_STATE = {"google_aus": False}
+
 def translate(text):
-    """Übersetzt Englisch → Deutsch über den freien Google-Übersetzer-Endpunkt (ohne Schlüssel)."""
+    """Übersetzt Englisch → Deutsch. Erst der freie Google-Endpunkt (mit kurzem Warten bei 429),
+    sonst MyMemory (frei, ohne Schlüssel). Wirft, wenn beides scheitert."""
     from urllib.parse import quote
-    url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=" + quote(text[:1800])
-    js = json.loads(get(url, timeout=20))
-    out = "".join(seg[0] for seg in js[0] if seg and seg[0]).strip()
-    if not out:
-        raise ValueError("leere Übersetzung")
-    return out
+    text = text[:1800]
+    if not TR_STATE["google_aus"]:
+        for warte in (0, 4, 12):
+            time.sleep(warte)
+            try:
+                js = json.loads(get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=" + quote(text), timeout=20))
+                out = "".join(seg[0] for seg in js[0] if seg and seg[0]).strip()
+                if out:
+                    return out
+            except Exception as e:
+                if "429" not in str(e):
+                    break
+        TR_STATE["google_aus"] = True  # in diesem Lauf nicht weiter probieren
+    # MyMemory: höchstens 500 Zeichen je Anfrage, daher satzweise bündeln
+    teile, cur = [], ""
+    for satz in re.split(r"(?<=[.!?])\s+", text):
+        if len(cur) + len(satz) > 480 and cur:
+            teile.append(cur); cur = ""
+        cur = (cur + " " + satz).strip()
+    if cur:
+        teile.append(cur)
+    out = []
+    for t in teile:
+        js = json.loads(get("https://api.mymemory.translated.net/get?langpair=en|de&q=" + quote(t[:500]), timeout=20))
+        tt = ((js or {}).get("responseData") or {}).get("translatedText") or ""
+        if not tt or js.get("responseStatus") not in (200, "200") or "MYMEMORY WARNING" in tt.upper():
+            raise ValueError(f"MyMemory: {js.get('responseStatus')} {tt[:60]}")
+        out.append(html.unescape(tt))
+        time.sleep(0.3)
+    return " ".join(out).strip()
 
 def parse_date(s):
     from email.utils import parsedate_to_datetime
@@ -446,8 +476,16 @@ for url, name, region, needs_filter in FEEDS:
                 continue
             if NOW - date > timedelta(days=10):
                 continue
+            quelle, titel = name, html.unescape(re.sub(r"<[^>]+>", "", title))
+            src = (it.findtext("source") or "").strip()
+            if name == "Google News":
+                # Titel endet mit " - Quelle", der Teaser wiederholt nur Links
+                if src:
+                    quelle = src
+                    titel = re.sub(r"\s+[-–]\s+" + re.escape(src) + r"\s*$", "", titel)
+                teaser = ""
             items.append({"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
-                          "titel": html.unescape(re.sub(r"<[^>]+>", "", title)), "region": region, "quelle": name, "url": link, "teaser": teaser})
+                          "titel": titel, "region": region, "quelle": quelle, "url": link, "teaser": teaser})
             n += 1
             if n >= 6:
                 break
@@ -468,8 +506,8 @@ if feeds_ok and items:
                 it[f] = prev[f]
         rows.append(it)
     # Englische Meldungen ins Deutsche übersetzen (bereits übersetzte werden aus dem alten Stand übernommen)
-    n_tr = 0
-    for it in rows[:36]:
+    n_tr, fehler = 0, 0
+    for it in rows[:60]:
         if it.get("region") == "Deutschland" or (it.get("titel_de") and (it.get("teaser_de") or not it.get("teaser"))):
             continue
         if not looks_english(it["titel"] + " " + (it.get("teaser") or "")):
@@ -483,9 +521,11 @@ if feeds_ok and items:
             time.sleep(0.4)
         except Exception as e:
             log.append(f"  übersetzen: {e}")
-            break
+            fehler += 1
+            if fehler >= 3:
+                break
     log.append(f"  übersetzt: {n_tr}")
-    save("news", {"stand": stamp(), "rows": rows[:36]})
+    save("news", {"stand": stamp(), "rows": rows[:60]})
     ok("news")
 else:
     fail("news", "keine Feeds erreichbar")

@@ -575,8 +575,11 @@
   const ZL = [
     ['2026-01-01', 'Jan. 2026', 'Netzentgelt-Zuschuss, Gasspeicherumlage weg', 'b'],
     ['2026-01-26', 'Jan. 2026', 'EU beschließt Ausstieg aus russischem Gas', 'e'],
+    ['2026-01-27', 'Jan. 2026', 'USA verlassen das Pariser Abkommen', 'i'],
     ['2026-02-10', 'Feb. 2026', 'EU-Parlament: −90 % bis 2040', 'e'],
-    ['2026-07-29', 'Juli 2026', 'Gebäudemodernisierungsgesetz gilt', 'b'],
+    ['2026-07-29', 'Juli 2026', 'Neues Heizungsgesetz (GModG) gilt', 'b'],
+    ['2026-11-20', 'Nov. 2026', 'Weltklimakonferenz ohne Ergebnis', 'i'],
+    ['2026-12-14', 'Dez. 2026', 'G20 ohne ein Wort zum Klima', 'i'],
     ['2027-01-01', 'Jan. 2027', 'EEG 2027 und Netzpaket, kein russisches LNG', 'b'],
     ['2027-10-01', 'Herbst 2027', 'Kein russisches Pipelinegas mehr', 'e'],
     ['2028-01-01', '2028', 'EU-Emissionshandel für Heizen und Tanken', 'e'],
@@ -587,13 +590,17 @@
   ];
   function drawZL() {
     const box = $('#zl'); if (!box || box.childElementCount) return;
-    const now = new Date().toISOString().slice(0, 10); let past = true;
+    /* Breit: Einträge abwechselnd über und unter der Linie, jeder zwei Spalten breit, damit sich nichts überlappt */
+    const now = new Date().toISOString().slice(0, 10); let past = true, col = 1;
+    box.append(el('div', 'zl-line'));
     ZL.forEach(([d, w, t, lv], i) => {
-      if (past && d > now) { past = false; box.append(el('div', 'zl-now', 'heute')); }
-      const it = el('div', 'zl-i ' + (d <= now ? 'done ' : '') + 'lv-' + lv); it.style.setProperty('--d', i * 40 + 'ms');
+      if (past && d > now) { past = false; const h = el('div', 'zl-now', 'heute'); h.style.gridColumn = String(col++); box.append(h); }
+      const up = i % 2 === 0;
+      const it = el('div', 'zl-i ' + (d <= now ? 'done ' : '') + 'lv-' + lv + (up ? ' up' : ' dn')); it.style.setProperty('--d', i * 40 + 'ms');
+      it.style.gridColumn = col++ + ' / span 2'; it.style.gridRow = up ? '1 / 3' : '2 / 4';
       it.append(el('i', 'zl-dot'), el('span', 'zl-w', w), el('span', 'zl-t', t)); box.append(it);
     });
-    const lg = el('div', 'legend zl-lg'); [['var(--lv-b)', 'Bund'], ['var(--lv-e)', 'EU']].forEach(([c, n]) => { const sp = el('span'); const i = el('i'); i.style.background = c; sp.append(i, n); lg.append(sp); }); box.after(lg);
+    const lg = el('div', 'legend zl-lg'); [['var(--lv-b)', 'Bund'], ['var(--lv-e)', 'EU'], ['var(--lv-i)', 'International']].forEach(([c, n]) => { const sp = el('span'); const i = el('i'); i.style.background = c; sp.append(i, n); lg.append(sp); }); box.after(lg);
   }
   /* Auswahl mit Maus, Pfeiltasten und Knöpfen: für dichte Grafiken, in denen einzelne Elemente schwer zu treffen sind */
   function picker(box, after, n, onSel, what) {
@@ -1648,8 +1655,11 @@
     if (G.started || !window.d3) return; G.started = true;
     const wrap = $('.globe-wrap'); const tipEl = $('#globe-tip');
     try { G.geo = await loadGeo(); } catch (e) { G.started = false; return; }
-    const W = 640, H = 560;
-    const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[0, 0], [W, H]], { type: 'MultiPoint', coordinates: [[-10, 36], [31, 36], [-10, 70.5], [31, 70.5]] });
+    /* Höhe an den freien Platz der Karte anpassen (die Nachbarkarte bestimmt die Zeilenhöhe), damit unten nichts leer bleibt */
+    const W = 640, ww = wrap.clientWidth, wh = wrap.clientHeight;
+    const H = ww > 200 && wh > ww * .5 ? Math.round(Math.min(Math.max(W * wh / ww, 560), 1000)) : 560;
+    const f = Math.min(H / 560, 1.3), bw = W * f / 2, bh = 280 * f; /* bei mehr Höhe Europa größer zeichnen, Ränder dürfen abgeschnitten werden */
+    const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[W / 2 - bw, H / 2 - bh], [W / 2 + bw, H / 2 + bh]], { type: 'MultiPoint', coordinates: [[-10, 36], [31, 36], [-10, 70.5], [31, 70.5]] });
     const path = d3.geoPath(proj);
     const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'emap').attr('role', 'img').attr('aria-label', 'Karte: Europa, Länder eingefärbt nach Ökostrom-Anteil heute');
     const defs = svg.append('defs');
@@ -1691,6 +1701,21 @@
   }
 
   /* Nachrichten */
+  /* Notfall-Übersetzung im Browser, falls eine englische Meldung ohne deutsche Fassung ankommt. Ergebnis bleibt lokal gespeichert. */
+  const EN_RX = /\b(the|and|of|to|for|with|is|are|was|will|has|its|from|by|on|as|at|this|that|be)\b/gi;
+  const looksEn = (t) => { const w = (t || '').match(/[A-Za-zÄÖÜäöüß]+/g) || []; return w.length >= 3 && !/[äöüß]/.test(t) && ((t.match(EN_RX) || []).length / w.length > .08); };
+  const trMem = new Map();
+  function trDe(t) {
+    const k = 'tr:' + t.slice(0, 200); if (trMem.has(k)) return trMem.get(k);
+    const c = store.get(k); if (c) return Promise.resolve(c);
+    const p = fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=' + encodeURIComponent(t.slice(0, 1500)))
+      .then((r) => (r.ok ? r.json() : null)).then((js) => (js && js[0] ? js[0].map((x) => (x && x[0]) || '').join('').trim() : '')).catch(() => '')
+      /* zweiter Übersetzer, falls Google nicht antwortet */
+      .then((o) => o || fetch('https://api.mymemory.translated.net/get?langpair=en|de&q=' + encodeURIComponent(t.slice(0, 480)))
+        .then((r) => (r.ok ? r.json() : null)).then((js) => { const x = js && js.responseStatus == 200 ? String(js.responseData.translatedText || '') : ''; return /MYMEMORY WARNING/i.test(x) ? '' : x.trim(); }).catch(() => ''))
+      .then((o) => { if (o) store.set(k, o); return o; });
+    trMem.set(k, p); return p;
+  }
   function drawNews() {
     const ul = $('#news-liste'); ul.replaceChildren();
     const q = S.q.trim().toLowerCase();
@@ -1703,8 +1728,9 @@
       const li = el('li'); const dt = new Date(r.ts || r.datum + 'T12:00:00Z');
       const when = el('div', 'when'); when.append(el('b', null, fD.format(dt)), r.ts ? fT.format(dt) + ' Uhr' : '');
       const body = el('div'); const h = el('h3'); hl(h, r.titel_de || r.titel); body.append(h);
-      if (r.titel_de && r.titel_de !== r.titel) body.append(el('p', 'orig', r.titel));
       const sum = r.zusammenfassung || r.teaser_de || r.teaser; if (sum) { const p = el('p', 'sum'); hl(p, sum); body.append(p); }
+      if (!r.titel_de && looksEn(r.titel)) trDe(r.titel).then((t) => { if (t) { r.titel_de = t; h.textContent = t; } });
+      if (!r.zusammenfassung && !r.teaser_de && r.teaser && looksEn(r.teaser)) trDe(r.teaser).then((t) => { const p = body.querySelector('.sum'); if (t && p) { r.teaser_de = t; p.textContent = t; } });
       const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region), el('span', null, r.quelle));
       const u = safeUrl(r.url); if (u) { const a = el('a', null, 'Zum Artikel ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; meta.append(a); }
       body.append(meta); li.append(when, body);
