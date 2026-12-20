@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-19T22:04:17Z",
+ "stand": "2026-12-20T00:51:55Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T00:00:00+00:00",
+   "titel": "Germany May Need 50 New Power Plants to Keep the Lights On",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Germany-May-Need-50-New-Power-Plants-to-Keep-the-Lights-On.html",
+   "teaser": "Germany has been the spearhead of the European Union's energy transition with its Energiewende program aiming to cut the country's reliance on hydrocarbons and nuclear in favor of wind and solar. This program has now led to the urgent need to build 50 new power plants—and even if they can be built, it may not be enough."
+  },
   {
    "datum": "2026-12-19",
    "ts": "2026-12-19T20:00:00+00:00",
@@ -90,15 +99,6 @@
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Drilling-Continues-to-Increase.html",
    "teaser": "The total number of active drilling rigs for oil and gas in the United States rose in the latest reporting period, according to new data that Baker Hughes published Friday. The total rig count in the US is now 612, up 70 from this same time last year. The number of active oil rigs rose to 476 during the latest reporting period, according to the data. This is 70 above this same time last year."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T17:30:00+00:00",
-   "titel": "Iran's Factories Lose Power as Gas Shortages Worsen",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html",
-   "teaser": "Iran is keeping universities closed and cutting electricity to industrial parks for as many as three days a week as natural gas shortages worsen, with some of the production capacity lost during the war not expected to recover until 2028. Iran's National Iranian Gas Company warned Friday that household consumption was eating into gas supplies needed by power plants and industry."
   },
   {
    "datum": "2026-12-18",
