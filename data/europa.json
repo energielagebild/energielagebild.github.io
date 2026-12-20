@@ -1,10 +1,10 @@
 {
- "stand": "2026-12-20T12:51:05Z",
+ "stand": "2026-12-20T13:11:28Z",
  "rows": [
   {
    "land": "Portugal",
    "code": "PT",
-   "anteil": 97.8
+   "anteil": 96.9
   },
   {
    "land": "Kroatien",
@@ -14,7 +14,7 @@
   {
    "land": "Spanien",
    "code": "ES",
-   "anteil": 93.1
+   "anteil": 93.9
   },
   {
    "land": "Norwegen",
@@ -34,7 +34,7 @@
   {
    "land": "Schweden",
    "code": "SE",
-   "anteil": 80.2
+   "anteil": 80.3
   },
   {
    "land": "Griechenland",
@@ -64,7 +64,7 @@
   {
    "land": "Deutschland",
    "code": "DE",
-   "anteil": 44.6
+   "anteil": 44.1
   },
   {
    "land": "Finnland",
