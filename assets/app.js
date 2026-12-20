@@ -954,7 +954,7 @@
   }
 
   /* Stromfluss: Quellen → Netz → Verbraucher */
-  const SRC = () => [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse & Wasser', C.green], ['gas', 'Erdgas', C.o], ['bk', 'Braunkohle', '#a5603a'], ['sk', 'Steinkohle', '#8f8f9c'], ['kohle', 'Kohle', '#8f8f9c'], ['rest', innerWidth < 600 ? 'Sonstige' : 'Öl, Müll & Sonstige', C.g2], ['imp', 'Import', C.cyan]];
+  const SRC = () => [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse & Wasser', C.green], ['gas', 'Erdgas', C.o], ['bk', 'Braunkohle', '#c96a35'], ['sk', 'Steinkohle', '#a4a4b4'], ['kohle', 'Kohle', '#8f8f9c'], ['rest', innerWidth < 600 ? 'Sonstige' : 'Öl, Müll & Sonstige', C.g2], ['imp', 'Import', C.cyan]];
   function flowVals(mode) {
     const s = S.mix && S.mix.series; if (!s || !s.length) return null;
     const rs = mode === 'tag' ? s.filter((r) => r.last != null) : [serLast()]; if (!rs.length || !rs[0]) return null;
@@ -997,7 +997,7 @@
     const back = svg.append('g').attr('clip-path', `url(#${cid})`); const links = svg.append('g').attr('clip-path', `url(#${cid})`); const all = [];
     let off = my; L.forEach((d) => { all.push({ d: rib(xL + nw, d.y0, d.y0 + d.h, hx, off, off + d.h), c: d.c, o: d }); d.link = all[all.length - 1]; off += d.h; });
     off = my; R.forEach((d) => { all.push({ d: rib(hx + hubW, off, off + d.h, xR, d.y0, d.y0 + d.h), c: d.c, o: d }); d.link = all[all.length - 1]; off += d.h; });
-    back.selectAll('path').data(all).join('path').attr('class', 'sk-back').attr('d', (a) => a.d); const OP = .62; const ps = links.selectAll('path').data(all).join('path').attr('class', 'sk-rib').attr('d', (a) => a.d).attr('fill', (a) => a.c).attr('opacity', OP);
+    back.selectAll('path').data(all).join('path').attr('class', 'sk-back').attr('d', (a) => a.d); const OP = .86; const ps = links.selectAll('path').data(all).join('path').attr('class', 'sk-rib').attr('d', (a) => a.d).attr('fill', (a) => a.c).attr('opacity', OP);
     if (first('sankey') && MOTION) clip.attr('width', 0).transition().duration(1100).ease(d3.easeCubicInOut).attr('width', W);
     /* Knoten und Netz */
     const nodes = svg.append('g');
@@ -1180,7 +1180,7 @@
     const set = (i) => {
       i = Math.max(0, Math.min(s.length - 1, Math.round(i))); TL.i = i; if (i === lastI) return;
       const r = s[i]; const gen = genOf(r); const ee = val(r, 'wind') + val(r, 'solar') + val(r, 'bio');
-      qs.forEach((q, j) => { const on = j <= i; if (q.__on !== on) { q.__on = on; q.classList.toggle('on', on); } q.classList.toggle('cur', j === i); });
+      qs.forEach((q, j) => { q.classList.toggle('cur', j === i); q.classList.toggle('after', j > i); });
       hand.attr('transform', `rotate(${(i + .5) * 360 / N})`);
       if (lLen) { const f = lastPts.length > 1 ? Math.min(1, (i + .5) / (lastPts[lastPts.length - 1][0] + .5)) : 1; lpath.attr('stroke-dasharray', `${lLen * f} ${lLen}`); }
       mt.textContent = r.t; me.textContent = `${nf(ee / gen * 100, 0)} % Ökostrom`; const p = pr[i];
@@ -1191,14 +1191,10 @@
     };
     /* Zeigen mit Maus oder Finger */
     svg.on('pointermove pointerdown', (ev) => { const [px, py] = d3.pointer(ev, g.node()); const d = Math.hypot(px, py); if (d < r0 - 6 || d > P1 + 14) return; let a = Math.atan2(px, -py); if (a < 0) a += Math.PI * 2; const i = Math.floor(a / step); if (i < s.length) { TL.stop && TL.stop(); TL.set(i); } });
-    const rg = $('#tl-range'), btn = $('#tl-play'); rg.max = s.length - 1;
-    const stop = () => { TL.play = false; cancelAnimationFrame(TL.raf); btn.classList.remove('on'); btn.setAttribute('aria-label', 'Abspielen'); };
-    const play = () => { if (TL.i >= TL.n - 1) TL.i = 0; TL.play = true; btn.classList.add('on'); btn.setAttribute('aria-label', 'Anhalten'); let last = performance.now(); let pos = TL.i;
-      const stepF = (now) => { if (!TL.play) return; pos += (now - last) / 1000 * (TL.n / 10); last = now; if (pos >= TL.n - 1) { TL.set(TL.n - 1); stop(); return; } TL.set(pos); TL.raf = requestAnimationFrame(stepF); }; TL.raf = requestAnimationFrame(stepF); };
-    TL.set = set; TL.n = s.length; TL.start = play; TL.stop = stop;
-    if (!TL.init) { TL.init = true; rg.addEventListener('input', () => { TL.stop(); TL.set(+rg.value); }); btn.addEventListener('click', () => (TL.play ? TL.stop() : TL.start()));
-      const card = $('#card-tl'); if ('IntersectionObserver' in window && MOTION) { const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(() => { TL.i = 0; TL.start(); }, 400); } }, { threshold: .45 }); io.observe(card); } }
-    set(TL.play ? TL.i : (TL.i || s.length - 1)); $('#tl-tag').textContent = `heute bis ${s[s.length - 1].t} Uhr`;
+    const rg = $('#tl-range'); rg.max = s.length - 1;
+    TL.set = set; TL.n = s.length; TL.stop = () => {};
+    if (!TL.init) { TL.init = true; rg.addEventListener('input', () => TL.set(+rg.value)); }
+    set(TL.i || s.length - 1); $('#tl-tag').textContent = `heute bis ${s[s.length - 1].t} Uhr`;
   }
 
   /* 30 Tage */
@@ -1642,7 +1638,7 @@
     $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     try { drawLiters(); } catch (e) { console.error(e); }
-    [drawScene, drawCO2, drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawCO2, drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     drawNews();
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));

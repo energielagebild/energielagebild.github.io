@@ -925,7 +925,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .minis.lade{gap:18px 40px}.minis.lade b{font-weight:600;font-size:28px;letter-spacing:-.04em}.minis.lade em{font-style:normal;color:var(--mute);font-size:12.5px}
 
 /* ===== Wie das Stromnetz tickt ===== */
-.c-t2{margin:14px 0 0;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.c-t2{margin:26px 0 2px;font-weight:600;font-size:17px;letter-spacing:-.02em}
 /* Windräder im Kopf */
 .scene{margin-top:44px;max-width:460px}
 .scene svg{display:block;width:100%;height:auto;overflow:visible}
@@ -985,10 +985,10 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .tl-gr{fill:none;stroke:rgba(255,255,255,.06)}.tl-in{fill:rgba(255,255,255,.025);stroke:rgba(255,255,255,.08)}
 .tl-tk{stroke:rgba(255,255,255,.22)}.tl-tk.big{stroke:rgba(255,255,255,.5)}.tl-hl{font:500 10.5px var(--mono);fill:var(--mute)}
 .tl-ghost path{fill:rgba(255,255,255,.07)}
-.tl-q{opacity:0;transform:scale(.82);transition:opacity .35s var(--ease),transform .55s var(--ease)}.tl-q.on{opacity:.9;transform:none}.tl-q.cur{opacity:1;filter:brightness(1.25)}
+.tl-q{opacity:.92;transition:opacity .2s}.tl-q.after{opacity:.32}.tl-q.cur{opacity:1;filter:brightness(1.3)}
 .tl-q path{stroke:rgba(0,0,0,.25);stroke-width:.4}
 .tl-last{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
-.tl-hand line{stroke:var(--fg);stroke-width:1.5}.tl-hand circle{fill:var(--fg)}.tl-hand{transition:transform .12s linear}
+.tl-hand line{stroke:var(--fg);stroke-width:1.5}.tl-hand circle{fill:var(--fg)}
 .tl-pr path{opacity:.95}
 .tl-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;gap:2px}
 .tl-mid b{color:var(--fg);font-weight:600;font-size:clamp(26px,6vw,34px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
@@ -1010,5 +1010,5 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .chart .sk-v{font:600 13px var(--sans);fill:var(--fg);font-variant-numeric:tabular-nums}.chart .sk-v .sk-p{font-weight:400;fill:var(--mute)}
 .sk-lead{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1}
 @media (max-width:600px){.chart .sk-n{font-size:11.5px}.chart .sk-v{font-size:11.5px}}
-.sk-back{fill:#08080c;opacity:.82}
+.sk-back{fill:#08080c;opacity:.95}
 @media (max-width:600px){.tl-read b{font-size:17px}.tl-read span{font-size:9.5px}}

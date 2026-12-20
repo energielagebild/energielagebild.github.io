@@ -11,7 +11,7 @@ const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth
 if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision mediump float;
-uniform vec2 uR;uniform float uT,uTemp,uS;uniform vec2 uM;uniform vec3 uP[6];
+uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
@@ -31,7 +31,7 @@ float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 vec3 scene(vec2 fc){
   float a=uR.x/uR.y;vec2 p=(fc-.5*uR)/uR.y;
   p/=mix(.62,1.,clamp(a,0.,1.)); /* Hochformat: Flecken kleiner, mehr Abwechslung */
-  float t=uT*.05;float sy=uS*.16;
+  float t=uTm*.05;float sy=uS*.16;
   /* Raum leicht verbiegen: Flecken werden organisch, aber bleiben rund */
   vec2 q=p+.16*(vec2(n(p*1.1+vec2(t,0.)),n(p*1.1+vec2(4.3,-t)))-.5)+.06*(vec2(n(p*2.3-t*.7),n(p*2.3+vec2(9.1,t*.6)))-.5);
   /* Wärmequellen, langsam wandernd (wie Körper vor einer Wärmebildkamera) */
@@ -43,6 +43,13 @@ vec3 scene(vec2 fc){
   f+=.60*blob(q,vec2(.18*a*sin(t*.52+2.7),-.34*cos(t*.41+1.4)+.18),.24);
   f+=.55*blob(q,vec2(-.52*a+.06*sin(t*.6),.30*sin(t*.23+.7)),.30);
   f+=.50*blob(q,vec2(.55*a+.06*cos(t*.5),-.28*cos(t*.27+2.)),.28);
+  /* Ab den Heatmaps: eigene Wärmeflecken, die ständig wandern und atmen */
+  if(uA>.001){
+    f+=uA*(.62+.3*sin(uT*.9))*blob(q,vec2(.50*a*sin(uT*.23),.32*sin(uT*.31+1.)),.22);
+    f+=uA*(.55+.3*sin(uT*.7+2.))*blob(q,vec2(.45*a*cos(uT*.19+3.),.30*cos(uT*.27)),.20);
+    f+=uA*(.50+.25*sin(uT*1.1+4.))*blob(q,vec2(-.40*a*sin(uT*.29+1.5),.26*sin(uT*.21+4.)),.18);
+    f+=uA*(.45+.25*sin(uT*.8+1.))*blob(q,vec2(.30*a*cos(uT*.33+5.),-.30*sin(uT*.17+2.5)),.16);
+  }
   /* Cursor: eine Wärmespur, die dem Zeiger ohne Verzögerung folgt und nachglüht */
   for(int i=0;i<6;i++){f+=uP[i].z*blob(p,uP[i].xy,.075+.018*float(i));}
   /* Wärmebild-Skala: weiches Mapping, kühle Ränder, heiße Kerne */
@@ -53,7 +60,7 @@ vec3 scene(vec2 fc){
   col=mix(col,vec3(1.,.93,.82),smoothstep(.93,1.,idx)*.35);
   col*=.56;
   /* feine Höhenlinien: zeigen im Glas schön, wie es das Licht bricht */
-  float lv=f*9.;float w=fwidth(lv);
+  float lv=f*9.-uA*uT*.35;float w=fwidth(lv);
   float line=1.-smoothstep(0.,w*1.6,abs(fract(lv)-.5)*2.-1.+w*1.6);
   col+=col*line*.22;
   return col;
@@ -79,7 +86,7 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uA', 'uTm'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
        Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
@@ -101,7 +108,7 @@ void main(){
     const BASE = { hero: .7, jetzt: .62, system: .68, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, kraftstoff: .6, wasserstoff: .52, emobil: .44, europa: .46, welt: .36, news: .56, glossar: .44 };
     let target = BASE.hero, temp = 0; // startet kalt und wärmt auf
     const tempOf = (k) => (k === 'hero' && root.dataset.heroTemp ? Math.max(.35, Math.min(1, +root.dataset.heroTemp)) : BASE[k] ?? .6);
-    let active = 'hero';
+    let active = 'hero'; const CALM = new Set(['hero', 'jetzt', 'system']); let act = 0, tm = 0;
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { active = e.target.dataset.temp; target = tempOf(active); } }), { rootMargin: '-45% 0px -50% 0px' });
       document.querySelectorAll('[data-temp]').forEach((s) => io.observe(s));
@@ -120,6 +127,7 @@ void main(){
       if (!document.hidden) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100) adapt(ms);
         temp += (target - temp) * Math.min(1, dt * 1.6);
+        act += ((CALM.has(active) ? 0 : 1) - act) * Math.min(1, dt * .8); tm += dt * (1 + act * 2.2);
         const want = scrollY / Math.max(1, innerHeight); sc += (want - sc) * Math.min(1, dt * 4);
         mx += (tmx - mx) * Math.min(1, dt * 2); my += (tmy - my) * Math.min(1, dt * 2);
         /* Spur: Kopf direkt am Zeiger, Glieder folgen frameraten-unabhängig */
@@ -130,7 +138,7 @@ void main(){
         for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.42 - i * .055); }
         gl.uniform3fv(U.uP, P);
         gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
-        gl.uniform1f(U.uS, sc); gl.uniform2f(U.uM, mx, my);
+        gl.uniform1f(U.uS, sc); gl.uniform1f(U.uA, act); gl.uniform1f(U.uTm, tm); gl.uniform2f(U.uM, mx, my);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }
       }
