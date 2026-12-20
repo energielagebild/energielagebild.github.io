@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-20T08:38:17Z",
- "zeitraum": "heute 00:00–07:30 Uhr",
+ "stand": "2026-12-20T08:59:53Z",
+ "zeitraum": "heute 00:00–08:15 Uhr",
  "rows": [
   {
    "quelle": "Laufwasser",
@@ -9,32 +9,32 @@
   },
   {
    "quelle": "Biomasse",
-   "gw": 4.27,
+   "gw": 4.3,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Braunkohle",
-   "gw": 7.76,
+   "gw": 7.78,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Steinkohle",
-   "gw": 5.66,
+   "gw": 5.69,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Öl & Sonstige",
-   "gw": 1.09,
+   "gw": 1.08,
    "gruppe": "Sonstige"
   },
   {
    "quelle": "Erdgas",
-   "gw": 6.67,
+   "gw": 6.85,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Pumpspeicher",
-   "gw": 0.17,
+   "gw": 0.16,
    "gruppe": "Speicher"
   },
   {
@@ -44,12 +44,12 @@
   },
   {
    "quelle": "Wind auf See",
-   "gw": 2.6,
+   "gw": 2.5,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Wind an Land",
-   "gw": 14.02,
+   "gw": 13.71,
    "gruppe": "Erneuerbar"
   }
  ],
@@ -362,7 +362,37 @@
    "gas": 8.13,
    "kohle": 13.86,
    "rest": 2.56,
-   "last": 46.28
+   "last": 45.5
+  },
+  {
+   "t": "07:45",
+   "wind": 12.28,
+   "solar": 0.0,
+   "bio": 5.94,
+   "gas": 8.37,
+   "kohle": 13.84,
+   "rest": 2.52,
+   "last": 46.38
+  },
+  {
+   "t": "08:00",
+   "wind": 11.96,
+   "solar": 0.01,
+   "bio": 6.0,
+   "gas": 8.77,
+   "kohle": 13.87,
+   "rest": 2.5,
+   "last": 47.53
+  },
+  {
+   "t": "08:15",
+   "wind": 11.87,
+   "solar": 0.07,
+   "bio": 6.01,
+   "gas": 8.85,
+   "kohle": 13.89,
+   "rest": 2.53,
+   "last": 48.03
   }
  ]
 }
