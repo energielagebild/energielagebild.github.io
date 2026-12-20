@@ -45,7 +45,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -58,6 +58,8 @@
     if (v.europa) S.europa = v.europa;
     if (v.news) S.news = rows(v.news);
     if (v.verbrauch) S.vb = v.verbrauch;
+    if (v.mixvergleich) S.vgl = v.mixvergleich;
+    if (v.kraftwerke) S.kw = v.kraftwerke;
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
@@ -656,6 +658,113 @@
     const t = tip(box); dots.on('pointerenter', (ev, r) => showTip(box, t, [[String(r.j)], [nf(r.v, 1) + ' %', r.a === 'vorläufig' ? 'vorläufig' : '']], x(r.j), y(r.v) - 30)).on('pointerleave', () => { t.style.opacity = 0; });
   }
 
+  /* ---------- Strommix im Vergleich: heute, 7 und 30 Tage, frühere Jahre ---------- */
+  const VG = [['Braunkohle', '#9b5b34'], ['Steinkohle', null], ['Erdgas', null], ['Kernkraft', '#b07cff'], ['Sonstige', null], ['Biomasse', null], ['Wasser', null], ['Wind', null], ['Solar', null]];
+  const VG_EE = new Set(['Biomasse', 'Wasser', 'Wind', 'Solar']);
+  const vgCol = () => ({ Braunkohle: '#9b5b34', Steinkohle: C.g2, Erdgas: C.g1, Kernkraft: '#b07cff', Sonstige: C.g3, Biomasse: C.green, Wasser: C.cyan, Wind: C.cool, Solar: C.y });
+  const VG_OF = { 'Wind an Land': 'Wind', 'Wind auf See': 'Wind', Solar: 'Solar', Biomasse: 'Biomasse', Laufwasser: 'Wasser', Erdgas: 'Erdgas', Braunkohle: 'Braunkohle', Steinkohle: 'Steinkohle', Kernkraft: 'Kernkraft', 'Öl & Sonstige': 'Sonstige', Müll: 'Sonstige', Pumpspeicher: 'Sonstige' };
+  function drawVgl() {
+    const box = $('#c-vgl'); if (!box) return; box.replaceChildren();
+    const rowsV = [];
+    if (S.mix && S.mix.rows && S.mix.rows.length) {
+      const a = {}; S.mix.rows.forEach((r) => { const g = VG_OF[r.quelle] || 'Sonstige'; a[g] = (a[g] || 0) + +r.gw; });
+      const tot = Object.values(a).reduce((p, c) => p + c, 0) || 1; const an = {}; for (const [k, v] of Object.entries(a)) an[k] = v / tot * 100;
+      rowsV.push({ l: 'Heute', s: S.mix.zeitraum ? S.mix.zeitraum.replace(/ ·.*$/, '') : '', an });
+    }
+    const V = S.vgl;
+    if (V) {
+      if (V.tage7) rowsV.push({ l: '7 Tage', s: nf(V.tage7.twh, 1) + ' TWh', an: V.tage7.anteile });
+      if (V.tage30) rowsV.push({ l: '30 Tage', s: nf(V.tage30.twh, 1) + ' TWh', an: V.tage30.anteile });
+      Object.keys(V.jahre || {}).sort((a, b) => b - a).forEach((y) => rowsV.push({ l: y, s: nf(V.jahre[y].twh, 0) + ' TWh', an: V.jahre[y].anteile }));
+    }
+    if (!rowsV.length) { box.append(el('p', 'err', 'Vergleichsdaten folgen mit der nächsten Aktualisierung.')); return; }
+    const col = vgCol(); const t = tip(box);
+    const ul = el('ul', 'vgl');
+    rowsV.forEach((r, ri) => {
+      const li = el('li'); const ee = [...VG_EE].reduce((p, k) => p + (r.an[k] || 0), 0);
+      const bar = el('div', 'vbar');
+      VG.forEach(([k], i) => { const v = r.an[k] || 0; if (v < .05) return; const s = el('i'); s.style.width = v + '%'; s.style.background = col[k]; s.style.transitionDelay = (ri * 50 + i * 25) + 'ms';
+        s.addEventListener('pointerenter', (ev) => { const b = box.getBoundingClientRect(); showTip(box, t, [[`${r.l}: ${k}`, nf(v, 1) + ' %', col[k]]], ev.clientX - b.left, ev.clientY - b.top); });
+        s.addEventListener('pointerleave', () => { t.style.opacity = 0; }); bar.append(s); });
+      li.append(el('span', 'l', r.l), bar, el('span', 'e', nf(ee, 0) + ' %'));
+      if (r.s) li.title = r.s;
+      ul.append(li);
+    });
+    const lg = el('div', 'legend'); VG.slice().reverse().forEach(([k]) => { const s = el('span'); const sw = el('i'); sw.style.background = col[k]; s.append(sw, k); lg.append(s); });
+    box.append(el('div', 'vgl-h', null), ul, lg);
+    box.querySelector('.vgl-h').append(el('span', null, ''), el('span', null, 'Anteil an der Nettostromerzeugung'), el('span', null, 'Ökostrom'));
+  }
+
+  /* ---------- Kraftwerke ab 100 MW: Deutschlandkarte mit Säulen (Höhe = Leistung, Füllung = Auslastung) ---------- */
+  const KW_L = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', oel: 'Öl', pumpspeicher: 'Pumpspeicher', batterie: 'Batteriespeicher', sonst: 'Sonstige' };
+  const kwCol = () => ({ braunkohle: '#c0773f', steinkohle: '#9a9aa6', gas: C.o, oel: C.red, pumpspeicher: C.cool, batterie: C.green, sonst: C.g1 });
+  const KW_EC = { braunkohle: 'Fossil brown coal / lignite', steinkohle: 'Fossil hard coal', gas: 'Fossil gas', oel: 'Fossil oil', pumpspeicher: 'Hydro pumped storage' };
+  const KW_ROW = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', pumpspeicher: 'Pumpspeicher' };
+  function kwUtil(typ) {
+    const inst = S.kw && S.kw.installiert_gw && S.kw.installiert_gw[typ]; if (!inst) return null;
+    let gw = null;
+    if (S.mix && S.mix.by && S.mix.by[KW_EC[typ]]) { const v = lastV(S.mix.by[KW_EC[typ]]); if (v != null) gw = Math.max(0, v) / 1000; }
+    else if (S.mix && S.mix.rows && KW_ROW[typ]) { const r = S.mix.rows.find((x) => x.quelle === KW_ROW[typ]); gw = r ? +r.gw : 0; }
+    return gw == null ? null : Math.max(0, Math.min(1, gw / inst));
+  }
+  async function drawKW() {
+    const box = $('#c-kw'); if (!box || !window.d3) return;
+    const K = S.kw; if (!K || !K.standorte || !K.standorte.length) { box.replaceChildren(el('p', 'err', 'Kraftwerksliste folgt mit der nächsten Aktualisierung.')); return; }
+    let geo; try { geo = await loadGeo(); } catch (e) { return; }
+    const de = geo.countries.find((f) => f.id === 'DE'); if (!de) return;
+    const W = 720, H = 640, T = .62, Y0 = 120;
+    const proj = d3.geoConicConformal().parallels([48, 54]).rotate([-10.4, 0]).fitExtent([[30, 10], [W - 30, (H - Y0 - 20) / T]], de);
+    const P = (ll) => { const p = proj(ll); return [p[0], Y0 + p[1] * T]; };
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'kwmap', role: 'img', 'aria-label': 'Deutschlandkarte mit Großkraftwerken als Säulen' });
+    const defs = sv('defs'); svg.append(defs);
+    const gid = nid('kwl'); const lg = sv('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }); lg.append(sv('stop', { offset: 0, 'stop-color': 'rgba(255,255,255,.10)' }), sv('stop', { offset: 1, 'stop-color': 'rgba(255,255,255,.02)' })); defs.append(lg);
+    const path = d3.geoPath(proj)(de);
+    const mapT = `matrix(1,0,0,${T},0,${Y0})`;
+    svg.append(sv('path', { d: path, transform: `matrix(1,0,0,${T},0,${Y0 + 12})`, class: 'kw-side' }));
+    svg.append(sv('path', { d: path, transform: mapT, class: 'kw-land', fill: `url(#${gid})` }));
+    const col = kwCol(); const UT = {}; Object.keys(KW_L).forEach((k) => { UT[k] = kwUtil(k); });
+    const live = !!(K.live && K.live.zugeordnet);
+    const sites = K.standorte.filter((s) => s.lonlat).map((s) => {
+      const [x, y] = P(s.lonlat); const lm = s.bloecke.reduce((a, b) => a + (b.live_mw != null ? Math.max(0, b.live_mw) : 0), 0);
+      const hasLive = live && s.bloecke.some((b) => b.live_mw != null);
+      const u = hasLive ? Math.min(1, lm / s.mw) : UT[s.typ];
+      return { ...s, x, y, u, hasLive };
+    }).sort((a, b) => a.y - b.y);
+    const maxMW = Math.max(...sites.map((s) => s.mw));
+    const g = sv('g', { class: 'kw-cols' }); svg.append(g);
+    const t = tip(box);
+    sites.forEach((s, i) => {
+      const r = 3 + Math.sqrt(s.mw) * .17, h = 14 + s.mw / maxMW * 150, ry = r * .42, c = col[s.typ] || C.g1;
+      const gg = sv('g', { class: 'kw-c', transform: `translate(${s.x.toFixed(1)},${s.y.toFixed(1)})` }); gg.style.setProperty('--d', (i * 12) + 'ms');
+      const inner = sv('g', { class: 'kw-in' });
+      inner.append(sv('ellipse', { cx: 0, cy: 0, rx: r * 1.5, ry: ry * 1.5, class: 'kw-sh' }));
+      inner.append(sv('rect', { x: -r, y: -h, width: 2 * r, height: h, class: 'kw-glass' }));
+      const u = s.u == null ? 0 : s.u, fh = h * u;
+      if (fh > .5) {
+        inner.append(sv('rect', { x: -r, y: -fh, width: 2 * r, height: fh, fill: c, class: 'kw-fill' }));
+        inner.append(sv('ellipse', { cx: 0, cy: -fh, rx: r, ry, fill: c, class: 'kw-top' }));
+      }
+      inner.append(sv('ellipse', { cx: 0, cy: 0, rx: r, ry, fill: s.u == null ? 'none' : c, class: 'kw-bot' }));
+      inner.append(sv('ellipse', { cx: 0, cy: -h, rx: r, ry, class: 'kw-cap', stroke: c }));
+      gg.append(inner); g.append(gg);
+      const show = (ev) => {
+        const b = box.getBoundingClientRect();
+        const lines = [[s.name, s.ort ? '· ' + s.ort : '', c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
+        s.bloecke.slice(0, 6).forEach((bl) => lines.push([bl.name, bl.live_mw != null ? `${nf(bl.live_mw, 0)}/${nf(bl.mw, 0)} MW` : nf(bl.mw, 0) + ' MW']));
+        if (s.bloecke.length > 6) lines.push([`+ ${s.bloecke.length - 6} weitere Blöcke`]);
+        showTip(box, t, lines, ev.clientX - b.left, ev.clientY - b.top); gg.classList.add('on');
+      };
+      gg.addEventListener('pointerenter', show); gg.addEventListener('pointermove', show);
+      gg.addEventListener('pointerleave', () => { t.style.opacity = 0; gg.classList.remove('on'); });
+    });
+    const wrap = el('div', 'kw-wrap'); wrap.append(svg); box.replaceChildren(wrap, t);
+    /* Kennzahlen je Art */
+    const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = el('div'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
+    const lgd = $('#kw-legend'); if (lgd) { lgd.replaceChildren(); Object.entries(KW_L).filter(([k]) => sites.some((s) => s.typ === k)).forEach(([k, l]) => { const s = el('span'); const sw = el('i'); sw.style.background = col[k]; s.append(sw, l); lgd.append(s); }); }
+    const note = $('#kw-note'); if (note) note.textContent = live ? `Leistung je Block: ${K.live.quelle}, Stand ${new Date(K.live.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr. Standorte: ${K.liste_quelle}.` : `Auslastung geschätzt: aktuelle Erzeugung je Kraftwerksart geteilt durch die installierte Leistung. ${sites.length} Standorte, ${K.liste_quelle}.`;
+    requestAnimationFrame(() => svg.classList.add('up'));
+  }
+
   function drawErz() {
     const box = $('#c-erz'); if (!S.erz.length) return;
     const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, extra: el('em', c >= 0 ? 't-gut' : 't-schlecht', (c > 0 ? '+' : '') + nf(c, 1) + ' %') }; }).sort((a, b) => b.v - a.v);
@@ -943,7 +1052,8 @@
     drawNews();
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
-    [drawStack, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    drawKW().catch((e) => console.error('drawKW', e));
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */

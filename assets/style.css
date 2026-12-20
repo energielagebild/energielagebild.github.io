@@ -828,3 +828,33 @@ svg text{font-family:var(--mono)}
 .lg .glass,.lg .news,.lg .foot{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.04)),rgba(8,8,14,.56);
   text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.35)}
 .sec-h p,.hero p{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5)}
+/* Strommix im Vergleich */
+.vgl-h{display:grid;grid-template-columns:72px 1fr 54px;gap:14px;font:500 11px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 8px}
+.vgl-h span:last-child{text-align:right}
+ul.vgl{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.vgl li{display:grid;grid-template-columns:72px 1fr 54px;gap:14px;align-items:center}
+ul.vgl .l{font:500 13px var(--mono);color:var(--fg)}
+ul.vgl li:first-child .l{color:var(--o3)}
+ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
+.vbar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.04)}
+.vbar i{display:block;height:100%;transition:transform .9s var(--ease);transform-origin:left;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
+.js .rv:not(.in) .vbar i{transform:scaleX(0)}
+@media(max-width:600px){.vgl-h,ul.vgl li{grid-template-columns:52px 1fr 40px;gap:8px}.vbar{height:18px}}
+/* Kraftwerkskarte */
+.kw-wrap{display:flex;justify-content:center}
+.kwmap{width:100%;max-width:760px;height:auto;overflow:visible}
+.kw-side{fill:rgba(0,0,0,.45);stroke:none}
+.kw-land{stroke:rgba(255,255,255,.28);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.kw-c{cursor:pointer}
+.kw-in{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s var(--ease) var(--d,0ms)}
+.kwmap.up .kw-in{transform:none}
+.kw-sh{fill:rgba(0,0,0,.4)}
+.kw-glass{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.16);stroke-width:.8}
+.kw-fill{opacity:.92}
+.kw-top{filter:brightness(1.35)}
+.kw-cap{fill:rgba(255,255,255,.08);stroke-width:1;stroke-opacity:.7}
+.kw-bot{opacity:.9}
+.kw-c.on .kw-glass{stroke:rgba(255,255,255,.6)}
+.kw-c.on .kw-cap{fill:rgba(255,255,255,.25)}
+#kw-sum .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.kw-in{transform:none;transition:none}}

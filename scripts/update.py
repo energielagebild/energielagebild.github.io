@@ -612,10 +612,12 @@ try:
     except Exception:
         vgl = {"jahre": {}}
     jahre = vgl.get("jahre", {})
-    for y in (2015, 2020, 2023, 2024, 2025):
+    for y in (2025, 2024, 2020, 2015, 2023):  # höchstens ein Jahr pro Lauf, damit der Lauf kurz bleibt
         if str(y) not in jahre and y < TODAY.year:
+            t_ = time.time()
             jahre[str(y)] = mix_anteile(datetime(y, 1, 1).date(), datetime(y, 12, 31).date())
-            log.append(f"  Mixvergleich: Jahr {y} berechnet")
+            log.append(f"  Mixvergleich: Jahr {y} berechnet ({time.time() - t_:.0f} s)")
+            break
     vgl = {"stand": stamp(), "quelle": "Energy-Charts (Fraunhofer ISE), öffentliche Nettostromerzeugung",
            "tage7": mix_anteile(TODAY - timedelta(days=7), TODAY - timedelta(days=1)),
            "tage30": mix_anteile(TODAY - timedelta(days=30), TODAY - timedelta(days=1)),
@@ -718,7 +720,7 @@ try:
     except Exception:
         gcache = {}
     alt = kw.get("liste_stand", "")
-    if not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte"):
+    if not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte") or kw.get("ohne_ort"):
         units = mastr_gross()
         sites = {}
         for u in units:
@@ -727,8 +729,14 @@ try:
                                        "typ": u["typ"], "plz": u["plz"], "ort": u["ort"], "mw": 0, "bloecke": []})
             s["mw"] = round(s["mw"] + u["mw"], 1)
             s["bloecke"].append({"name": u["name"], "mw": u["mw"], "status": u["status"]})
-        out = []
+        out, neu, offen = [], 0, 0
         for s in sites.values():
+            key = f"{s['plz']} {s['ort']}".strip()
+            if key not in gcache:
+                if neu >= 70:  # Nominatim schonen: Rest im nächsten Lauf
+                    offen += 1
+                    continue
+                neu += 1
             try:
                 s["lonlat"] = geocode(s["plz"], s["ort"], gcache)
             except Exception as e:
@@ -738,7 +746,7 @@ try:
                 out.append(s)
         save("geocache", gcache)
         kw = {"liste_stand": stamp(), "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
-              "standorte": sorted(out, key=lambda s: -s["mw"])}
+              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen}
         log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten")
     # installierte Leistung je Art (für die Schätzung der Auslastung)
     ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
