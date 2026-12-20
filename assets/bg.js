@@ -57,7 +57,8 @@ void main(){
   /* Vignette */
   float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
   col*=.35+.65*vg;
-  col+=(h(gl_FragCoord.xy+fract(uT))-.5)/255.*2.;
+  /* Korn und Dithering direkt im Shader (spart eine Mischebene über der ganzen Seite) */
+  col+=(h(gl_FragCoord.xy+fract(uT*.37)*91.)-.5)*(2./255.+.035*length(col));
   gl_FragColor=vec4(col,1.);
 }`;
   const ext = gl.getExtension('OES_standard_derivatives');
@@ -73,9 +74,21 @@ void main(){
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
-    const Q = Math.min(1, 0.75 * Math.min(2, devicePixelRatio || 1)); // Auflösung relativ zum Bildschirm; CSS skaliert weich hoch
+    /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
+       Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
+       wird sie gesenkt, ist Luft, wird sie wieder erhöht. So läuft es mit 120/144 Hz. */
+    let Q = 0.5;
     const size = () => { const w = Math.max(2, Math.round(innerWidth * Q)), hh = Math.max(2, Math.round(innerHeight * Q)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
     size(); addEventListener('resize', size);
+    const perf = { n: 0, sum: 0, best: 1e9 };
+    const adapt = (ms) => {
+      perf.n++; perf.sum += ms; perf.best = Math.min(perf.best, ms);
+      if (perf.n < 90) return;
+      const avg = perf.sum / perf.n, ideal = Math.max(4, perf.best); // beste Framezeit ≈ Monitor-Takt
+      if (avg > ideal * 1.35 && Q > 0.28) { Q = Math.max(0.28, Q - 0.08); size(); }
+      else if (avg < ideal * 1.08 && Q < 0.6) { Q = Math.min(0.6, Q + 0.04); size(); }
+      perf.n = 0; perf.sum = 0; perf.best = 1e9;
+    };
 
     /* Temperatur je Abschnitt */
     const BASE = { hero: .7, jetzt: .62, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, europa: .46, welt: .36, news: .56 };
@@ -93,8 +106,8 @@ void main(){
 
     let last = 0, t0 = performance.now(), sc = 0;
     const frame = (now) => {
-      if (!document.hidden && now - last > 33) {
-        const dt = Math.min(.1, (now - (last || now)) / 1000); last = now;
+      if (!document.hidden) {
+        const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100) adapt(ms);
         temp += (target - temp) * Math.min(1, dt * 1.6);
         const want = scrollY / Math.max(1, innerHeight); sc += (want - sc) * Math.min(1, dt * 4);
         mx += (tmx - mx) * dt * 2; my += (tmy - my) * dt * 2;

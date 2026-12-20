@@ -4,7 +4,7 @@
 :root{
   --bg:#030305; --surface:rgba(16,16,22,.5); --raise:rgba(255,255,255,.06); --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
   --fg:#f5f5f7; --mute:#b2b2bd; --faint:#7d7d89;
-  --glass:rgba(12,12,18,.56); --glass-hi:rgba(255,255,255,.07); --blur:blur(22px) saturate(1.6);
+  --glass:rgba(12,12,18,.56); --glass-hi:rgba(255,255,255,.07); --blur:blur(16px) saturate(1.4);
   /* Wärmebild-Skala */
   --t0:#140b3c; --t1:#2d24a8; --t2:#1f7cf0; --t3:#1fd2d0; --t4:#57e36b; --t5:#f2ea32; --t6:#ff7a1a; --t7:#ef1f2f;
   --heat:linear-gradient(90deg,var(--t0),var(--t1),var(--t2),var(--t3),var(--t4),var(--t5),var(--t6),var(--t7));
@@ -50,7 +50,7 @@ p{text-wrap:pretty}
 /* ---------- Leiste ---------- */
 .nbar{position:fixed;left:50%;top:16px;z-index:50;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:52px;padding:0 6px 0 8px;
   width:max-content;max-width:calc(100vw - 24px);border-radius:99px;
-  background:rgba(12,12,18,.5);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
+  background:rgba(12,12,18,.5);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
   border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 40px -12px rgba(0,0,0,.7);
   transition:background .5s var(--ease),box-shadow .5s var(--ease)}
 .nbar.solid{background:rgba(10,10,14,.72)}
@@ -424,7 +424,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .eu-tiles .t.on{outline:2px solid var(--fg);outline-offset:-2px;transform:scale(1.03);z-index:2}
 
 /* ---------- Einblenden: weich, mit Unschärfe ---------- */
-.js .rv{opacity:0;transform:translateY(22px) scale(.985);filter:blur(10px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
+.js .rv{opacity:0;transform:translateY(22px) scale(.985);filter:blur(6px);transition:opacity .9s var(--ease),transform 1s var(--ease),filter .9s var(--ease)}
 .js .rv.in{opacity:1;transform:none;filter:none}
 .js .rv.in.done{filter:none;transition:border-color .3s var(--ease)}
 .js .sec-h.rv h2{clip-path:inset(0 0 100% 0);transition:clip-path 1s var(--ease) .1s}
@@ -440,3 +440,8 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .hero-txt{position:relative}
 .hero-txt::before{content:"";position:absolute;inset:-12% -14% -12% -30%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,.28) 60%,transparent);filter:blur(10px)}
 .main{overflow-x:clip}
+
+/* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
+.gl .grain{display:none}
+.c,.news,.foot{contain:layout paint}
+#bg{will-change:opacity}
