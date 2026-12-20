@@ -98,7 +98,7 @@ void main(){
     };
 
     /* Temperatur je Abschnitt */
-    const BASE = { hero: .7, jetzt: .62, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, europa: .46, welt: .36, news: .56, glossar: .44 };
+    const BASE = { hero: .7, jetzt: .62, heatmap: .78, verbrauch: .5, ausbau: .4, maerkte: .74, kraftstoff: .6, europa: .46, welt: .36, news: .56, glossar: .44 };
     let target = BASE.hero, temp = 0; // startet kalt und wärmt auf
     const tempOf = (k) => (k === 'hero' && root.dataset.heroTemp ? Math.max(.35, Math.min(1, +root.dataset.heroTemp)) : BASE[k] ?? .6);
     let active = 'hero';

@@ -858,3 +858,21 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .kw-c.on .kw-cap{fill:rgba(255,255,255,.25)}
 #kw-sum .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.kw-in{transform:none;transition:none}}
+
+/* Tanken & Heizen: Liter-Säulen */
+.liters{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px}
+.liter{display:flex;gap:16px;align-items:flex-end}
+.lcol{position:relative;width:74px;height:230px;flex:none;border-radius:18px 18px 22px 22px;border:1.2px solid rgba(255,255,255,.18);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));overflow:hidden}
+.lfill{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;transform-origin:bottom;transition:transform 1.5s var(--ease) var(--d,0ms)}
+.js .rv:not(.in) .lfill{transform:scaleY(0)}
+.lseg{position:relative;display:flex;align-items:center;justify-content:center;min-height:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.lseg span{font:600 12px var(--mono);color:#0b0b12;opacity:.85}
+.lseg:last-child{border-radius:0}
+.lwave{position:absolute;left:0;top:-9px;width:200%;height:10px;order:99}
+.lfill .lwave{position:relative;top:auto;margin-bottom:-1px;flex:none}
+.lwave path{fill:var(--g2)}
+.ltx{display:flex;flex-direction:column;gap:4px;padding-bottom:4px;min-width:0}
+.ltx>span{color:var(--mute);font-size:13.5px}
+.ltx b{font-weight:600;font-size:34px;letter-spacing:-.05em;line-height:1.05}
+.ltx b small{font:400 13px var(--mono);color:var(--faint);margin-left:5px;letter-spacing:0}
+@media (max-width:760px){.liters{gap:10px}.liter{flex-direction:column;align-items:flex-start;gap:10px}.lcol{height:160px;width:100%;max-width:76px}.ltx b{font-size:24px}.ltx .c2{font-size:11.5px}.lseg span{font-size:10.5px}}
