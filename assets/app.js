@@ -327,8 +327,8 @@
     }
     const z = S.welt.find((r) => r.kennzahl === 'Zuwachs Nachfrage'); $('#welt-zuwachs').textContent = z ? nf(+z.wert, 0) : '–';
     if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
-    for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : 'Stand'; b.classList.toggle('on', on); }
-    const gasOk = S.meta && S.meta.sources && S.meta.sources.agsi && S.meta.sources.agsi.ok; $('#live-gas').textContent = gasOk ? 'stündlich' : 'Stand'; $('#live-gas').classList.toggle('on', !!gasOk);
+    for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : ''; b.classList.toggle('on', on); }
+    const gasOk = S.meta && S.meta.sources && S.meta.sources.agsi && S.meta.sources.agsi.ok; $('#live-gas').textContent = ''; $('#live-gas').classList.toggle('on', !!gasOk);
     const up = S.meta && S.meta.updated ? new Date(S.meta.updated) : null;
     const anyLive = S.live.mix || S.live.preis || S.freq.live;
     $('#live-dot').classList.toggle('on', anyLive);
@@ -958,7 +958,7 @@
       const body = el('div'); const h = el('h3'); hl(h, r.titel_de || r.titel); body.append(h);
       if (r.titel_de && r.titel_de !== r.titel) body.append(el('p', 'orig', r.titel));
       const sum = r.zusammenfassung || r.teaser_de || r.teaser; if (sum) { const p = el('p', 'sum'); hl(p, sum); body.append(p); }
-      const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region), el('span', null, r.quelle + (r.zusammenfassung ? ' · zusammengefasst' : r.titel_de ? ' · übersetzt' : '')));
+      const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region), el('span', null, r.quelle));
       const u = safeUrl(r.url); if (u) { const a = el('a', null, 'Zum Artikel ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; meta.append(a); }
       body.append(meta); li.append(when, body);
       if (MOTION) li.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: Math.min(i, 10) * 25, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
@@ -1054,7 +1054,7 @@
       const q = (gq.value || '').trim().toLowerCase(); let n = 0;
       gall.forEach((d) => { const hit = !q || d.textContent.toLowerCase().includes(q); d.hidden = !hit; if (hit) n++; if (q && hit && d.querySelector('summary').textContent.toLowerCase().includes(q)) d.open = true; });
       $$('.gl-cat').forEach((c) => c.classList.toggle('empty', !c.querySelector('details:not([hidden])')));
-      gn.textContent = q ? (n ? `${n} Treffer` : 'Kein Begriff gefunden') : `${gall.length} Begriffe`;
+      gn.textContent = q ? (n ? `${n} Treffer` : 'Kein Begriff gefunden') : '';
     };
     if (gq) { gq.addEventListener('input', glFilter); glFilter(); }
     const qi = $('#news-q'); if (qi) { let tq; qi.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { S.q = qi.value; drawNews(); }, 120); }); }

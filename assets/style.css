@@ -129,7 +129,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @keyframes heatshift{to{background-position:100% 0}}
 .lede{color:var(--mute);font-size:clamp(15px,1.35vw,18px);max-width:40ch;margin:24px 0 0}
 .lede b{color:var(--fg)}
-.bg-note{display:inline-flex;align-items:center;gap:10px;margin:28px 0 0;font:500 12px var(--mono);color:var(--faint);max-width:44ch}
+.bg-note{display:none!important;;align-items:center;gap:10px;margin:28px 0 0;font:500 12px var(--mono);color:var(--faint);max-width:44ch}
 .bg-note::before{content:"";width:34px;height:6px;border-radius:3px;background:var(--heat);flex:none}
 .board{padding:8px;border-radius:28px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -430,10 +430,12 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 
 /* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
 .gl .grain{display:none}
-/* Echtes Glas aus dem Hintergrund-Shader: keine CSS-Unschärfe, nur Kante und leichter Glanz */
-.gl .glass,.gl .news,.gl .foot{-webkit-backdrop-filter:none;backdrop-filter:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 35%),rgba(6,6,10,.12);
-  border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.03),0 18px 50px rgba(0,0,0,.35)}
+/* Klares Glas (wie iOS): kaum Unschärfe, gewölbter Rand bricht das Bild dahinter (assets/glass.js) */
+.lg .glass,.lg .news,.lg .foot{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.04)),rgba(8,8,14,.38);
+  text-shadow:0 1px 10px rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.05),0 20px 50px -12px rgba(0,0,0,.45)}
+.tag:empty{display:none}
 .c,.news,.foot{contain:layout paint}
 #bg{will-change:opacity}
 /* Glossar */

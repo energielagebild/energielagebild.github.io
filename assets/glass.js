@@ -1,0 +1,70 @@
+/* Energie-Lagebild – klares Glas.
+   Jede Glaskarte bekommt einen SVG-Filter als backdrop-filter: In der Mitte bleibt das Glas klar,
+   am abgerundeten Rand wölbt es sich wie eine Linse und verschiebt das Bild dahinter (feDisplacementMap),
+   die Farben spalten sich dort ganz leicht auf. Der Browser rechnet das beim Scrollen selbst mit,
+   deshalb springt nichts. Nur Chromium-Browser (Chrome, Brave, Edge) können SVG-Filter als
+   backdrop-filter; andere behalten das bisherige Milchglas. */
+const root = document.documentElement;
+const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
+if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const host = document.createElementNS(NS, 'svg');
+  host.setAttribute('aria-hidden', 'true'); host.setAttribute('width', '0'); host.setAttribute('height', '0');
+  host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  const defs = document.createElementNS(NS, 'defs'); host.append(defs); document.body.append(host);
+  const made = new Map();
+
+  /* Verschiebungskarte: rot = x, grün = y, 128 = keine Verschiebung.
+     Profil einer gewölbten Kante: innen flach, zum Rand hin immer steiler (Linse). */
+  function mapURL(w, h, r) {
+    const k = Math.min(1, 360 / Math.max(w, h)); // Karte in reduzierter Größe, wird glatt hochskaliert
+    const W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k)), R = r * k, B = Math.min(30 * k, Math.min(W, H) / 3);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const img = g.createImageData(W, H); const d = img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = x + .5 - W / 2, py = y + .5 - H / 2;
+      const qx = Math.abs(px) - W / 2 + R, qy = Math.abs(py) - H / 2 + R;
+      const mx = Math.max(qx, 0), my = Math.max(qy, 0), ml = Math.hypot(mx, my);
+      const sd = ml + Math.min(Math.max(qx, qy), 0) - R; // < 0 innen
+      let nx = 0, ny = 0;
+      if (ml > 0) { nx = mx / ml; ny = my / ml; } else if (qx > qy) nx = 1; else ny = 1;
+      nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+      const t = Math.min(1, Math.max(0, -sd / B)); const m = Math.pow(1 - t, 2.4); // 1 am Rand, 0 innen
+      const i = (y * W + x) * 4;
+      d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); return cv.toDataURL('image/png');
+  }
+
+  function filterFor(w, h, r) {
+    const key = `${w}x${h}r${r}`; if (made.has(key)) return made.get(key);
+    const id = 'lg' + made.size; const S = Math.min(46, Math.min(w, h) / 6);
+    const f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', String(w)); f.setAttribute('height', String(h));
+    f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = `<feImage href="${mapURL(w, h, r)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="b"/>
+      <feDisplacementMap in="b" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+      <feDisplacementMap in="b" in2="m" scale="${S * 1.1}" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+      <feDisplacementMap in="b" in2="m" scale="${S * 1.2}" xChannelSelector="R" yChannelSelector="G" result="db"/>
+      <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bb"/>
+      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bb" mode="screen"/>`;
+    defs.append(f); made.set(key, id); return id;
+  }
+
+  function apply(el) {
+    const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return;
+    const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const id = filterFor(w, h, Math.min(r, h / 2, w / 2));
+    const v = `url(#${id}) saturate(1.4) brightness(.9)`;
+    if (el.style.backdropFilter !== v) { el.style.backdropFilter = v; el.style.webkitBackdropFilter = v; }
+  }
+
+  const ro = new ResizeObserver((es) => es.forEach((e) => apply(e.target)));
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll('.glass, .news, .foot').forEach((el) => { if (!seen.has(el)) { seen.add(el); ro.observe(el); apply(el); } });
+  scan(); root.classList.add('lg');
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+}

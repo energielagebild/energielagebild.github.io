@@ -2,7 +2,6 @@
    Ein ruhiges Wärmebild (WebGL): verwirbeltes Rauschen, auf die Wärmebild-Skala gelegt,
    dazu feine Höhenlinien. Die "Temperatur" folgt dem Abschnitt, der gerade zu sehen ist;
    oben im Kopf hängt sie am heutigen Börsenstrompreis (app.js setzt data-hero-temp).
-   Unter den Glaskarten bricht der Shader das Bild wie echtes Glas (gewölbter Rand, leichte Farbaufspaltung).
    Gerendert in angepasster Auflösung mit voller Bildrate, pausiert im Hintergrund-Tab. */
 const cv = document.getElementById('bg');
 const root = document.documentElement;
@@ -12,7 +11,7 @@ const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth
 if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision mediump float;
-uniform vec2 uR;uniform float uT,uTemp,uS,uN,uE;uniform vec2 uM;uniform vec3 uP[6];uniform vec4 uC[16];uniform float uRr[16];
+uniform vec2 uR;uniform float uT,uTemp,uS;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
@@ -61,36 +60,12 @@ vec3 scene(vec2 fc){
 }
 void main(){
   vec2 fc=gl_FragCoord.xy;vec2 uv=fc/uR;
-  /* Liegt der Punkt unter einer Glaskarte? (abgerundetes Rechteck, Abstandsfeld) */
-  float sd=1e5;vec2 nrm=vec2(0.);vec2 ctr=vec2(0.);
-  for(int i=0;i<16;i++){
-    if(float(i)>=uN)break;
-    vec4 r=uC[i];vec2 c=.5*(r.xy+r.zw);vec2 b=.5*(r.zw-r.xy);float rr=min(uRr[i],min(b.x,b.y));
-    vec2 pp=fc-c;vec2 qq=abs(pp)-b+rr;float d=length(max(qq,0.))+min(max(qq.x,qq.y),0.)-rr;
-    if(d<0.){sd=d;vec2 m=max(qq,0.);nrm=(length(m)>0.?normalize(m):(qq.x>qq.y?vec2(1.,0.):vec2(0.,1.)))*sign(pp);ctr=c;}
-  }
-  vec3 col;
-  if(sd<0.){
-    /* Echtes Glas: am Rand gewölbt wie eine Linse, innen leicht vergrößernd.
-       Der Rand holt sich das Bild von außen herein und spaltet die Farben leicht auf. */
-    float s=clamp(-sd/uE,0.,1.);float bend=pow(1.-s,2.2);
-    vec2 base=ctr+(fc-ctr)*.965;
-    vec2 off=nrm*bend*uE*1.35;
-    if(bend>.004){
-      col=vec3(scene(base+off*.90).r,scene(base+off).g,scene(base+off*1.12).b);
-    } else col=scene(base);
-    /* etwas dunkler und kühler, damit Schrift lesbar bleibt */
-    col=col*.66/(1.+dot(col,vec3(.3,.55,.15))*1.6)+vec3(.006,.007,.012);
-    /* Lichtkante: oben links hell, unten rechts ein Hauch */
-    float rim=smoothstep(2.2,0.,-sd);float lit=clamp(dot(nrm,normalize(vec2(-.55,.85))),-1.,1.);
-    col+=vec3(1.)*(rim*(.10+.22*max(lit,0.))+bend*.05*max(lit,0.));
-    col+=vec3(1.)*smoothstep(uE*.9,uE*.1,-sd)*.018;
-  } else col=scene(fc);
+  vec3 col=scene(fc);
   /* Vignette */
   float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
   col*=.35+.65*vg;
   /* Korn und Dithering direkt im Shader (spart eine Mischebene über der ganzen Seite) */
-  col+=(h(fc+fract(uT*.37)*91.)-.5)*(2./255.+.035*length(col));
+  col+=(h(fc+fract(uT*.37)*91.)-.5)*(1.6/255.+.008*length(col));
   gl_FragColor=vec4(col,1.);
 }`;
   const ext = gl.getExtension('OES_standard_derivatives');
@@ -104,12 +79,12 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uN', 'uE', 'uC', 'uRr'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
        Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
        wird sie gesenkt, ist Luft, wird sie wieder erhöht. So läuft es mit 120/144 Hz. */
-    let Q = 0.5;
+    let Q = 0.85;
     const size = () => { const w = Math.max(2, Math.round(innerWidth * Q)), hh = Math.max(2, Math.round(innerHeight * Q)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
     size(); addEventListener('resize', size);
     const perf = { n: 0, sum: 0, best: 1e9 };
@@ -117,8 +92,8 @@ void main(){
       perf.n++; perf.sum += ms; perf.best = Math.min(perf.best, ms);
       if (perf.n < 90) return;
       const avg = perf.sum / perf.n, ideal = Math.max(4, perf.best); // beste Framezeit ≈ Monitor-Takt
-      if (avg > ideal * 1.35 && Q > 0.28) { Q = Math.max(0.28, Q - 0.08); size(); }
-      else if (avg < ideal * 1.08 && Q < 0.6) { Q = Math.min(0.6, Q + 0.04); size(); }
+      if (avg > ideal * 1.35 && Q > 0.5) { Q = Math.max(0.5, Q - 0.06); size(); }
+      else if (avg < ideal * 1.08 && Q < 1) { Q = Math.min(1, Q + 0.05); size(); }
       perf.n = 0; perf.sum = 0; perf.best = 1e9;
     };
 
@@ -140,21 +115,6 @@ void main(){
     addEventListener('pointermove', (e) => { [tmx, tmy] = toP(e.clientX, e.clientY); if (!hasP) { hasP = true; trail.forEach((t) => { t[0] = tmx; t[1] = tmy; }); pmx = tmx; pmy = tmy; } }, { passive: true });
     document.addEventListener('pointerleave', () => { hasP = false; });
 
-    /* Glasflächen: Karten, Nachrichten, Fußbereich und Navigation. Ihre Lage wird jedes Bild gemessen,
-       der Shader bricht den Hintergrund darunter wie echtes Glas. */
-    let panes = []; const CR = new Float32Array(64), RR = new Float32Array(16);
-    const collect = () => { panes = [...document.querySelectorAll('.glass, .news, .foot')].map((e) => ({ e, r: parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0 })); };
-    collect(); setInterval(collect, 1500); addEventListener('load', collect);
-    const measure = () => {
-      const k = cv.width / Math.max(1, innerWidth), H = innerHeight; let n = 0;
-      for (const pn of panes) {
-        if (n >= 16) break; const b = pn.e.getBoundingClientRect();
-        if (b.bottom < 0 || b.top > H || b.width < 2 || pn.e.offsetParent === null && getComputedStyle(pn.e).position !== 'fixed') continue;
-        CR[n * 4] = b.left * k; CR[n * 4 + 1] = (H - b.bottom) * k; CR[n * 4 + 2] = b.right * k; CR[n * 4 + 3] = (H - b.top) * k; RR[n] = Math.min(b.height / 2, pn.r) * k; n++;
-      }
-      gl.uniform4fv(U.uC, CR); gl.uniform1fv(U.uRr, RR); gl.uniform1f(U.uN, n); gl.uniform1f(U.uE, 30 * k);
-    };
-
     let last = 0, t0 = performance.now(), sc = 0;
     const frame = (now) => {
       if (!document.hidden) {
@@ -170,7 +130,7 @@ void main(){
         for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.42 - i * .055); }
         gl.uniform3fv(U.uP, P);
         gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
-        gl.uniform1f(U.uS, sc); gl.uniform2f(U.uM, mx, my); measure();
+        gl.uniform1f(U.uS, sc); gl.uniform2f(U.uM, mx, my);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }
       }
@@ -179,7 +139,7 @@ void main(){
     if (reduce) {
       // ein ruhiges Standbild, beim Abschnittswechsel neu gezeichnet
       temp = target; const still = () => { temp = target; last = 0; frame(performance.now() + 1e4); };
-      still(); addEventListener('resize', still); addEventListener('scroll', still, { passive: true });
+      still(); addEventListener('resize', still);
       setInterval(() => { if (Math.abs(temp - target) > .01) still(); }, 600);
     } else requestAnimationFrame(frame);
   } catch (e) { console.info('Hintergrund ohne WebGL.', e); }
