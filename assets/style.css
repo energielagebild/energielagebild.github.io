@@ -1035,3 +1035,19 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .chart .fs-n{font:600 12px var(--sans,inherit);fill:var(--fg)}
 @media (max-width:900px){.fs-grid{grid-template-columns:1fr 1fr}.fs-info{grid-template-columns:1fr}}
 @media (max-width:560px){.fs-grid{grid-template-columns:1fr}}
+
+/* Auswahl per Pfeiltasten */
+.pick{display:flex;align-items:center;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.pk-b{all:unset;box-sizing:border-box;width:32px;height:32px;display:grid;place-items:center;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);font-size:17px;cursor:pointer;transition:background .2s ease-out,transform .15s ease-out}
+.pk-b:hover{background:rgba(255,255,255,.12)}.pk-b:active{transform:scale(.97)}
+.pk-b:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pk-t{font:500 12px var(--mono);color:var(--mute);min-width:84px;text-align:center}
+.pk-h{margin-left:auto;font:400 11.5px var(--mono);color:var(--faint)}
+@media (hover:none){.pk-h{display:none}}
+#c-kw:focus,#c-merit:focus{outline:none}
+#c-kw:focus-visible,#c-merit:focus-visible{outline:1px solid var(--line2);outline-offset:6px;border-radius:12px}
+.kw-cols.sel .kw-c{opacity:.4;transition:opacity .2s ease-out}
+.kw-cols.sel .kw-c.on{opacity:1}
+.kw-c.on .kw-glass{stroke:#fff;stroke-width:1.4}
+.mo-hl{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.55);stroke-width:1;rx:2;pointer-events:none;transition:opacity .15s}
+.mo-b.pk{filter:brightness(1.7)}

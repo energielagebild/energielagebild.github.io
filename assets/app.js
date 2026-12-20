@@ -29,7 +29,11 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const C = {}; const readColors = () => ['--fg', '--mute', '--faint', '--line', '--line2', '--surface', '--raise', '--o', '--o2', '--o3', '--y', '--red', '--g1', '--g2', '--g3', '--g4', '--cool', '--green', '--cyan'].forEach((v) => { C[v.slice(2)] = css(v); });
   readColors();
-  const COL = () => ({ wind: C.cool, solar: C.y, bio: C.green, gas: C.g1, kohle: C.g2, rest: C.g3 });
+  /* Eine Farbe je Energieträger, überall gleich */
+  const ET = { wind: '#2f6df6', wasser: '#6cc6ff', solar: '#ffd60a', bio: '#34c46a', ee: '#57e36b', gas: '#ff8a1f', bk: '#9a5a34', sk: '#565663', kohle: '#7a6152', kern: '#b07cff', oel: '#e0384f', pump: '#22b5c0', batt: '#e563c9', fw: '#ff6f91', wp: '#2fd6b4', strom: '#e9e6ff', imp: '#cfd6e2', sonst: '#8f8f9b' };
+  const ET_RX = [[/Wärmepumpe/i, 'wp'], [/Fernwärme/i, 'fw'], [/Braunkohle/i, 'bk'], [/Steinkohle/i, 'sk'], [/Kohle/i, 'kohle'], [/Kern/i, 'kern'], [/gas/i, 'gas'], [/öl\b|Öl|Heizöl|Mineralöl/i, 'oel'], [/Wind/i, 'wind'], [/Solar|Photovolt|Sonne/i, 'solar'], [/Pump/i, 'pump'], [/Wasser(?!stoff)/i, 'wasser'], [/Bio|Holz/i, 'bio'], [/Batter/i, 'batt'], [/Strom/i, 'strom'], [/Erneuer|Ökostrom/i, 'ee'], [/Import/i, 'imp'], [/Sonst|Müll|Andere/i, 'sonst']];
+  const etOf = (n, fb = null) => { const h = ET_RX.find(([r]) => r.test(n || '')); return h ? ET[h[1]] : fb; };
+  const COL = () => ({ wind: ET.wind, solar: ET.solar, bio: ET.bio, gas: ET.gas, kohle: ET.kohle, rest: ET.sonst });
   const HEATS = ['#140b3c', '#2d24a8', '#1f7cf0', '#1fd2d0', '#57e36b', '#f2ea32', '#ff7a1a', '#ef1f2f'];
   const heat = (t) => { t = Math.max(0, Math.min(1, t)); const n = HEATS.length - 1, i = Math.min(n - 1, Math.floor(t * n)), f = t * n - i; const a = HEATS[i], b = HEATS[i + 1]; const h = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16); return `rgb(${[0, 1, 2].map((k) => Math.round(h(a, k) + (h(b, k) - h(a, k)) * f)).join(',')})`; };
   /* 2.–98. Perzentil, damit einzelne Preisspitzen die Skala nicht stauchen */
@@ -219,7 +223,7 @@
   }
   /* Frequenzleiter: Schutzstufen von 47 bis 52 Hz, aktueller Wert als Marker */
   const FST = [
-    { a: 47, b: 47.5, h: 1, k: 'unter 47,5 Hz', t: 'Kraftwerke trennen sich', d: 'Darunter müssen Kraftwerke nicht mehr am Netz bleiben, die Turbinen würden Schaden nehmen. Große Blöcke fangen sich im Eigenbedarf ab. Für das Netz heißt das: Blackout.' },
+    { a: 47, b: 47.5, h: 1, k: 'unter 47,5 Hz', t: 'Kraftwerke trennen sich', d: 'Darunter müssen Kraftwerke nicht mehr am Netz bleiben, die Turbinen würden Schaden nehmen. Große Blöcke fangen sich im Eigenbedarf ab, sie gehen in den Inselbetrieb. Für das Netz heißt das: Blackout.' },
     { a: 48.1, b: 49, h: .86, k: '49,0 bis 48,1 Hz', t: 'Automatischer Lastabwurf', d: 'In zehn Stufen trennen Relais ganze Netzbereiche ab, je 4 bis 6 % der Last, zusammen rund 42 %. Besser einzelne dunkle Regionen als ein ganz dunkles Land.' },
     { a: 49.5, b: 49.5, h: .66, k: 'um 49,5 Hz', t: 'Pumpen gehen vom Netz', d: 'Pumpspeicher, die gerade Wasser nach oben pumpen, schalten automatisch ab. Das entlastet sofort, ohne dass jemand ohne Strom ist.' },
     { a: 49.8, b: 50.2, h: .3, k: '49,8 bis 50,2 Hz', t: 'Normalbetrieb mit Regelleistung', d: 'Regelkraftwerke und Batterien gleichen aus. Die Primärregelleistung, rund 3.000 MW in Kontinentaleuropa, ist bei ±0,2 Hz nach spätestens 30 Sekunden voll aktiv. Danach übernehmen Sekundär- und Minutenreserve.' },
@@ -479,7 +483,7 @@
   function drawShare(box) {
     const blk = S.vb && S.vb[box.dataset.share]; if (!blk) return; box.className = 'share'; box.replaceChildren();
     const tot = blk.rows.reduce((a, r) => a + r.wert, 0); const unit = box.dataset.unit; const sh = unit ? [C.o2, C.o, C.o3, C.y, C.g1, C.g2] : SHADES(); let gi = 0;
-    const items = blk.rows.map((r) => ({ ...r, col: r.ee ? C.y : sh[gi++] }));
+    const carr = box.dataset.share === 'primaer'; const items = blk.rows.map((r) => ({ ...r, col: carr ? etOf(r.name, sh[gi++]) : r.ee ? C.y : sh[gi++] }));
     const bar = el('div', 'stack'); items.forEach((r, i) => { const s = el('i'); s.style.width = r.wert / tot * 100 + '%'; s.style.background = r.col; s.style.transitionDelay = i * 60 + 'ms'; s.title = r.name; bar.append(s); });
     const ul = el('ul', 'rows');
     items.forEach((r) => { const li = el('li'); const sw = el('span', 'sw'); sw.style.background = r.col; li.append(sw, el('span', 'n', r.name), el('span', 'a', box.hasAttribute('data-abs') ? nf(r.wert, 1) + ' TWh' : unit ? nf(r.wert, 2) + ' ' + unit : ''), el('span', 'p', nf(r.wert / tot * 100, 1) + ' %')); ul.append(li); });
@@ -567,6 +571,30 @@
   }
 
   /* ---------------- Diagramm-Helfer ---------------- */
+  /* Auswahl mit Maus, Pfeiltasten und Knöpfen: für dichte Grafiken, in denen einzelne Elemente schwer zu treffen sind */
+  function picker(box, after, n, onSel, what) {
+    let bar = after.nextElementSibling && after.nextElementSibling.classList.contains('pick') ? after.nextElementSibling : null;
+    if (!bar) { bar = el('div', 'pick'); after.after(bar); }
+    bar.replaceChildren();
+    const prev = el('button', 'pk-b', '‹'), next = el('button', 'pk-b', '›'); prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'vorheriges ' + what); next.setAttribute('aria-label', 'nächstes ' + what);
+    const txt = el('span', 'pk-t'); const hint = el('span', 'pk-h', 'Pfeiltasten ← → blättern');
+    bar.append(prev, txt, next, hint);
+    const P = { i: -1 };
+    P.set = (i, src) => { if (!n) return; P.i = (i + n) % n; txt.textContent = `${P.i + 1} von ${n}`; onSel(P.i, src); };
+    prev.addEventListener('click', () => P.set(P.i < 0 ? 0 : P.i - 1, 'key')); next.addEventListener('click', () => P.set(P.i + 1, 'key'));
+    box.tabIndex = 0; box.setAttribute('aria-label', (box.getAttribute('aria-label') || '') + '. Mit Pfeiltasten durchblättern.');
+    let over = false; box.onpointerenter = () => { over = true; }; box.onpointerleave = () => { over = false; };
+    if (box.__pkKey) document.removeEventListener('keydown', box.__pkKey);
+    box.__pkKey = (e) => {
+      if (!(over || document.activeElement === box || bar.contains(document.activeElement))) return;
+      if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+      const k = e.key; let d = 0; if (k === 'ArrowRight' || k === 'ArrowDown') d = 1; else if (k === 'ArrowLeft' || k === 'ArrowUp') d = -1; else if (k === 'Home') { P.set(0, 'key'); e.preventDefault(); return; } else if (k === 'End') { P.set(n - 1, 'key'); e.preventDefault(); return; } else return;
+      e.preventDefault(); P.set(P.i < 0 ? (d > 0 ? 0 : n - 1) : P.i + d, 'key');
+    };
+    document.addEventListener('keydown', box.__pkKey);
+    txt.textContent = `${n} ${what === 'Kraftwerk' ? 'Kraftwerke' : 'Blöcke'}`;
+    return P;
+  }
   function tip(box) { let t = box.querySelector('.tip'); if (!t) { t = el('div', 'tip'); box.append(t); } return t; }
   function showTip(box, t, lines, x, y) {
     t.replaceChildren();
@@ -581,7 +609,7 @@
   const nowIdx = (labels) => { const now = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date()); let k = -1; labels.forEach((l, i) => { if (l <= now) k = i; }); return k; };
   function hrows(box, data, { fmt, hi, max }) {
     box.replaceChildren(); const ul = el('ul', 'hb'); const mx = max || Math.max(...data.map((d) => d.v));
-    data.forEach((r, i) => { const li = el('li', r.label === hi ? 'hi' : r.ee ? 'ee' : ''); const t = el('span', 't'); const b = el('i'); b.style.width = r.v / mx * 100 + '%'; b.style.transitionDelay = Math.min(i, 12) * 40 + 'ms'; t.append(b); const p = el('span', 'p', fmt(r.v)); if (r.extra) p.append(r.extra); li.append(el('span', 'n', r.label), p, t); ul.append(li); });
+    data.forEach((r, i) => { const li = el('li', r.label === hi ? 'hi' : r.ee ? 'ee' : ''); const t = el('span', 't'); const b = el('i'); b.style.width = r.v / mx * 100 + '%'; if (r.col) b.style.background = r.col; b.style.transitionDelay = Math.min(i, 12) * 40 + 'ms'; t.append(b); const p = el('span', 'p', fmt(r.v)); if (r.extra) p.append(r.extra); li.append(el('span', 'n', r.label), p, t); ul.append(li); });
     box.append(ul);
   }
 
@@ -743,7 +771,7 @@
     yGrid(svg, y, m, W, (v) => nf(v, 0));
     const fm = new Intl.DateTimeFormat('de-DE', { month: 'short', year: '2-digit', timeZone: 'UTC' });
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickSize(0).tickPadding(9).tickFormat((t) => fm.format(t)));
-    const S3 = [['epex', 'Börsenmittel', C.fg, '3 3'], ['wind', 'Wind an Land', C.cool, null], ['solar', 'Solar', C.y, null]];
+    const S3 = [['epex', 'Börsenmittel', C.fg, '3 3'], ['wind', 'Wind an Land', ET.wind, null], ['solar', 'Solar', ET.solar, null]];
     S3.forEach(([k, , c, dash]) => {
       const p = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', c).attr('stroke-width', k === 'epex' ? 1.4 : 2.2).attr('stroke-dasharray', dash).attr('d', d3.line().defined((r) => r[k] != null).x((r) => x(r.t)).y((r) => y(r[k])).curve(d3.curveMonotoneX));
       svg.append('g').selectAll('circle').data(d.filter((r) => r[k] != null)).join('circle').attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r[k])).attr('r', k === 'epex' ? 0 : 2.4).attr('fill', c);
@@ -753,7 +781,7 @@
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; const L = [[fl.format(r.t)]]; S3.forEach(([k, l, c]) => { if (r[k] != null) L.push([l, nf(r[k], S.ct ? 1 : 0) + ' ' + u, c]); }); if (r.solar != null && r.epex) L.push(['Solar erzielt', nf(r.solar / r.epex * 100, 0) + ' % des Mittels']); showTip(box, t, L, x(r.t), m.t + 10); })
       .on('pointerleave', () => { t.style.opacity = 0; });
-    legendSet('#mw-legend', [[C.fg, 'Börsenmittel', 'dashed'], [C.cool, 'Wind an Land'], [C.y, 'Solar']]);
+    legendSet('#mw-legend', [[C.fg, 'Börsenmittel', 'dashed'], [ET.wind, 'Wind an Land'], [ET.solar, 'Solar']]);
   }
 
 
@@ -854,7 +882,7 @@
 
 
   /* Verbrauch: die vier Sektoren im Detail */
-  const TCOL = (n) => /Strom/.test(n) ? C.cool : /gas|Gas/.test(n) ? C.o : /Kohle/.test(n) ? C.g2 : /öl|Öl/.test(n) ? C.red : /Fernwärme/.test(n) ? C.y : /Erneuer|Holz|Wärmepumpe|Solar|Bio/.test(n) ? C.green : C.g3;
+  const TCOL = (n) => etOf(n, ET.sonst);
   S.sek = 'industrie';
   function drawSek() {
     const box = $('#sek'); const B = S.vb && S.vb.sektoren; if (!box || !B) return;
@@ -1004,7 +1032,7 @@
   }
 
   /* Stromfluss: Quellen → Netz → Verbraucher */
-  const SRC = () => [['wind', 'Wind', C.cool], ['solar', 'Sonne', C.y], ['bio', 'Biomasse & Wasser', C.green], ['gas', 'Erdgas', C.o], ['bk', 'Braunkohle', '#c96a35'], ['sk', 'Steinkohle', '#a4a4b4'], ['kohle', 'Kohle', '#8f8f9c'], ['rest', innerWidth < 600 ? 'Sonstige' : 'Öl, Müll & Sonstige', C.g2], ['imp', 'Import', C.cyan]];
+  const SRC = () => [['wind', 'Wind', ET.wind], ['solar', 'Sonne', ET.solar], ['bio', 'Biomasse & Wasser', ET.bio], ['gas', 'Erdgas', ET.gas], ['bk', 'Braunkohle', ET.bk], ['sk', 'Steinkohle', ET.sk], ['kohle', 'Kohle', ET.kohle], ['rest', innerWidth < 600 ? 'Sonstige' : 'Öl, Müll & Sonstige', ET.sonst], ['imp', 'Import', ET.imp]];
   function flowVals(mode) {
     const s = S.mix && S.mix.series; if (!s || !s.length) return null;
     const rs = mode === 'tag' ? s.filter((r) => r.last != null) : [serLast()]; if (!rs.length || !rs[0]) return null;
@@ -1028,12 +1056,13 @@
     const v = F.v; const L = SRC().filter(([k]) => v[k] > .05).map(([k, n, c]) => ({ k, n: SN[k] || n, c, v: v[k] }));
     const tot = d3.sum(L, (d) => d.v); const sek = (S.vb && S.vb.strom_sektoren && S.vb.strom_sektoren.rows) || [{ name: 'Verbraucher', wert: 1 }];
     const sw = d3.sum(sek, (r) => r.wert); const use = tot - v.exp - v.pumpL;
-    const RC = { Industrie: C.o3, Haushalte: C.y, 'Gewerbe, Handel, Dienstleistungen': C.green, Verkehr: C.cool };
+    /* Verbraucher in eigenen Tönen, damit sie nicht wie Energieträger aussehen */
+    const RC = { Industrie: '#c9b8ff', Haushalte: '#ff9ec4', 'Gewerbe, Handel, Dienstleistungen': '#9fe7ff', Verkehr: '#f2f2f6' };
     const R = sek.map((r) => ({ n: r.name === 'Gewerbe, Handel, Dienstleistungen' ? (narrow ? 'Gewerbe' : 'Gewerbe & Handel') : r.name, c: RC[r.name] || C.g1, v: use * r.wert / sw }));
     if (v.exp > .05) R.push({ n: 'Export', c: C.cyan, v: v.exp }); if (v.pumpL > .05) R.push({ n: narrow ? 'Speicher' : 'Speicher laden', c: C.cool, v: v.pumpL });
     /* Kopfzeile: Anteile auf einen Blick */
     const ee = (v.wind || 0) + (v.solar || 0) + (v.bio || 0), imp = v.imp || 0, fos = tot - ee - imp; const pc = (x) => nf(x / tot * 100, 0) + ' %';
-    const head = $('#sk-sum'); if (head) head.replaceChildren(...[['Erneuerbar', ee, C.green], ['Fossil', fos, C.o], [v.exp > .05 ? 'Export' : 'Import', v.exp > .05 ? v.exp : imp, C.cyan]].map(([a, x, c]) => {
+    const head = $('#sk-sum'); if (head) head.replaceChildren(...[['Erneuerbar', ee, ET.ee], ['Fossil', fos, ET.gas], [v.exp > .05 ? 'Export' : 'Import', v.exp > .05 ? v.exp : imp, ET.imp]].map(([a, x, c]) => {
       const d = el('div', 'mo-k sk-k'); const l = el('span'); const i = el('i'); i.style.background = c; l.append(i, a); const b = el('b', null, pc(x)); d.append(l, b, el('em', null, nf(x, 1) + ' GW')); return d; }));
     /* Maße */
     const H = narrow ? 460 : 420, m = { t: 34, b: 8 }; const [svg, W] = svgIn(box, H);
@@ -1092,7 +1121,7 @@
   }
   function drawMerit() {
     const box = $('#c-merit'); if (!box) return; const M = meritBlocks(); if (!M) { box.replaceChildren(el('p', 'err', 'Kraftwerksdaten fehlen gerade.')); return; }
-    const col = { ...kwCol(), ee: C.cool, bio: C.green }; const lbl = { ee: 'Wind & Sonne', bio: 'Biomasse & Wasser', ...KW_L };
+    const col = { ...kwCol(), ee: ET.wind, bio: ET.bio }; const lbl = { ee: 'Wind & Sonne', bio: 'Biomasse & Wasser', ...KW_L };
     let cum = 0; M.blocks.forEach((b) => { b.x0 = cum / 1000; cum += b.mw; b.x1 = cum / 1000; });
     const totGW = cum / 1000; const narrow = box.clientWidth < 560; const H = narrow ? 260 : 320, m = { t: 18, r: 10, b: 28, l: 44 }; const [svg, W] = svgIn(box, H);
     const ymax = Math.min(400, d3.quantile(M.blocks.map((b) => b.c).sort(d3.ascending), .985) * 1.1);
@@ -1122,7 +1151,15 @@
     };
     const dem0 = M.last || 55; if (rng) { rng.max = Math.ceil(totGW); if (!rng.__init) { rng.__init = true; rng.value = dem0; rng.addEventListener('input', () => upd(+rng.value)); } upd(+rng.value); } else upd(dem0);
     const t = tip(box);
-    bars.on('pointerenter', function (ev, b) { showTip(box, t, [[b.name], [lbl[b.typ] || '', b.ort && !b.klein ? '· ' + b.ort : ''], [nf(b.mw, 0) + ' MW', `· ${nf(b.c, 0)} €/MWh`, col[b.typ]]], +this.getAttribute('x'), +this.getAttribute('y') - 40); }).on('pointerleave', () => { t.style.opacity = 0; });
+    const hl = svg.append('rect').attr('class', 'mo-hl').attr('y', m.t).attr('height', H - m.t - m.b).style('opacity', 0);
+    const msel = (k) => {
+      const b = M.blocks[k]; bars.classed('pk', (q) => q === b);
+      const bx = x(b.x0), bw = Math.max(2, x(b.x1) - x(b.x0)); hl.attr('x', bx - 2).attr('width', bw + 4).style('opacity', 1);
+      showTip(box, t, [[b.name, '', col[b.typ]], [lbl[b.typ] || '', b.ort && !b.klein ? '· ' + b.ort : ''], [nf(b.mw, 0) + ' MW', `· ${nf(b.c, 0)} €/MWh`], b.eta ? [`Wirkungsgrad ${nf(b.eta * 100, 0)} %`, `· Platz ${k + 1} in der Reihe`] : [`Platz ${k + 1} in der Reihe`]], bx + bw, yb(b) - 30);
+    };
+    const mpk = picker(box, box, M.blocks.length, msel, 'Block');
+    svg.on('pointermove', (ev) => { const [px] = d3.pointer(ev); const v = x.invert(px); let k = M.blocks.findIndex((q) => q.x1 >= v); if (k < 0) k = M.blocks.length - 1; if (px >= m.l && k !== mpk.i) mpk.set(k, 'ptr'); })
+      .on('pointerleave', () => { t.style.opacity = 0; hl.style('opacity', 0); bars.classed('pk', false); });
     const used = [...new Set(M.blocks.map((b) => b.typ))]; legendSet('#mo-legend', used.map((k) => [col[k], lbl[k]]));
     const nt = $('#mo-note'); if (nt) nt.textContent = `Vereinfachtes Modell mit den ${M.blocks.filter((b) => !b.klein && b.typ !== 'ee' && b.typ !== 'bio').length} Kraftwerksblöcken ab 100 MW. Kosten = Brennstoff ÷ Wirkungsgrad + CO₂ + Betrieb. Gas ${nf(M.ttf, 0)} €/MWh (TTF), CO₂ ${nf(M.co2, 0)} €/t, Steinkohle ~${MO.kohle_th} €/MWh thermisch. Importe, Speicher und Nichtverfügbarkeit fehlen, daher weicht das Modell vom echten Börsenpreis ab.`;
     const tg = $('#mo-tag'); if (tg) tg.textContent = 'Erzeugung ' + M.t + ' Uhr';
@@ -1235,9 +1272,9 @@
   }
 
   /* ---------- Strommix im Vergleich: heute, 7 und 30 Tage, frühere Jahre ---------- */
-  const VG = [['Braunkohle', '#9b5b34'], ['Steinkohle', null], ['Erdgas', null], ['Kernkraft', '#b07cff'], ['Sonstige', null], ['Biomasse', null], ['Wasser', null], ['Wind', null], ['Solar', null]];
+  const VG = [['Braunkohle', null], ['Steinkohle', null], ['Erdgas', null], ['Kernkraft', null], ['Sonstige', null], ['Biomasse', null], ['Wasser', null], ['Wind', null], ['Solar', null]];
   const VG_EE = new Set(['Biomasse', 'Wasser', 'Wind', 'Solar']);
-  const vgCol = () => ({ Braunkohle: '#9b5b34', Steinkohle: C.g2, Erdgas: C.g1, Kernkraft: '#b07cff', Sonstige: C.g3, Biomasse: C.green, Wasser: C.cyan, Wind: C.cool, Solar: C.y });
+  const vgCol = () => ({ Braunkohle: ET.bk, Steinkohle: ET.sk, Erdgas: ET.gas, Kernkraft: ET.kern, Sonstige: ET.sonst, Biomasse: ET.bio, Wasser: ET.wasser, Wind: ET.wind, Solar: ET.solar });
   const VG_OF = { 'Wind an Land': 'Wind', 'Wind auf See': 'Wind', Solar: 'Solar', Biomasse: 'Biomasse', Laufwasser: 'Wasser', Erdgas: 'Erdgas', Braunkohle: 'Braunkohle', Steinkohle: 'Steinkohle', Kernkraft: 'Kernkraft', 'Öl & Sonstige': 'Sonstige', Müll: 'Sonstige', Pumpspeicher: 'Sonstige' };
   function drawVgl() {
     const box = $('#c-vgl'); if (!box) return; box.replaceChildren();
@@ -1273,7 +1310,7 @@
 
   /* ---------- Kraftwerke ab 100 MW: Deutschlandkarte mit Säulen (Höhe = Leistung, Füllung = Auslastung) ---------- */
   const KW_L = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', oel: 'Öl', pumpspeicher: 'Pumpspeicher', batterie: 'Batteriespeicher', sonst: 'Sonstige' };
-  const kwCol = () => ({ braunkohle: '#a5603a', steinkohle: '#a3a3b0', gas: C.o3, oel: C.red, pumpspeicher: C.cool, batterie: C.green, sonst: C.g1 });
+  const kwCol = () => ({ braunkohle: ET.bk, steinkohle: ET.sk, gas: ET.gas, oel: ET.oel, pumpspeicher: ET.pump, batterie: ET.batt, sonst: ET.sonst });
   const KW_EC = { braunkohle: 'Fossil brown coal / lignite', steinkohle: 'Fossil hard coal', gas: 'Fossil gas', oel: 'Fossil oil', pumpspeicher: 'Hydro pumped storage' };
   const KW_ROW = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', pumpspeicher: 'Pumpspeicher' };
   function kwUtil(typ) {
@@ -1322,22 +1359,31 @@
       }
       inner.append(sv('ellipse', { cx: 0, cy: 0, rx: r, ry, fill: s.u == null ? 'none' : c, class: 'kw-bot' }));
       inner.append(sv('ellipse', { cx: 0, cy: -h, rx: r, ry, class: 'kw-cap', stroke: c }));
-      gg.append(inner); g.append(gg);
-      const show = (ev) => {
-        const b = box.getBoundingClientRect();
-        const lines = [[s.name, s.ort ? '· ' + s.ort : '', c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
-        s.bloecke.slice(0, 6).forEach((bl) => lines.push([bl.name, bl.live_mw != null ? `${nf(bl.live_mw, 0)}/${nf(bl.mw, 0)} MW` : nf(bl.mw, 0) + ' MW']));
-        if (s.bloecke.length > 6) lines.push([`+ ${s.bloecke.length - 6} weitere Blöcke`]);
-        showTip(box, t, lines, ev.clientX - b.left, ev.clientY - b.top); gg.classList.add('on');
-      };
-      gg.addEventListener('pointerenter', show); gg.addEventListener('pointermove', show);
-      gg.addEventListener('pointerleave', () => { t.style.opacity = 0; gg.classList.remove('on'); });
+      gg.append(inner); g.append(gg); s.gg = gg; s.c = c; s.r = r; s.h = h;
     });
     /* Ausschnitt eng um Karte und Säulen legen */
     const bb = d3.geoPath(proj).bounds(de); let x0 = bb[0][0], x1 = bb[1][0], y0 = Y0 + bb[0][1] * T, y1 = Y0 + bb[1][1] * T + 14;
     sites.forEach((s) => { const r = 3 + Math.sqrt(s.mw) * .17, h = 14 + s.mw / maxMW * 150; x0 = Math.min(x0, s.x - r); x1 = Math.max(x1, s.x + r); y0 = Math.min(y0, s.y - h - r); });
     svg.setAttribute('viewBox', `${(x0 - 8).toFixed(0)} ${(y0 - 8).toFixed(0)} ${(x1 - x0 + 16).toFixed(0)} ${(y1 - y0 + 16).toFixed(0)}`);
     const wrap = el('div', 'kw-wrap'); wrap.append(svg); box.replaceChildren(wrap, t);
+    /* Auswahl: nächstgelegene Säule zum Zeiger, sonst Pfeiltasten (nach Leistung sortiert) */
+    const order = sites.slice().sort((a, b) => b.mw - a.mw);
+    const sel = (k, src) => {
+      const s = order[k]; sites.forEach((q) => q.gg.classList.toggle('on', q === s)); g.classList.add('sel');
+      const lines = [[s.name, s.ort ? '· ' + s.ort : '', s.c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
+      s.bloecke.slice(0, 6).forEach((bl) => lines.push([bl.name, bl.live_mw != null ? `${nf(bl.live_mw, 0)}/${nf(bl.mw, 0)} MW` : nf(bl.mw, 0) + ' MW']));
+      if (s.bloecke.length > 6) lines.push([`+ ${s.bloecke.length - 6} weitere Blöcke`]);
+      const b = box.getBoundingClientRect(), m = svg.getScreenCTM(); if (!m) return;
+      const pt = new DOMPoint(s.x + s.r, s.y - s.h).matrixTransform(m);
+      showTip(box, t, lines, pt.x - b.left, pt.y - b.top + 10);
+    };
+    const pk = picker(box, box, order.length, sel, 'Kraftwerk');
+    svg.addEventListener('pointermove', (ev) => {
+      const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+      let best = -1, bd = 1e9; order.forEach((s, k) => { const dx = Math.max(0, Math.abs(p.x - s.x) - s.r), dy = p.y > s.y ? p.y - s.y : p.y < s.y - s.h ? s.y - s.h - p.y : 0; const d = dx * dx + dy * dy * .6; if (d < bd) { bd = d; best = k; } });
+      if (best >= 0 && bd < 1600 && best !== pk.i) pk.set(best, 'ptr');
+    });
+    svg.addEventListener('pointerleave', () => { t.style.opacity = 0; g.classList.remove('sel'); sites.forEach((q) => q.gg.classList.remove('on')); });
     /* Kennzahlen je Art */
     const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = el('div'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
     const lgd = $('#kw-legend'); if (lgd) { lgd.replaceChildren(); Object.entries(KW_L).filter(([k]) => sites.some((s) => s.typ === k)).forEach(([k, l]) => { const s = el('span'); const sw = el('i'); sw.style.background = col[k]; s.append(sw, l); lgd.append(s); }); }
@@ -1347,7 +1393,7 @@
 
   function drawErz() {
     const box = $('#c-erz'); if (!S.erz.length) return;
-    const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, extra: el('em', c >= 0 ? 't-gut' : 't-schlecht', (c > 0 ? '+' : '') + nf(c, 1) + ' %') }; }).sort((a, b) => b.v - a.v);
+    const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, col: etOf(r.quelle), extra: el('em', c >= 0 ? 't-gut' : 't-schlecht', (c > 0 ? '+' : '') + nf(c, 1) + ' %') }; }).sort((a, b) => b.v - a.v);
     hrows(box, d, { fmt: (v) => nf(v, 1) + ' TWh' });
   }
 
@@ -1397,7 +1443,7 @@
     const rs = blk.rows.map((r) => ({ ...r })); const fl = rs.map((r) => Math.floor(r.wert)); let left = 100 - fl.reduce((a, b) => a + b, 0);
     rs.map((r, i) => [r.wert - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { fl[i]++; left--; } });
     const hot = [.9, .98, .72, .8], cool = [.44, .56, .3]; let hi = 0, ci = 0;
-    rs.forEach((r) => { r.col = r.ee ? heat(cool[ci++ % 3]) : /Strom/.test(r.name) ? C.g1 : /Sonst/.test(r.name) ? C.g3 : heat(hot[hi++ % 4]); });
+    rs.forEach((r) => { r.col = etOf(r.name) || (r.ee ? heat(cool[ci++ % 3]) : heat(hot[hi++ % 4])); });
     const COLS = box.clientWidth && box.clientWidth < 460 ? 10 : 20, cw = 20, chh = 20; const svg = sv('svg', { viewBox: `0 0 ${COLS * cw} ${100 / COLS * chh}`, role: 'img', 'aria-label': rs.map((r) => `${r.name} ${nf(r.wert, 1)} %`).join(', ') });
     const sym = sv('symbol', { id: 'hs', viewBox: '0 0 20 20' }, sv('defs', {}, svg));
     sv('path', { d: 'M3 9.5 10 3.5 17 9.5V17H3Z' }, sym); sv('rect', { x: 8.4, y: 12, width: 3.2, height: 5, fill: 'rgba(0,0,0,.35)' }, sym);
