@@ -859,24 +859,12 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 #kw-sum .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.kw-in{transform:none;transition:none}}
 
-/* Tanken & Heizen: Liter-Säulen */
-.liters{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px}
-.liter{display:flex;gap:16px;align-items:flex-end}
-.lcol{position:relative;width:74px;height:230px;flex:none;border-radius:18px 18px 22px 22px;border:1.2px solid rgba(255,255,255,.18);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06));overflow:hidden}
-.lfill{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;transform-origin:bottom;transition:transform 1.5s var(--ease) var(--d,0ms)}
-.js .rv:not(.in) .lfill{transform:scaleY(0)}
-.lseg{position:relative;display:flex;align-items:center;justify-content:center;min-height:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.lseg span{font:600 12px var(--mono);color:#0b0b12;opacity:.85}
-.lseg:last-child{border-radius:0}
-.lwave{position:absolute;left:0;top:-9px;width:200%;height:10px;order:99}
-.lfill .lwave{position:relative;top:auto;margin-bottom:-1px;flex:none}
-.lwave path{fill:var(--g2)}
-.ltx{display:flex;flex-direction:column;gap:4px;padding-bottom:4px;min-width:0}
-.ltx>span{color:var(--mute);font-size:13.5px}
-.ltx b{font-weight:600;font-size:34px;letter-spacing:-.05em;line-height:1.05}
-.ltx b small{font:400 13px var(--mono);color:var(--faint);margin-left:5px;letter-spacing:0}
-@media (max-width:760px){.liters{gap:10px}.liter{flex-direction:column;align-items:flex-start;gap:10px}.lcol{height:160px;width:100%;max-width:76px}.ltx b{font-size:24px}.ltx .c2{font-size:11.5px}.lseg span{font-size:10.5px}}
-
+/* Tanken & Heizen: Liter als Glaszylinder (gleiches Bild wie die Gasspeicher) */
+#liters.tanks{grid-template-columns:repeat(3,1fr)}
+.liter .lval{font:600 12px var(--mono);fill:#0b0b12;text-anchor:middle;opacity:.8}
+.liter .bub{fill:rgba(255,255,255,.55);animation:rise var(--bt,5s) ease-in infinite var(--bd,0s)}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-55px);opacity:0}}
+@media (max-width:760px){#liters.tanks{gap:6px}.liter .top{flex-direction:column;align-items:flex-start;gap:0}.liter .top b{font-size:24px}.liter .c2{font-size:11px}}
 /* Sektoren im Detail */
 .sek{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:28px;margin-top:10px}
 .sek h4{margin:0 0 12px;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
@@ -906,10 +894,10 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .pipe-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
 .pipe-h b{font-weight:600;font-size:14px}.pipe-h span{color:var(--mute);font-size:13px}
 .tube{position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden}
-.tube .flow{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--cyan) 0 10px,rgba(31,210,208,.45) 10px 20px);background-size:40px 100%;animation:flow 1.2s linear infinite;transition:width 1.6s var(--ease)}
+.tube .flow{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:repeating-linear-gradient(90deg,var(--cyan) 0 10px,rgba(31,210,208,.45) 10px 20px);background-size:40px 100%;animation:tubeflow 1.2s linear infinite;transition:width 1.6s var(--ease)}
 .rv.in .tube .flow{width:var(--w)}
 .tube .next{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(31,210,208,.35) 0 3px,transparent 3px 6px)}
-@keyframes flow{to{background-position:40px 0}}
+@keyframes tubeflow{to{background-position:40px 0}}
 .pipe .mk{position:absolute;bottom:0;transform:translateX(-10%);font:400 11px var(--mono);color:var(--faint);white-space:nowrap}
 /* Balkenzeilen (H2-Kosten, 100 km) */
 .h2cost,.km100{display:flex;flex-direction:column;gap:16px;margin-top:8px}
@@ -922,10 +910,12 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .hc-s{margin:4px 0 0;font-size:14px}
 @media (max-width:560px){.hc{grid-template-columns:1fr 92px;gap:6px 10px}.hc-l{grid-column:1/-1}.hc-v b{font-size:19px}}
 /* E-Autos */
-.evgrid{display:grid;grid-template-columns:repeat(20,1fr);gap:6px 4px;margin:10px 0 2px;max-width:900px}
+.evgrid{display:grid;grid-template-columns:repeat(25,1fr);gap:10px 6px;margin:10px 0 2px}
 .evgrid span{display:block;transition:opacity .4s var(--ease) var(--d),transform .5s var(--ease) var(--d)}
 .evgrid svg{display:block;width:100%;height:auto}
-.evgrid .bev path{fill:var(--cool)}.evgrid .phev path{fill:var(--cool);opacity:.42}.evgrid .ice path{fill:var(--g3);opacity:.55}
+.evgrid .body{fill:var(--g3);opacity:.6}.evgrid .wh{fill:#15151d;stroke:var(--g3);stroke-width:.8}.evgrid .hub{fill:var(--g3)}
+.evgrid .bev .body{fill:var(--cool);opacity:1}.evgrid .bev .wh{stroke:var(--cool)}.evgrid .bev .hub{fill:var(--cool)}.evgrid .bolt{fill:#fff}
+.evgrid .phev .body{fill:var(--cool);opacity:.45}.evgrid .phev .wh{stroke:rgba(31,124,240,.6)}
 .js .rv:not(.in) .evgrid span{opacity:0;transform:translateX(-14px)}
 @media (max-width:760px){.evgrid{grid-template-columns:repeat(10,1fr)}}
 .evb-track{height:16px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden;margin-top:4px}

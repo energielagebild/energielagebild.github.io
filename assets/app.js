@@ -713,24 +713,46 @@
     const box = $('#liters'); if (!box) return; const K = S.ks; if (!K || !K.reihe || !K.reihe.length) { hideCard('#card-liter', true); return; }
     hideCard('#card-liter', false);
     const R = K.reihe, cur = R[R.length - 1], prev = R[R.length - 2], jahr = R.find((r) => r.datum >= String(+cur.datum.slice(0, 4) - 1) + cur.datum.slice(4)) || R[0];
-    const mw = K.mwst || .19; const max = Math.max(...FUEL.map(([k]) => cur[k] || 0)) * 1.05;
+    const mw = K.mwst || .19; const max = Math.ceil(Math.max(...FUEL.map(([k]) => cur[k] || 0)) * 2 + .5) / 2;
     const cols = [C.o, C.cool, C.g2]; const lbl = ['Produkt, Transport & Händler', 'Energiesteuer & CO₂-Preis', 'Mehrwertsteuer'];
-    box.replaceChildren();
+    box.replaceChildren(); box.classList.add('tanks');
     FUEL.forEach(([k, name], ix) => {
       const b = cur[k]; if (b == null) return; const n = cur[k + '_netto'];
-      const mwst = b - b / (1 + mw), steuer = n != null ? Math.max(0, b / (1 + mw) - n) : null, prod = n != null ? n : b / (1 + mw);
-      const parts = steuer == null ? [[prod, 0], [mwst, 2]] : [[prod, 0], [steuer, 1], [mwst, 2]];
-      const w = el('div', 'liter'); w.style.setProperty('--d', ix * 140 + 'ms');
-      const col = el('div', 'lcol'); const fill = el('div', 'lfill'); fill.style.height = b / max * 100 + '%';
-      parts.forEach(([v, ci]) => { const sg = el('div', 'lseg'); sg.style.flex = String(v); sg.style.background = cols[ci]; if (v / max > .12) sg.append(el('span', null, nf(v, 2))); sg.title = `${lbl[ci]}: ${eur(v)} (${nf(v / b * 100, 0)} %)`; fill.append(sg); });
-      const wv = sv('svg', { class: 'lwave', viewBox: '0 0 240 12', preserveAspectRatio: 'none' }); sv('path', { class: 'wv', style: '--wl:-60px', d: 'M0,6 q15,-5 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 V12 H0 Z', fill: cols[0] }, wv);
-      fill.append(wv); col.append(fill);
+      const mwst = b - b / (1 + mw), steuer = n != null ? Math.max(0, b / (1 + mw) - n) : 0, prod = n != null ? n : b / (1 + mw);
+      const t = el('div', 'tank liter');
+      const W = 160, X0 = 30, X1 = 130, RX = (X1 - X0) / 2, RY = 9, TOP = 24, BOT = 222, H = BOT - TOP, px = H / max;
+      const lvl = BOT - b * px;
+      const svg = sv('svg', { viewBox: `0 0 ${W} 250`, role: 'img', 'aria-label': `${name}: ${nf(b, 2)} Euro je Liter, davon ${nf(steuer + mwst, 2)} Euro Steuern` });
+      const defs = sv('defs', {}, svg); const cid = nid('lc'), sid = nid('ls');
+      const body = `M${X0},${TOP} a${RX},${RY} 0 0 1 ${2 * RX},0 V${BOT} a${RX},${RY} 0 0 1 ${-2 * RX},0 Z`;
+      sv('path', { d: body }, sv('clipPath', { id: cid }, defs));
+      const sg = sv('linearGradient', { id: sid, x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+      [[0, .0], [.12, .18], [.3, .04], [.8, 0], [1, .12]].forEach(([o, a]) => sv('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, sg));
+      sv('path', { d: body, fill: 'rgba(255,255,255,.035)', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+      const cl = sv('g', { 'clip-path': `url(#${cid})` }, svg);
+      const lv = sv('g', { class: 'lv', style: `--lv:${lvl - BOT}px` }, cl);
+      /* Schichten von oben nach unten: Mehrwertsteuer, Energiesteuer, Produkt (das Produkt reicht bis unter den Boden) */
+      const parts = [[mwst, 2], [steuer, 1], [prod, 0]]; let y = BOT;
+      parts.forEach(([v, ci], j) => { const h = v * px + (j === 2 ? 260 : 0); if (v <= 0) return; sv('rect', { x: X0 - 4, y, width: X1 - X0 + 8, height: h, fill: cols[ci] }, lv);
+        if (j < 2) sv('rect', { x: X0 - 4, y: y + v * px - .6, width: X1 - X0 + 8, height: 1.2, fill: 'rgba(0,0,0,.25)' }, lv);
+        if (v * px > 22) { const tx = sv('text', { x: W / 2, y: y + Math.min(v * px, 120) / 2 + 4, class: 'lval' }, lv); tx.textContent = nf(v, 2); }
+        y += v * px; });
+      const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 8} H${X0 - len * 2} Z`; };
+      sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: cols[2], opacity: .45 }, sv('g', {}, lv));
+      sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: cols[2] }, sv('g', {}, lv));
+      /* Bläschen im Liter */
+      for (let q = 0; q < 5; q++) sv('circle', { class: 'bub', cx: X0 + 14 + q * 17, cy: BOT + 62 + (q % 3) * 20, r: 1.2 + (q % 2), style: `--bd:${(q * .9).toFixed(1)}s;--bt:${(4 + q % 3).toFixed(1)}s` }, lv);
+      sv('rect', { x: X0, y: TOP - RY, width: X1 - X0, height: H + 2 * RY, fill: `url(#${sid})` }, cl);
+      for (let e = 1; e < max; e += 1) { const yy = BOT - e * px; sv('path', { d: `M${X0},${yy} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.14)', 'stroke-dasharray': '2 4' }, svg); const tx = sv('text', { x: X1 + 6, y: yy + 3, class: 'tk' }, svg); tx.textContent = e + ' €'; }
+      sv('path', { d: `M${X0},${TOP} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
+      sv('ellipse', { cx: W / 2, cy: BOT + 18, rx: RX + 8, ry: 5, fill: 'rgba(0,0,0,.35)' }, svg);
+      const fig = el('div', 'tk-fig'); fig.append(svg); fig.style.setProperty('--d', ix * 160 + 'ms');
+      const top = el('div', 'top'); const pr = el('b', null, nf(b, 2)); pr.append(el('small', null, '€/l')); top.append(el('span', null, name), pr);
       const ch = prev && prev[k] != null ? b - prev[k] : null, chy = jahr && jahr[k] != null ? b - jahr[k] : null;
-      const tx = el('div', 'ltx'); const pr = el('b', null, nf(b, 2)); pr.append(el('small', null, '€/l'));
-      const dl = (v, t) => { const e = el('div', 'c2 ' + (v > .005 ? 't-schlecht' : v < -.005 ? 't-gut' : 't-neutral')); e.textContent = `${v > .005 ? '▲' : v < -.005 ? '▼' : '='} ${nf(Math.abs(v) * 100, 0)} ct ${t}`; return e; };
-      tx.append(el('span', null, name), pr); if (ch != null) tx.append(dl(ch, 'zur Vorwoche')); if (chy != null) tx.append(dl(chy, 'zum Vorjahr'));
-      if (steuer != null) tx.append(el('div', 'c2', `Steuern ${nf((steuer + mwst) / b * 100, 0)} %`));
-      w.append(col, tx); box.append(w);
+      const dl = (v, tt) => el('div', 'c2 ' + (v > .005 ? 't-schlecht' : v < -.005 ? 't-gut' : 't-neutral'), `${v > .005 ? '▲' : v < -.005 ? '▼' : '='} ${nf(Math.abs(v) * 100, 0)} ct ${tt}`);
+      t.append(fig, top); if (ch != null) t.append(dl(ch, 'zur Vorwoche')); if (chy != null) t.append(dl(chy, 'zum Vorjahr'));
+      if (n != null) t.append(el('div', 'c2', `Steuern ${nf((steuer + mwst) / b * 100, 0)} %`));
+      box.append(t);
     });
     legendSet('#liter-legend', lbl.map((l, i) => [cols[i], l]));
     const tg = $('#liter-tag'); if (tg) tg.textContent = 'Woche ab ' + new Date(cur.datum + 'T12:00:00Z').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
@@ -845,12 +867,12 @@
   }
 
   /* E-Mobilität */
-  const CAR = 'M3 13.5 4.6 9.2C5 8.2 5.9 7.5 7 7.5h10c1.1 0 2 .7 2.4 1.7l1.6 4.3v4c0 .6-.4 1-1 1h-1.2a2.2 2.2 0 0 1-4.3 0H9.5a2.2 2.2 0 0 1-4.3 0H4c-.6 0-1-.4-1-1Z';
+  /* Auto in Seitenansicht: Karosserie mit ausgesparten Fenstern, zwei Räder */
+  const CAR_SVG = (cls) => `<svg viewBox="0 0 32 17" aria-hidden="true"><path class="body" fill-rule="evenodd" d="M1.5 11.6V9.2c0-.9.6-1.6 1.5-1.8l5-.8 3.9-3.9c.6-.6 1.4-.9 2.3-.9h7.4c1 0 1.8.4 2.4 1.2l2.7 3.5 3.3.7c.8.2 1.4.9 1.4 1.7v2.7c0 .6-.4 1-1 1h-1.6a3.3 3.3 0 0 0-6.5 0H10.6a3.3 3.3 0 0 0-6.5 0H2.5c-.6 0-1-.4-1-1ZM12.7 3.9 9.9 6.7h6.6V3.9h-3.8Zm5.1 0v2.8h6.9l-2.2-2.5c-.2-.2-.5-.3-.8-.3h-3.9Z"/>${cls === 'bev' ? '<path class="bolt" d="m16.6 7.8-1.9 2.6h1.4l-.6 2 2-2.7H16l.6-1.9Z"/>' : ''}<circle class="wh" cx="7.35" cy="12.9" r="2.6"/><circle class="wh" cx="24.6" cy="12.9" r="2.6"/><circle class="hub" cx="7.35" cy="12.9" r="1"/><circle class="hub" cx="24.6" cy="12.9" r="1"/></svg>`;
   function drawEV() {
     const box = $('#evgrid'); const E = S.zk && S.zk.emob; if (!box || !E) return;
     const nb = Math.round(E.anteil_bev), np = Math.round(E.anteil_phev); box.replaceChildren();
-    const svg = sv('svg', { viewBox: '0 0 24 24', class: 'evsym' }); sv('path', { d: CAR }, svg);
-    for (let i = 0; i < 100; i++) { const c = el('span', i < nb ? 'bev' : i < nb + np ? 'phev' : 'ice'); c.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CAR}"/></svg>`; c.style.setProperty('--d', (i < nb ? i * 18 : 700 + i * 6) + 'ms'); box.append(c); }
+    for (let i = 0; i < 100; i++) { const k = i < nb ? 'bev' : i < nb + np ? 'phev' : 'ice'; const c = el('span', k); c.innerHTML = CAR_SVG(k); c.style.setProperty('--d', (i < nb ? i * 18 : 700 + i * 6) + 'ms'); box.append(c); }
     box.setAttribute('role', 'img'); box.setAttribute('aria-label', `${nb} von 100 Neuwagen rein elektrisch, ${np} Plug-in-Hybride`);
     legendSet('#ev-legend', [[C.cool, `Rein elektrisch ${nf(E.anteil_bev, 1)} %`], ['rgba(83,160,255,.42)', `Plug-in-Hybrid ${nf(E.anteil_phev, 1)} %`], [C.g3, 'Benzin, Diesel, Hybrid ohne Stecker']]);
     const sb = $('#ev-sub'); if (sb) sb.textContent = `Im ${E.monat} waren ${nb} von 100 neuen Pkw reine E-Autos, ein Jahr zuvor ${nf(E.vorjahr_monat, 0)}. Seit Januar ${nf(E.jahr_bev, 0)} E-Autos (${nf(E.jahr_anteil, 1)} %).`;
