@@ -11,7 +11,7 @@ const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth
 if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision mediump float;
-uniform vec2 uR;uniform float uT,uTemp,uS;uniform vec2 uM;
+uniform vec2 uR;uniform float uT,uTemp,uS;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
@@ -42,7 +42,8 @@ void main(){
   f+=.60*blob(q,vec2(.18*a*sin(t*.52+2.7),-.34*cos(t*.41+1.4)+.18),.24);
   f+=.55*blob(q,vec2(-.52*a+.06*sin(t*.6),.30*sin(t*.23+.7)),.30);
   f+=.50*blob(q,vec2(.55*a+.06*cos(t*.5),-.28*cos(t*.27+2.)),.28);
-  f+=.30*blob(q,uM,.16);
+  /* Cursor: eine Wärmespur, die dem Zeiger ohne Verzögerung folgt und nachglüht */
+  for(int i=0;i<6;i++){f+=uP[i].z*blob(p,uP[i].xy,.075+.018*float(i));}
   /* Wärmebild-Skala: weiches Mapping, kühle Ränder, heiße Kerne */
   float v=1.-exp(-f*1.15);
   v=smoothstep(.05,.92,v);
@@ -72,7 +73,7 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
        Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
@@ -101,8 +102,12 @@ void main(){
     }
     new MutationObserver(() => { target = tempOf(active); }).observe(root, { attributes: true, attributeFilter: ['data-hero-temp'] });
 
-    let mx = 0, my = 0, tmx = 0, tmy = 0;
-    addEventListener('pointermove', (e) => { tmx = (e.clientX - innerWidth / 2) / innerHeight; tmy = -(e.clientY - innerHeight / 2) / innerHeight; }, { passive: true });
+    let mx = 0, my = 0, tmx = 0, tmy = 0, hasP = false, pmx = 0, pmy = 0, energy = 0;
+    /* Spurpunkte: der erste sitzt genau am Zeiger, jeder weitere läuft dem vorigen nach */
+    const trail = Array.from({ length: 6 }, () => [0, 0]); const P = new Float32Array(18);
+    const toP = (x, y) => { const k = 1 / Math.max(1, innerHeight) / (innerWidth >= innerHeight ? 1 : (0.62 + 0.38 * innerWidth / innerHeight)); return [(x - innerWidth / 2) * k, -(y - innerHeight / 2) * k]; };
+    addEventListener('pointermove', (e) => { [tmx, tmy] = toP(e.clientX, e.clientY); if (!hasP) { hasP = true; trail.forEach((t) => { t[0] = tmx; t[1] = tmy; }); pmx = tmx; pmy = tmy; } }, { passive: true });
+    document.addEventListener('pointerleave', () => { hasP = false; });
 
     let last = 0, t0 = performance.now(), sc = 0;
     const frame = (now) => {
@@ -110,7 +115,14 @@ void main(){
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100) adapt(ms);
         temp += (target - temp) * Math.min(1, dt * 1.6);
         const want = scrollY / Math.max(1, innerHeight); sc += (want - sc) * Math.min(1, dt * 4);
-        mx += (tmx - mx) * dt * 2; my += (tmy - my) * dt * 2;
+        mx += (tmx - mx) * Math.min(1, dt * 2); my += (tmy - my) * Math.min(1, dt * 2);
+        /* Spur: Kopf direkt am Zeiger, Glieder folgen frameraten-unabhängig */
+        trail[0][0] = tmx; trail[0][1] = tmy;
+        for (let i = 1; i < 6; i++) { const k = 1 - Math.exp(-dt * (26 - i * 3)); trail[i][0] += (trail[i - 1][0] - trail[i][0]) * k; trail[i][1] += (trail[i - 1][1] - trail[i][1]) * k; }
+        const sp = Math.hypot(tmx - pmx, tmy - pmy) / Math.max(dt, 1e-3); pmx = tmx; pmy = tmy;
+        energy += ((hasP ? Math.min(1, .25 + sp * .45) : 0) - energy) * (1 - Math.exp(-dt * (sp > .05 ? 10 : 2.5)));
+        for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.42 - i * .055); }
+        gl.uniform3fv(U.uP, P);
         gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
         gl.uniform1f(U.uS, sc); gl.uniform2f(U.uM, mx, my);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
