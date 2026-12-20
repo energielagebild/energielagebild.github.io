@@ -1,0 +1,87 @@
+{
+ "stand": "2026-12-20T16:16:15Z",
+ "quelle": "SMARD (Bundesnetzagentur), Stundenwerte; Preis Day-Ahead DE-LU",
+ "jahre": {
+  "2025": {
+   "pv_max": {
+    "wert": 52132.2,
+    "zeit": "2025-06-20 12:00"
+   },
+   "wind_max": {
+    "wert": 48571.5,
+    "zeit": "2025-01-01 17:00"
+   },
+   "last_max": {
+    "wert": 75361.0,
+    "zeit": "2025-01-14 08:00"
+   },
+   "last_min": {
+    "wert": 33476.2,
+    "zeit": "2025-06-08 05:00"
+   },
+   "ee_anteil_max": {
+    "wert": 126.5,
+    "zeit": "2025-05-11 13:00"
+   },
+   "preis_max": {
+    "wert": 583.4,
+    "zeit": "2025-01-20 17:00"
+   },
+   "preis_min": {
+    "wert": -250.3,
+    "zeit": "2025-05-11 13:00"
+   },
+   "neg_h": 357,
+   "ee_tag_max": {
+    "wert": 98.1,
+    "zeit": "2025-01-01"
+   },
+   "ee_tag_min": {
+    "wert": 19.1,
+    "zeit": "2025-02-14"
+   },
+   "tage": 173
+  },
+  "2026": {
+   "pv_max": {
+    "wert": 14840.4,
+    "zeit": "2026-12-16 12:00"
+   },
+   "wind_max": {
+    "wert": 39046.7,
+    "zeit": "2026-12-17 01:00"
+   },
+   "last_max": {
+    "wert": 73224.9,
+    "zeit": "2026-12-14 12:00"
+   },
+   "last_min": {
+    "wert": 41811.3,
+    "zeit": "2026-12-20 04:00"
+   },
+   "ee_anteil_max": {
+    "wert": 92.0,
+    "zeit": "2026-12-17 03:00"
+   },
+   "preis_max": {
+    "wert": 257.0,
+    "zeit": "2026-12-14 07:00"
+   },
+   "preis_min": {
+    "wert": 109.9,
+    "zeit": "2026-12-17 02:00"
+   },
+   "neg_h": 0,
+   "ee_tag_max": {
+    "wert": 73.1,
+    "zeit": "2026-12-19"
+   },
+   "ee_tag_min": {
+    "wert": 39.3,
+    "zeit": "2026-12-14"
+   },
+   "tage": 7
+  }
+ },
+ "vollstaendig": false
+}
