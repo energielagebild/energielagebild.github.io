@@ -48,7 +48,7 @@ async function refreshFreq() {
     try {
       const r = await fetch(`${UPSTREAM}/v2/frequency?start=${from}&end=${now}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' } });
       FQ.last = `${r.status} ${new Date(nowMs).toISOString()}`;
-      if (r.status === 429) { const ra = parseInt(r.headers.get('Retry-After') || '60', 10); FQ.blockedUntil = nowMs + Math.min(600, Math.max(30, ra || 60)) * 1000; FQ.last += ` retry ${ra}`; return; }
+      if (r.status === 429) { const ra = parseInt(r.headers.get('Retry-After') || '60', 10); FQ.blockedUntil = nowMs + Math.min(600, Math.max(10, ra || 60)) * 1000; FQ.last += ` retry ${ra}`; return; }
       if (!r.ok) return;
       const js = await r.json();
       let ts = [], vs = [];
