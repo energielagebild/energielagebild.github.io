@@ -445,3 +445,17 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .gl .grain{display:none}
 .c,.news,.foot{contain:layout paint}
 #bg{will-change:opacity}
+/* Glossar */
+.gl-grid{columns:3 320px;column-gap:14px;margin-top:14px}
+.gl-cat{break-inside:avoid;margin-bottom:14px;display:block}
+.gl-cat .acc{margin-top:10px}
+.gl-cat details[hidden]{display:none}
+.gl-cat.empty{display:none}
+.gl-n{font:500 12px var(--mono);color:var(--faint)}
+.acc details{transition:background .25s}
+.acc summary{transition:color .2s}
+.acc summary:hover{color:var(--fg)}
+.acc details[open] .body{animation:accIn .35s var(--ease)}
+@keyframes accIn{from{opacity:0;transform:translateY(-4px)}}
+.acc mark{background:rgba(255,122,26,.25);color:var(--fg);border-radius:2px}
+.foot{grid-template-columns:1.4fr 1fr}

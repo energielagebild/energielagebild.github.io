@@ -129,9 +129,14 @@
     const now = Math.floor(Date.now() / 1000);
     if (LIVE) {
       try {
-        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 300 : Math.min(600, Math.max(30, Math.ceil(Date.now() / 1000 - (S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : now - 270) + 30)))}`, 4000));
+        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 900 : 300}`, 5000));
         if (rs.length) {
+          const oldLast = S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : null;
           S.freq.rows = first ? rs : mergeFreq(rs); S.freq.live = true; freqFails = 0; S.freq.at = new Date().toISOString();
+          const newLast = S.freq.rows[S.freq.rows.length - 1].t;
+          /* Abstand merken, den die Quelle bis zum nächsten Paket braucht: daraus ergibt sich der Wiedergabe-Versatz */
+          if (!first && oldLast && newLast > oldLast) { fc.gaps.push(now - oldLast); if (fc.gaps.length > 4) fc.gaps.shift(); }
+          if (first) fc.gaps = [now - newLast + 75];
           drawFreq(true); return;
         }
       } catch (e) { /* unten */ }
@@ -151,7 +156,7 @@
   function startFreq() {
     const loop = async () => {
       if (!document.hidden) await pollFreq();
-      const wait = LIVE ? (freqFails > 10 ? 30000 : 1000) : (freqFails > 2 ? 600000 : 5000);
+      const wait = LIVE ? (freqFails > 10 ? 30000 : freqFails ? 5000 : 2000) : (freqFails > 2 ? 600000 : 5000);
       freqTimer = setTimeout(loop, wait);
     };
     loop();
@@ -171,20 +176,28 @@
     const rs = S.freq.rows; const last = rs.length ? rs[rs.length - 1] : null;
     const tag = $('#f-tag'), live = $('#f-live');
     if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
-    const dev = (last.hz - 50) * 1000; const [st, cls] = freqState(dev);
     const age = Date.now() / 1000 - last.t;
+    const isLive = S.freq.live && age < (LIVE ? 900 : 180);
+    tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
+    if (!(isLive && LIVE && fc.cv)) freqText(last.hz, last.t);
+    const box = $('#c-freq');
+    if (isLive && LIVE) { freqCanvas(box); return; }
+    drawFreqSvg(rs, last, box);
+  }
+  /* Zahlen, Marker und Kennzahl für einen Messwert setzen */
+  function freqText(hz, t) {
+    const last = { hz, t };
+    const dev = (last.hz - 50) * 1000; const [st, cls] = freqState(dev);
     $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3); $('#side-f').textContent = nf(last.hz, 3); const mf = $('#menu-f'); if (mf) mf.textContent = nf(last.hz, 3);
     $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
     $('#f-mark').style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
-    const isLive = S.freq.live && age < (LIVE ? 900 : 180);
-    tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
-    const box = $('#c-freq');
-    if (isLive && LIVE) { freqCanvas(box); return; }
+  }
+  function drawFreqSvg(rs, last, box) {
     stopCanvas();
     if (!window.d3) return;
     if (rs.length < 3) { box.replaceChildren(); return; }
@@ -201,7 +214,7 @@
   }
 
   /* Live-Graph: Canvas, läuft mit 60 fps nach links, neue Sekundenwerte kommen rechts dazu. */
-  const fc = { raf: 0, cv: null, ext: 0.06, tShow: null, pt: 0 };
+  const fc = { raf: 0, cv: null, ext: 0.06, tShow: null, pt: 0, gaps: [], D: null, txt: 0 };
   function stopCanvas() { if (fc.raf) cancelAnimationFrame(fc.raf); fc.raf = 0; if (fc.cv) { fc.cv.remove(); fc.cv = null; } }
   function freqCanvas(box) {
     if (fc.cv && fc.cv.isConnected) { if (!MOTION) paintFreq(); return; }
@@ -218,11 +231,20 @@
     const lastT = rs[rs.length - 1].t;
     // Anzeige-Uhr gleitet zum neuesten Wert (nie rückwärts); kommen Werte im Paket, scrollt der Graph weich nach.
     const pn = performance.now(), dt = fc.pt ? Math.min(0.25, (pn - fc.pt) / 1000) : 1; fc.pt = pn;
-    if (fc.tShow == null || lastT - fc.tShow > FREQ_WIN) fc.tShow = lastT;
-    fc.tShow = Math.max(fc.tShow, fc.tShow + (lastT - fc.tShow) * Math.min(1, dt * 2.2));
-    const tNow = fc.tShow;
+    /* Wiedergabe mit festem Versatz: die Zeit läuft gleichmäßig weiter (1 s pro s),
+       um so viel verzögert, dass bis zum nächsten Paket der Quelle immer Werte da sind. */
+    const nowS = Date.now() / 1000;
+    const wantD = Math.max(8, Math.min(600, Math.max(...(fc.gaps.length ? fc.gaps : [nowS - lastT + 75])) + 4));
+    if (fc.D == null) fc.D = wantD; fc.D += (wantD - fc.D) * Math.min(1, dt * .15);
+    let tNow = Math.min(nowS - fc.D, lastT);
+    if (fc.tShow != null && tNow < fc.tShow && fc.tShow - tNow < 30) tNow = fc.tShow; // nie rückwärts
+    fc.tShow = tNow;
     const m = { t: 8, r: 46, b: 20, l: 4 }, t0 = tNow - FREQ_WIN;
-    const vis = rs.filter((r) => r.t >= t0 - 2);
+    const vis = rs.filter((r) => r.t >= t0 - 2 && r.t <= tNow);
+    const nx = rs.find((r) => r.t > tNow); const pv = vis[vis.length - 1];
+    if (pv && nx && nx.t - pv.t < 10) vis.push({ t: tNow, hz: pv.hz + (nx.hz - pv.hz) * (tNow - pv.t) / (nx.t - pv.t) });
+    if (vis.length < 2) return;
+    if (pn - fc.txt > 250) { fc.txt = pn; const hd = vis[vis.length - 1]; freqText(hd.hz, hd.t); }
     const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.25; fc.ext += (want - fc.ext) * 0.05; const ext = fc.ext;
     const X = (t) => m.l + (t - t0) / FREQ_WIN * (W - m.l - m.r), Y = (hz) => m.t + (1 - (hz - 50 + ext) / (2 * ext)) * (H - m.t - m.b);
     // Toleranzband ±50 mHz und Mittellinie
@@ -542,9 +564,18 @@
     const step = Math.round(n / 24 * (W < 500 ? 6 : 3)) || 1;
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d.filter((r) => r.i % step === 0).map((r) => r.i)).tickSize(0).tickPadding(9).tickFormat((i) => d[i].zeit));
     const avg = d3.mean(d, (r) => r.v);
-    svg.append('path').datum(d).attr('fill', C.o).attr('opacity', .14).attr('d', d3.area().x((r) => x(r.i)).y0(y(Math.max(0, y.domain()[0]))).y1((r) => y(r.v)).curve(d3.curveStepAfter));
-    const line = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 1.8).attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(d3.curveStepAfter));
-    if (first('preis')) { const L = line.node().getTotalLength(); line.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1200).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => line.attr('stroke-dasharray', null)); }
+    /* Weiche Kurve, eingefärbt nach Höhe auf der Wärmebild-Skala: günstig kühl, teuer heiß */
+    const gid = 'pg' + Math.random().toString(36).slice(2, 7); const defs = svg.append('defs');
+    const [lo, hi] = d3.extent(d, (r) => r.v);
+    const lg = defs.append('linearGradient').attr('id', gid).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 0).attr('x2', 0).attr('y1', y(lo)).attr('y2', y(hi));
+    d3.range(0, 1.0001, .125).forEach((k) => lg.append('stop').attr('offset', k).attr('stop-color', heat(.18 + k * .8)));
+    const fg = defs.append('linearGradient').attr('id', gid + 'f').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    fg.append('stop').attr('offset', 0).attr('stop-color', heat(.75)).attr('stop-opacity', .32); fg.append('stop').attr('offset', 1).attr('stop-color', heat(.2)).attr('stop-opacity', 0);
+    const curve = d3.curveMonotoneX;
+    const area = svg.append('path').datum(d).attr('fill', `url(#${gid}f)`).attr('d', d3.area().x((r) => x(r.i)).y0(y(Math.max(0, y.domain()[0]))).y1((r) => y(r.v)).curve(curve));
+    svg.append('path').datum(d).attr('fill', 'none').attr('stroke', `url(#${gid})`).attr('stroke-width', 7).attr('opacity', .22).style('filter', 'blur(4px)').attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(curve));
+    const line = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', `url(#${gid})`).attr('stroke-width', 2.4).attr('stroke-linecap', 'round').attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(curve));
+    if (first('preis')) { const L = line.node().getTotalLength(); line.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1400).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => line.attr('stroke-dasharray', null)); area.attr('opacity', 0).transition().delay(300).duration(1100).attr('opacity', 1); }
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(avg)).attr('y2', y(avg)).attr('stroke', C.faint).attr('stroke-dasharray', '3 3');
     svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', y(avg) - 5).text(`Ø ${nf(avg, S.ct ? 1 : 0)}`);
     const mx = d3.greatest(d, (r) => r.v), mn = d3.least(d, (r) => r.v);
@@ -848,6 +879,15 @@
     if (ct) { ct.checked = S.ct; ct.addEventListener('change', () => { S.ct = ct.checked; store.set('lagebild-ct', S.ct ? '1' : '0'); drawAll(); }); }
     if (mo) { mo.checked = MOTION; mo.addEventListener('change', () => { store.set('lagebild-motion', mo.checked ? 'on' : 'off'); location.reload(); }); }
     const m = $('#modal'); if (m) { m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) closeModal(); }); m.addEventListener('cancel', (e) => { e.preventDefault(); closeModal(); }); }
+    /* Glossar-Suche */
+    const gq = $('#gl-q'), gn = $('#gl-n'); const gall = $$('.gl-cat details');
+    const glFilter = () => {
+      const q = (gq.value || '').trim().toLowerCase(); let n = 0;
+      gall.forEach((d) => { const hit = !q || d.textContent.toLowerCase().includes(q); d.hidden = !hit; if (hit) n++; if (q && hit && d.querySelector('summary').textContent.toLowerCase().includes(q)) d.open = true; });
+      $$('.gl-cat').forEach((c) => c.classList.toggle('empty', !c.querySelector('details:not([hidden])')));
+      gn.textContent = q ? (n ? `${n} Treffer` : 'Kein Begriff gefunden') : `${gall.length} Begriffe`;
+    };
+    if (gq) { gq.addEventListener('input', glFilter); glFilter(); }
     const qi = $('#news-q'); if (qi) { let tq; qi.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { S.q = qi.value; drawNews(); }, 120); }); }
     $$('.filter button').forEach((b) => b.addEventListener('click', () => { S.region = b.dataset.region; $$('.filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawNews(); }));
     let rw, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rw); rw = setTimeout(drawAll, 160); });

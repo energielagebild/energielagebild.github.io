@@ -3,10 +3,11 @@
  *
  * Energy-Charts erlaubt Browser-Abfragen nur von der eigenen Domain (CORS).
  * Dieser Worker holt die Daten serverseitig ab und gibt sie mit passenden
- * CORS-Kopfzeilen an die Website weiter. Er speichert nichts und braucht
- * keine Schlüssel.
+ * CORS-Kopfzeilen an die Website weiter. Er braucht keine Schlüssel.
  *
- *   /frequenz?s=300   Netzfrequenz, letzte s Sekunden (10–900), ~1 s Cache
+ *   /frequenz?s=300   Netzfrequenz, letzte s Sekunden (10–900). Der Worker fragt Energy-Charts
+ *                     höchstens alle 10 s ab (die Quelle liefert ohnehin in Paketen) und hält
+ *                     die letzten 15 Minuten im Speicher. Bei 429 bedient er aus dem Puffer.
  *   /ec/public_power  Strommix (Durchreiche, 5 min Cache)
  *   /ec/price         Day-Ahead-Preis (Durchreiche, 5 min Cache)
  */
@@ -34,6 +35,31 @@ async function upstream(url, ttl) {
   return new Response(r.body, { status: r.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
 }
 
+/* Frequenz-Puffer im Speicher des Workers (pro Instanz) */
+const FQ = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null };
+async function refreshFreq() {
+  const nowMs = Date.now();
+  if (nowMs - FQ.fetchedAt < 10000 || nowMs < FQ.blockedUntil) return;
+  if (FQ.pending) return FQ.pending;
+  FQ.pending = (async () => {
+    FQ.fetchedAt = nowMs;
+    const now = Math.floor(nowMs / 1000);
+    const from = FQ.t.length ? Math.max(now - 900, FQ.t[FQ.t.length - 1] - 30) : now - 900;
+    try {
+      const r = await fetch(`${UPSTREAM}/v2/frequency?start=${from}&end=${now}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' } });
+      if (r.status === 429) { FQ.blockedUntil = nowMs + 60000; return; }
+      if (!r.ok) return;
+      const js = await r.json();
+      const ts = js.unix_seconds || [], vs = js.data || js.frequency || [];
+      const m = new Map(FQ.t.map((t, i) => [t, FQ.v[i]]));
+      ts.forEach((t, i) => { if (typeof vs[i] === 'number') m.set(t, vs[i]); });
+      const keys = [...m.keys()].sort((a, b) => a - b).filter((t) => t >= now - 900);
+      FQ.t = keys; FQ.v = keys.map((t) => m.get(t));
+    } catch (e) { /* Puffer bleibt */ } finally { FQ.pending = null; }
+  })();
+  return FQ.pending;
+}
+
 export default {
   async fetch(request) {
     const origin = request.headers.get('Origin') || '';
@@ -44,8 +70,10 @@ export default {
     let res;
     if (url.pathname === '/frequenz') {
       const s = Math.min(900, Math.max(10, parseInt(url.searchParams.get('s') || '300', 10) || 300));
-      const now = Math.floor(Date.now() / 1000);
-      res = await upstream(`${UPSTREAM}/v2/frequency?start=${now - s}&end=${now}`, 1);
+      await refreshFreq();
+      const cut = Math.floor(Date.now() / 1000) - s; let i0 = 0; while (i0 < FQ.t.length && FQ.t[i0] < cut) i0++;
+      const body = JSON.stringify({ unix_seconds: FQ.t.slice(i0), data: FQ.v.slice(i0), fetched: Math.floor(FQ.fetchedAt / 1000) });
+      res = new Response(body, { status: FQ.t.length ? 200 : 503, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     } else if (PASS[url.pathname]) {
       const q = new URLSearchParams();
       for (const k of ['country', 'bzn', 'start', 'end']) { const v = url.searchParams.get(k); if (v && /^[\w:.+-]{1,40}$/.test(v)) q.set(k, v); }
