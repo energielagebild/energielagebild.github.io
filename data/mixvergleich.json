@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-20T12:04:52Z",
+ "stand": "2026-12-20T12:12:12Z",
  "quelle": "Energy-Charts (Fraunhofer ISE), öffentliche Nettostromerzeugung",
  "tage7": {
   "twh": 10.4,
@@ -70,6 +70,20 @@
     "Biomasse": 8.2,
     "Wasser": 3.7,
     "Sonstige": 5.5
+   }
+  },
+  "2015": {
+   "twh": 558.0,
+   "anteile": {
+    "Braunkohle": 25.0,
+    "Steinkohle": 19.0,
+    "Erdgas": 5.2,
+    "Kernkraft": 15.5,
+    "Wind": 14.2,
+    "Solar": 6.3,
+    "Biomasse": 7.1,
+    "Wasser": 3.3,
+    "Sonstige": 4.2
    }
   }
  }

@@ -1,5 +1,5 @@
 {
- "liste_stand": "2026-12-20T12:04:52Z",
+ "liste_stand": "2026-12-20T12:12:12Z",
  "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
  "standorte": [
   {
@@ -182,6 +182,84 @@
    ]
   },
   {
+   "name": "Irsching",
+   "typ": "gas",
+   "ort": "Pfaffenhofen a.d. Ilm",
+   "kreis": "Pfaffenhofen a.d. Ilm",
+   "land": "Bayern",
+   "mw": 1722.0,
+   "bloecke": [
+    {
+     "name": "Irsching 6",
+     "mw": 300.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 4",
+     "mw": 576.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 5 DT",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 5 GT1",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 5 GT2",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    11.582,
+    48.1351
+   ]
+  },
+  {
+   "name": "Emsland B",
+   "typ": "gas",
+   "ort": "Emsland",
+   "kreis": "Emsland",
+   "land": "Niedersachsen",
+   "mw": 1645.0,
+   "bloecke": [
+    {
+     "name": "Emsland B DT",
+     "mw": 359.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland C DT",
+     "mw": 359.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland D DT",
+     "mw": 340.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland D GT1",
+     "mw": 293.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland D GT2",
+     "mw": 293.5,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    7.3067,
+    52.4819
+   ]
+  },
+  {
    "name": "Kraftwerk Schwarze Pumpe",
    "typ": "braunkohle",
    "ort": "Spree-Neiße",
@@ -254,6 +332,40 @@
    ]
   },
   {
+   "name": "Kraftwerk Knapsack",
+   "typ": "gas",
+   "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
+   "mw": 1310.0,
+   "bloecke": [
+    {
+     "name": "Knapsack I - Gasturbine GT12",
+     "mw": 295.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Kraftwerk Knapsack II",
+     "mw": 430.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Knapsack I - Gasturbine  GT11",
+     "mw": 295.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Knapsack I - Dampfturbine - DT 10",
+     "mw": 290.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.8424,
+    50.8617
+   ]
+  },
+  {
    "name": "Vianden",
    "typ": "pumpspeicher",
    "ort": "Stolzembourg",
@@ -320,6 +432,40 @@
    "lonlat": [
     6.1783,
     49.9523
+   ]
+  },
+  {
+   "name": "Gersteinwerk",
+   "typ": "gas",
+   "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
+   "mw": 1177.0,
+   "bloecke": [
+    {
+     "name": "Gersteinwerk F DT (F2)",
+     "mw": 355.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Gersteinwerk G DT (G2)",
+     "mw": 355.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Gersteinwerk I DT (I2)",
+     "mw": 355.0,
+     "status": "Vorübergehend stillgelegt"
+    },
+    {
+     "name": "Gersteinwerk K",
+     "mw": 112.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    7.7099,
+    51.6725
    ]
   },
   {
@@ -449,35 +595,6 @@
    ]
   },
   {
-   "name": "Emsland D",
-   "typ": "gas",
-   "ort": "Emsland",
-   "kreis": "Emsland",
-   "land": "Niedersachsen",
-   "mw": 927.0,
-   "bloecke": [
-    {
-     "name": "Emsland D DT",
-     "mw": 340.0,
-     "status": "In Betrieb"
-    },
-    {
-     "name": "Emsland D GT1",
-     "mw": 293.5,
-     "status": "In Betrieb"
-    },
-    {
-     "name": "Emsland D GT2",
-     "mw": 293.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.3067,
-    52.4819
-   ]
-  },
-  {
    "name": "KW Wehr MS",
    "typ": "pumpspeicher",
    "ort": "Wehr",
@@ -560,59 +677,6 @@
    ]
   },
   {
-   "name": "Irsching",
-   "typ": "gas",
-   "ort": "Pfaffenhofen a.d. Ilm",
-   "kreis": "Pfaffenhofen a.d. Ilm",
-   "land": "Bayern",
-   "mw": 876.0,
-   "bloecke": [
-    {
-     "name": "Irsching 6",
-     "mw": 300.0,
-     "status": "In Betrieb"
-    },
-    {
-     "name": "Irsching 4",
-     "mw": 576.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.58,
-    48.767
-   ]
-  },
-  {
-   "name": "Irsching 5",
-   "typ": "gas",
-   "ort": "Pfaffenhofen a.d. Ilm",
-   "kreis": "Pfaffenhofen a.d. Ilm",
-   "land": "Bayern",
-   "mw": 846.0,
-   "bloecke": [
-    {
-     "name": "Irsching 5 DT",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    },
-    {
-     "name": "Irsching 5 GT1",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    },
-    {
-     "name": "Irsching 5 GT2",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.582,
-    48.1351
-   ]
-  },
-  {
    "name": "Franken",
    "typ": "gas",
    "ort": "Nürnberg",
@@ -632,8 +696,32 @@
     }
    ],
    "lonlat": [
-    11.582,
-    48.1351
+    11.1248,
+    49.4022
+   ]
+  },
+  {
+   "name": "Heizkraftwerk  Altbach/Deizisau HKW",
+   "typ": "steinkohle",
+   "ort": "Esslingen",
+   "kreis": "Esslingen",
+   "land": "Baden-Württemberg",
+   "mw": 756.0,
+   "bloecke": [
+    {
+     "name": "Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb)",
+     "mw": 323.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Heizkraftwerk  Altbach/Deizisau HKW 1",
+     "mw": 433.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    9.3749,
+    48.7176
    ]
   },
   {
@@ -756,6 +844,54 @@
    ]
   },
   {
+   "name": "GT Niehl 2 RheinEnergie",
+   "typ": "gas",
+   "ort": "Köln",
+   "kreis": "Köln",
+   "land": "Nordrhein-Westfalen",
+   "mw": 718.9,
+   "bloecke": [
+    {
+     "name": "GuD Niehl 3 RheinEnergie",
+     "mw": 452.9,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "GT Niehl 2 RheinEnergie",
+     "mw": 266.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.988,
+    50.9749
+   ]
+  },
+  {
+   "name": "SWD KWL GuD",
+   "typ": "gas",
+   "ort": "Düsseldorf",
+   "kreis": "Düsseldorf",
+   "land": "Nordrhein-Westfalen",
+   "mw": 695.0,
+   "bloecke": [
+    {
+     "name": "SWD KWL GuD F",
+     "mw": 595.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "SWD KWL AGuD",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.7763,
+    51.2254
+   ]
+  },
+  {
    "name": "Scholven",
    "typ": "steinkohle",
    "ort": "Gelsenkirchen",
@@ -839,25 +975,6 @@
    "lonlat": [
     6.7167,
     51.3679
-   ]
-  },
-  {
-   "name": "SWD KWL GuD",
-   "typ": "gas",
-   "ort": "Düsseldorf",
-   "kreis": "Düsseldorf",
-   "land": "Nordrhein-Westfalen",
-   "mw": 595.0,
-   "bloecke": [
-    {
-     "name": "SWD KWL GuD F",
-     "mw": 595.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.7763,
-    51.2254
    ]
   },
   {
@@ -1038,25 +1155,6 @@
    ]
   },
   {
-   "name": "GuD Niehl 3 RheinEnergie",
-   "typ": "gas",
-   "ort": "Köln",
-   "kreis": "Köln",
-   "land": "Nordrhein-Westfalen",
-   "mw": 452.9,
-   "bloecke": [
-    {
-     "name": "GuD Niehl 3 RheinEnergie",
-     "mw": 452.9,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.988,
-    50.9749
-   ]
-  },
-  {
    "name": "GUD Mibü",
    "typ": "gas",
    "ort": "Bremen",
@@ -1114,22 +1212,27 @@
    ]
   },
   {
-   "name": "Heizkraftwerk  Altbach/Deizisau HKW",
-   "typ": "steinkohle",
-   "ort": "Esslingen",
-   "kreis": "Esslingen",
-   "land": "Baden-Württemberg",
-   "mw": 433.0,
+   "name": "KW3 GT31",
+   "typ": "gas",
+   "ort": "Mainz",
+   "kreis": "Mainz",
+   "land": "Rheinland-Pfalz",
+   "mw": 431.0,
    "bloecke": [
     {
-     "name": "Heizkraftwerk  Altbach/Deizisau HKW 1",
-     "mw": 433.0,
+     "name": "KW3 GT31",
+     "mw": 291.3,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "KW3 DT32",
+     "mw": 139.7,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    9.3749,
-    48.7176
+    8.2736,
+    49.9995
    ]
   },
   {
@@ -1152,22 +1255,32 @@
    ]
   },
   {
-   "name": "Kraftwerk Knapsack",
+   "name": "SWM HKW Sued GuD2 GT61",
    "typ": "gas",
-   "ort": "Rhein-Erft-Kreis",
-   "kreis": "Rhein-Erft-Kreis",
-   "land": "Nordrhein-Westfalen",
-   "mw": 430.0,
+   "ort": "München",
+   "kreis": "München",
+   "land": "Bayern",
+   "mw": 420.2,
    "bloecke": [
     {
-     "name": "Kraftwerk Knapsack II",
-     "mw": 430.0,
+     "name": "SWM HKW Sued GuD2 GT61",
+     "mw": 146.3,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "SWM HKW Sued GuD2 GT62",
+     "mw": 146.3,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "SWM HKW Sued GuD2 DT60",
+     "mw": 127.6,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    6.8424,
-    50.8617
+    11.582,
+    48.1351
    ]
   },
   {
@@ -1187,6 +1300,54 @@
    "lonlat": [
     7.4155,
     51.4031
+   ]
+  },
+  {
+   "name": "GuD Mitte GT11",
+   "typ": "gas",
+   "ort": "Ludwigshafen am Rhein",
+   "kreis": "Ludwigshafen am Rhein",
+   "land": "Rheinland-Pfalz",
+   "mw": 408.0,
+   "bloecke": [
+    {
+     "name": "GuD Mitte GT11",
+     "mw": 204.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "GuD Mitte GT12",
+     "mw": 204.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    8.4315,
+    49.514
+   ]
+  },
+  {
+   "name": "Weisweiler G",
+   "typ": "gas",
+   "ort": "Städteregion Aachen",
+   "kreis": "Städteregion Aachen",
+   "land": "Nordrhein-Westfalen",
+   "mw": 400.0,
+   "bloecke": [
+    {
+     "name": "Weisweiler G VGT",
+     "mw": 200.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Weisweiler H VGT",
+     "mw": 200.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.3211,
+    50.8392
    ]
   },
   {
@@ -1211,101 +1372,6 @@
    "lonlat": [
     6.8792,
     49.249
-   ]
-  },
-  {
-   "name": "Emsland B",
-   "typ": "gas",
-   "ort": "Emsland",
-   "kreis": "Emsland",
-   "land": "Niedersachsen",
-   "mw": 359.0,
-   "bloecke": [
-    {
-     "name": "Emsland B DT",
-     "mw": 359.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.3067,
-    52.4819
-   ]
-  },
-  {
-   "name": "Emsland C",
-   "typ": "gas",
-   "ort": "Emsland",
-   "kreis": "Emsland",
-   "land": "Niedersachsen",
-   "mw": 359.0,
-   "bloecke": [
-    {
-     "name": "Emsland C DT",
-     "mw": 359.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.3067,
-    52.4819
-   ]
-  },
-  {
-   "name": "Gersteinwerk F DT (F2)",
-   "typ": "gas",
-   "ort": "Unna",
-   "kreis": "Unna",
-   "land": "Nordrhein-Westfalen",
-   "mw": 355.0,
-   "bloecke": [
-    {
-     "name": "Gersteinwerk F DT (F2)",
-     "mw": 355.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.7099,
-    51.6725
-   ]
-  },
-  {
-   "name": "Gersteinwerk G DT (G2)",
-   "typ": "gas",
-   "ort": "Unna",
-   "kreis": "Unna",
-   "land": "Nordrhein-Westfalen",
-   "mw": 355.0,
-   "bloecke": [
-    {
-     "name": "Gersteinwerk G DT (G2)",
-     "mw": 355.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.7099,
-    51.6725
-   ]
-  },
-  {
-   "name": "Gersteinwerk I DT (I2)",
-   "typ": "gas",
-   "ort": "Unna",
-   "kreis": "Unna",
-   "land": "Nordrhein-Westfalen",
-   "mw": 355.0,
-   "bloecke": [
-    {
-     "name": "Gersteinwerk I DT (I2)",
-     "mw": 355.0,
-     "status": "Vorübergehend stillgelegt"
-    }
-   ],
-   "lonlat": [
-    7.7099,
-    51.6725
    ]
   },
   {
@@ -1424,25 +1490,6 @@
    ]
   },
   {
-   "name": "Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb)",
-   "typ": "steinkohle",
-   "ort": "Esslingen",
-   "kreis": "Esslingen",
-   "land": "Baden-Württemberg",
-   "mw": 323.0,
-   "bloecke": [
-    {
-     "name": "Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb)",
-     "mw": 323.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.3749,
-    48.7176
-   ]
-  },
-  {
    "name": "Huntorf",
    "typ": "gas",
    "ort": "Wesermarsch",
@@ -1500,82 +1547,6 @@
    ]
   },
   {
-   "name": "Knapsack I - Gasturbine GT12",
-   "typ": "gas",
-   "ort": "Rhein-Erft-Kreis",
-   "kreis": "Rhein-Erft-Kreis",
-   "land": "Nordrhein-Westfalen",
-   "mw": 295.0,
-   "bloecke": [
-    {
-     "name": "Knapsack I - Gasturbine GT12",
-     "mw": 295.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.8424,
-    50.8617
-   ]
-  },
-  {
-   "name": "Knapsack I - Gasturbine  GT11",
-   "typ": "gas",
-   "ort": "Rhein-Erft-Kreis",
-   "kreis": "Rhein-Erft-Kreis",
-   "land": "Nordrhein-Westfalen",
-   "mw": 295.0,
-   "bloecke": [
-    {
-     "name": "Knapsack I - Gasturbine  GT11",
-     "mw": 295.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.8424,
-    50.8617
-   ]
-  },
-  {
-   "name": "KW3 GT31",
-   "typ": "gas",
-   "ort": "Mainz",
-   "kreis": "Mainz",
-   "land": "Rheinland-Pfalz",
-   "mw": 291.3,
-   "bloecke": [
-    {
-     "name": "KW3 GT31",
-     "mw": 291.3,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    8.2736,
-    49.9995
-   ]
-  },
-  {
-   "name": "Knapsack I - Dampfturbine - DT",
-   "typ": "gas",
-   "ort": "Rhein-Erft-Kreis",
-   "kreis": "Rhein-Erft-Kreis",
-   "land": "Nordrhein-Westfalen",
-   "mw": 290.0,
-   "bloecke": [
-    {
-     "name": "Knapsack I - Dampfturbine - DT 10",
-     "mw": 290.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.8424,
-    50.8617
-   ]
-  },
-  {
    "name": "KW Kühtai -",
    "typ": "pumpspeicher",
    "ort": "Kühtai",
@@ -1597,25 +1568,6 @@
    "lonlat": [
     11.0057,
     47.2078
-   ]
-  },
-  {
-   "name": "GT Niehl 2 RheinEnergie",
-   "typ": "gas",
-   "ort": "Köln",
-   "kreis": "Köln",
-   "land": "Nordrhein-Westfalen",
-   "mw": 266.0,
-   "bloecke": [
-    {
-     "name": "GT Niehl 2 RheinEnergie",
-     "mw": 266.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.988,
-    50.9749
    ]
   },
   {
@@ -1662,79 +1614,27 @@
    ]
   },
   {
-   "name": "GuD Mitte GT11",
+   "name": "GuD West 40 Gasturbine",
    "typ": "gas",
-   "ort": "Ludwigshafen am Rhein",
-   "kreis": "Ludwigshafen am Rhein",
-   "land": "Rheinland-Pfalz",
-   "mw": 204.0,
+   "ort": "Wolfsburg",
+   "kreis": "Wolfsburg",
+   "land": "Niedersachsen",
+   "mw": 202.0,
    "bloecke": [
     {
-     "name": "GuD Mitte GT11",
-     "mw": 204.0,
+     "name": "GuD West 40 Gasturbine",
+     "mw": 101.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "GuD West 50 Gasturbine",
+     "mw": 101.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    8.4315,
-    49.514
-   ]
-  },
-  {
-   "name": "GuD Mitte GT12",
-   "typ": "gas",
-   "ort": "Ludwigshafen am Rhein",
-   "kreis": "Ludwigshafen am Rhein",
-   "land": "Rheinland-Pfalz",
-   "mw": 204.0,
-   "bloecke": [
-    {
-     "name": "GuD Mitte GT12",
-     "mw": 204.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    8.4315,
-    49.514
-   ]
-  },
-  {
-   "name": "Weisweiler G",
-   "typ": "gas",
-   "ort": "Städteregion Aachen",
-   "kreis": "Städteregion Aachen",
-   "land": "Nordrhein-Westfalen",
-   "mw": 200.0,
-   "bloecke": [
-    {
-     "name": "Weisweiler G VGT",
-     "mw": 200.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.3211,
-    50.8392
-   ]
-  },
-  {
-   "name": "Weisweiler H",
-   "typ": "gas",
-   "ort": "Städteregion Aachen",
-   "kreis": "Städteregion Aachen",
-   "land": "Nordrhein-Westfalen",
-   "mw": 200.0,
-   "bloecke": [
-    {
-     "name": "Weisweiler H VGT",
-     "mw": 200.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.3211,
-    50.8392
+    10.7862,
+    52.4206
    ]
   },
   {
@@ -1890,44 +1790,6 @@
    ]
   },
   {
-   "name": "SWM HKW Sued GuD2 GT61",
-   "typ": "gas",
-   "ort": "München",
-   "kreis": "München",
-   "land": "Bayern",
-   "mw": 146.3,
-   "bloecke": [
-    {
-     "name": "SWM HKW Sued GuD2 GT61",
-     "mw": 146.3,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.582,
-    48.1351
-   ]
-  },
-  {
-   "name": "SWM HKW Sued GuD2 GT62",
-   "typ": "gas",
-   "ort": "München",
-   "kreis": "München",
-   "land": "Bayern",
-   "mw": 146.3,
-   "bloecke": [
-    {
-     "name": "SWM HKW Sued GuD2 GT62",
-     "mw": 146.3,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.582,
-    48.1351
-   ]
-  },
-  {
    "name": "Batteriespeicher Westfalen",
    "typ": "batterie",
    "ort": "Hamm",
@@ -1944,44 +1806,6 @@
    "lonlat": [
     7.9697,
     51.6803
-   ]
-  },
-  {
-   "name": "KW3 DT32",
-   "typ": "gas",
-   "ort": "Mainz",
-   "kreis": "Mainz",
-   "land": "Rheinland-Pfalz",
-   "mw": 139.7,
-   "bloecke": [
-    {
-     "name": "KW3 DT32",
-     "mw": 139.7,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    8.2736,
-    49.9995
-   ]
-  },
-  {
-   "name": "Großbatteriespeicher Alfeld",
-   "typ": "batterie",
-   "ort": "Alfeld",
-   "kreis": "Hildesheim",
-   "land": "Niedersachsen",
-   "mw": 137.5,
-   "bloecke": [
-    {
-     "name": "Großbatteriespeicher Alfeld",
-     "mw": 137.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.8228,
-    51.9848
    ]
   },
   {
@@ -2039,25 +1863,6 @@
    "lonlat": [
     9.1574,
     49.0175
-   ]
-  },
-  {
-   "name": "SWM HKW Sued GuD2 DT60",
-   "typ": "gas",
-   "ort": "München",
-   "kreis": "München",
-   "land": "Bayern",
-   "mw": 127.6,
-   "bloecke": [
-    {
-     "name": "SWM HKW Sued GuD2 DT60",
-     "mw": 127.6,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.582,
-    48.1351
    ]
   },
   {
@@ -2134,25 +1939,6 @@
    "lonlat": [
     9.2462,
     49.6903
-   ]
-  },
-  {
-   "name": "Gersteinwerk",
-   "typ": "gas",
-   "ort": "Unna",
-   "kreis": "Unna",
-   "land": "Nordrhein-Westfalen",
-   "mw": 112.0,
-   "bloecke": [
-    {
-     "name": "Gersteinwerk K",
-     "mw": 112.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.7099,
-    51.6725
    ]
   },
   {
@@ -2251,25 +2037,6 @@
    ]
   },
   {
-   "name": "Stendal BESS",
-   "typ": "batterie",
-   "ort": "Stendal",
-   "kreis": "Stendal",
-   "land": "Sachsen-Anhalt",
-   "mw": 104.5,
-   "bloecke": [
-    {
-     "name": "Stendal BESS",
-     "mw": 104.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.0112,
-    52.7271
-   ]
-  },
-  {
    "name": "GuD-Heizkraftwerk M120",
    "typ": "gas",
    "ort": "Groß-Gerau",
@@ -2308,44 +2075,6 @@
    ]
   },
   {
-   "name": "GuD West 40 Gasturbine",
-   "typ": "gas",
-   "ort": "Wolfsburg",
-   "kreis": "Wolfsburg",
-   "land": "Niedersachsen",
-   "mw": 101.0,
-   "bloecke": [
-    {
-     "name": "GuD West 40 Gasturbine",
-     "mw": 101.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.438,
-    51.2529
-   ]
-  },
-  {
-   "name": "GuD West 50 Gasturbine",
-   "typ": "gas",
-   "ort": "Wolfsburg",
-   "kreis": "Wolfsburg",
-   "land": "Niedersachsen",
-   "mw": 101.0,
-   "bloecke": [
-    {
-     "name": "GuD West 50 Gasturbine",
-     "mw": 101.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.438,
-    51.2529
-   ]
-  },
-  {
    "name": "QED_GuD_Staßfurt",
    "typ": "gas",
    "ort": "Salzlandkreis",
@@ -2363,29 +2092,10 @@
     11.5738,
     51.8655
    ]
-  },
-  {
-   "name": "SWD KWL AGuD",
-   "typ": "gas",
-   "ort": "Düsseldorf",
-   "kreis": "Düsseldorf",
-   "land": "Nordrhein-Westfalen",
-   "mw": 100.0,
-   "bloecke": [
-    {
-     "name": "SWD KWL AGuD",
-     "mw": 100.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    6.7763,
-    51.2254
-   ]
   }
  ],
- "ohne_ort": 0,
- "version": 3,
+ "ohne_ort": 2,
+ "version": 4,
  "installiert_gw": {
   "braunkohle": 14.776,
   "steinkohle": 15.063,
@@ -2395,5 +2105,5 @@
   "batterie": 23.995
  },
  "live": null,
- "stand": "2026-12-20T12:04:52Z"
+ "stand": "2026-12-20T12:12:12Z"
 }

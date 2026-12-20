@@ -1,74 +1,72 @@
 {
- "updated": "2026-12-20T12:04:52Z",
+ "updated": "2026-12-20T12:12:12Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 404: Not Found",
-   "tried": "2026-12-20T12:04:52Z"
+   "tried": "2026-12-20T12:12:12Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "agsi": {
    "ok": false,
    "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"access denied\",\"message\":\"Invalid or missing API key\",\"data\":[]}",
-   "tried": "2026-12-20T12:04:52Z"
+   "tried": "2026-12-20T12:12:12Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "live-proxy": {
-   "ok": false,
-   "at": "2026-12-20T11:57:52Z",
-   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797768564,\"upstream\":\"429 2026-12-20T12:09:24.065Z retry 21\"}",
-   "tried": "2026-12-20T12:04:52Z"
+   "ok": true,
+   "at": "2026-12-20T12:12:12Z"
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "energy-charts/mixvergleich": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-20T12:04:52Z"
+   "at": "2026-12-20T12:12:12Z"
   }
  }
 }

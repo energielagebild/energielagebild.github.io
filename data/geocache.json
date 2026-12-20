@@ -1,442 +1,588 @@
 {
- "v3|oel|1mka|uckermark": [
+ "kreis|uckermark|brandenburg": [
   13.9151,
   53.2453
  ],
- "v3|braunkohle|boxberg|goerlitz": [
+ "v4|oel|1mka|uckermark": [
+  13.9151,
+  53.2453
+ ],
+ "kreis|goerlitz|sachsen": [
+  14.991,
+  51.1563
+ ],
+ "v4|braunkohle|boxberg|goerlitz": [
   14.5619,
   51.4163
  ],
- "v3|oel|2mka|uckermark": [
+ "v4|oel|2mka|uckermark": [
   13.9151,
   53.2453
  ],
- "v3|gas|trianel gaskraftwerk hamm|hamm": [
+ "kreis|hamm|nordrhein westfalen": [
+  7.8191,
+  51.6813
+ ],
+ "v4|gas|trianel gaskraftwerk hamm|hamm": [
   7.9697,
   51.6803
  ],
- "v3|gas|hkw west|frankfurt am main": [
+ "kreis|frankfurt am main|hessen": [
+  8.6821,
+  50.1106
+ ],
+ "v4|gas|hkw west|frankfurt am main": [
   8.6531,
   50.0984
  ],
- "v3|steinkohle|trianel kohlekraftwerk luenen|unna": [
+ "kreis|unna|nordrhein westfalen": [
+  7.689,
+  51.5349
+ ],
+ "v4|steinkohle|trianel kohlekraftwerk luenen|unna": [
   7.4813,
   51.614
  ],
- "v3|gas|gud lichterfelde gasturbine|berlin": [
-  13.3098,
-  52.4252
- ],
- "v3|gas|kraftwerk kirchlengern gt1|herford": [
-  8.6482,
-  52.1951
- ],
- "v3|gas|swm hkw nord 2|muenchen": [
-  11.6396,
-  48.1805
- ],
- "v3|sonst|gud lichterfelde dampfturbine|berlin": [
-  13.3098,
-  52.4252
- ],
- "v3|gas|cuno heizkraftwerk herdecke|ennepe ruhr kreis": [
-  7.4155,
-  51.4031
- ],
- "v3|gas|qed gud stassfurt|salzlandkreis": [
-  11.5738,
-  51.8655
- ],
- "v3|pumpspeicher|obervermuntwerk ii maschine 1 turbine|": null,
- "v3|braunkohle|kraftwerk schwarze pumpe|spree neisse": [
-  14.3531,
-  51.5348
- ],
- "v3|braunkohle|kraftwerk jaenschwalde|spree neisse": [
-  14.459,
-  51.8344
- ],
- "v3|braunkohle|kraftwerk lippendorf|leipzig": [
-  12.3733,
-  51.1821
- ],
- "v3|gas|gud heizkraftwerk m120|gross gerau": [
-  8.4554,
-  49.8964
- ],
- "v3|pumpspeicher|obervermuntwerk ii maschine 2 turbine|": null,
- "v3|steinkohle|bergkamen|unna": [
-  7.6188,
-  51.637
- ],
- "v3|steinkohle|herne|herne": [
-  7.1875,
-  51.5508
- ],
- "v3|gas|swm hkw sued gud2 gt61|muenchen": [
-  11.582,
-  48.1351
- ],
- "v3|gas|swm hkw sued gud2 gt62|muenchen": [
-  11.582,
-  48.1351
- ],
- "v3|gas|swm hkw sued gud2 dt60|muenchen": [
-  11.582,
-  48.1351
- ],
- "v3|gas|gud mitte gt11|ludwigshafen am rhein": [
-  8.4315,
-  49.514
- ],
- "v3|gas|gud sued|ludwigshafen am rhein": [
-  8.4316,
-  49.5136
- ],
- "v3|gas|gud mitte gt12|ludwigshafen am rhein": [
-  8.4315,
-  49.514
- ],
- "v3|steinkohle|gkh|region hannover": [
-  9.6486,
-  52.42
- ],
- "v3|gas|gud marzahn gasturbine|berlin": [
+ "kreis|berlin|berlin": [
   13.3387,
   52.5034
  ],
- "v3|gas|bitterfeld|anhalt bitterfeld": [
-  12.2994,
-  51.6339
+ "v4|gas|gud lichterfelde gasturbine|berlin": [
+  13.3098,
+  52.4252
  ],
- "v3|gas|irsching|pfaffenhofen a d ilm": [
-  11.58,
-  48.767
+ "kreis|herford|nordrhein westfalen": [
+  8.6711,
+  52.1152
  ],
- "v3|gas|gasturbinenanlage|altoetting": [
-  12.6758,
-  48.2264
+ "v4|gas|kraftwerk kirchlengern gt1|herford": [
+  8.6482,
+  52.1951
  ],
- "v3|gas|gud herne|herne": [
+ "kreis|muenchen|bayern": [
+  11.5754,
+  48.1371
+ ],
+ "v4|gas|swm hkw nord 2|muenchen": [
+  11.6396,
+  48.1805
+ ],
+ "v4|sonst|gud lichterfelde dampfturbine|berlin": [
+  13.3098,
+  52.4252
+ ],
+ "kreis|ennepe ruhr kreis|nordrhein westfalen": [
+  7.2643,
+  51.3486
+ ],
+ "v4|gas|cuno heizkraftwerk herdecke|ennepe ruhr kreis": [
+  7.4155,
+  51.4031
+ ],
+ "kreis|salzlandkreis|sachsen anhalt": [
+  11.6005,
+  51.851
+ ],
+ "v4|gas|qed gud stassfurt|salzlandkreis": [
+  11.5738,
+  51.8655
+ ],
+ "v4|pumpspeicher|obervermuntwerk ii maschine 1 turbine|": null,
+ "kreis|spree neisse|brandenburg": [
+  14.1971,
+  51.7815
+ ],
+ "v4|braunkohle|kraftwerk schwarze pumpe|spree neisse": [
+  14.3531,
+  51.5348
+ ],
+ "v4|braunkohle|kraftwerk jaenschwalde|spree neisse": [
+  14.459,
+  51.8344
+ ],
+ "kreis|leipzig|sachsen": [
+  12.3747,
+  51.3406
+ ],
+ "v4|braunkohle|kraftwerk lippendorf|leipzig": [
+  12.3733,
+  51.1821
+ ],
+ "kreis|gross gerau|hessen": [
+  8.4554,
+  49.8964
+ ],
+ "v4|gas|gud heizkraftwerk m120|gross gerau": [
+  8.4554,
+  49.8964
+ ],
+ "v4|steinkohle|bergkamen|unna": [
+  7.6188,
+  51.637
+ ],
+ "kreis|herne|nordrhein westfalen": [
+  7.22,
+  51.538
+ ],
+ "v4|steinkohle|herne|herne": [
   7.1875,
   51.5508
  ],
- "v3|steinkohle|datteln|recklinghausen": [
+ "v4|gas|swm hkw sued gud2 gt61|muenchen": [
+  11.582,
+  48.1351
+ ],
+ "kreis|ludwigshafen am rhein|rheinland pfalz": [
+  8.4382,
+  49.4704
+ ],
+ "v4|gas|gud mitte gt11|ludwigshafen am rhein": [
+  8.4315,
+  49.514
+ ],
+ "v4|gas|gud sued|ludwigshafen am rhein": [
+  8.4316,
+  49.5136
+ ],
+ "kreis|region hannover|niedersachsen": [
+  9.801,
+  52.4028
+ ],
+ "v4|steinkohle|gkh|region hannover": [
+  9.6486,
+  52.42
+ ],
+ "v4|gas|gud marzahn gasturbine|berlin": [
+  13.3387,
+  52.5034
+ ],
+ "kreis|anhalt bitterfeld|sachsen anhalt": [
+  12.0105,
+  51.8168
+ ],
+ "v4|gas|bitterfeld|anhalt bitterfeld": [
+  12.2994,
+  51.6339
+ ],
+ "kreis|pfaffenhofen a d ilm|bayern": [
+  11.5085,
+  48.5297
+ ],
+ "v4|gas|irsching|pfaffenhofen a d ilm": [
+  11.582,
+  48.1351
+ ],
+ "kreis|altoetting|bayern": [
+  12.6758,
+  48.2264
+ ],
+ "v4|gas|gasturbinenanlage|altoetting": [
+  12.6758,
+  48.2264
+ ],
+ "v4|gas|gud herne|herne": [
+  7.1875,
+  51.5508
+ ],
+ "kreis|recklinghausen|nordrhein westfalen": [
+  7.1979,
+  51.6144
+ ],
+ "v4|steinkohle|datteln|recklinghausen": [
   7.3312,
   51.6295
  ],
- "v3|steinkohle|rheinhafen dampfkraftwerk rdk|karlsruhe": [
+ "kreis|karlsruhe|baden wuerttemberg": [
+  8.4034,
+  49.0069
+ ],
+ "v4|steinkohle|rheinhafen dampfkraftwerk rdk|karlsruhe": [
   8.3028,
   49.0125
  ],
- "v3|gas|gud mibue|bremen": [
+ "kreis|bremen|bremen": [
   8.8072,
   53.0758
  ],
- "v3|steinkohle|hkw wedel|pinneberg": [
+ "v4|gas|gud mibue|bremen": [
+  8.8072,
+  53.0758
+ ],
+ "kreis|pinneberg|schleswig holstein": [
+  9.698,
+  53.7279
+ ],
+ "v4|steinkohle|hkw wedel|pinneberg": [
   9.7244,
   53.567
  ],
- "v3|steinkohle|tiefstack hkw|hamburg": [
+ "kreis|hamburg|hamburg": [
+  9.9754,
+  53.5909
+ ],
+ "v4|steinkohle|tiefstack hkw|hamburg": [
   10.0632,
   53.5262
  ],
- "v3|steinkohle|heizkraftwerk altbach deizisau hkw 2 dt solobetrieb|esslingen": [
+ "kreis|esslingen|baden wuerttemberg": [
+  9.3072,
+  48.7428
+ ],
+ "v4|steinkohle|heizkraftwerk altbach deizisau hkw|esslingen": [
   9.3749,
   48.7176
  ],
- "v3|steinkohle|weiher|regionalverband saarbruecken": [
+ "kreis|regionalverband saarbruecken|saarland": [
+  6.9717,
+  49.2448
+ ],
+ "v4|steinkohle|weiher|regionalverband saarbruecken": [
   7.0314,
   49.3341
  ],
- "v3|steinkohle|bexbach|saarpfalz kreis": [
+ "kreis|saarpfalz kreis|saarland": [
+  7.1982,
+  49.2614
+ ],
+ "v4|steinkohle|bexbach|saarpfalz kreis": [
   7.2371,
   49.3635
  ],
- "v3|steinkohle|fenne|regionalverband saarbruecken": [
+ "v4|steinkohle|fenne|regionalverband saarbruecken": [
   6.8792,
   49.249
  ],
- "v3|steinkohle|walsum|duisburg": [
+ "kreis|duisburg|nordrhein westfalen": [
+  6.7596,
+  51.435
+ ],
+ "v4|steinkohle|walsum|duisburg": [
   6.7119,
   51.5286
  ],
- "v3|gas|franken|nuernberg": [
-  11.582,
-  48.1351
+ "kreis|nuernberg|bayern": [
+  11.0773,
+  49.4539
  ],
- "v3|gas|kw3 gt31|mainz": [
+ "v4|gas|franken|nuernberg": [
+  11.1248,
+  49.4022
+ ],
+ "kreis|mainz|rheinland pfalz": [
   8.2736,
   49.9995
  ],
- "v3|gas|kw3 dt32|mainz": [
+ "v4|gas|kw3 gt31|mainz": [
   8.2736,
   49.9995
  ],
- "v3|steinkohle|kraftwerk wilhelmshaven onyx|wilhelmshaven": [
+ "kreis|wilhelmshaven|niedersachsen": [
+  8.1063,
+  53.5279
+ ],
+ "v4|steinkohle|kraftwerk wilhelmshaven onyx|wilhelmshaven": [
   8.1462,
   53.5658
  ],
- "v3|steinkohle|kraftwerk zolling|freising": [
+ "kreis|freising|bayern": [
+  11.744,
+  48.4008
+ ],
+ "v4|steinkohle|kraftwerk zolling|freising": [
   11.8019,
   48.4553
  ],
- "v3|gas|gud niehl 3 rheinenergie|koeln": [
+ "kreis|koeln|nordrhein westfalen": [
+  6.96,
+  50.9384
+ ],
+ "v4|gas|gt niehl 2 rheinenergie|koeln": [
   6.988,
   50.9749
  ],
- "v3|gas|hkw mitte gasturbine|berlin": [
+ "v4|gas|hkw mitte gasturbine|berlin": [
   13.4209,
   52.5117
  ],
- "v3|sonst|hkw mitte dampfturbine|berlin": [
+ "v4|sonst|hkw mitte dampfturbine|berlin": [
   13.4209,
   52.5117
  ],
- "v3|steinkohle|hkw reuter west dampfturbine|berlin": [
+ "v4|steinkohle|hkw reuter west dampfturbine|berlin": [
   13.2426,
   52.5351
  ],
- "v3|gas|huntorf|wesermarsch": [
+ "kreis|wesermarsch|niedersachsen": [
+  8.3455,
+  53.3573
+ ],
+ "v4|gas|huntorf|wesermarsch": [
   8.4087,
   53.1897
  ],
- "v3|oel|kraftwerk marbach mar|ludwigsburg": [
+ "kreis|ludwigsburg|baden wuerttemberg": [
+  9.1895,
+  48.8954
+ ],
+ "v4|oel|kraftwerk marbach mar|ludwigsburg": [
   9.23,
   48.9275
  ],
- "v3|gas|gud merkenich rheinenergie|koeln": [
+ "v4|gas|gud merkenich rheinenergie|koeln": [
   6.9643,
   51.0178
  ],
- "v3|gas|gt niehl 2 rheinenergie|koeln": [
-  6.988,
-  50.9749
+ "kreis|saalekreis|sachsen anhalt": [
+  11.8505,
+  51.4547
  ],
- "v3|braunkohle|schkopau|saalekreis": [
+ "v4|braunkohle|schkopau|saalekreis": [
   11.9504,
   51.3985
  ],
- "v3|sonst|schkopau a b bahngenerator|saalekreis": [
+ "v4|sonst|schkopau a b bahngenerator|saalekreis": [
   11.9504,
   51.3985
  ],
- "v3|steinkohle|scholven|gelsenkirchen": [
+ "kreis|gelsenkirchen|nordrhein westfalen": [
+  7.096,
+  51.511
+ ],
+ "v4|steinkohle|scholven|gelsenkirchen": [
   7.0099,
   51.6024
  ],
- "v3|gas|irsching 5|pfaffenhofen a d ilm": [
-  11.582,
-  48.1351
+ "kreis|main kinzig kreis|hessen": [
+  9.1522,
+  50.212
  ],
- "v3|steinkohle|staudinger|main kinzig kreis": [
+ "v4|steinkohle|staudinger|main kinzig kreis": [
   8.9534,
   50.0886
  ],
- "v3|gas|staudinger|main kinzig kreis": [
+ "v4|gas|staudinger|main kinzig kreis": [
   8.9534,
   50.0886
  ],
- "v3|oel|ingolstadt|eichstaett": [
+ "kreis|eichstaett|bayern": [
+  11.1989,
+  48.8863
+ ],
+ "v4|oel|ingolstadt|eichstaett": [
   11.4122,
   48.7503
  ],
- "v3|gas|hamborn|duisburg": [
+ "v4|gas|hamborn|duisburg": [
   6.7275,
   51.491
  ],
- "v3|gas|ruhrort|duisburg": [
+ "v4|gas|ruhrort|duisburg": [
   6.7306,
   51.4597
  ],
- "v3|gas|sammelschienen kraftwerk gas und dampfturbinen|miltenberg": [
+ "kreis|miltenberg|bayern": [
   9.2462,
   49.6903
  ],
- "v3|gas|swd kwl gud|duesseldorf": [
+ "v4|gas|sammelschienen kraftwerk gas und dampfturbinen|miltenberg": [
+  9.2462,
+  49.6903
+ ],
+ "kreis|duesseldorf|nordrhein westfalen": [
   6.7763,
   51.2254
  ],
- "v3|gas|swd kwl agud|duesseldorf": [
+ "v4|gas|swd kwl gud|duesseldorf": [
   6.7763,
   51.2254
  ],
- "v3|gas|huckingen|duisburg": [
+ "v4|gas|huckingen|duisburg": [
   6.7167,
   51.3679
  ],
- "v3|sonst|dt niehl 2 rheinenergie|koeln": [
+ "v4|sonst|dt niehl 2 rheinenergie|koeln": [
   6.988,
   50.9749
  ],
- "v3|gas|knapsack i gasturbine gt12|rhein erft kreis": [
+ "kreis|rhein erft kreis|nordrhein westfalen": [
+  6.7633,
+  50.9033
+ ],
+ "v4|gas|kraftwerk knapsack|rhein erft kreis": [
   6.8424,
   50.8617
  ],
- "v3|steinkohle|gkm|mannheim": [
+ "kreis|mannheim|baden wuerttemberg": [
+  8.4673,
+  49.4893
+ ],
+ "v4|steinkohle|gkm|mannheim": [
   8.4904,
   49.4457
  ],
- "v3|gas|kraftwerk knapsack|rhein erft kreis": [
-  6.8424,
-  50.8617
+ "kreis|nienburg weser|niedersachsen": [
+  9.2578,
+  52.6488
  ],
- "v3|gas|kraftwerk landesbergen dampfturbine|nienburg weser": [
+ "v4|gas|kraftwerk landesbergen dampfturbine|nienburg weser": [
   9.1101,
   52.577
  ],
- "v3|pumpspeicher|psw goldisthal pss|sonneberg": [
+ "kreis|sonneberg|thueringen": [
+  11.1692,
+  50.3575
+ ],
+ "v4|pumpspeicher|psw goldisthal pss|sonneberg": [
   11.0209,
   50.5098
  ],
- "v3|gas|kraftwerk emden dampfturbine|emden": [
+ "kreis|emden|niedersachsen": [
+  7.2058,
+  53.3671
+ ],
+ "v4|gas|kraftwerk emden dampfturbine|emden": [
   7.2062,
   53.3422
  ],
- "v3|pumpspeicher|psw markersbach pss|erzgebirgskreis": [
+ "kreis|erzgebirgskreis|sachsen": [
+  12.9568,
+  50.6018
+ ],
+ "v4|pumpspeicher|psw markersbach pss|erzgebirgskreis": [
   12.8798,
   50.5194
  ],
- "v3|gas|kw2 dt27|mainz": [
+ "v4|gas|kw2 dt27|mainz": [
   8.2736,
   49.9995
  ],
- "v3|gas|rheinhafen dampfkraftwerk rdk 4s|karlsruhe": [
+ "v4|gas|rheinhafen dampfkraftwerk rdk 4s|karlsruhe": [
   8.3028,
   49.0125
  ],
- "v3|oel|kraftwerk walheim|ludwigsburg": [
+ "v4|oel|kraftwerk walheim|ludwigsburg": [
   9.1574,
   49.0175
  ],
- "v3|braunkohle|neurath|rhein kreis neuss": [
+ "kreis|rhein kreis neuss|nordrhein westfalen": [
+  6.66,
+  51.1759
+ ],
+ "v4|braunkohle|neurath|rhein kreis neuss": [
   6.615,
   51.0395
  ],
- "v3|braunkohle|niederaussem|rhein erft kreis": [
+ "v4|braunkohle|niederaussem|rhein erft kreis": [
   6.669,
   50.9957
  ],
- "v3|gas|dormagen|rhein kreis neuss": [
+ "v4|gas|dormagen|rhein kreis neuss": [
   6.8287,
   51.0791
  ],
- "v3|braunkohle|weisweiler|staedteregion aachen": [
+ "kreis|staedteregion aachen|nordrhein westfalen": [
+  6.2056,
+  50.7611
+ ],
+ "v4|braunkohle|weisweiler|staedteregion aachen": [
   6.3211,
   50.8392
  ],
- "v3|gas|weisweiler g|staedteregion aachen": [
+ "v4|gas|weisweiler g|staedteregion aachen": [
   6.3211,
   50.8392
  ],
- "v3|gas|weisweiler h|staedteregion aachen": [
-  6.3211,
-  50.8392
+ "kreis|waldeck frankenberg|hessen": [
+  8.8661,
+  51.1435
  ],
- "v3|pumpspeicher|waldeck 2|waldeck frankenberg": [
+ "v4|pumpspeicher|waldeck 2|waldeck frankenberg": [
   9.0468,
   51.1671
  ],
- "v3|gas|emsland b|emsland": [
+ "kreis|emsland|niedersachsen": [
+  7.4565,
+  52.759
+ ],
+ "v4|gas|emsland b|emsland": [
   7.3067,
   52.4819
  ],
- "v3|gas|emsland c|emsland": [
-  7.3067,
-  52.4819
- ],
- "v3|gas|emsland d|emsland": [
-  7.3067,
-  52.4819
- ],
- "v3|gas|gersteinwerk f dt f2|unna": [
+ "v4|gas|gersteinwerk|unna": [
   7.7099,
   51.6725
  ],
- "v3|gas|gersteinwerk g dt g2|unna": [
-  7.7099,
-  51.6725
+ "kreis|heilbronn|baden wuerttemberg": [
+  9.2187,
+  49.1423
  ],
- "v3|gas|gersteinwerk i dt i2|unna": [
-  7.7099,
-  51.6725
- ],
- "v3|gas|gersteinwerk|unna": [
-  7.7099,
-  51.6725
- ],
- "v3|steinkohle|heizkraftwerk heilbronn hlb|heilbronn": [
+ "v4|steinkohle|heizkraftwerk heilbronn hlb|heilbronn": [
   9.2063,
   49.1773
  ],
- "v3|pumpspeicher|koepchenwerk bl|ennepe ruhr kreis": [
+ "v4|pumpspeicher|koepchenwerk bl|ennepe ruhr kreis": [
   7.4531,
   51.4105
  ],
- "v3|pumpspeicher|vianden|": [
+ "v4|pumpspeicher|vianden|": [
   6.1783,
   49.9523
  ],
- "v3|steinkohle|kraftwerk rostock|rostock": [
+ "kreis|rostock|mecklenburg vorpommern": [
+  12.14,
+  54.0887
+ ],
+ "v4|steinkohle|kraftwerk rostock|rostock": [
   12.1329,
   54.1428
  ],
- "v3|pumpspeicher|kw wehr ms|waldshut": [
+ "kreis|waldshut|baden wuerttemberg": [
+  8.2125,
+  47.6227
+ ],
+ "v4|pumpspeicher|kw wehr ms|waldshut": [
   7.9182,
   47.6453
  ],
- "v3|steinkohle|heizkraftwerk altbach deizisau hkw|esslingen": [
-  9.3749,
-  48.7176
- ],
- "v3|pumpspeicher|illwerke vkw kopswerk ii|": null,
- "v3|pumpspeicher|illwerke vkw rodundwerk ii|": null,
- "v3|pumpspeicher|kw silz|": [
+ "v4|pumpspeicher|illwerke vkw kopswerk ii|": null,
+ "v4|pumpspeicher|kw silz|": [
   10.9678,
   47.2696
  ],
- "v3|pumpspeicher|kw kuehtai|": [
+ "v4|pumpspeicher|kw kuehtai|": [
   11.0057,
   47.2078
  ],
- "v3|gas|kw mittelsbueren|bremen": [
+ "v4|gas|kw mittelsbueren|bremen": [
   8.6852,
   53.1289
  ],
- "v3|gas|bnbm gaskraftwerk leipheim|guenzburg": [
+ "kreis|guenzburg|bayern": [
   10.2745,
   48.469
  ],
- "v3|gas|gud west 40 gasturbine|wolfsburg": [
-  9.438,
-  51.2529
+ "v4|gas|bnbm gaskraftwerk leipheim|guenzburg": [
+  10.2745,
+  48.469
  ],
- "v3|gas|knapsack i gasturbine gt11|rhein erft kreis": [
-  6.8424,
-  50.8617
+ "kreis|wolfsburg|niedersachsen": [
+  10.7862,
+  52.4206
  ],
- "v3|gas|knapsack i dampfturbine dt|rhein erft kreis": [
-  6.8424,
-  50.8617
+ "v4|gas|gud west 40 gasturbine|wolfsburg": [
+  10.7862,
+  52.4206
  ],
- "v3|gas|gud west 50 gasturbine|wolfsburg": [
-  9.438,
-  51.2529
- ],
- "v3|batterie|batteriespeicher westfalen|hamm": [
+ "v4|batterie|batteriespeicher westfalen|hamm": [
   7.9697,
   51.6803
  ],
- "v3|pumpspeicher|pumpspeicherkraftwerk erzhausen|northeim": [
+ "kreis|northeim|niedersachsen": [
+  9.8589,
+  51.7649
+ ],
+ "v4|pumpspeicher|pumpspeicherkraftwerk erzhausen|northeim": [
   9.9245,
   51.8991
- ],
- "v3|batterie|grossbatteriespeicher alfeld|hildesheim": [
-  9.8228,
-  51.9848
- ],
- "v3|batterie|stendal bess|stendal": [
-  12.0112,
-  52.7271
  ]
 }
