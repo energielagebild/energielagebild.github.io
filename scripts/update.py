@@ -162,9 +162,13 @@ def power_today(country):
     except Exception as e:
         fail("energy-charts/public_power", e)
     try:
+        if country != "de":
+            raise LookupError("SMARD nur für DE")
         t0 = int(datetime(TODAY.year, TODAY.month, TODAY.day, tzinfo=BERLIN).timestamp())
         cands.append((smard_mix(t0, t0 + 86400), "SMARD (Bundesnetzagentur)"))
         ok("smard/mix")
+    except LookupError:
+        pass
     except Exception as e:
         fail("smard/mix", e)
     if not cands:
@@ -662,24 +666,78 @@ def mastr_gross():
             typ = "pumpspeicher" if "pump" in st else "batterie"
         out.append({"id": x.get("MaStRNummer"), "name": x.get("EinheitName") or "", "kw": x.get("KraftwerkName") or "",
                     "typ": typ, "mw": round((x.get("Nettonennleistung") or 0) / 1000, 1), "plz": x.get("Plz") or "",
-                    "ort": x.get("Ort") or x.get("Gemeinde") or "", "status": x.get("BetriebsStatusName")})
+                    "ort": x.get("Ort") or x.get("Gemeinde") or x.get("Landkreis") or "", "status": x.get("BetriebsStatusName")})
+    if d.get("Data"):
+        x = d["Data"][0]
+        log.append("  MaStR Ortsfelder Beispiel: " + str({k: x.get(k) for k in ("Plz", "Ort", "Gemeinde", "Landkreis", "Bundesland", "Strasse")}))
     return out
 
 
-def geocode(plz, ort, cache):
-    key = f"{plz} {ort}".strip()
-    if key in cache:
-        return cache[key]
-    q = urllib.parse.urlencode({"postalcode": plz, "city": ort, "country": "de", "format": "json", "limit": 1})
+GENERISCH = {"kraftwerk", "heizkraftwerk", "hkw", "gkw", "kw", "block", "gaskraftwerk", "kohlekraftwerk", "dampfkraftwerk",
+             "gud", "gasturbine", "gt", "dt", "einheit", "anlage", "kraftwerke", "pumpspeicherwerk", "psw", "werk", "ag", "gmbh",
+             "trianel", "energie", "stadtwerke", "swm", "rwe", "leag", "uniper", "enbw", "steag", "vattenfall", "der", "die", "und"}
+OPSD = None
+
+
+def sig_tokens(t):
+    return {w for w in norm(t).split() if len(w) >= 3 and w not in GENERISCH and not w.isdigit()}
+
+
+def opsd_rows():
+    global OPSD
+    if OPSD is None:
+        import csv, io
+        raw = get("https://data.open-power-system-data.org/conventional_power_plants/latest/conventional_power_plants_DE.csv", timeout=90)
+        OPSD = []
+        for r in csv.DictReader(io.StringIO(raw.decode("utf-8"))):
+            try:
+                lat, lon = float(r["lat"]), float(r["lon"])
+            except Exception:
+                continue
+            OPSD.append({"t": sig_tokens(" ".join([r["name_bnetza"], r["name_uba"], r["city"], r["company"]])),
+                         "tn": sig_tokens(" ".join([r["name_bnetza"], r["name_uba"]])), "ll": [round(lon, 4), round(lat, 4)]})
+    return OPSD
+
+
+def in_de(ll):
+    return ll and 5.5 <= ll[0] <= 15.5 and 47.2 <= ll[1] <= 55.2
+
+
+def nominatim(params):
+    q = urllib.parse.urlencode({**params, "countrycodes": "de", "format": "json", "limit": 1})
     res = getjson("https://nominatim.openstreetmap.org/search?" + q,
                   headers={"User-Agent": "energie-lagebild/1.0 (github.com/toms865/energie-lagebild)"})
-    if not res and plz:
-        q = urllib.parse.urlencode({"postalcode": plz, "country": "de", "format": "json", "limit": 1})
-        res = getjson("https://nominatim.openstreetmap.org/search?" + q,
-                      headers={"User-Agent": "energie-lagebild/1.0 (github.com/toms865/energie-lagebild)"})
     time.sleep(1.1)  # Nominatim: höchstens eine Anfrage pro Sekunde
-    cache[key] = [round(float(res[0]["lon"]), 4), round(float(res[0]["lat"]), 4)] if res else None
-    return cache[key]
+    return [round(float(res[0]["lon"]), 4), round(float(res[0]["lat"]), 4)] if res else None
+
+
+def locate(site, cache):
+    """1) Open Power System Data nach Namen, 2) OpenStreetMap nach Kraftwerksnamen, 3) Gemeinde/Landkreis."""
+    key = f"{site['typ']}|{norm(site['name'])}"
+    if cache.get(key):
+        return cache[key], False
+    names = [site["name"]] + [b["name"] for b in site["bloecke"]]
+    tok = set().union(*[sig_tokens(n) for n in names])
+    best, bs = None, 0
+    for r in opsd_rows():
+        sc = len(tok & r["tn"]) * 2 + len(tok & r["t"])
+        if sc > bs:
+            best, bs = r, sc
+    ll = best["ll"] if best and bs >= 2 else None
+    used_net = False
+    if not ll:
+        used_net = True
+        for q in ([{"q": f"{site['name']}"}] + ([{"q": f"{site['name']} {site['ort']}"}] if site.get("ort") else [])
+                  + ([{"q": site["ort"]}] if site.get("ort") else [])):
+            try:
+                ll = nominatim(q)
+            except Exception:
+                ll = None
+            if in_de(ll):
+                break
+            ll = None
+    cache[key] = ll if in_de(ll) else None
+    return cache[key], used_net
 
 
 def entsoe_live(token):
@@ -717,36 +775,40 @@ try:
         kw = {}
     try:
         gcache = load("geocache")
+        gcache = {k: v for k, v in gcache.items() if "|" in k}  # alte Schlüssel (nur PLZ/Ort) verwerfen
     except Exception:
         gcache = {}
     alt = kw.get("liste_stand", "")
-    if not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte") or kw.get("ohne_ort"):
+    if (not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte")
+            or kw.get("ohne_ort") or kw.get("version") != 2):
         units = mastr_gross()
         sites = {}
         for u in units:
-            key = (u["plz"], u["typ"], norm(u["kw"]) or norm(re.sub(r"(?i)\b(block|einheit|maschine|turbine|gt|dt|kwk)\b.*$", "", u["name"])))
-            s = sites.setdefault(key, {"name": u["kw"] or re.sub(r"(?i)\s*(block|einheit)\s*\w*$", "", u["name"]).strip(),
-                                       "typ": u["typ"], "plz": u["plz"], "ort": u["ort"], "mw": 0, "bloecke": []})
+            base = u["kw"] or re.sub(r"(?i)\s+(block|einheit|maschine|turbine)?\s*[A-Z0-9]{1,3}$", "", u["name"]).strip()
+            base = re.sub(r"(?i)\s+(block|einheit)\s*\w*$", "", base).strip() or u["name"]
+            key = (u["typ"], norm(base))
+            s = sites.setdefault(key, {"name": base, "typ": u["typ"], "ort": u["ort"], "mw": 0, "bloecke": []})
             s["mw"] = round(s["mw"] + u["mw"], 1)
             s["bloecke"].append({"name": u["name"], "mw": u["mw"], "status": u["status"]})
         out, neu, offen = [], 0, 0
         for s in sites.values():
-            key = f"{s['plz']} {s['ort']}".strip()
-            if key not in gcache:
-                if neu >= 70:  # Nominatim schonen: Rest im nächsten Lauf
+            if neu >= 60:  # Nominatim schonen: Rest im nächsten Lauf
+                if not gcache.get(f"{s['typ']}|{norm(s['name'])}"):
                     offen += 1
                     continue
-                neu += 1
             try:
-                s["lonlat"] = geocode(s["plz"], s["ort"], gcache)
+                s["lonlat"], net = locate(s, gcache)
+                neu += 1 if net else 0
             except Exception as e:
                 s["lonlat"] = None
-                log.append(f"  Geocoding {s['plz']} {s['ort']}: {e}")
+                log.append(f"  Ort {s['name']}: {e}")
             if s["lonlat"]:
                 out.append(s)
+            else:
+                log.append(f"  ohne Ort: {s['name']} ({s['typ']}, {s['mw']} MW)")
         save("geocache", gcache)
         kw = {"liste_stand": stamp(), "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
-              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen}
+              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 2}
         log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten")
     # installierte Leistung je Art (für die Schätzung der Auslastung)
     ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
