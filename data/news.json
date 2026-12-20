@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-20T18:21:18Z",
+ "stand": "2026-12-20T19:07:59Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T19:00:00+00:00",
+   "titel": "Top 10: Die beste Powerstation im Test – Energie für Stromausfall & Camping",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T18:00:00+00:00",
@@ -8,7 +17,9 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Energy/Energy-General/Geothermal-Cant-Match-Wind-or-Solar-on-Cost-So-Why-Is-Everyone-Piling-In.html",
-   "teaser": "Iceland is the global poster child for geothermal energy, which provides nearly one-third of the country’s electricity and helps to heat more than 90 percent of its homes. The island nation is naturally suited for production of the clean energy source thanks to numerous geological anomalies that bring the heat from the earth’s core up to the surface in the form of natural vents, geysers and hot springs."
+   "teaser": "Iceland is the global poster child for geothermal energy, which provides nearly one-third of the country’s electricity and helps to heat more than 90 percent of its homes. The island nation is naturally suited for production of the clean energy source thanks to numerous geological anomalies that bring the heat from the earth’s core up to the surface in the form of natural vents, geysers and hot springs.",
+   "titel_de": "Geothermie kann in puncto Kosten nicht mit Wind- oder Solarenergie mithalten, warum also packen alle mit?",
+   "teaser_de": "Island ist das weltweite Aushängeschild für Geothermie, das fast ein Drittel des Stroms des Landes liefert und zur Beheizung von mehr als 90 Prozent seiner Häuser beiträgt. Der Inselstaat ist aufgrund zahlreicher geologischer Anomalien, die die Wärme aus dem Erdkern in Form natürlicher Quellen, Geysire und heißer Quellen an die Oberfläche bringen, von Natur aus für die Produktion der sauberen Energiequelle geeignet."
   },
   {
    "datum": "2026-12-20",
@@ -17,7 +28,9 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Alternative-Energy/Solar-Energy/Pakistans-Solar-Boom-Is-Shielding-It-From-the-Hormuz-Crisis.html",
-   "teaser": "Pakistan is pursuing a national energy security strategy through greater diversification to reduce its heavy reliance on fuel imports and bolster national security."
+   "teaser": "Pakistan is pursuing a national energy security strategy through greater diversification to reduce its heavy reliance on fuel imports and bolster national security.",
+   "titel_de": "Pakistans Solarboom schützt das Land vor der Hormus-Krise",
+   "teaser_de": "Pakistan verfolgt eine nationale Energiesicherheitsstrategie durch stärkere Diversifizierung, um seine starke Abhängigkeit von Treibstoffimporten zu verringern und die nationale Sicherheit zu stärken."
   },
   {
    "datum": "2026-12-20",
@@ -128,12 +141,22 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T16:42:00+00:00",
-   "titel": "Cyberangriff trifft Polens Energiekonzern Orlen in mehreren Ländern",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Cyberangriff-auf-Mineraloelkonzern-Orlen-stoert-Kartenzahlungen-11566595.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Eine Cyberattacke auf Polens größten Energiekonzern stört Kartenzahlungen, Tanklager und den Flughafen Warschau. Die Raffinerien laufen weiter."
+   "ts": "2026-12-18T19:01:35+00:00",
+   "titel": "Equinor chooses Wisting development concept",
+   "region": "Industrie",
+   "quelle": "Oil & Gas Journal",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLUFOSHB6TF9iMnM3cW9hWXpOR0dEci10YUJIVDhoeTRRLUJreUk4YmhGeWl0T2F1Y1gyeE9FOFRfSmU2ZjJQWHFrTWl3dXpCeHpuUHFoSGlaN2JjR1JHQ0JSRkpNWjlhWEFZMGYweFRZdllHaWJmRFNGSTB2MzBpdTBOd0RTbEhxeE1rZUdhYWRjZEgyaHhGV2laa0V4TUxqSG5V?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T15:53:21+00:00",
+   "titel": "Shell signs agreement to sell its French mobility business to DCC Energy",
+   "region": "Industrie",
+   "quelle": "Reuters",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOcWUyd1JFa2xJVHQ2NWw2U0toRmVOOUFxVGlnWFNMcm44aUFacFVZYUZ0WUFwS2tTWkxVMVVvOXAzekRnaEJOOU1kYVdiNDlpbmlMdWo5dHFBWjZLYkRMbXpULXZzSnJNR2FVX25tSmNDNkl5b1pkRW9TNFBLOHRFZ3dRRFdpc0lrdWQ4TFVXZ3duNXdjT2lvM19EMGdkMFo3cXRSVXduUmN6VGE4bDd0SnRaNk45aGxKZVE?oc=5",
+   "teaser": "",
+   "titel_de": "Shell unterzeichnet Vereinbarung zum Verkauf seines französischen Mobilitätsgeschäfts an DCC Energy"
   },
   {
    "datum": "2026-12-18",
@@ -213,6 +236,15 @@
   },
   {
    "datum": "2026-12-18",
+   "ts": "2026-12-18T07:59:00+00:00",
+   "titel": "RWE: 5 Fakten zur Dividende",
+   "region": "Industrie",
+   "quelle": "Der Aktionär",
+   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNd21mdTlPRUhqdFBrRlhieV9XMHZ6SU1YOWl2R0F3RXRKeWVMUGxhWkprNXNUQmxOdWNKekt1N1FpdUxVZkN0UXB5TVN1RXVFSFNRZW8xTmctbGtlUFVrb2xEWXFmQm9TWDdlWnpPeDltR0ZMSTlCcTA2ck1oOUZiT0hDSW5hR25MTlhBQklsdDFWX2c3eTNKWVZIM1lUTFhq?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-18",
    "ts": "2026-12-18T07:00:00+00:00",
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
@@ -221,6 +253,15 @@
    "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
    "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T07:00:00+00:00",
+   "titel": "Neue Klimaklage gegen RWE",
+   "region": "Industrie",
+   "quelle": "klimareporter°",
+   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSVGpYRUdLaXZvR2RqSXNxS2t5V09OUHBtOVRWVm5kdGExZDBJcG1jTzNNMm1oWTViSFg4N010ay1NS2k2T2JaVER2ZkQydTFBNE1GdWdiWW40Y2VLSm1HNlhFMUhQbm5NTEpQOTVwMnI?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-17",
@@ -235,6 +276,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T14:53:00+00:00",
+   "titel": "KI-Agent im Kundenservice: 45 Prozent der Gespräche außerhalb der Servicezeiten",
+   "region": "Industrie",
+   "quelle": "Vattenfall",
+   "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOdXpJMGtuMWphWUswa2F1eEdWVUNnVnNxQXNIOE83YmhvdnNMRjVxeTZjY2xZYUxwZ0lCcnBVWlRpeHc2Z2h1eXd3ZnUwbi1ibU1ZUUlUWVc1Wkk5WGhDdFp3T08zaHU4MjFtZjVGSV9VSlg3UkpBSU1wbDJUb1hIcmVoakZ2cV9uVjYxWGk2V2hhOEF2c3hzOWJaZWZLS3ViTkh3SVQ5YmZMSWU1aWhDaUpPUFdISGlvWGI5eTUzYWtxVXVwcG1ES1ZkTWFLSkJTT1dERGIwZlZ5VHpOUXc?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T12:36:26+00:00",
    "titel": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany",
    "region": "Europa",
@@ -243,6 +293,34 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T09:13:00+00:00",
+   "titel": "Anbieter EnBW gibt Stromsteuersenkung weiter",
+   "region": "Industrie",
+   "quelle": "AUTOBILD.DE",
+   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPaDJUcjYwOUo1RDhuc2JVVFJBMXB3QTZJOG5aRWI3YVBWQzNzQ0VMRkVNOElSZDMxU21hLWVsci1QbmdzdzNLTDdBdlYwNVVjcjU1aXdvWGF0RElHRWRuZ09zdUtmUnkzbXoyNmJnSkN4U2F0Z1FFNFlzWFhUNHFoa29lMFMyUzFsRHFrU3FuQlg1VXVJUGgtR0VUYw?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T08:29:00+00:00",
+   "titel": "Batteriespeicher Neckarwestheim: EnBW gibt grünes Licht",
+   "region": "Industrie",
+   "quelle": "EnBW",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQNnZZam9GVW9SbjVsemJWampsTzlHMktVclB5N1h6ZGxGVU0wTHFfZFFYNVI3UHpOVFNhUFZUYVZ5SXlpalJ4RHFNUGRLNGpadUl5SGQyUUlrZHZOUVp1WVk0R2d3MXE0ZmZxQ05UX1JGZm11WGlFakU4aXB5d2ZHbExBZndWTGV1MmYtMFZjSzRhb0VaOXlTeE9nVkc?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T08:01:06+00:00",
+   "titel": "ExxonMobil invests $14.5 billion in Papua New Guinea as the country eyes Asian energy market",
+   "region": "Industrie",
+   "quelle": "CNBC",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYd9IBgwFBVV95cUxPTVlPVWw3ZkhvTU9JZnhMY2R2YVY5YzY2QjJPV0M5XzlKdUtGQjJHTFY4OEtTd09sbUppVkpVb2VxSEJqTkt1RjBVY1BtT1VQOUdJRmhTUXd6Z2N5MTA3d3k5U29wVTJYT3NFb282Sk1aR0RQN1RLNXlFZmZDdG0tX3E2Zw?oc=5",
+   "teaser": "",
+   "titel_de": "ExxonMobil investiert 14,5 Milliarden US-Dollar in Papua-Neuguinea, da das Land den asiatischen Energiemarkt im Auge behält"
   },
   {
    "datum": "2026-12-17",
@@ -256,6 +334,25 @@
    "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
   },
   {
+   "datum": "2026-12-16",
+   "ts": "2026-12-16T16:33:09+00:00",
+   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-15",
+   "ts": "2026-12-15T21:00:01+00:00",
+   "titel": "Shell Energy Stadium to host first Houston Dynamo FC and Houston Dash doubleheader since 2017 on Saturday, March 13",
+   "region": "Industrie",
+   "quelle": "Houston Dynamo FC",
+   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQLVNISldjNEhSQmhHOEhIZG10RV9TTjYzdC13QjV6ODRubnVqWUtVSUNNaHd6Qk1YVmh6TV9JeVJ3UDRsN0cycy0wTkVXLUkzcFR5bTZUM0E1bEd4UlV5RDVCOG1ESXdnTHFaRjdwRDhodjlaWlVXeXo1N3ZfMGg0YlFVdkw1dDlZa0F0QkxXSUlpdExhQjJkellTLWU0SXJJMWFLbzNfLUNwdHVwN2hXU3h3R3RoQlhpTWZGZmw4OXBCMkZjTlZFc1poTnN4TXJCNUJSMjRwZERiMUM0YXgxYXRkdHlOZw?oc=5",
+   "teaser": "",
+   "titel_de": "Das Shell Energy Stadium ist am Samstag, den 13. März, Austragungsort des ersten Doubleheader-Spiels zwischen Houston Dynamo FC und Houston Dash seit 2017"
+  },
+  {
    "datum": "2026-12-15",
    "ts": "2026-12-15T17:10:28+00:00",
    "titel": "Q&A: Why China is joining ‘Corsia’ – and what it means for aviation emissions",
@@ -265,6 +362,26 @@
    "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
    "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
    "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
+  },
+  {
+   "datum": "2026-12-15",
+   "ts": "2026-12-15T08:00:00+00:00",
+   "titel": "BP Agrees to Sell U.K. North Sea Business for Up to $3.6 Billion",
+   "region": "Industrie",
+   "quelle": "WSJ",
+   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNcHIwWG9OMldBLVU3bEgzTVkxZWtLTEJiTlBQUDRzTFB5RTN0eVFmT25DYWNvVjhEUDJ6MGdGVWtxSU5nbEdqR0dxS0JNSmlEWWZUanJsZWdHTEJqdnI4X25XRENiRWhrOUVQWTlJT1EzR1ZFVmFpUXJpN1o2X3FFN29JNkk1R3ltTmtWQTJkWmZFOUhnLVVxY0VWMjJOWW0tTWd0dVhQVXZxSEM5WWE4Sw?oc=5",
+   "teaser": "",
+   "titel_de": "BP stimmt dem Verkauf des britischen Nordseegeschäfts für bis zu 3,6 Milliarden US-Dollar zu"
+  },
+  {
+   "datum": "2026-12-14",
+   "ts": "2026-12-14T10:49:22+00:00",
+   "titel": "BP Strikes $3.6 Billion Deal to Sell Its Last North Sea Business",
+   "region": "Industrie",
+   "quelle": "The New York Times",
+   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNc01VNVhoaURiTUpfYlVSY3ZhcW83VmVQWjc4V3l2UWtWNGdobEZTVGxPREM1d3lzQ216cjBmSjB1bkNsVV9ES0NiWnBRMGZCVmV0bTJ5TWZqdGJNdURKXzJnMWpfdld3TlJ2MFdGeFdxQXRFdDhkTDBJZWJHSU1SeA?oc=5",
+   "teaser": "",
+   "titel_de": "BP schließt 3,6-Milliarden-Dollar-Deal ab, um sein letztes Nordseegeschäft zu verkaufen"
   },
   {
    "datum": "2026-12-14",

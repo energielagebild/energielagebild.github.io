@@ -1,20 +1,20 @@
 {
- "stand": "2026-12-20T18:21:18Z",
+ "stand": "2026-12-20T19:07:59Z",
  "rows": [
-  {
-   "land": "Portugal",
-   "code": "PT",
-   "anteil": 95.8
-  },
   {
    "land": "Norwegen",
    "code": "NO",
-   "anteil": 95.5
+   "anteil": 98.5
+  },
+  {
+   "land": "Portugal",
+   "code": "PT",
+   "anteil": 94.4
   },
   {
    "land": "Spanien",
    "code": "ES",
-   "anteil": 95.4
+   "anteil": 94.2
   },
   {
    "land": "Kroatien",
@@ -29,37 +29,37 @@
   {
    "land": "Schweden",
    "code": "SE",
-   "anteil": 78.8
+   "anteil": 78.5
   },
   {
    "land": "Irland",
    "code": "IE",
-   "anteil": 74.9
+   "anteil": 71.9
   },
   {
    "land": "Griechenland",
    "code": "GR",
-   "anteil": 67.2
+   "anteil": 65.8
   },
   {
    "land": "Slowenien",
    "code": "SI",
-   "anteil": 59.0
+   "anteil": 58.9
   },
   {
    "land": "Lettland",
    "code": "LV",
-   "anteil": 54.7
+   "anteil": 55.8
   },
   {
    "land": "Italien",
    "code": "IT",
-   "anteil": 49.5
+   "anteil": 46.3
   },
   {
    "land": "Litauen",
    "code": "LT",
-   "anteil": 43.7
+   "anteil": 44.7
   },
   {
    "land": "Finnland",
@@ -69,17 +69,17 @@
   {
    "land": "Rumänien",
    "code": "RO",
-   "anteil": 39.4
-  },
-  {
-   "land": "Deutschland",
-   "code": "DE",
-   "anteil": 37.8
+   "anteil": 39.2
   },
   {
    "land": "Frankreich",
    "code": "FR",
-   "anteil": 37.8
+   "anteil": 37.4
+  },
+  {
+   "land": "Deutschland",
+   "code": "DE",
+   "anteil": 36.7
   },
   {
    "land": "Schweiz",
@@ -87,14 +87,14 @@
    "anteil": 31.5
   },
   {
-   "land": "Niederlande",
-   "code": "NL",
-   "anteil": 30.4
-  },
-  {
    "land": "Polen",
    "code": "PL",
-   "anteil": 29.2
+   "anteil": 29.1
+  },
+  {
+   "land": "Niederlande",
+   "code": "NL",
+   "anteil": 28.3
   },
   {
    "land": "Belgien",
@@ -104,22 +104,22 @@
   {
    "land": "Slowakei",
    "code": "SK",
-   "anteil": 23.8
+   "anteil": 23.6
   },
   {
    "land": "Estland",
    "code": "EE",
-   "anteil": 22.1
+   "anteil": 21.6
   },
   {
    "land": "Tschechien",
    "code": "CZ",
-   "anteil": 14.2
+   "anteil": 14.1
   },
   {
    "land": "Ungarn",
    "code": "HU",
-   "anteil": 10.3
+   "anteil": 10.1
   },
   {
    "land": "Bulgarien",
