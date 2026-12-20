@@ -891,5 +891,79 @@ try:
 except Exception as e:
     fail("kraftwerke", e)
 
+# 13) Intraday und Regelenergie (Netztransparenz.de, Web-API der Übertragungsnetzbetreiber).
+#     Nur mit den Secrets NTP_CLIENT_ID und NTP_CLIENT_SECRET (kostenlose Registrierung).
+def ntp_rows(text):
+    out = []
+    for ln in text.strip().splitlines()[1:]:
+        c = ln.split(";")
+        if len(c) < 4:
+            continue
+        try:
+            if "-" in c[0]:            # 2026-12-19;13:00;UTC;13:15;UTC;93,89
+                d, hm = c[0], c[1]
+                rest = c[5:]
+            else:                      # 19.12.2026;UTC;13:00;13:15;Kat;Typ;Einheit;Werte…
+                dd, mm, yy = c[0].split(".")
+                d, hm = f"{yy}-{mm}-{dd}", c[2]
+                rest = c[7:]
+            t = int(datetime.fromisoformat(f"{d}T{hm}:00+00:00").timestamp())
+            out.append((t, [float(v.replace(",", ".")) if v.strip() not in ("", "N.A.") else None for v in rest]))
+        except Exception:
+            continue
+    return out
+
+
+ntp_id = os.environ.get("NTP_CLIENT_ID", "").strip()
+ntp_sec = os.environ.get("NTP_CLIENT_SECRET", "").strip()
+if ntp_id and ntp_sec:
+    try:
+        body = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": ntp_id, "client_secret": ntp_sec}).encode()
+        tok = json.loads(urllib.request.urlopen(urllib.request.Request(
+            "https://identity.netztransparenz.de/users/connect/token", data=body, headers=UA), timeout=30).read())["access_token"]
+        H = {"Authorization": "Bearer " + tok}
+        NB = "https://ds.netztransparenz.de/api/v1/data/"
+        fmt = lambda d: d.strftime("%Y-%m-%dT%H:%M:%S")
+        jetzt = NOW.replace(minute=0, second=0, microsecond=0)
+        mk = {"stand": stamp(), "quelle": "Netztransparenz.de (Übertragungsnetzbetreiber)"}
+        # Intraday-Durchschnittspreis (ID-AEP) der letzten Tage neben dem Day-Ahead-Preis
+        von = datetime.combine(TODAY - timedelta(days=4), datetime.min.time(), BERLIN).astimezone(timezone.utc)
+        ida = ntp_rows(get(NB + f"IdAep/{fmt(von)}/{fmt(jetzt)}", H, timeout=60).decode("utf-8", "replace"))
+        ida = [(t, v[0]) for t, v in ida if v and v[0] is not None]
+        da = {}
+        try:
+            pr = getjson(f"{EC}/price?bzn=DE-LU&start={(TODAY - timedelta(days=4)).isoformat()}&end={TODAY.isoformat()}")
+            da = {int(t): p for t, p in zip(pr["unix_seconds"], pr["price"]) if p is not None}
+        except Exception as e:
+            log.append(f"  Day-Ahead für Intraday-Vergleich fehlt: {e}")
+
+        def da_at(t):  # Day-Ahead in Stunden- oder Viertelstundenauflösung
+            return da.get(t, da.get(t - t % 3600))
+        mk["intraday"] = [{"t": t, "id": round(v, 2), "da": da_at(t)} for t, v in ida]
+        # Ungleichgewicht im Netz (NRV-Saldo) und aktivierte Sekundärregelleistung (aFRR), letzte 24 Stunden
+        v24 = jetzt - timedelta(hours=24)
+        nrv = ntp_rows(get(NB + f"NrvSaldo/NRVSaldo/Betrieblich/{fmt(v24)}/{fmt(jetzt + timedelta(hours=1))}", H, timeout=60).decode("utf-8", "replace"))
+        srl = dict(ntp_rows(get(NB + f"NrvSaldo/AktivierteSRL/Betrieblich/{fmt(v24)}/{fmt(jetzt + timedelta(hours=1))}", H, timeout=60).decode("utf-8", "replace")))
+        mk["ausgleich"] = [{"t": t, "nrv": v[0], "srl_pos": (srl.get(t) or [None] * 10)[4], "srl_neg": (srl.get(t) or [None] * 10)[9]}
+                           for t, v in nrv if v and v[0] is not None]
+        # Monatliche Marktwerte (Grundlage der Marktprämie im EEG)
+        mw = []
+        for jahr in (TODAY.year - 1, TODAY.year):
+            txt = get(NB + f"marktpraemie/01/{jahr}/12/{jahr}", H, timeout=60).decode("utf-8", "replace")
+            for ln in txt.strip().splitlines()[1:]:
+                c = ln.split(";")
+                f = lambda v: float(v.replace(",", ".")) if v.strip() else None
+                try:
+                    mo, yy = c[0].split("/")
+                    mw.append({"monat": f"{yy}-{int(mo):02d}", "epex": f(c[1]), "wind_an": f(c[2]), "wind_see": f(c[4]), "solar": f(c[6])})
+                except Exception:
+                    continue
+        mk["marktwerte"] = mw
+        save("markt_ntp", mk)
+        ok("netztransparenz")
+        log.append(f"  Netztransparenz: {len(mk['intraday'])} ID-AEP, {len(mk['ausgleich'])} NRV, {len(mw)} Monate")
+    except Exception as e:
+        fail("netztransparenz", e)
+
 save("meta", meta)
 print("\n".join(log))
