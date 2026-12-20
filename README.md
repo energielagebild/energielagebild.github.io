@@ -33,6 +33,6 @@ Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für 
 1. Kostenloses Konto auf https://dash.cloudflare.com anlegen.
 2. Links **Workers & Pages** → **Erstellen** → **Worker erstellen** („Hello World“), Name z. B. `energie-live` → **Bereitstellen**.
 3. **Code bearbeiten**, den Inhalt von `worker/live-proxy.js` komplett einfügen → **Bereitstellen**.
-4. Die Adresse des Workers (z. B. `https://energie-live.NAME.workers.dev`) in `index.html` bei `<meta name="live-proxy" content="…">` eintragen.
+4. Die Adresse des Workers in `index.html` bei `<meta name="live-proxy" content="…">` eintragen (aktuell `https://live.energie-lagebild.workers.dev`).
 
 Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
