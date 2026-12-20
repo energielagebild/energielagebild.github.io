@@ -1,51 +1,442 @@
 {
- "": [
-  10.4478,
-  51.1638
+ "oel|1mka": [
+  13.9151,
+  53.2453
  ],
- "A-6794 Partenen": null,
- "98746 Goldisthal": [
-  11.0045,
-  50.5187
+ "braunkohle|boxberg": [
+  14.5619,
+  51.4163
  ],
- "08352 Raschau-Markersbach": [
-  12.8582,
-  50.5278
+ "oel|2mka": [
+  13.9151,
+  53.2453
  ],
- "34549 Edertal": [
-  9.0887,
-  51.163
+ "gas|trianel gaskraftwerk hamm": [
+  7.9697,
+  51.6803
  ],
- "58313 Herdecke": [
-  7.433,
-  51.4001
+ "gas|hkw west": [
+  13.2426,
+  52.5351
  ],
- "9463 Stolzembourg": null,
- "79664 Wehr": [
-  7.9046,
-  47.6286
+ "steinkohle|trianel kohlekraftwerk luenen": [
+  7.4813,
+  51.614
  ],
- "A-6793 Gaschurn": null,
- "A-6773 Vandans": null,
- "6424 Silz": [
-  12.4411,
-  53.5203
+ "gas|gud lichterfelde gasturbine": [
+  13.3098,
+  52.4252
  ],
- "6183 Kühtai": null,
- "59071 Hamm": [
-  7.8191,
-  51.6813
+ "gas|kraftwerk kirchlengern gt1": [
+  8.6482,
+  52.1951
  ],
- "37574 Einbeck": [
-  9.8991,
-  51.8222
+ "gas|swm hkw nord 2": [
+  14.3194,
+  53.0867
  ],
- "31061 Alfeld": [
-  9.8253,
-  51.9869
+ "sonst|gud lichterfelde dampfturbine": [
+  13.3098,
+  52.4252
  ],
- "39576 Stendal": [
-  11.8594,
-  52.6051
+ "gas|cuno heizkraftwerk herdecke": [
+  7.4155,
+  51.4031
+ ],
+ "gas|qed gud stassfurt": [
+  11.5738,
+  51.8655
+ ],
+ "pumpspeicher|obervermuntwerk ii maschine 1 turbine": null,
+ "braunkohle|kraftwerk schwarze pumpe": [
+  14.3531,
+  51.5348
+ ],
+ "braunkohle|kraftwerk jaenschwalde": [
+  14.459,
+  51.8344
+ ],
+ "braunkohle|kraftwerk lippendorf": [
+  12.3733,
+  51.1821
+ ],
+ "gas|gud heizkraftwerk m120": [
+  8.4554,
+  49.8964
+ ],
+ "pumpspeicher|obervermuntwerk ii maschine 2 turbine": null,
+ "steinkohle|bergkamen": [
+  7.6188,
+  51.637
+ ],
+ "steinkohle|herne": [
+  7.1875,
+  51.5508
+ ],
+ "gas|swm hkw sued gud2 gt61": [
+  7.0805,
+  50.7338
+ ],
+ "gas|swm hkw sued gud2 gt62": [
+  7.0805,
+  50.7338
+ ],
+ "gas|swm hkw sued gud2 dt60": [
+  11.582,
+  48.1351
+ ],
+ "gas|gud mitte gt11": [
+  10.5147,
+  52.2786
+ ],
+ "gas|gud sued": [
+  11.582,
+  48.1351
+ ],
+ "gas|gud mitte gt12": [
+  10.5147,
+  52.2786
+ ],
+ "steinkohle|gkh": [
+  9.6486,
+  52.42
+ ],
+ "gas|gud marzahn gasturbine": [
+  13.3951,
+  52.5174
+ ],
+ "gas|bitterfeld": [
+  12.2994,
+  51.6339
+ ],
+ "gas|irsching": [
+  11.58,
+  48.767
+ ],
+ "gas|gasturbinenanlage": [
+  12.6758,
+  48.2264
+ ],
+ "gas|gud herne": [
+  7.1875,
+  51.5508
+ ],
+ "steinkohle|datteln": [
+  7.3312,
+  51.6295
+ ],
+ "steinkohle|rheinhafen dampfkraftwerk rdk": [
+  8.3028,
+  49.0125
+ ],
+ "gas|gud mibue": [
+  8.8072,
+  53.0758
+ ],
+ "steinkohle|hkw wedel": [
+  9.7244,
+  53.567
+ ],
+ "steinkohle|tiefstack hkw": [
+  10.0632,
+  53.5262
+ ],
+ "steinkohle|heizkraftwerk altbach deizisau hkw 2 dt solobetrieb": [
+  9.3749,
+  48.7176
+ ],
+ "steinkohle|weiher": [
+  7.0314,
+  49.3341
+ ],
+ "steinkohle|bexbach": [
+  7.2371,
+  49.3635
+ ],
+ "steinkohle|fenne": [
+  6.8792,
+  49.249
+ ],
+ "steinkohle|walsum": [
+  6.7119,
+  51.5286
+ ],
+ "gas|franken": [
+  11.582,
+  48.1351
+ ],
+ "gas|kw3 gt31": [
+  8.2736,
+  49.9995
+ ],
+ "gas|kw3 dt32": [
+  8.2736,
+  49.9995
+ ],
+ "steinkohle|kraftwerk wilhelmshaven onyx": [
+  8.1462,
+  53.5658
+ ],
+ "steinkohle|kraftwerk zolling": [
+  11.8019,
+  48.4553
+ ],
+ "gas|gud niehl 3 rheinenergie": [
+  6.988,
+  50.9749
+ ],
+ "gas|hkw mitte gasturbine": [
+  10.5147,
+  52.2786
+ ],
+ "sonst|hkw mitte dampfturbine": [
+  10.5147,
+  52.2786
+ ],
+ "steinkohle|hkw reuter west dampfturbine": [
+  13.2426,
+  52.5351
+ ],
+ "gas|huntorf": [
+  8.4087,
+  53.1897
+ ],
+ "oel|kraftwerk marbach mar": [
+  9.23,
+  48.9275
+ ],
+ "gas|gud merkenich rheinenergie": [
+  6.9643,
+  51.0178
+ ],
+ "gas|gt niehl 2 rheinenergie": [
+  6.988,
+  50.9749
+ ],
+ "braunkohle|schkopau": [
+  11.9504,
+  51.3985
+ ],
+ "sonst|schkopau a b bahngenerator": [
+  11.9504,
+  51.3985
+ ],
+ "steinkohle|scholven": [
+  7.0099,
+  51.6024
+ ],
+ "gas|irsching 5": [
+  11.582,
+  48.1351
+ ],
+ "steinkohle|staudinger": [
+  8.9534,
+  50.0886
+ ],
+ "gas|staudinger": [
+  8.9534,
+  50.0886
+ ],
+ "oel|ingolstadt": [
+  11.4122,
+  48.7503
+ ],
+ "gas|hamborn": [
+  6.7275,
+  51.491
+ ],
+ "gas|ruhrort": [
+  6.7306,
+  51.4597
+ ],
+ "gas|sammelschienen kraftwerk gas und dampfturbinen": [
+  7.2062,
+  53.3422
+ ],
+ "gas|swd kwl gud": [
+  6.7763,
+  51.2254
+ ],
+ "gas|swd kwl agud": [
+  6.7763,
+  51.2254
+ ],
+ "gas|huckingen": [
+  6.7167,
+  51.3679
+ ],
+ "sonst|dt niehl 2 rheinenergie": [
+  6.988,
+  50.9749
+ ],
+ "gas|knapsack i gasturbine gt12": [
+  6.8424,
+  50.8617
+ ],
+ "steinkohle|gkm": [
+  8.4904,
+  49.4457
+ ],
+ "gas|kraftwerk knapsack": [
+  6.8424,
+  50.8617
+ ],
+ "gas|kraftwerk landesbergen dampfturbine": [
+  9.1101,
+  52.577
+ ],
+ "pumpspeicher|psw goldisthal pss": [
+  11.0209,
+  50.5098
+ ],
+ "gas|kraftwerk emden dampfturbine": [
+  7.2062,
+  53.3422
+ ],
+ "pumpspeicher|psw markersbach pss": [
+  12.8798,
+  50.5194
+ ],
+ "gas|kw2 dt27": [
+  8.2736,
+  49.9995
+ ],
+ "gas|rheinhafen dampfkraftwerk rdk 4s": [
+  8.3028,
+  49.0125
+ ],
+ "oel|kraftwerk walheim": [
+  9.1574,
+  49.0175
+ ],
+ "braunkohle|neurath": [
+  6.615,
+  51.0395
+ ],
+ "braunkohle|niederaussem": [
+  6.669,
+  50.9957
+ ],
+ "gas|dormagen": [
+  6.8287,
+  51.0791
+ ],
+ "braunkohle|weisweiler": [
+  6.3211,
+  50.8392
+ ],
+ "gas|weisweiler g": [
+  6.3211,
+  50.8392
+ ],
+ "gas|weisweiler h": [
+  6.3211,
+  50.8392
+ ],
+ "pumpspeicher|waldeck 2": [
+  9.0468,
+  51.1671
+ ],
+ "gas|emsland b": [
+  7.3067,
+  52.4819
+ ],
+ "gas|emsland c": [
+  7.3067,
+  52.4819
+ ],
+ "gas|emsland d": [
+  7.3067,
+  52.4819
+ ],
+ "gas|gersteinwerk f dt f2": [
+  7.7099,
+  51.6725
+ ],
+ "gas|gersteinwerk g dt g2": [
+  7.7099,
+  51.6725
+ ],
+ "gas|gersteinwerk i dt i2": [
+  7.7099,
+  51.6725
+ ],
+ "gas|gersteinwerk": [
+  7.7099,
+  51.6725
+ ],
+ "steinkohle|heizkraftwerk heilbronn hlb": [
+  9.2063,
+  49.1773
+ ],
+ "pumpspeicher|koepchenwerk bl": [
+  7.4531,
+  51.4105
+ ],
+ "pumpspeicher|vianden": [
+  6.1783,
+  49.9523
+ ],
+ "steinkohle|kraftwerk rostock": [
+  12.1329,
+  54.1428
+ ],
+ "pumpspeicher|kw wehr ms": [
+  7.9182,
+  47.6453
+ ],
+ "steinkohle|heizkraftwerk altbach deizisau hkw": [
+  9.3749,
+  48.7176
+ ],
+ "pumpspeicher|illwerke vkw kopswerk ii": null,
+ "pumpspeicher|illwerke vkw rodundwerk ii": null,
+ "pumpspeicher|kw silz": [
+  10.9678,
+  47.2696
+ ],
+ "pumpspeicher|kw kuehtai": [
+  11.0057,
+  47.2078
+ ],
+ "gas|kw mittelsbueren": [
+  8.6852,
+  53.1289
+ ],
+ "gas|bnbm gaskraftwerk leipheim": [
+  10.2745,
+  48.469
+ ],
+ "gas|gud west 40 gasturbine": [
+  13.2426,
+  52.5351
+ ],
+ "gas|knapsack i gasturbine gt11": [
+  6.8424,
+  50.8617
+ ],
+ "gas|knapsack i dampfturbine dt": [
+  6.8424,
+  50.8617
+ ],
+ "gas|gud west 50 gasturbine": [
+  13.2426,
+  52.5351
+ ],
+ "batterie|batteriespeicher westfalen": [
+  7.9697,
+  51.6803
+ ],
+ "pumpspeicher|pumpspeicherkraftwerk erzhausen": [
+  9.9245,
+  51.8991
+ ],
+ "batterie|grossbatteriespeicher alfeld": [
+  9.8228,
+  51.9848
+ ],
+ "batterie|stendal bess": [
+  12.0112,
+  52.7271
  ]
 }

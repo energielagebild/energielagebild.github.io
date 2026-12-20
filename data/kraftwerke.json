@@ -1,12 +1,11 @@
 {
- "liste_stand": "2026-12-20T11:47:06Z",
+ "liste_stand": "2026-12-20T11:57:52Z",
  "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
  "standorte": [
   {
    "name": "Boxberg",
    "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Görlitz",
    "mw": 2470.0,
    "bloecke": [
     {
@@ -31,15 +30,63 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    14.5619,
+    51.4163
+   ]
+  },
+  {
+   "name": "Niederaußem",
+   "typ": "braunkohle",
+   "ort": "Rhein-Erft-Kreis",
+   "mw": 2220.0,
+   "bloecke": [
+    {
+     "name": "Niederaußem G",
+     "mw": 628.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Niederaußem H",
+     "mw": 648.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Niederaußem K",
+     "mw": 944.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.669,
+    50.9957
+   ]
+  },
+  {
+   "name": "Neurath",
+   "typ": "braunkohle",
+   "ort": "Rhein-Kreis Neuss",
+   "mw": 2120.0,
+   "bloecke": [
+    {
+     "name": "Neurath F",
+     "mw": 1060.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Neurath G",
+     "mw": 1060.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.615,
+    51.0395
    ]
   },
   {
    "name": "Kraftwerk Jänschwalde",
    "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Spree-Neiße",
    "mw": 2000.0,
    "bloecke": [
     {
@@ -64,15 +111,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    14.459,
+    51.8344
    ]
   },
   {
    "name": "GKM",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Mannheim",
    "mw": 1958.0,
    "bloecke": [
     {
@@ -97,15 +143,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.4904,
+    49.4457
    ]
   },
   {
    "name": "Kraftwerk Lippendorf",
    "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Leipzig",
    "mw": 1782.0,
    "bloecke": [
     {
@@ -120,15 +165,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    12.3733,
+    51.1821
    ]
   },
   {
    "name": "Kraftwerk Schwarze Pumpe",
    "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Spree-Neiße",
    "mw": 1510.0,
    "bloecke": [
     {
@@ -143,51 +187,125 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    14.3531,
+    51.5348
    ]
   },
   {
-   "name": "Neurath F",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 1060.0,
-   "bloecke": [
-    {
-     "name": "Neurath F",
-     "mw": 1060.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Neurath G",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 1060.0,
-   "bloecke": [
-    {
-     "name": "Neurath G",
-     "mw": 1060.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Datteln 4",
+   "name": "Rheinhafen-Dampfkraftwerk RDK",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Karlsruhe",
+   "mw": 1351.0,
+   "bloecke": [
+    {
+     "name": "Rheinhafen-Dampfkraftwerk RDK 7",
+     "mw": 517.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Rheinhafen-Dampfkraftwerk RDK 8",
+     "mw": 834.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    8.3028,
+    49.0125
+   ]
+  },
+  {
+   "name": "Weisweiler",
+   "typ": "braunkohle",
+   "ort": "Städteregion Aachen",
+   "mw": 1319.0,
+   "bloecke": [
+    {
+     "name": "Weisweiler G",
+     "mw": 663.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Weisweiler H",
+     "mw": 656.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.3211,
+    50.8392
+   ]
+  },
+  {
+   "name": "Vianden",
+   "typ": "pumpspeicher",
+   "ort": "Stolzembourg",
+   "mw": 1294.0,
+   "bloecke": [
+    {
+     "name": "Vianden M1",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M2",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M3",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M4",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M5",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M6",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M7",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M8",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M9",
+     "mw": 100.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M10",
+     "mw": 196.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Vianden M11",
+     "mw": 198.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.1783,
+    49.9523
+   ]
+  },
+  {
+   "name": "Datteln",
+   "typ": "steinkohle",
+   "ort": "Recklinghausen",
    "mw": 1052.0,
    "bloecke": [
     {
@@ -197,33 +315,196 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.3312,
+    51.6295
    ]
   },
   {
-   "name": "Niederaußem K",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 944.0,
+   "name": "PSW Goldisthal PSS",
+   "typ": "pumpspeicher",
+   "ort": "Goldisthal",
+   "mw": 1052.0,
    "bloecke": [
     {
-     "name": "Niederaußem K",
-     "mw": 944.0,
+     "name": "PSW Goldisthal PSS A",
+     "mw": 263.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Goldisthal PSS B",
+     "mw": 263.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Goldisthal PSS C",
+     "mw": 263.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Goldisthal PSS D",
+     "mw": 263.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.0209,
+    50.5098
+   ]
+  },
+  {
+   "name": "PSW Markersbach PSS",
+   "typ": "pumpspeicher",
+   "ort": "Raschau-Markersbach",
+   "mw": 1045.2,
+   "bloecke": [
+    {
+     "name": "PSW Markersbach PSS A",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Markersbach PSS B",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Markersbach PSS C",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Markersbach PSS D",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Markersbach PSS E",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "PSW Markersbach PSS F",
+     "mw": 174.2,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    12.8798,
+    50.5194
+   ]
+  },
+  {
+   "name": "Heizkraftwerk Heilbronn HLB",
+   "typ": "steinkohle",
+   "ort": "Heilbronn",
+   "mw": 1028.0,
+   "bloecke": [
+    {
+     "name": "Heizkraftwerk Heilbronn HLB 5",
+     "mw": 125.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Heizkraftwerk Heilbronn HLB 6",
+     "mw": 125.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Heizkraftwerk Heilbronn HLB 7",
+     "mw": 778.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    9.2063,
+    49.1773
+   ]
+  },
+  {
+   "name": "Emsland D",
+   "typ": "gas",
+   "ort": "Emsland",
+   "mw": 927.0,
+   "bloecke": [
+    {
+     "name": "Emsland D DT",
+     "mw": 340.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland D GT1",
+     "mw": 293.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Emsland D GT2",
+     "mw": 293.5,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    7.3067,
+    52.4819
+   ]
+  },
+  {
+   "name": "KW Wehr MS",
+   "typ": "pumpspeicher",
+   "ort": "Wehr",
+   "mw": 910.0,
+   "bloecke": [
+    {
+     "name": "KW Wehr MS A9",
+     "mw": 227.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "KW Wehr MS A10",
+     "mw": 227.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "KW Wehr MS B9",
+     "mw": 227.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "KW Wehr MS B10",
+     "mw": 227.5,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    7.9182,
+    47.6453
+   ]
+  },
+  {
+   "name": "Schkopau",
+   "typ": "braunkohle",
+   "ort": "Saalekreis",
+   "mw": 900.0,
+   "bloecke": [
+    {
+     "name": "Schkopau A",
+     "mw": 450.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Schkopau B",
+     "mw": 450.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    11.9504,
+    51.3985
    ]
   },
   {
    "name": "Trianel Gaskraftwerk Hamm",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Hamm",
    "mw": 890.0,
    "bloecke": [
     {
@@ -238,51 +519,85 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.9697,
+    51.6803
    ]
   },
   {
-   "name": "Rheinhafen-Dampfkraftwerk RDK 8",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 834.0,
+   "name": "Irsching",
+   "typ": "gas",
+   "ort": "Pfaffenhofen a.d. Ilm",
+   "mw": 876.0,
    "bloecke": [
     {
-     "name": "Rheinhafen-Dampfkraftwerk RDK 8",
-     "mw": 834.0,
+     "name": "Irsching 6",
+     "mw": 300.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 4",
+     "mw": 576.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.58,
+    48.767
    ]
   },
   {
-   "name": "Heizkraftwerk Heilbronn HLB 7",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 778.0,
+   "name": "Irsching 5",
+   "typ": "gas",
+   "ort": "Pfaffenhofen a.d. Ilm",
+   "mw": 846.0,
    "bloecke": [
     {
-     "name": "Heizkraftwerk Heilbronn HLB 7",
-     "mw": 778.0,
+     "name": "Irsching 5 DT",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 5 GT1",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Irsching 5 GT2",
+     "mw": 282.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.582,
+    48.1351
+   ]
+  },
+  {
+   "name": "Franken",
+   "typ": "gas",
+   "ort": "Nürnberg",
+   "mw": 770.0,
+   "bloecke": [
+    {
+     "name": "Franken DT1",
+     "mw": 383.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Franken DT2",
+     "mw": 387.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    11.582,
+    48.1351
    ]
   },
   {
    "name": "Trianel Kohlekraftwerk Lünen",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 746.0,
    "bloecke": [
     {
@@ -292,15 +607,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.4813,
+    51.614
    ]
   },
   {
    "name": "Bexbach",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Saarpfalz-Kreis",
    "mw": 726.0,
    "bloecke": [
     {
@@ -310,15 +624,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.2371,
+    49.3635
    ]
   },
   {
    "name": "Kraftwerk Wilhelmshaven Onyx",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Wilhelmshaven",
    "mw": 726.0,
    "bloecke": [
     {
@@ -328,15 +641,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.1462,
+    53.5658
    ]
   },
   {
-   "name": "Walsum 10",
+   "name": "Walsum",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Duisburg",
    "mw": 725.0,
    "bloecke": [
     {
@@ -346,15 +658,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.7119,
+    51.5286
    ]
   },
   {
-   "name": "Bergkamen A",
+   "name": "Bergkamen",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 720.0,
    "bloecke": [
     {
@@ -364,51 +675,58 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.6188,
+    51.637
    ]
   },
   {
-   "name": "Weisweiler G",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 663.0,
+   "name": "Ingolstadt",
+   "typ": "oel",
+   "ort": "Eichstätt",
+   "mw": 720.0,
    "bloecke": [
     {
-     "name": "Weisweiler G",
-     "mw": 663.0,
+     "name": "Ingolstadt 3",
+     "mw": 355.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Ingolstadt 4",
+     "mw": 365.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.4122,
+    48.7503
    ]
   },
   {
-   "name": "Weisweiler H",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 656.0,
-   "bloecke": [
-    {
-     "name": "Weisweiler H",
-     "mw": 656.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Weiher 3",
+   "name": "Scholven",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Gelsenkirchen",
+   "mw": 690.0,
+   "bloecke": [
+    {
+     "name": "Scholven B",
+     "mw": 345.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Scholven C",
+     "mw": 345.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    7.0099,
+    51.6024
+   ]
+  },
+  {
+   "name": "Weiher",
+   "typ": "steinkohle",
+   "ort": "Regionalverband Saarbrücken",
    "mw": 655.6,
    "bloecke": [
     {
@@ -418,51 +736,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Niederaußem H",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 648.0,
-   "bloecke": [
-    {
-     "name": "Niederaußem H",
-     "mw": 648.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Niederaußem G",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 628.0,
-   "bloecke": [
-    {
-     "name": "Niederaußem G",
-     "mw": 628.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    7.0314,
+    49.3341
    ]
   },
   {
    "name": "GuD Herne",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Herne",
    "mw": 608.0,
    "bloecke": [
     {
@@ -472,15 +753,36 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.1875,
+    51.5508
    ]
   },
   {
-   "name": "SWD KWL GuD F",
+   "name": "Huckingen",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Duisburg",
+   "mw": 606.0,
+   "bloecke": [
+    {
+     "name": "Huckingen A",
+     "mw": 303.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Huckingen B",
+     "mw": 303.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.7167,
+    51.3679
+   ]
+  },
+  {
+   "name": "SWD KWL GuD",
+   "typ": "gas",
+   "ort": "Düsseldorf",
    "mw": 595.0,
    "bloecke": [
     {
@@ -490,15 +792,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.7763,
+    51.2254
    ]
   },
   {
-   "name": "Staudinger 4",
+   "name": "Staudinger",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Main-Kinzig-Kreis",
    "mw": 580.0,
    "bloecke": [
     {
@@ -508,33 +809,63 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.9534,
+    50.0886
    ]
   },
   {
-   "name": "Irsching 4",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 576.0,
+   "name": "HKW Reuter West Dampfturbine",
+   "typ": "steinkohle",
+   "ort": "Berlin",
+   "mw": 564.0,
    "bloecke": [
     {
-     "name": "Irsching 4",
-     "mw": 576.0,
+     "name": "HKW Reuter West Dampfturbine D",
+     "mw": 282.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "HKW Reuter West Dampfturbine E",
+     "mw": 282.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.2426,
+    52.5351
    ]
   },
   {
-   "name": "Staudinger 5",
+   "name": "Dormagen",
+   "typ": "gas",
+   "ort": "Rhein-Kreis Neuss",
+   "mw": 562.0,
+   "bloecke": [
+    {
+     "name": "Dormagen DT",
+     "mw": 194.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Dormagen GT1",
+     "mw": 184.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Dormagen GT2",
+     "mw": 184.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.8287,
+    51.0791
+   ]
+  },
+  {
+   "name": "Staudinger",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Main-Kinzig-Kreis",
    "mw": 522.0,
    "bloecke": [
     {
@@ -544,33 +875,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Rheinhafen-Dampfkraftwerk RDK 7",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 517.0,
-   "bloecke": [
-    {
-     "name": "Rheinhafen-Dampfkraftwerk RDK 7",
-     "mw": 517.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    8.9534,
+    50.0886
    ]
   },
   {
    "name": "Kraftwerk Rostock",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Rostock",
    "mw": 514.0,
    "bloecke": [
     {
@@ -580,14 +892,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    12.1329,
+    54.1428
    ]
   },
   {
-   "name": "KW Silz - Maschine 1",
+   "name": "KW Silz -",
    "typ": "pumpspeicher",
-   "plz": "6424",
    "ort": "Silz",
    "mw": 500.0,
    "bloecke": [
@@ -603,15 +914,36 @@
     }
    ],
    "lonlat": [
-    12.4411,
-    53.5203
+    10.9678,
+    47.2696
+   ]
+  },
+  {
+   "name": "Waldeck 2",
+   "typ": "pumpspeicher",
+   "ort": "Edertal",
+   "mw": 480.0,
+   "bloecke": [
+    {
+     "name": "Waldeck 2 F1",
+     "mw": 240.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Waldeck 2 F2",
+     "mw": 240.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    9.0468,
+    51.1671
    ]
   },
   {
    "name": "Kraftwerk Zolling",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Freising",
    "mw": 472.0,
    "bloecke": [
     {
@@ -621,15 +953,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.8019,
+    48.4553
    ]
   },
   {
    "name": "GuD Niehl 3 RheinEnergie",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Köln",
    "mw": 452.9,
    "bloecke": [
     {
@@ -639,51 +970,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Schkopau A",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 450.0,
-   "bloecke": [
-    {
-     "name": "Schkopau A",
-     "mw": 450.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Schkopau B",
-   "typ": "braunkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 450.0,
-   "bloecke": [
-    {
-     "name": "Schkopau B",
-     "mw": 450.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    6.988,
+    50.9749
    ]
   },
   {
    "name": "GUD Mibü",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Bremen",
    "mw": 444.5,
    "bloecke": [
     {
@@ -693,15 +987,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.8072,
+    53.0758
    ]
   },
   {
-   "name": "Herne 4",
+   "name": "Herne",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Herne",
    "mw": 435.0,
    "bloecke": [
     {
@@ -711,15 +1004,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.1875,
+    51.5508
    ]
   },
   {
    "name": "Kraftwerk Emden Dampfturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Emden",
    "mw": 433.0,
    "bloecke": [
     {
@@ -729,15 +1021,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.2062,
+    53.3422
    ]
   },
   {
-   "name": "Heizkraftwerk  Altbach/Deizisau HKW 1",
+   "name": "Heizkraftwerk  Altbach/Deizisau HKW",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Esslingen",
    "mw": 433.0,
    "bloecke": [
     {
@@ -747,15 +1038,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.3749,
+    48.7176
    ]
   },
   {
    "name": "Kraftwerk Landesbergen Dampfturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Nienburg (Weser)",
    "mw": 431.0,
    "bloecke": [
     {
@@ -765,15 +1055,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.1101,
+    52.577
    ]
   },
   {
-   "name": "Kraftwerk Knapsack II",
+   "name": "Kraftwerk Knapsack",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Rhein-Erft-Kreis",
    "mw": 430.0,
    "bloecke": [
     {
@@ -783,15 +1072,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.8424,
+    50.8617
    ]
   },
   {
-   "name": "Cuno Heizkraftwerk Herdecke H6",
+   "name": "Cuno Heizkraftwerk Herdecke",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Ennepe-Ruhr-Kreis",
    "mw": 417.0,
    "bloecke": [
     {
@@ -801,69 +1089,36 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.4155,
+    51.4031
    ]
   },
   {
-   "name": "Franken DT2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 387.0,
+   "name": "Fenne",
+   "typ": "steinkohle",
+   "ort": "Regionalverband Saarbrücken",
+   "mw": 390.0,
    "bloecke": [
     {
-     "name": "Franken DT2",
-     "mw": 387.0,
+     "name": "Fenne HKV",
+     "mw": 211.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Fenne MKV",
+     "mw": 179.0,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.8792,
+    49.249
    ]
   },
   {
-   "name": "Franken DT1",
+   "name": "Emsland B",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 383.0,
-   "bloecke": [
-    {
-     "name": "Franken DT1",
-     "mw": 383.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Ingolstadt 4",
-   "typ": "oel",
-   "plz": "",
-   "ort": "",
-   "mw": 365.0,
-   "bloecke": [
-    {
-     "name": "Ingolstadt 4",
-     "mw": 365.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Emsland B DT",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Emsland",
    "mw": 359.0,
    "bloecke": [
     {
@@ -873,15 +1128,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.3067,
+    52.4819
    ]
   },
   {
-   "name": "Emsland C DT",
+   "name": "Emsland C",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Emsland",
    "mw": 359.0,
    "bloecke": [
     {
@@ -891,33 +1145,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Ingolstadt 3",
-   "typ": "oel",
-   "plz": "",
-   "ort": "",
-   "mw": 355.0,
-   "bloecke": [
-    {
-     "name": "Ingolstadt 3",
-     "mw": 355.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    7.3067,
+    52.4819
    ]
   },
   {
    "name": "Gersteinwerk F DT (F2)",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 355.0,
    "bloecke": [
     {
@@ -927,15 +1162,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.7099,
+    51.6725
    ]
   },
   {
    "name": "Gersteinwerk G DT (G2)",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 355.0,
    "bloecke": [
     {
@@ -945,15 +1179,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.7099,
+    51.6725
    ]
   },
   {
    "name": "Gersteinwerk I DT (I2)",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 355.0,
    "bloecke": [
     {
@@ -963,15 +1196,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.7099,
+    51.6725
    ]
   },
   {
-   "name": "Rheinhafen- Dampfkraftwerk RDK 4S GT",
+   "name": "Rheinhafen- Dampfkraftwerk RDK 4S",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Karlsruhe",
    "mw": 353.0,
    "bloecke": [
     {
@@ -986,69 +1218,36 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.3028,
+    49.0125
    ]
   },
   {
-   "name": "Scholven B",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 345.0,
-   "bloecke": [
-    {
-     "name": "Scholven B",
-     "mw": 345.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Scholven C",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 345.0,
-   "bloecke": [
-    {
-     "name": "Scholven C",
-     "mw": 345.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Emsland D DT",
+   "name": "GuD Süd",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 340.0,
+   "ort": "Ludwigshafen am Rhein",
+   "mw": 338.5,
    "bloecke": [
     {
-     "name": "Emsland D DT",
-     "mw": 340.0,
+     "name": "GuD Süd GT1",
+     "mw": 173.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "GuD Süd GT2",
+     "mw": 165.5,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.582,
+    48.1351
    ]
   },
   {
-   "name": "SWM HKW Nord 2 T20",
+   "name": "SWM HKW Nord 2",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "München",
    "mw": 333.0,
    "bloecke": [
     {
@@ -1058,15 +1257,58 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    14.3194,
+    53.0867
+   ]
+  },
+  {
+   "name": "HKW Mitte Gasturbine",
+   "typ": "gas",
+   "ort": "Berlin",
+   "mw": 328.0,
+   "bloecke": [
+    {
+     "name": "HKW Mitte Gasturbine 1",
+     "mw": 164.0,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "HKW Mitte Gasturbine 2",
+     "mw": 164.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    10.5147,
+    52.2786
+   ]
+  },
+  {
+   "name": "Hamborn",
+   "typ": "gas",
+   "ort": "Duisburg",
+   "mw": 326.3,
+   "bloecke": [
+    {
+     "name": "Hamborn 4",
+     "mw": 101.3,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "Hamborn 5",
+     "mw": 225.0,
+     "status": "In Betrieb"
+    }
+   ],
+   "lonlat": [
+    6.7275,
+    51.491
    ]
   },
   {
    "name": "Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb)",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Esslingen",
    "mw": 323.0,
    "bloecke": [
     {
@@ -1076,15 +1318,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.3749,
+    48.7176
    ]
   },
   {
-   "name": "Huntorf GT",
+   "name": "Huntorf",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Wesermarsch",
    "mw": 321.0,
    "bloecke": [
     {
@@ -1094,15 +1335,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.4087,
+    53.1897
    ]
   },
   {
    "name": "bnBm Gaskraftwerk Leipheim",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Günzburg",
    "mw": 310.0,
    "bloecke": [
     {
@@ -1112,15 +1352,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    10.2745,
+    48.469
    ]
   },
   {
-   "name": "Kraftwerk Marbach MAR 4",
+   "name": "Kraftwerk Marbach MAR",
    "typ": "oel",
-   "plz": "",
-   "ort": "",
+   "ort": "Ludwigsburg",
    "mw": 306.5,
    "bloecke": [
     {
@@ -1130,69 +1369,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Huckingen A",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 303.0,
-   "bloecke": [
-    {
-     "name": "Huckingen A",
-     "mw": 303.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Huckingen B",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 303.0,
-   "bloecke": [
-    {
-     "name": "Huckingen B",
-     "mw": 303.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Irsching 6",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 300.0,
-   "bloecke": [
-    {
-     "name": "Irsching 6",
-     "mw": 300.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    9.23,
+    48.9275
    ]
   },
   {
    "name": "Knapsack I - Gasturbine GT12",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Rhein-Erft-Kreis",
    "mw": 295.0,
    "bloecke": [
     {
@@ -1202,15 +1386,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.8424,
+    50.8617
    ]
   },
   {
    "name": "Knapsack I - Gasturbine  GT11",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Rhein-Erft-Kreis",
    "mw": 295.0,
    "bloecke": [
     {
@@ -1220,51 +1403,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Emsland D GT1",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 293.5,
-   "bloecke": [
-    {
-     "name": "Emsland D GT1",
-     "mw": 293.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Emsland D GT2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 293.5,
-   "bloecke": [
-    {
-     "name": "Emsland D GT2",
-     "mw": 293.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    6.8424,
+    50.8617
    ]
   },
   {
    "name": "KW3 GT31",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Mainz",
    "mw": 291.3,
    "bloecke": [
     {
@@ -1274,15 +1420,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.2736,
+    49.9995
    ]
   },
   {
-   "name": "Knapsack I - Dampfturbine - DT 10",
+   "name": "Knapsack I - Dampfturbine - DT",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Rhein-Erft-Kreis",
    "mw": 290.0,
    "bloecke": [
     {
@@ -1292,105 +1437,36 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.8424,
+    50.8617
    ]
   },
   {
-   "name": "HKW Reuter West Dampfturbine D",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 282.0,
+   "name": "KW Kühtai -",
+   "typ": "pumpspeicher",
+   "ort": "Kühtai",
+   "mw": 289.0,
    "bloecke": [
     {
-     "name": "HKW Reuter West Dampfturbine D",
-     "mw": 282.0,
+     "name": "KW Kühtai - Maschine 1",
+     "mw": 144.5,
+     "status": "In Betrieb"
+    },
+    {
+     "name": "KW Kühtai - Maschine 2",
+     "mw": 144.5,
      "status": "In Betrieb"
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "HKW Reuter West Dampfturbine E",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 282.0,
-   "bloecke": [
-    {
-     "name": "HKW Reuter West Dampfturbine E",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Irsching 5 DT",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 282.0,
-   "bloecke": [
-    {
-     "name": "Irsching 5 DT",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Irsching 5 GT1",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 282.0,
-   "bloecke": [
-    {
-     "name": "Irsching 5 GT1",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Irsching 5 GT2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 282.0,
-   "bloecke": [
-    {
-     "name": "Irsching 5 GT2",
-     "mw": 282.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    11.0057,
+    47.2078
    ]
   },
   {
    "name": "GT Niehl 2 RheinEnergie",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Köln",
    "mw": 266.0,
    "bloecke": [
     {
@@ -1400,87 +1476,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "PSW Goldisthal PSS A",
-   "typ": "pumpspeicher",
-   "plz": "98746",
-   "ort": "Goldisthal",
-   "mw": 263.0,
-   "bloecke": [
-    {
-     "name": "PSW Goldisthal PSS A",
-     "mw": 263.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.0045,
-    50.5187
-   ]
-  },
-  {
-   "name": "PSW Goldisthal PSS B",
-   "typ": "pumpspeicher",
-   "plz": "98746",
-   "ort": "Goldisthal",
-   "mw": 263.0,
-   "bloecke": [
-    {
-     "name": "PSW Goldisthal PSS B",
-     "mw": 263.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.0045,
-    50.5187
-   ]
-  },
-  {
-   "name": "PSW Goldisthal PSS C",
-   "typ": "pumpspeicher",
-   "plz": "98746",
-   "ort": "Goldisthal",
-   "mw": 263.0,
-   "bloecke": [
-    {
-     "name": "PSW Goldisthal PSS C",
-     "mw": 263.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.0045,
-    50.5187
-   ]
-  },
-  {
-   "name": "PSW Goldisthal PSS D",
-   "typ": "pumpspeicher",
-   "plz": "98746",
-   "ort": "Goldisthal",
-   "mw": 263.0,
-   "bloecke": [
-    {
-     "name": "PSW Goldisthal PSS D",
-     "mw": 263.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    11.0045,
-    50.5187
+    6.988,
+    50.9749
    ]
   },
   {
    "name": "HKW Wedel",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Pinneberg",
    "mw": 253.0,
    "bloecke": [
     {
@@ -1495,15 +1498,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.7244,
+    53.567
    ]
   },
   {
    "name": "KW2 DT27",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Mainz",
    "mw": 250.0,
    "bloecke": [
     {
@@ -1513,159 +1515,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Waldeck 2 F1",
-   "typ": "pumpspeicher",
-   "plz": "34549",
-   "ort": "Edertal",
-   "mw": 240.0,
-   "bloecke": [
-    {
-     "name": "Waldeck 2 F1",
-     "mw": 240.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.0887,
-    51.163
-   ]
-  },
-  {
-   "name": "Waldeck 2 F2",
-   "typ": "pumpspeicher",
-   "plz": "34549",
-   "ort": "Edertal",
-   "mw": 240.0,
-   "bloecke": [
-    {
-     "name": "Waldeck 2 F2",
-     "mw": 240.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    9.0887,
-    51.163
-   ]
-  },
-  {
-   "name": "KW Wehr MS A9",
-   "typ": "pumpspeicher",
-   "plz": "79664",
-   "ort": "Wehr",
-   "mw": 227.5,
-   "bloecke": [
-    {
-     "name": "KW Wehr MS A9",
-     "mw": 227.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.9046,
-    47.6286
-   ]
-  },
-  {
-   "name": "KW Wehr MS A10",
-   "typ": "pumpspeicher",
-   "plz": "79664",
-   "ort": "Wehr",
-   "mw": 227.5,
-   "bloecke": [
-    {
-     "name": "KW Wehr MS A10",
-     "mw": 227.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.9046,
-    47.6286
-   ]
-  },
-  {
-   "name": "KW Wehr MS B9",
-   "typ": "pumpspeicher",
-   "plz": "79664",
-   "ort": "Wehr",
-   "mw": 227.5,
-   "bloecke": [
-    {
-     "name": "KW Wehr MS B9",
-     "mw": 227.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.9046,
-    47.6286
-   ]
-  },
-  {
-   "name": "KW Wehr MS B10",
-   "typ": "pumpspeicher",
-   "plz": "79664",
-   "ort": "Wehr",
-   "mw": 227.5,
-   "bloecke": [
-    {
-     "name": "KW Wehr MS B10",
-     "mw": 227.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    7.9046,
-    47.6286
-   ]
-  },
-  {
-   "name": "Hamborn 5",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 225.0,
-   "bloecke": [
-    {
-     "name": "Hamborn 5",
-     "mw": 225.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Fenne HKV",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 211.0,
-   "bloecke": [
-    {
-     "name": "Fenne HKV",
-     "mw": 211.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    8.2736,
+    49.9995
    ]
   },
   {
    "name": "GuD Mitte GT11",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Ludwigshafen am Rhein",
    "mw": 204.0,
    "bloecke": [
     {
@@ -1675,15 +1532,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    10.5147,
+    52.2786
    ]
   },
   {
    "name": "GuD Mitte GT12",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Ludwigshafen am Rhein",
    "mw": 204.0,
    "bloecke": [
     {
@@ -1693,15 +1549,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    10.5147,
+    52.2786
    ]
   },
   {
-   "name": "Weisweiler G VGT",
+   "name": "Weisweiler G",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Städteregion Aachen",
    "mw": 200.0,
    "bloecke": [
     {
@@ -1711,15 +1566,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.3211,
+    50.8392
    ]
   },
   {
-   "name": "Weisweiler H VGT",
+   "name": "Weisweiler H",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Städteregion Aachen",
    "mw": 200.0,
    "bloecke": [
     {
@@ -1729,14 +1583,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.3211,
+    50.8392
    ]
   },
   {
    "name": "Pumpspeicherkraftwerk Erzhausen",
    "typ": "pumpspeicher",
-   "plz": "37574",
    "ort": "Einbeck",
    "mw": 200.0,
    "bloecke": [
@@ -1747,33 +1600,14 @@
     }
    ],
    "lonlat": [
-    9.8991,
-    51.8222
-   ]
-  },
-  {
-   "name": "Dormagen DT",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 194.0,
-   "bloecke": [
-    {
-     "name": "Dormagen DT",
-     "mw": 194.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    9.9245,
+    51.8991
    ]
   },
   {
    "name": "GuD Marzahn Gasturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Berlin",
    "mw": 189.5,
    "bloecke": [
     {
@@ -1783,15 +1617,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.3951,
+    52.5174
    ]
   },
   {
    "name": "Tiefstack HKW",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Hamburg",
    "mw": 189.0,
    "bloecke": [
     {
@@ -1801,15 +1634,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    10.0632,
+    53.5262
    ]
   },
   {
    "name": "GuD Lichterfelde Gasturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Berlin",
    "mw": 185.0,
    "bloecke": [
     {
@@ -1819,68 +1651,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Dormagen GT1",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 184.0,
-   "bloecke": [
-    {
-     "name": "Dormagen GT1",
-     "mw": 184.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Dormagen GT2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 184.0,
-   "bloecke": [
-    {
-     "name": "Dormagen GT2",
-     "mw": 184.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Fenne MKV",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 179.0,
-   "bloecke": [
-    {
-     "name": "Fenne MKV",
-     "mw": 179.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    13.3098,
+    52.4252
    ]
   },
   {
    "name": "Koepchenwerk Bl.",
    "typ": "pumpspeicher",
-   "plz": "58313",
    "ort": "Herdecke",
    "mw": 175.6,
    "bloecke": [
@@ -1891,159 +1668,14 @@
     }
    ],
    "lonlat": [
-    7.433,
-    51.4001
+    7.4531,
+    51.4105
    ]
   },
   {
-   "name": "PSW Markersbach PSS A",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS A",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "PSW Markersbach PSS B",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS B",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "PSW Markersbach PSS C",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS C",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "PSW Markersbach PSS D",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS D",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "PSW Markersbach PSS E",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS E",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "PSW Markersbach PSS F",
-   "typ": "pumpspeicher",
-   "plz": "08352",
-   "ort": "Raschau-Markersbach",
-   "mw": 174.2,
-   "bloecke": [
-    {
-     "name": "PSW Markersbach PSS F",
-     "mw": 174.2,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    12.8582,
-    50.5278
-   ]
-  },
-  {
-   "name": "GuD Süd GT1",
+   "name": "Ruhrort",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 173.0,
-   "bloecke": [
-    {
-     "name": "GuD Süd GT1",
-     "mw": 173.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "GuD Süd GT2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 165.5,
-   "bloecke": [
-    {
-     "name": "GuD Süd GT2",
-     "mw": 165.5,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Ruhrort 4",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Duisburg",
    "mw": 164.7,
    "bloecke": [
     {
@@ -2053,51 +1685,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "HKW Mitte Gasturbine 1",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 164.0,
-   "bloecke": [
-    {
-     "name": "HKW Mitte Gasturbine 1",
-     "mw": 164.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "HKW Mitte Gasturbine 2",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 164.0,
-   "bloecke": [
-    {
-     "name": "HKW Mitte Gasturbine 2",
-     "mw": 164.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    6.7306,
+    51.4597
    ]
   },
   {
    "name": "KW Mittelsbüren",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Bremen",
    "mw": 160.0,
    "bloecke": [
     {
@@ -2107,15 +1702,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.6852,
+    53.1289
    ]
   },
   {
    "name": "DT Niehl 2 RheinEnergie",
    "typ": "sonst",
-   "plz": "",
-   "ort": "",
+   "ort": "Köln",
    "mw": 147.0,
    "bloecke": [
     {
@@ -2125,15 +1719,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.988,
+    50.9749
    ]
   },
   {
    "name": "SWM HKW Sued GuD2 GT61",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "München",
    "mw": 146.3,
    "bloecke": [
     {
@@ -2143,15 +1736,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.0805,
+    50.7338
    ]
   },
   {
    "name": "SWM HKW Sued GuD2 GT62",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "München",
    "mw": 146.3,
    "bloecke": [
     {
@@ -2161,14 +1753,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.0805,
+    50.7338
    ]
   },
   {
-   "name": "Batteriespeicher Westfalen 1",
+   "name": "Batteriespeicher Westfalen",
    "typ": "batterie",
-   "plz": "59071",
    "ort": "Hamm",
    "mw": 140.0,
    "bloecke": [
@@ -2179,15 +1770,14 @@
     }
    ],
    "lonlat": [
-    7.8191,
-    51.6813
+    7.9697,
+    51.6803
    ]
   },
   {
    "name": "KW3 DT32",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Mainz",
    "mw": 139.7,
    "bloecke": [
     {
@@ -2197,14 +1787,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.2736,
+    49.9995
    ]
   },
   {
    "name": "Großbatteriespeicher Alfeld",
    "typ": "batterie",
-   "plz": "31061",
    "ort": "Alfeld",
    "mw": 137.5,
    "bloecke": [
@@ -2215,15 +1804,14 @@
     }
    ],
    "lonlat": [
-    9.8253,
-    51.9869
+    9.8228,
+    51.9848
    ]
   },
   {
-   "name": "Gasturbinenanlage 12",
+   "name": "Gasturbinenanlage",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Altötting",
    "mw": 137.0,
    "bloecke": [
     {
@@ -2233,15 +1821,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    12.6758,
+    48.2264
    ]
   },
   {
-   "name": "GKH 2",
+   "name": "GKH",
    "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
+   "ort": "Region Hannover",
    "mw": 136.0,
    "bloecke": [
     {
@@ -2251,15 +1838,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.6486,
+    52.42
    ]
   },
   {
-   "name": "Kraftwerk Walheim GTD",
+   "name": "Kraftwerk Walheim",
    "typ": "oel",
-   "plz": "",
-   "ort": "",
+   "ort": "Ludwigsburg",
    "mw": 136.0,
    "bloecke": [
     {
@@ -2269,15 +1855,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    9.1574,
+    49.0175
    ]
   },
   {
    "name": "SWM HKW Sued GuD2 DT60",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "München",
    "mw": 127.6,
    "bloecke": [
     {
@@ -2287,51 +1872,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Heizkraftwerk Heilbronn HLB 5",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 125.0,
-   "bloecke": [
-    {
-     "name": "Heizkraftwerk Heilbronn HLB 5",
-     "mw": 125.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Heizkraftwerk Heilbronn HLB 6",
-   "typ": "steinkohle",
-   "plz": "",
-   "ort": "",
-   "mw": 125.0,
-   "bloecke": [
-    {
-     "name": "Heizkraftwerk Heilbronn HLB 6",
-     "mw": 125.0,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    11.582,
+    48.1351
    ]
   },
   {
    "name": "HKW Mitte Dampfturbine",
    "typ": "sonst",
-   "plz": "",
-   "ort": "",
+   "ort": "Berlin",
    "mw": 116.0,
    "bloecke": [
     {
@@ -2341,15 +1889,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    10.5147,
+    52.2786
    ]
   },
   {
-   "name": "Bitterfeld GuD",
+   "name": "Bitterfeld",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Anhalt-Bitterfeld",
    "mw": 115.3,
    "bloecke": [
     {
@@ -2359,15 +1906,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    12.2994,
+    51.6339
    ]
   },
   {
    "name": "GuD Lichterfelde Dampfturbine",
    "typ": "sonst",
-   "plz": "",
-   "ort": "",
+   "ort": "Berlin",
    "mw": 115.0,
    "bloecke": [
     {
@@ -2377,15 +1923,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.3098,
+    52.4252
    ]
   },
   {
    "name": "Sammelschienen-Kraftwerk Gas- und Dampfturbinen",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Miltenberg",
    "mw": 112.7,
    "bloecke": [
     {
@@ -2395,15 +1940,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.2062,
+    53.3422
    ]
   },
   {
-   "name": "Gersteinwerk K",
+   "name": "Gersteinwerk",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Unna",
    "mw": 112.0,
    "bloecke": [
     {
@@ -2413,15 +1957,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    7.7099,
+    51.6725
    ]
   },
   {
    "name": "HKW West",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Frankfurt am Main",
    "mw": 110.8,
    "bloecke": [
     {
@@ -2431,15 +1974,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.2426,
+    52.5351
    ]
   },
   {
    "name": "Schkopau A+B Bahngenerator",
    "typ": "sonst",
-   "plz": "",
-   "ort": "",
+   "ort": "Saalekreis",
    "mw": 110.0,
    "bloecke": [
     {
@@ -2449,15 +1991,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.9504,
+    51.3985
    ]
   },
   {
    "name": "GuD Merkenich RheinEnergie",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Köln",
    "mw": 108.2,
    "bloecke": [
     {
@@ -2467,15 +2008,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.9643,
+    51.0178
    ]
   },
   {
    "name": "1MKA",
    "typ": "oel",
-   "plz": "",
-   "ort": "",
+   "ort": "Uckermark",
    "mw": 106.0,
    "bloecke": [
     {
@@ -2485,15 +2025,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.9151,
+    53.2453
    ]
   },
   {
    "name": "2MKA",
    "typ": "oel",
-   "plz": "",
-   "ort": "",
+   "ort": "Uckermark",
    "mw": 106.0,
    "bloecke": [
     {
@@ -2503,14 +2042,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.9151,
+    53.2453
    ]
   },
   {
    "name": "Stendal BESS",
    "typ": "batterie",
-   "plz": "39576",
    "ort": "Stendal",
    "mw": 104.5,
    "bloecke": [
@@ -2521,15 +2059,14 @@
     }
    ],
    "lonlat": [
-    11.8594,
-    52.6051
+    12.0112,
+    52.7271
    ]
   },
   {
    "name": "GuD-Heizkraftwerk M120",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Groß-Gerau",
    "mw": 103.0,
    "bloecke": [
     {
@@ -2539,15 +2076,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    8.4554,
+    49.8964
    ]
   },
   {
    "name": "Kraftwerk Kirchlengern_GT1",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Herford",
    "mw": 102.0,
    "bloecke": [
     {
@@ -2557,33 +2093,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
-   ]
-  },
-  {
-   "name": "Hamborn 4",
-   "typ": "gas",
-   "plz": "",
-   "ort": "",
-   "mw": 101.3,
-   "bloecke": [
-    {
-     "name": "Hamborn 4",
-     "mw": 101.3,
-     "status": "In Betrieb"
-    }
-   ],
-   "lonlat": [
-    10.4478,
-    51.1638
+    8.6482,
+    52.1951
    ]
   },
   {
    "name": "GuD West 40 Gasturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Wolfsburg",
    "mw": 101.0,
    "bloecke": [
     {
@@ -2593,15 +2110,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.2426,
+    52.5351
    ]
   },
   {
    "name": "GuD West 50 Gasturbine",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Wolfsburg",
    "mw": 101.0,
    "bloecke": [
     {
@@ -2611,15 +2127,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    13.2426,
+    52.5351
    ]
   },
   {
    "name": "QED_GuD_Staßfurt",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Salzlandkreis",
    "mw": 100.0,
    "bloecke": [
     {
@@ -2629,15 +2144,14 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    11.5738,
+    51.8655
    ]
   },
   {
    "name": "SWD KWL AGuD",
    "typ": "gas",
-   "plz": "",
-   "ort": "",
+   "ort": "Düsseldorf",
    "mw": 100.0,
    "bloecke": [
     {
@@ -2647,12 +2161,13 @@
     }
    ],
    "lonlat": [
-    10.4478,
-    51.1638
+    6.7763,
+    51.2254
    ]
   }
  ],
  "ohne_ort": 0,
+ "version": 2,
  "installiert_gw": {
   "braunkohle": 14.776,
   "steinkohle": 15.063,
@@ -2662,5 +2177,5 @@
   "batterie": 23.995
  },
  "live": null,
- "stand": "2026-12-20T11:47:06Z"
+ "stand": "2026-12-20T11:57:52Z"
 }
