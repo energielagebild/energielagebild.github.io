@@ -842,7 +842,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 @media(max-width:600px){.vgl-h,ul.vgl li{grid-template-columns:52px 1fr 40px;gap:8px}.vbar{height:18px}}
 /* Kraftwerkskarte */
 .kw-wrap{display:flex;justify-content:center}
-.kwmap{width:100%;max-width:760px;height:auto;overflow:visible}
+.kwmap{width:100%;max-width:620px;max-height:78vh;height:auto;overflow:visible}
 .kw-side{fill:rgba(0,0,0,.45);stroke:none}
 .kw-land{stroke:rgba(255,255,255,.28);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .kw-c{cursor:pointer}

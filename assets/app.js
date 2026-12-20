@@ -697,7 +697,7 @@
 
   /* ---------- Kraftwerke ab 100 MW: Deutschlandkarte mit Säulen (Höhe = Leistung, Füllung = Auslastung) ---------- */
   const KW_L = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', oel: 'Öl', pumpspeicher: 'Pumpspeicher', batterie: 'Batteriespeicher', sonst: 'Sonstige' };
-  const kwCol = () => ({ braunkohle: '#c0773f', steinkohle: '#9a9aa6', gas: C.o, oel: C.red, pumpspeicher: C.cool, batterie: C.green, sonst: C.g1 });
+  const kwCol = () => ({ braunkohle: '#a5603a', steinkohle: '#a3a3b0', gas: C.o3, oel: C.red, pumpspeicher: C.cool, batterie: C.green, sonst: C.g1 });
   const KW_EC = { braunkohle: 'Fossil brown coal / lignite', steinkohle: 'Fossil hard coal', gas: 'Fossil gas', oel: 'Fossil oil', pumpspeicher: 'Hydro pumped storage' };
   const KW_ROW = { braunkohle: 'Braunkohle', steinkohle: 'Steinkohle', gas: 'Erdgas', pumpspeicher: 'Pumpspeicher' };
   function kwUtil(typ) {
@@ -757,6 +757,10 @@
       gg.addEventListener('pointerenter', show); gg.addEventListener('pointermove', show);
       gg.addEventListener('pointerleave', () => { t.style.opacity = 0; gg.classList.remove('on'); });
     });
+    /* Ausschnitt eng um Karte und Säulen legen */
+    const bb = d3.geoPath(proj).bounds(de); let x0 = bb[0][0], x1 = bb[1][0], y0 = Y0 + bb[0][1] * T, y1 = Y0 + bb[1][1] * T + 14;
+    sites.forEach((s) => { const r = 3 + Math.sqrt(s.mw) * .17, h = 14 + s.mw / maxMW * 150; x0 = Math.min(x0, s.x - r); x1 = Math.max(x1, s.x + r); y0 = Math.min(y0, s.y - h - r); });
+    svg.setAttribute('viewBox', `${(x0 - 8).toFixed(0)} ${(y0 - 8).toFixed(0)} ${(x1 - x0 + 16).toFixed(0)} ${(y1 - y0 + 16).toFixed(0)}`);
     const wrap = el('div', 'kw-wrap'); wrap.append(svg); box.replaceChildren(wrap, t);
     /* Kennzahlen je Art */
     const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = el('div'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
