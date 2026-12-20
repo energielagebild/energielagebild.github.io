@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-20T06:08:12Z",
+ "stand": "2026-12-20T08:14:18Z",
  "rows": [
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T07:08:00+00:00",
+   "titel": "Über 3 Millionen Batteriespeicher in Deutschland registriert",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Ueber-3-Millionen-Batteriespeicher-in-Deutschland-registriert-11567020.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "In Deutschland sind über drei Millionen Batteriespeicher aktiv. Vor allem Großspeicher verzeichnen laut Branchenverband BSB ein Rekordplus."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T00:00:00+00:00",
@@ -117,15 +126,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/18/elektroautos-praziser-laden-mit-der-iso-15118-20/",
    "teaser": "Ab dem 1. Januar 2027 müssen neue Wallboxen mit der ISO 15118-20 kompatibel sein. Der Standard verbessert die Voraussetzungen für solaroptimiertes und bidirektionales Laden. In Elektroautos ist die neue Norm jedoch noch nicht implementiert – das sollte sich rasch ändern, erklärt Bernhard Wille-Haußmann vom Fraunhofer-Institut für Solare Energiesysteme ISE."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T14:09:00+00:00",
-   "titel": "„Metall auf Metall“: Pelham gibt Sampling-Streit mit Kraftwerk nicht auf",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Metall-auf-Metall-Pelham-gibt-Sampling-Streit-mit-Kraftwerk-nicht-auf-11566241.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Der seit fast 30 Jahren währende Streit um eine Tonfolge aus „Metall auf Metall“ geht in die Verlängerung. An wen sich die Pelham-Seite nun wendet."
   },
   {
    "datum": "2026-12-18",
