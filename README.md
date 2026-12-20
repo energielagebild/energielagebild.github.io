@@ -36,3 +36,7 @@ Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für 
 4. Die Adresse des Workers in `index.html` bei `<meta name="live-proxy" content="…">` eintragen (aktuell `https://live.energie-lagebild.workers.dev`).
 
 Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
+
+## 3D-Wärmelandschaft
+
+Der Kopfbereich zeigt die letzten 14 Tage × 24 Stunden (Ökostrom-Anteil oder Börsenpreis) als 3D-Gelände (three.js, WebGL). Quelle ist `src/thermal.js`; nach Änderungen `npm install` und `npm run build` ausführen, das erzeugt `assets/thermal.js`.
