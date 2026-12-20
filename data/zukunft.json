@@ -115,6 +115,14 @@
     "bar": "Verkehr, der elektrisch fährt",
     "l2": "Der Bahnstrom kommt zu 71,5 % aus erneuerbaren Quellen, der Fernverkehr fährt seit 2018 mit 100 % Ökostrom.",
     "st": "Stand Ende 2025"
+   },
+   "luft": {
+    "v": 2,
+    "big": "2 %",
+    "l1": "nachhaltiges Kerosin muss beigemischt werden",
+    "bar": "Pflichtanteil seit 2025 (EU)",
+    "l2": "Elektroflugzeuge gibt es nur als kleine Prototypen. Bis 2030 steigt die Pflicht auf 6 %, davon 1,2 % E-Kerosin aus Ökostrom.",
+    "st": "EU-Regel ReFuelEU"
    }
   },
   "gruen": {
