@@ -820,3 +820,11 @@ svg text{font-family:var(--mono)}
 .sec{padding-top:clamp(84px,11vw,150px)}
 .grid,.sub2{gap:18px}
 @media(max-width:720px){.grid,.sub2{gap:12px}}
+/* Leistung + Lesbarkeit (20.12. mittags): Die Linse rechnet nur noch auf der Karte unter dem Zeiger.
+   Alle anderen Karten sind getöntes Glas ohne backdrop-filter (über dem weichen Wärmebild sieht man kaum
+   einen Unterschied, kostet aber kein Neuberechnen pro Bild). Dichtere Tönung und hellere Grautöne für Lesbarkeit. */
+:root{--mute:#cfcfd8;--faint:#a3a3b0}
+.io .glass:not(.lit):not(.board),.io .news:not(.lit),.io .foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.lg .glass,.lg .news,.lg .foot{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.04)),rgba(8,8,14,.56);
+  text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.35)}
+.sec-h p,.hero p{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5)}
