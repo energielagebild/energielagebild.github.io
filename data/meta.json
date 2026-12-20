@@ -1,76 +1,80 @@
 {
- "updated": "2026-12-20T13:38:17Z",
+ "updated": "2026-12-20T13:58:11Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 404: Not Found",
-   "tried": "2026-12-20T13:38:17Z"
+   "tried": "2026-12-20T13:58:11Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "agsi": {
    "ok": false,
    "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"access denied\",\"message\":\"Invalid or missing API key\",\"data\":[]}",
-   "tried": "2026-12-20T13:38:17Z"
+   "tried": "2026-12-20T13:58:11Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "live-proxy": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "energy-charts/mixvergleich": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-20T13:38:17Z"
+   "at": "2026-12-20T13:58:11Z"
+  },
+  "oil-bulletin": {
+   "ok": true,
+   "at": "2026-12-20T13:58:11Z"
   }
  }
 }
