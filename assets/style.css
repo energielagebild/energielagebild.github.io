@@ -198,7 +198,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .seg button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .seg button:active{transform:scale(.97)}
 .seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;background:var(--fg);transition:transform .45s var(--ease),width .45s var(--ease)}
-.heat-card .c-h{margin-bottom:12px}
+.heat-card .c-h{margin-bottom:16px}
 .heat-views{display:grid}
 .heat-view{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(8px) scale(.99);filter:blur(8px);transition:opacity .35s var(--ease),transform .45s var(--ease),filter .35s var(--ease),visibility 0s .45s}
 .heat-view.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .5s var(--ease) .08s,transform .6s var(--ease) .08s,filter .5s var(--ease) .08s,visibility 0s}
@@ -466,7 +466,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .seg button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .seg button:active{transform:scale(.97)}
 .seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:99px;background:var(--fg);transition:transform .45s var(--ease),width .45s var(--ease)}
-.heat-card .c-h{margin-bottom:12px}
+.heat-card .c-h{margin-bottom:16px}
 .heat-views{display:grid}
 .heat-view{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(8px) scale(.99);filter:blur(8px);transition:opacity .35s var(--ease),transform .45s var(--ease),filter .35s var(--ease),visibility 0s .45s}
 .heat-view.on{opacity:1;visibility:visible;transform:none;filter:none;transition:opacity .5s var(--ease) .08s,transform .6s var(--ease) .08s,filter .5s var(--ease) .08s,visibility 0s}
@@ -880,7 +880,8 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .sek-l{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .sek-l li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;font-size:13px}
 .sek-l .sw{width:10px;height:10px;border-radius:2px}.sek-l .n{color:var(--mute)}.sek-l .p{font-family:var(--mono);font-size:12.5px}
-.sek-card .c-h{flex-wrap:wrap;gap:10px}
+.sek-card .c-h{flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.c-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 20px}
 @media (max-width:900px){.sek{grid-template-columns:1fr;gap:22px}.sek-card .seg button{padding:7px 10px;font-size:12px}}
 /* Wasserstoff */
 .h2grid{display:grid;grid-template-columns:repeat(25,1fr);gap:4px;margin:8px 0 4px}

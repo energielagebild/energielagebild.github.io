@@ -135,12 +135,9 @@
     <header class="sec-h rv"><span class="no">02</span><h2>Wie das Stromnetz tickt</h2><p>Woher der Strom gerade kommt, wohin er fließt, wer den Preis bestimmt und was das für das Klima bedeutet.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" id="card-sankey">
-        <div class="c-h">
-          <div class="seg" id="sk-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Jetzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div>
-          <span class="tag" id="sk-tag"></span>
-        </div>
-        <h3 class="c-t2">Woher der Strom kommt, wohin er geht</h3>
+        <div class="c-h"><h3>Woher der Strom kommt, wohin er geht</h3><span class="tag" id="sk-tag"></span></div>
         <p class="sub">Links die Quellen, rechts die Verbraucher. Die Breite zeigt die Leistung. Der Verbrauch ist nach den Jahresanteilen der Sektoren aufgeteilt.</p>
+        <div class="c-ctl"><div class="seg" id="sk-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Jetzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div></div>
         <div class="mo-head sk-sum" id="sk-sum"></div>
         <div class="chart" id="c-sankey" role="img" aria-label="Sankey-Diagramm: Stromquellen fließen ins Netz und von dort zu den Verbrauchern"></div>
       </article>
@@ -154,12 +151,9 @@
         <p class="note" id="mo-note"></p>
       </article>
       <article class="c glass s6 rv" id="card-grenz">
-        <div class="c-h">
-          <div class="seg" id="gr-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Zuletzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div>
-          <span class="tag" id="gr-tag"></span>
-        </div>
-        <h3 class="c-t2">Strom über die Grenzen</h3>
+        <div class="c-h"><h3>Strom über die Grenzen</h3><span class="tag" id="gr-tag"></span></div>
         <p class="sub" id="gr-sub">Physikalische Flüsse zwischen Deutschland und seinen Nachbarn</p>
+        <div class="c-ctl"><div class="seg" id="gr-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Zuletzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div></div>
         <div class="chart" id="c-grenz" role="img" aria-label="Karte: Stromflüsse zwischen Deutschland und den Nachbarländern"></div>
         <div class="legend" id="gr-legend"></div>
       </article>

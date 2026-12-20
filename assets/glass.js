@@ -60,7 +60,7 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
     const w = el.offsetWidth, h = el.offsetHeight; if (w < 4 || h < 4) return;
     const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     const id = filterFor(w, h, Math.min(r, h / 2, w / 2));
-    const v = `url(#${id}) saturate(1.7) brightness(1.08)`;
+    const v = `url(#${id}) saturate(1.15) brightness(1.02)`;
     if (el.style.backdropFilter !== v) { el.style.backdropFilter = v; el.style.webkitBackdropFilter = v; }
   }
 
