@@ -1,74 +1,74 @@
 {
- "updated": "2026-12-20T12:28:22Z",
+ "updated": "2026-12-20T12:36:59Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 404: Not Found",
-   "tried": "2026-12-20T12:28:22Z"
+   "tried": "2026-12-20T12:36:59Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "agsi": {
    "ok": false,
    "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"access denied\",\"message\":\"Invalid or missing API key\",\"data\":[]}",
-   "tried": "2026-12-20T12:28:22Z"
+   "tried": "2026-12-20T12:36:59Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "live-proxy": {
    "ok": false,
    "at": "2026-12-20T12:12:12Z",
-   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797770002,\"upstream\":\"429 2026-12-20T12:33:22.723Z retry 9\"}",
-   "tried": "2026-12-20T12:28:22Z"
+   "error": "HTTP 503: {\"unix_seconds\":[],\"data\":[],\"fetched\":1797770490,\"upstream\":\"429 2026-12-20T12:41:30.307Z retry 15\"}",
+   "tried": "2026-12-20T12:36:59Z"
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "energy-charts/mixvergleich": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-20T12:28:22Z"
+   "at": "2026-12-20T12:36:59Z"
   }
  }
 }
