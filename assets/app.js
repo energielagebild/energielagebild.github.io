@@ -192,7 +192,6 @@
     $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
-    setGauge(dev);
     const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
@@ -201,16 +200,21 @@
     stopCanvas();
     if (!window.d3) return;
     if (rs.length < 3) { box.replaceChildren(); return; }
-    const H = 110, m = { t: 6, r: 4, b: 18, l: 4 }; const [svg, W] = svgIn(box, H);
+    const H = box.clientWidth < 500 ? 190 : 240, m = { t: 14, r: 10, b: 24, l: 50 }; const [svg, W] = svgIn(box, H);
     const x = d3.scaleLinear().domain(d3.extent(rs, (d) => d.t)).range([m.l, W - m.r]);
-    const ext = Math.max(0.06, d3.max(rs, (d) => Math.abs(d.hz - 50)) * 1.2);
+    const ext = Math.max(0.05, d3.max(rs, (d) => Math.abs(d.hz - 50)) * 1.3);
     const y = d3.scaleLinear().domain([50 - ext, 50 + ext]).range([H - m.b, m.t]);
-    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(50.05)).attr('height', y(49.95) - y(50.05)).attr('fill', C.y).attr('opacity', .06);
+    yGrid(svg, y, m, W, (v) => nf(v, 2));
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(50)).attr('y2', y(50)).attr('stroke', C.line2).attr('stroke-dasharray', '3 3');
-    svg.append('path').datum(rs).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 1.5).attr('d', d3.line().x((d) => x(d.t)).y((d) => y(d.hz)).curve(d3.curveMonotoneX));
-    svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.hz)).attr('r', 3.5).attr('fill', C.y);
-    svg.append('text').attr('x', m.l).attr('y', H - 3).text(hhmm(rs[0].t));
-    svg.append('text').attr('x', W - m.r).attr('y', H - 3).attr('text-anchor', 'end').text(hhmm(last.t));
+    const gid = 'fg' + Math.random().toString(36).slice(2, 7); const lg = svg.append('defs').append('linearGradient').attr('id', gid).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 0).attr('x2', 0).attr('y1', y(50 + ext)).attr('y2', y(50 - ext));
+    [[0, .98], [.25, .78], [.42, .5], [.5, .3], [.58, .5], [.75, .78], [1, .98]].forEach(([o, h]) => lg.append('stop').attr('offset', o).attr('stop-color', heat(h)));
+    const ln = d3.line().x((d) => x(d.t)).y((d) => y(d.hz)).curve(d3.curveMonotoneX);
+    svg.append('path').datum(rs).attr('fill', `url(#${gid})`).attr('opacity', .2).attr('d', d3.area().x((d) => x(d.t)).y0(y(50)).y1((d) => y(d.hz)).curve(d3.curveMonotoneX));
+    svg.append('path').datum(rs).attr('fill', 'none').attr('stroke', `url(#${gid})`).attr('stroke-width', 7).attr('opacity', .2).attr('d', ln);
+    svg.append('path').datum(rs).attr('fill', 'none').attr('stroke', `url(#${gid})`).attr('stroke-width', 2.2).attr('d', ln);
+    svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.hz)).attr('r', 4.5).attr('fill', heat(.3 + Math.min(1, Math.abs(last.hz - 50) / ext) * .68));
+    svg.append('text').attr('x', m.l).attr('y', H - 4).text(hhmm(rs[0].t));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').text(hhmm(last.t));
   }
 
   /* Live-Graph: Canvas, läuft mit 60 fps nach links, neue Sekundenwerte kommen rechts dazu. */
@@ -224,7 +228,7 @@
   }
   function paintFreq() {
     const cv = fc.cv; if (!cv) return; const box = cv.parentNode;
-    const W = box.clientWidth || 300, H = 140, dpr = Math.min(2, devicePixelRatio || 1);
+    const W = box.clientWidth || 300, H = box.clientWidth < 500 ? 190 : 240, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const rs = S.freq.rows; if (rs.length < 2) return;
@@ -239,36 +243,46 @@
     let tNow = Math.min(nowS - fc.D, lastT);
     if (fc.tShow != null && tNow < fc.tShow && fc.tShow - tNow < 30) tNow = fc.tShow; // nie rückwärts
     fc.tShow = tNow;
-    const m = { t: 8, r: 46, b: 20, l: 4 }, t0 = tNow - FREQ_WIN;
+    const m = { t: 14, r: 10, b: 24, l: 50 }, t0 = tNow - FREQ_WIN;
     const vis = rs.filter((r) => r.t >= t0 - 2 && r.t <= tNow);
     const nx = rs.find((r) => r.t > tNow); const pv = vis[vis.length - 1];
     if (pv && nx && nx.t - pv.t < 10) vis.push({ t: tNow, hz: pv.hz + (nx.hz - pv.hz) * (tNow - pv.t) / (nx.t - pv.t) });
     if (vis.length < 2) return;
     if (pn - fc.txt > 250) { fc.txt = pn; const hd = vis[vis.length - 1]; freqText(hd.hz, hd.t); }
-    const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.25; fc.ext += (want - fc.ext) * 0.05; const ext = fc.ext;
+    /* Skala immer symmetrisch um 50 Hz; sie passt sich weich an die größte Abweichung an */
+    const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.3; fc.ext += (want - fc.ext) * 0.04; const ext = fc.ext;
     const X = (t) => m.l + (t - t0) / FREQ_WIN * (W - m.l - m.r), Y = (hz) => m.t + (1 - (hz - 50 + ext) / (2 * ext)) * (H - m.t - m.b);
-    // Toleranzband ±50 mHz und Mittellinie
-    g.fillStyle = C.y; g.globalAlpha = .06; g.fillRect(m.l, Y(50.05), W - m.l - m.r, Y(49.95) - Y(50.05)); g.globalAlpha = 1;
-    g.strokeStyle = C.line2; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(m.l, Y(50)); g.lineTo(W - m.r, Y(50)); g.stroke(); g.setLineDash([]);
-    // Skala rechts
-    g.font = '400 11px "Geist Mono", ui-monospace, monospace'; g.fillStyle = C.faint; g.textBaseline = 'middle'; g.textAlign = 'left';
-    for (const v of [50 + ext * .8, 50, 50 - ext * .8]) g.fillText(nf(v, 3), W - m.r + 6, Y(v));
-    // Zeitachse: alle 30 s
+    const y0 = Y(50);
+    // Raster und Beschriftung links wie beim Börsenpreis
+    g.font = '400 10.5px "Geist Mono", ui-monospace, monospace'; g.textBaseline = 'middle'; g.textAlign = 'right';
+    const stp = ext > .16 ? .1 : ext > .08 ? .05 : .02;
+    for (let k = -Math.floor(ext / stp); k <= Math.floor(ext / stp); k++) {
+      const v = 50 + k * stp, yy = Y(v); if (k === 0) continue;
+      g.fillStyle = C.line; g.fillRect(m.l, Math.round(yy), W - m.l - m.r, 1);
+      g.fillStyle = C.faint; g.fillText(nf(v, 2), m.l - 8, yy);
+    }
+    g.strokeStyle = C.line2; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(m.l, y0); g.lineTo(W - m.r, y0); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.mute; g.fillText('50,00', m.l - 8, y0);
+    // Zeitachse
     g.textBaseline = 'alphabetic'; g.textAlign = 'center';
     const step = W - m.l - m.r < 520 ? 60 : 30;
-    for (let t = Math.ceil(t0 / step) * step; t <= tNow; t += step) { const x = X(t); if (x < m.l + 30 || x > W - m.r - 30) continue; g.fillStyle = C.line; g.fillRect(x, H - m.b, 1, 4); g.fillStyle = C.faint; g.fillText(hhmmss(t), x, H - 4); }
-    // Fläche + Linie
+    for (let t = Math.ceil(t0 / step) * step; t <= tNow; t += step) { const x = X(t); if (x < m.l + 30 || x > W - m.r - 30) continue; g.fillStyle = C.faint; g.fillText(hhmmss(t), x, H - 6); }
+    // Farbverlauf: an der Mittellinie kühl, je weiter weg, desto heißer
+    const top = Y(50 + ext), bot = Y(50 - ext);
+    const grad = g.createLinearGradient(0, top, 0, bot);
+    [[0, .98], [.25, .78], [.42, .5], [.5, .3], [.58, .5], [.75, .78], [1, .98]].forEach(([o, h]) => grad.addColorStop(o, heat(h)));
+    const trace = () => { g.beginPath(); g.moveTo(X(vis[0].t), Y(vis[0].hz)); for (let i = 1; i < vis.length - 1; i++) { const a = vis[i], b = vis[i + 1]; g.quadraticCurveTo(X(a.t), Y(a.hz), (X(a.t) + X(b.t)) / 2, (Y(a.hz) + Y(b.hz)) / 2); } const l = vis[vis.length - 1]; g.lineTo(X(l.t), Y(l.hz)); };
     g.save(); g.beginPath(); g.rect(m.l, 0, W - m.l - m.r, H); g.clip();
-    const grad = g.createLinearGradient(0, m.t, 0, H - m.b); grad.addColorStop(0, C.o); grad.addColorStop(1, 'rgba(0,0,0,0)');
-    g.beginPath(); vis.forEach((r, i) => (i ? g.lineTo(X(r.t), Y(r.hz)) : g.moveTo(X(r.t), Y(r.hz))));
     const lr = vis[vis.length - 1];
-    g.lineTo(X(lr.t), Y(50)); g.lineTo(X(vis[0].t), Y(50)); g.closePath(); g.globalAlpha = .12; g.fillStyle = grad; g.fill(); g.globalAlpha = 1;
-    g.beginPath(); vis.forEach((r, i) => (i ? g.lineTo(X(r.t), Y(r.hz)) : g.moveTo(X(r.t), Y(r.hz))));
-    g.strokeStyle = C.o; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke(); g.restore();
+    // Fläche zwischen Kurve und 50-Hz-Linie
+    trace(); g.lineTo(X(lr.t), y0); g.lineTo(X(vis[0].t), y0); g.closePath(); g.globalAlpha = .2; g.fillStyle = grad; g.fill();
+    // Schein und Linie
+    trace(); g.globalAlpha = .2; g.strokeStyle = grad; g.lineWidth = 7; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+    trace(); g.globalAlpha = 1; g.lineWidth = 2.2; g.stroke(); g.restore();
     // Punkt mit Puls am neuesten Wert
-    const px = X(lr.t), py = Y(lr.hz), ph = (performance.now() % 1000) / 1000;
-    if (MOTION) { g.beginPath(); g.arc(px, py, 3.5 + ph * 9, 0, 7); g.fillStyle = C.y; g.globalAlpha = .35 * (1 - ph); g.fill(); g.globalAlpha = 1; }
-    g.beginPath(); g.arc(px, py, 3.5, 0, 7); g.fillStyle = C.y; g.fill();
+    const px = X(lr.t), py = Y(lr.hz), ph = (performance.now() % 1000) / 1000; const hc = heat(.3 + Math.min(1, Math.abs(lr.hz - 50) / ext) * .68);
+    if (MOTION) { g.beginPath(); g.arc(px, py, 4 + ph * 10, 0, 7); g.fillStyle = hc; g.globalAlpha = .35 * (1 - ph); g.fill(); g.globalAlpha = 1; }
+    g.beginPath(); g.arc(px, py, 4.5, 0, 7); g.fillStyle = hc; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(10,10,14,.9)'; g.stroke();
   }
 
   /* ---------------- Text & Kacheln ---------------- */
@@ -671,24 +685,6 @@
     });
   }
 
-  /* Netzfrequenz als Zeigerinstrument (±100 mHz) */
-  function initGauge() {
-    const box = $('#f-gauge'); if (!box || box.firstChild) return;
-    const cx = 130, cy = 128, R = 104; const A = (dev) => Math.max(-100, Math.min(100, dev)) / 100 * 90;
-    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
-    const arc = (d0, d1, r) => { const [x0, y0] = pt(A(d0), r), [x1, y1] = pt(A(d1), r); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
-    const svg = sv('svg', { viewBox: '0 0 260 150' });
-    sv('path', { d: arc(-100, 100, R), fill: 'none', stroke: 'rgba(255,255,255,.07)', 'stroke-width': 12 }, svg);
-    [[-100, -50, .86], [-50, -20, .68], [-20, 20, .45], [20, 50, .68], [50, 100, .86]].forEach(([a, b, h]) => sv('path', { d: arc(a + .8, b - .8, R), fill: 'none', stroke: heat(h), 'stroke-width': 12, opacity: .8 }, svg));
-    for (let d = -100; d <= 100; d += 10) { const big = d % 50 === 0; const [x0, y0] = pt(A(d), R - 10), [x1, y1] = pt(A(d), R - (big ? 22 : 16)); sv('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: big ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.22)', 'stroke-width': big ? 1.4 : 1 }, svg); }
-    [[-100, '49,90'], [-50, '49,95'], [0, '50,00'], [50, '50,05'], [100, '50,10']].forEach(([d, s]) => { const [x, y] = pt(A(d), R - 34); const t = sv('text', { x, y: y + 3, class: 'gl', 'text-anchor': 'middle' }, svg); t.textContent = s; });
-    const nd = sv('g', { id: 'f-needle', class: 'needle' }, svg);
-    sv('path', { d: `M${cx - 3},${cy} L${cx},${cy - R + 8} L${cx + 3},${cy} Z`, fill: '#fff' }, nd);
-    sv('circle', { cx, cy, r: 7, fill: '#fff' }, svg); sv('circle', { cx, cy, r: 3, fill: '#000' }, svg);
-    box.append(svg);
-  }
-  function setGauge(dev) { const n = $('#f-needle'); if (n) n.style.transform = `rotate(${Math.max(-100, Math.min(100, dev)) / 100 * 90}deg)`; }
-
   /* Wie Deutschland heizt: 100 Häuser, jedes steht für 1 % der Wohnungen */
   function drawHouses(box) {
     const blk = S.vb && S.vb[box.dataset.houses]; if (!blk) return; box.replaceChildren(); box.classList.add('houses');
@@ -974,7 +970,6 @@
     readColors();
     drawText();
     $$('[data-share]').forEach(drawShare); $$('[data-bars]').forEach(drawBars); $$('[data-houses]').forEach(drawHouses); $$('[data-coins]').forEach(drawCoins);
-    try { initGauge(); } catch (e) { console.error(e); }
     $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     drawNews();

@@ -172,7 +172,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .c{grid-column:span 12;padding:clamp(18px,2.2vw,26px);min-width:0;position:relative;transition:border-color .3s var(--ease),transform .5s var(--ease)}
 .c:hover{border-color:var(--line2)}
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
-.sub2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.sub2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;align-content:stretch}
 .sub2>.c{grid-column:auto}
 @media(max-width:1120px){.s3{grid-column:span 6}.s4,.s8,.s5,.s7{grid-column:span 12}}
 @media(max-width:720px){.s3,.s6,.sub2{grid-column:span 12}.grid{gap:10px}}
@@ -277,7 +277,11 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .f-big{font-weight:600;font-size:clamp(40px,4.4vw,56px);letter-spacing:-.05em;line-height:1;margin-top:4px}
 .f-big small{font:400 14px var(--mono);letter-spacing:0;color:var(--faint);margin-left:6px}
 .f-dev{font:400 13px var(--mono);color:var(--mute);margin:8px 0 18px}
-.f-canvas{display:block;width:100%;height:140px}
+.f-canvas{display:block;width:100%}
+.f-wrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center}
+.f-side .note{margin-top:14px}
+.f-chart{min-width:0}
+@media(max-width:820px){.f-wrap{grid-template-columns:1fr;gap:8px}}
 
 /* Gasspeicher */
 
@@ -429,8 +433,10 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .c,.news,.foot{contain:layout paint}
 #bg{will-change:opacity}
 /* Glossar */
-.gl-grid{columns:3 320px;column-gap:14px;margin-top:14px}
-.gl-cat{break-inside:avoid;margin-bottom:14px;display:block}
+.gl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px;align-items:stretch}
+@media(max-width:1100px){.gl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.gl-grid{grid-template-columns:1fr;gap:10px}}
+.gl-cat{display:block;grid-column:auto}
 .gl-cat .acc{margin-top:10px}
 .gl-cat details[hidden]{display:none}
 .gl-cat.empty{display:none}
@@ -461,10 +467,6 @@ svg text{font-family:var(--mono)}
 .tank .top b small{font:400 13px var(--mono);color:var(--faint);margin-left:4px;letter-spacing:0}
 .tank .c2{font-size:12.5px;margin-top:2px}
 /* Frequenz-Zeiger */
-.f-gauge{margin:2px auto 6px;max-width:300px}
-.f-gauge svg{display:block;width:100%}
-.f-gauge .gl{font-size:9.5px;fill:var(--faint)}
-.f-gauge .needle{transform-box:view-box;transform-origin:130px 128px;transition:transform .25s linear;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
 /* Häuser */
 .h-fig svg{display:block;width:100%}
 .houses .h{transform-box:fill-box;transform-origin:50% 100%;transition:opacity .4s var(--ease) var(--d),transform .5s var(--ease) var(--d)}
