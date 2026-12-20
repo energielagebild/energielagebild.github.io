@@ -1,0 +1,95 @@
+{
+ "hinweis": "Von Hand gepflegt, Quellen je Block.",
+ "h2": {
+  "elektrolyse_mw": 184,
+  "elektrolyse_bau_mw": 1174,
+  "elektrolyse_plan_mw": 11741,
+  "ziel_mw": 10000,
+  "ziel_jahr": 2030,
+  "stand": "30.09.2026",
+  "quelle": "BDEW Wasserstoffmonitor Q4/2026",
+  "netz_km": 570,
+  "netz_ziel_km": 9040,
+  "netz_bis2027_km": 900,
+  "netz_ziel_jahr": 2032,
+  "netz_stand": "30.09.2026",
+  "tankstellen": 72,
+  "fahrzeuge": 2062,
+  "import_anteil": "50–70 %",
+  "speicher": 3,
+  "fakten": [
+   {
+    "id": "h2_tank",
+    "label": "Wasserstoff-Tankstellen",
+    "wert": 72,
+    "einheit": "",
+    "kontext": "rund 2.060 Fahrzeuge, Tendenz leicht sinkend",
+    "quelle": "BDEW Wasserstoffmonitor, 11/2026"
+   },
+   {
+    "id": "h2_import",
+    "label": "Importbedarf 2030",
+    "wert": 60,
+    "einheit": "%",
+    "kontext": "Schätzung 50 bis 70 %. Abkommen u. a. mit Algerien, Kanada, Indien",
+    "quelle": "Bundesregierung, Importstrategie"
+   },
+   {
+    "id": "h2_bedarf",
+    "label": "Größter Einzelkunde",
+    "wert": 143000,
+    "einheit": "t/Jahr",
+    "kontext": "Direktreduktion Thyssenkrupp Duisburg bei Volllast",
+    "quelle": "dpa, 04/2026"
+   }
+  ]
+ },
+ "emob": {
+  "monat": "November 2026",
+  "neu_gesamt": 261709,
+  "neu_bev": 99389,
+  "neu_phev": 31578,
+  "anteil_bev": 38.0,
+  "anteil_phev": 12.1,
+  "jahr_bev": 797619,
+  "jahr_anteil": 29.1,
+  "verlauf": [
+   [
+    "2026-01",
+    22.0
+   ],
+   [
+    "2026-06",
+    28.4
+   ],
+   [
+    "2026-09",
+    34.5
+   ],
+   [
+    "2026-10",
+    37.0
+   ],
+   [
+    "2026-11",
+    38.0
+   ]
+  ],
+  "vorjahr_monat": 22.2,
+  "bestand_bev": 2563934,
+  "bestand_pkw": 49703498,
+  "bestand_phev": 1272412,
+  "bestand_stand": "01.10.2026",
+  "ziel_bev": 15000000,
+  "ziel_jahr": 2030,
+  "ladepunkte": 219892,
+  "schnell": 59109,
+  "ladeleistung_gw": 9.82,
+  "lade_plus": 14.2,
+  "lade_stand": "01.11.2026",
+  "verbrauch_kwh": 18,
+  "verbrauch_l": 6.5,
+  "schnellladen_ct": 59,
+  "quelle": "Kraftfahrt-Bundesamt; Bundesnetzagentur (Ladesäulenregister)"
+ }
+}

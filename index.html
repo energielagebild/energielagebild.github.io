@@ -36,7 +36,7 @@
 
 <header class="nbar" id="topbar">
   <a class="brand" href="#top" aria-label="Energie-Lagebild, nach oben"><span class="logo" aria-hidden="true"></span><span class="bt">Energie-Lagebild</span></a>
-  <nav class="links" aria-label="Bereiche"><span class="ind" aria-hidden="true"></span><a href="#jetzt" data-n="01">Heute</a><a href="#heatmap" data-n="02">Heatmaps</a><a href="#verbrauch" data-n="03">Verbrauch</a><a href="#ausbau" data-n="04">Ausbau</a><a href="#maerkte" data-n="05">Märkte</a><a href="#kraftstoff" data-n="06">Tanken</a><a href="#europa" data-n="07">Europa</a><a href="#welt" data-n="08">Welt</a><a href="#news" data-n="09">News</a><a href="#glossar" data-n="10">Glossar</a></nav>
+  <nav class="links" aria-label="Bereiche"><span class="ind" aria-hidden="true"></span><a href="#jetzt" data-n="01">Heute</a><a href="#heatmap" data-n="02">Heatmaps</a><a href="#verbrauch" data-n="03">Verbrauch</a><a href="#ausbau" data-n="04">Ausbau</a><a href="#maerkte" data-n="05">Märkte</a><a href="#kraftstoff" data-n="06">Tanken</a><a href="#zukunft" data-n="07">H₂ &amp; E-Auto</a><a href="#europa" data-n="08">Europa</a><a href="#welt" data-n="09">Welt</a><a href="#news" data-n="10">News</a><a href="#glossar" data-n="11">Glossar</a></nav>
   <span class="cur" id="cur-sec" aria-hidden="true">Übersicht</span>
   <div class="hz" title="Netzfrequenz"><span class="dot" id="live-dot"></span><b id="side-f">–</b><small>Hz</small></div>
   <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr">Index öffnen</span></button>
@@ -45,7 +45,7 @@
 <div class="menu" id="menu" hidden>
   <div class="menu-in">
     <p class="eyebrow">Index</p>
-    <ol><li><a href="#jetzt"><span class="n">01</span><span class="t">Strom heute</span><span class="d">Mix · Frequenz · Preis</span></a></li><li><a href="#heatmap"><span class="n">02</span><span class="t">Heatmaps</span><span class="d">14 Tage × 24 Stunden</span></a></li><li><a href="#verbrauch"><span class="n">03</span><span class="t">Verbrauch</span><span class="d">Sektoren · Wärme · Preis</span></a></li><li><a href="#ausbau"><span class="n">04</span><span class="t">Ausbau</span><span class="d">Ökostrom über die Jahre</span></a></li><li><a href="#maerkte"><span class="n">05</span><span class="t">Märkte</span><span class="d">Gas · Intraday · Regelenergie</span></a></li><li><a href="#kraftstoff"><span class="n">06</span><span class="t">Tanken &amp; Heizen</span><span class="d">Benzin · Diesel · Heizöl</span></a></li><li><a href="#europa"><span class="n">07</span><span class="t">Europa</span><span class="d">Nachbarn im Vergleich</span></a></li><li><a href="#welt"><span class="n">08</span><span class="t">Welt</span><span class="d">Globaler Strommix</span></a></li><li><a href="#news"><span class="n">09</span><span class="t">Nachrichten</span><span class="d">Stündlich gesammelt</span></a></li><li><a href="#glossar"><span class="n">10</span><span class="t">Glossar</span><span class="d">Begriffe erklärt</span></a></li></ol>
+    <ol><li><a href="#jetzt"><span class="n">01</span><span class="t">Strom heute</span><span class="d">Mix · Frequenz · Preis</span></a></li><li><a href="#heatmap"><span class="n">02</span><span class="t">Heatmaps</span><span class="d">14 Tage × 24 Stunden</span></a></li><li><a href="#verbrauch"><span class="n">03</span><span class="t">Verbrauch</span><span class="d">Sektoren · Wärme · Preis</span></a></li><li><a href="#ausbau"><span class="n">04</span><span class="t">Ausbau</span><span class="d">Ökostrom über die Jahre</span></a></li><li><a href="#maerkte"><span class="n">05</span><span class="t">Märkte</span><span class="d">Gas · Intraday · Regelenergie</span></a></li><li><a href="#kraftstoff"><span class="n">06</span><span class="t">Tanken &amp; Heizen</span><span class="d">Benzin · Diesel · Heizöl</span></a></li><li><a href="#zukunft"><span class="n">07</span><span class="t">Wasserstoff &amp; E-Mobilität</span><span class="d">Elektrolyse · E-Autos · Laden</span></a></li><li><a href="#europa"><span class="n">08</span><span class="t">Europa</span><span class="d">Nachbarn im Vergleich</span></a></li><li><a href="#welt"><span class="n">09</span><span class="t">Welt</span><span class="d">Globaler Strommix</span></a></li><li><a href="#news"><span class="n">10</span><span class="t">Nachrichten</span><span class="d">Stündlich gesammelt</span></a></li><li><a href="#glossar"><span class="n">11</span><span class="t">Glossar</span><span class="d">Begriffe erklärt</span></a></li></ol>
     <div class="menu-foot">
       <span>Netz <b id="menu-f">–</b> Hz</span>
       <span>Ökostrom <b data-k="ee_heute">–</b> %</span>
@@ -147,7 +147,7 @@
 
   <!-- VERBRAUCH -->
   <section class="sec" id="verbrauch" data-temp="verbrauch">
-    <header class="sec-h rv"><span class="no">03</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird. Jahreswerte.</p></header>
+    <header class="sec-h rv"><span class="no">03</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird, mit einem Blick in jeden Sektor. Jahreswerte.</p></header>
     <div class="grid">
       <article class="c glass s3 k rv" data-fakt="brutto"></article>
       <article class="c glass s3 k rv" data-fakt="saldo"></article>
@@ -159,6 +159,13 @@
       <article class="c glass s3 k rv" data-fakt="thg"></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Wer den Strom verbraucht</h3></div><p class="sub" id="v-strom-sub"></p><div data-share="strom_sektoren" data-abs></div></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Gesamte Energie nach Sektoren</h3></div><p class="sub" id="v-eev-sub"></p><div data-share="endenergie_sektoren"></div></article>
+      <article class="c glass s12 rv sek-card" id="card-sek">
+        <div class="c-h">
+          <div class="seg" id="sek-seg" role="tablist" aria-label="Sektor wählen"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-sek="industrie">Industrie</button><button type="button" role="tab" aria-selected="false" data-sek="haushalte">Haushalte</button><button type="button" role="tab" aria-selected="false" data-sek="ghd">Gewerbe</button><button type="button" role="tab" aria-selected="false" data-sek="verkehr">Verkehr</button></div>
+          <span class="tag" id="sek-tag">2024</span>
+        </div>
+        <div class="sek" id="sek"></div>
+      </article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Wofür die Energie gebraucht wird</h3></div><p class="sub">Mehr als die Hälfte der Endenergie wird zu Wärme. Anwendungsbilanz 2024.</p><div data-bars="anwendung"></div></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Wie Deutschland heizt</h3></div><p class="sub" id="v-heiz-sub"></p><div data-houses="heizung"></div></article>
       <article class="c glass s6 rv"><div class="c-h"><h3>Primärenergie-Mix</h3></div><p class="sub" id="v-pev-sub"></p><div data-share="primaer"></div></article>
@@ -262,9 +269,52 @@
     </div>
   </section>
 
+  <!-- WASSERSTOFF & E-MOBILITÄT -->
+  <section class="sec" id="zukunft" data-temp="zukunft">
+    <header class="sec-h rv"><span class="no">07</span><h2>Wasserstoff &amp; E-Mobilität</h2><p>Zwei Bausteine der Energiewende jenseits der Steckdose: wie weit der Wasserstoff-Hochlauf ist und wie schnell der Verkehr elektrisch wird.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" id="card-h2">
+        <div class="c-h"><h3>Wasserstoff: Ziel und Wirklichkeit</h3><span class="tag" id="h2-tag"></span></div>
+        <p class="sub">Bis 2030 sollen in Deutschland Elektrolyseure mit 10 Gigawatt grünen Wasserstoff erzeugen. Jedes Feld steht für 100 Megawatt.</p>
+        <div class="h2grid" id="h2grid"></div>
+        <div class="legend" id="h2-legend"></div>
+        <div class="pipe" id="pipe"></div>
+      </article>
+      <article class="c glass s6 rv">
+        <div class="c-h"><h3>Was ein Kilo Wasserstoff kostet</h3><span class="tag">heute</span></div>
+        <p class="sub">Energiekosten für 1 kg Wasserstoff, gerechnet mit den heutigen Marktpreisen. Ohne Anlagenkosten.</p>
+        <div class="h2cost" id="h2cost"></div>
+        <p class="note" id="h2cost-note"></p>
+      </article>
+      <article class="c glass s3 k rv" data-zfakt="h2_tank"></article>
+      <article class="c glass s3 k rv" data-zfakt="h2_import"></article>
+      <article class="c glass s12 rv" id="card-ev">
+        <div class="c-h"><h3>Von 100 neuen Autos</h3><span class="tag" id="ev-tag"></span></div>
+        <p class="sub" id="ev-sub"></p>
+        <div class="evgrid" id="evgrid"></div>
+        <div class="legend" id="ev-legend"></div>
+      </article>
+      <article class="c glass s6 rv">
+        <div class="c-h"><h3>E-Autos auf der Straße</h3><span class="tag" id="evb-tag"></span></div>
+        <p class="sub">Bestand reiner Elektro-Pkw im Vergleich zum Ziel der Bundesregierung</p>
+        <div class="evb" id="evb"></div>
+      </article>
+      <article class="c glass s6 rv">
+        <div class="c-h"><h3>Was 100 km kosten</h3><span class="tag">heute</span></div>
+        <p class="sub">Mit aktuellem Spritpreis und Haushaltsstrompreis gerechnet</p>
+        <div class="km100" id="km100"></div>
+        <p class="note" id="km100-note"></p>
+      </article>
+      <article class="c glass s12 rv">
+        <div class="c-h"><h3>Laden</h3><span class="tag" id="lade-tag"></span></div>
+        <div class="minis lade" id="lade"></div>
+      </article>
+    </div>
+  </section>
+
   <!-- EUROPA -->
   <section class="sec" id="europa" data-temp="europa">
-    <header class="sec-h rv"><span class="no">07</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Länder heute aus Erneuerbaren decken. Die Karte färbt jedes Land nach diesem Anteil.</p></header>
+    <header class="sec-h rv"><span class="no">08</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Länder heute aus Erneuerbaren decken. Die Karte färbt jedes Land nach diesem Anteil.</p></header>
     <div class="grid">
       <article class="c glass s7 rv globe-c">
         <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
@@ -282,7 +332,7 @@
 
   <!-- WELT -->
   <section class="sec" id="welt" data-temp="welt">
-    <header class="sec-h rv"><span class="no">08</span><h2>Welt</h2><p>2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle. Zahlen aus Embers Global Electricity Review 2026.</p></header>
+    <header class="sec-h rv"><span class="no">09</span><h2>Welt</h2><p>2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle. Zahlen aus Embers Global Electricity Review 2026.</p></header>
     <div class="grid">
       <article class="c glass s3 k rv" data-tile="welt_ee"></article>
       <article class="c glass s3 k rv" data-tile="welt_solar"></article>
@@ -296,7 +346,7 @@
 
   <!-- NEWS -->
   <section class="sec" id="news" data-temp="news">
-    <header class="sec-h rv"><span class="no">09</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
+    <header class="sec-h rv"><span class="no">10</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
     <div class="newsbar rv">
       <div class="filter" role="group" aria-label="Region filtern">
         <button type="button" data-region="" aria-pressed="true">Alle</button>
@@ -311,7 +361,7 @@
 
   <!-- GLOSSAR -->
   <section class="sec" id="glossar" data-temp="glossar">
-    <header class="sec-h rv"><span class="no">10</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <header class="sec-h rv"><span class="no">11</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
     <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
     <div class="gl-grid">
       <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10 mHz Abweichung greift automatisch Regelleistung, bei ±200 mHz ist sie voll im Einsatz. Unter 49,0 Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung</summary><div class="body">Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen.</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380 kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Schwarzstart</summary><div class="body">Wiederaufbau des Netzes nach einem großflächigen Stromausfall. Dafür braucht es Kraftwerke, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke, und inzwischen auch große Batteriespeicher.</div></details></div></article>

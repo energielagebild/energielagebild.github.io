@@ -45,7 +45,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -60,10 +60,11 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
-    S.ntp = v.markt_ntp; S.ks = v.kraftstoff;
+    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft;
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
+    if (S.zk) $$('[data-zfakt]').forEach((card) => { const r = (S.zk.h2.fakten || []).find((f) => f.id === card.dataset.zfakt); card.hidden = !r; if (r) tile(card, r, { info: false }); });
   }
 
   const MIX = {
@@ -778,6 +779,111 @@
     const nt = $('#sprit-note'); if (nt) nt.textContent = 'Quelle: ' + S.ks.quelle + '. Die Kommission veröffentlicht die Preise wöchentlich.';
   }
 
+
+  /* Verbrauch: die vier Sektoren im Detail */
+  const TCOL = (n) => /Strom/.test(n) ? C.cool : /gas|Gas/.test(n) ? C.o : /Kohle/.test(n) ? C.g2 : /öl|Öl/.test(n) ? C.red : /Fernwärme/.test(n) ? C.y : /Erneuer|Holz|Wärmepumpe|Solar|Bio/.test(n) ? C.green : C.g3;
+  S.sek = 'industrie';
+  function drawSek() {
+    const box = $('#sek'); const B = S.vb && S.vb.sektoren; if (!box || !B) return;
+    const r = B.rows.find((x) => x.id === S.sek) || B.rows[0]; const tot = d3.sum(B.rows, (x) => x.pj);
+    box.replaceChildren();
+    const a = el('div', 'sek-a'); const big = el('div', 'sek-big'); const b = el('b', null, nf(r.pj, 0)); b.append(el('small', null, 'PJ')); big.append(b);
+    a.append(big, el('div', 'sek-share', `${nf(r.pj / tot * 100, 0)} % der gesamten Endenergie, etwa ${nf(r.pj / 3.6, 0)} TWh`));
+    const ul = el('ul', 'sek-f'); r.fakten.forEach((f) => ul.append(el('li', null, f))); a.append(ul);
+    const m = el('div', 'sek-b'); m.append(el('h4', null, 'Womit'));
+    const bar = el('div', 'sek-bar'); const lst = el('ul', 'sek-l'); const sum = d3.sum(r.traeger, (t) => t[1]);
+    r.traeger.forEach(([n, v], i) => { const c = TCOL(n); const sg = el('i'); sg.style.background = c; sg.style.setProperty('--w', v / sum * 100 + '%'); sg.style.transitionDelay = i * 60 + 'ms'; sg.title = `${n}: ${nf(v / sum * 100, 1)} %`; bar.append(sg);
+      const li = el('li'); const sw = el('span', 'sw'); sw.style.background = c; li.append(sw, el('span', 'n', n), el('span', 'p', nf(v / sum * 100, 0) + ' %')); lst.append(li); });
+    m.append(bar, lst);
+    const w = el('div', 'sek-c'); w.append(el('h4', null, 'Wofür')); const hb = el('div');
+    const zs = d3.sum(r.zweck, (t) => t[1]); hrows(hb, r.zweck.map(([n, v]) => ({ label: n, v: v / zs * 100 })), { fmt: (v) => nf(v, 0) + ' %', max: 100 }); w.append(hb);
+    box.append(a, m, w);
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('go')));
+    const tg = $('#sek-tag'); if (tg) tg.textContent = B.jahr + ' · AGEB';
+  }
+  function sekSeg() {
+    const seg = $('#sek-seg'); if (!seg) return; const ind = $('.seg-ind', seg);
+    const mv = () => { const b = seg.querySelector('[aria-selected="true"]'); if (!b || !ind) return; ind.style.width = b.offsetWidth + 'px'; ind.style.left = '4px'; ind.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
+    $$('button', seg).forEach((b) => b.addEventListener('click', () => { $$('button', seg).forEach((x) => x.setAttribute('aria-selected', String(x === b))); S.sek = b.dataset.sek; $('#sek').classList.remove('go'); drawSek(); mv(); }));
+    requestAnimationFrame(mv); addEventListener('resize', mv); document.fonts && document.fonts.ready.then(mv);
+  }
+
+  /* Wasserstoff */
+  function drawH2() {
+    const box = $('#h2grid'); const H = S.zk && S.zk.h2; if (!box || !H) return;
+    const cell = 100, n = H.ziel_mw / cell, on = H.elektrolyse_mw / cell, bau = H.elektrolyse_bau_mw / cell;
+    box.replaceChildren();
+    for (let i = 0; i < n; i++) {
+      const c = el('i'); const f = Math.max(0, Math.min(1, on - i)); const b = Math.max(0, Math.min(1, on + bau - i)) - f;
+      if (f > 0) { c.className = 'on'; c.style.setProperty('--f', f); } else if (b > 0) { c.className = 'bau'; c.style.setProperty('--f', Math.min(1, b)); }
+      c.style.setProperty('--d', Math.min(i, 60) * 14 + 'ms'); box.append(c);
+    }
+    legendSet('#h2-legend', [[C.green, `In Betrieb: ${nf(H.elektrolyse_mw, 0)} MW (${nf(H.elektrolyse_mw / H.ziel_mw * 100, 1)} % des Ziels)`], [C.o, `Im Bau oder fest finanziert: ${nf(H.elektrolyse_bau_mw, 0)} MW`], ['rgba(255,255,255,.12)', 'Fehlt noch bis 2030']]);
+    const tg = $('#h2-tag'); if (tg) tg.textContent = 'Stand ' + H.stand;
+    const p = $('#pipe'); if (p) {
+      p.replaceChildren(); const k = H.netz_km / H.netz_ziel_km, k2 = (H.netz_km + H.netz_bis2027_km) / H.netz_ziel_km;
+      const hd = el('div', 'pipe-h'); hd.append(el('b', null, 'Wasserstoff-Kernnetz'), el('span', null, `${nf(H.netz_km, 0)} von ${nf(H.netz_ziel_km, 0)} km in Betrieb (${nf(k * 100, 0)} %), fertig bis ${H.netz_ziel_jahr}`));
+      const tube = el('div', 'tube'); const fl = el('div', 'flow'); fl.style.setProperty('--w', k * 100 + '%'); const nx = el('div', 'next'); nx.style.left = k * 100 + '%'; nx.style.width = (k2 - k) * 100 + '%';
+      tube.append(nx, fl); const mk = el('span', 'mk', `+${nf(H.netz_bis2027_km, 0)} km bis Ende 2027`); mk.style.left = k2 * 100 + '%';
+      p.append(hd, tube, mk);
+    }
+  }
+  function drawH2Cost() {
+    const box = $('#h2cost'); if (!box) return;
+    const da = S.preis && S.preis.rows.length ? d3.mean(S.preis.rows, (r) => +r.preis) : +(kRow('boerse') || {}).wert;
+    const ttf = +(kRow('ttf') || {}).wert, co2 = +(kRow('co2') || {}).wert; if (!da || !ttf) return;
+    const gruen = da * 55 / 1000, gas = ttf * .05, cc = (co2 || 0) * .009, grau = gas + cc;
+    const mx = Math.max(gruen, grau) * 1.08; box.replaceChildren();
+    [['Grün', 'aus Strom per Elektrolyse', [[gruen, C.green, 'Strom']]], ['Grau', 'aus Erdgas (Dampfreformierung)', [[gas, C.g2, 'Erdgas'], [cc, C.red, 'CO₂-Preis']]]].forEach(([n, d, parts], ix) => {
+      const row = el('div', 'hc'); const lab = el('div', 'hc-l'); lab.append(el('b', null, n), el('span', null, d));
+      const bar = el('div', 'hc-bar'); parts.forEach(([v, c, t], j) => { const i = el('i'); i.style.background = c; i.style.setProperty('--w', v / mx * 100 + '%'); i.style.transitionDelay = ix * 160 + j * 120 + 'ms'; i.title = `${t}: ${nf(v, 2)} €/kg`; bar.append(i); });
+      const tot = d3.sum(parts, (p) => p[0]); const val = el('div', 'hc-v'); val.append(el('b', null, nf(tot, 2)), el('small', null, '€/kg'));
+      row.append(lab, bar, val); box.append(row);
+    });
+    const f = gruen / grau; const s = el('p', 'hc-s'); s.textContent = f >= 1.05 ? `Grüner Wasserstoff kostet heute etwa ${nf(f, 1)}-mal so viel wie grauer.` : f <= .95 ? 'Heute ist grüner Wasserstoff bei den Energiekosten sogar günstiger als grauer.' : 'Heute kosten grüner und grauer Wasserstoff bei der Energie etwa gleich viel.'; box.append(s);
+    const nt = $('#h2cost-note'); if (nt) nt.textContent = `Annahmen: 55 kWh Strom je kg (Börsenpreis heute Ø ${nf(da, 0)} €/MWh); 50 kWh Erdgas je kg (TTF ${nf(ttf, 0)} €/MWh) und 9 kg CO₂ je kg (${nf(co2, 0)} €/t). Ein Kilo Wasserstoff enthält 33 kWh Energie.`;
+  }
+
+  /* E-Mobilität */
+  const CAR = 'M3 13.5 4.6 9.2C5 8.2 5.9 7.5 7 7.5h10c1.1 0 2 .7 2.4 1.7l1.6 4.3v4c0 .6-.4 1-1 1h-1.2a2.2 2.2 0 0 1-4.3 0H9.5a2.2 2.2 0 0 1-4.3 0H4c-.6 0-1-.4-1-1Z';
+  function drawEV() {
+    const box = $('#evgrid'); const E = S.zk && S.zk.emob; if (!box || !E) return;
+    const nb = Math.round(E.anteil_bev), np = Math.round(E.anteil_phev); box.replaceChildren();
+    const svg = sv('svg', { viewBox: '0 0 24 24', class: 'evsym' }); sv('path', { d: CAR }, svg);
+    for (let i = 0; i < 100; i++) { const c = el('span', i < nb ? 'bev' : i < nb + np ? 'phev' : 'ice'); c.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CAR}"/></svg>`; c.style.setProperty('--d', (i < nb ? i * 18 : 700 + i * 6) + 'ms'); box.append(c); }
+    box.setAttribute('role', 'img'); box.setAttribute('aria-label', `${nb} von 100 Neuwagen rein elektrisch, ${np} Plug-in-Hybride`);
+    legendSet('#ev-legend', [[C.cool, `Rein elektrisch ${nf(E.anteil_bev, 1)} %`], ['rgba(83,160,255,.42)', `Plug-in-Hybrid ${nf(E.anteil_phev, 1)} %`], [C.g3, 'Benzin, Diesel, Hybrid ohne Stecker']]);
+    const sb = $('#ev-sub'); if (sb) sb.textContent = `Im ${E.monat} waren ${nb} von 100 neuen Pkw reine E-Autos, ein Jahr zuvor ${nf(E.vorjahr_monat, 0)}. Seit Januar ${nf(E.jahr_bev, 0)} E-Autos (${nf(E.jahr_anteil, 1)} %).`;
+    const tg = $('#ev-tag'); if (tg) tg.textContent = E.monat;
+  }
+  function drawEVB() {
+    const box = $('#evb'); const E = S.zk && S.zk.emob; if (!box || !E) return; box.replaceChildren();
+    const k = E.bestand_bev / E.ziel_bev; const big = el('div', 'sek-big'); const b = el('b', null, nf(E.bestand_bev / 1e6, 2)); b.append(el('small', null, 'Mio.')); big.append(b);
+    const tr = el('div', 'evb-track'); const fi = el('i'); fi.style.setProperty('--w', k * 100 + '%'); tr.append(fi); const zl = el('div', 'evb-s'); zl.append(el('span', null, '0'), el('span', null, `Ziel ${E.ziel_jahr}: ${nf(E.ziel_bev / 1e6, 0)} Mio.`));
+    const now = new Date(), end = new Date(E.ziel_jahr + '-12-31'); const mon = Math.max(1, (end - now) / (30.44 * 864e5)); const need = (E.ziel_bev - E.bestand_bev) / mon;
+    const ul = el('ul', 'sek-f');
+    [`${nf(E.bestand_bev / E.bestand_pkw * 100, 1)} % aller Pkw fahren rein elektrisch, also etwa jedes ${nf(Math.round(E.bestand_pkw / E.bestand_bev), 0)}. Auto.`,
+     `Für das Ziel bräuchte es ab jetzt rund ${nf(Math.round(need / 1000) * 1000, 0)} neue E-Autos pro Monat. Im ${E.monat} waren es ${nf(E.neu_bev, 0)}.`,
+     `Dazu kommen ${nf(E.bestand_phev / 1e6, 2)} Mio. Plug-in-Hybride.`].forEach((t) => ul.append(el('li', null, t)));
+    box.append(big, el('div', 'sek-share', `${nf(k * 100, 0)} % des Ziels erreicht`), tr, zl, ul);
+    const tg = $('#evb-tag'); if (tg) tg.textContent = 'Stand ' + E.bestand_stand;
+  }
+  function drawKm100() {
+    const box = $('#km100'); const E = S.zk && S.zk.emob; if (!box || !E) return;
+    const ks = S.ks && S.ks.reihe && S.ks.reihe[S.ks.reihe.length - 1]; const hh = +(kRow('strom_hh') || {}).wert;
+    const rs = []; if (ks) { rs.push(['Benziner', `${nf(E.verbrauch_l, 1)} l Super × ${nf(ks.super, 2)} €`, E.verbrauch_l * ks.super, C.o]); rs.push(['Diesel', `5,5 l × ${nf(ks.diesel, 2)} €`, 5.5 * ks.diesel, C.red]); }
+    if (hh) rs.push(['E-Auto, zu Hause', `${E.verbrauch_kwh} kWh × ${nf(hh, 0)} ct`, E.verbrauch_kwh * hh / 100, C.cool]);
+    rs.push(['E-Auto, Schnelllader', `${E.verbrauch_kwh} kWh × ${E.schnellladen_ct} ct`, E.verbrauch_kwh * E.schnellladen_ct / 100, C.cyan]);
+    const mx = Math.max(...rs.map((r) => r[2])) * 1.05; box.replaceChildren();
+    rs.forEach(([n, d, v, c], i) => { const row = el('div', 'hc'); const lab = el('div', 'hc-l'); lab.append(el('b', null, n), el('span', null, d)); const bar = el('div', 'hc-bar'); const it = el('i'); it.style.background = c; it.style.setProperty('--w', v / mx * 100 + '%'); it.style.transitionDelay = i * 120 + 'ms'; bar.append(it); const val = el('div', 'hc-v'); val.append(el('b', null, nf(v, 2)), el('small', null, '€')); row.append(lab, bar, val); box.append(row); });
+    const nt = $('#km100-note'); if (nt) nt.textContent = `Typische Kompaktwagen: ${nf(E.verbrauch_l, 1)} l Benzin, 5,5 l Diesel oder ${E.verbrauch_kwh} kWh Strom auf 100 km. Schnellladen zum typischen Ad-hoc-Tarif.`;
+  }
+  function drawLade() {
+    const box = $('#lade'); const E = S.zk && S.zk.emob; if (!box || !E) return; box.replaceChildren();
+    [['Öffentliche Ladepunkte', nf(E.ladepunkte, 0), `+${nf(E.lade_plus, 1)} % in einem Jahr`], ['davon Schnelllader', nf(E.schnell, 0), `${nf(E.schnell / E.ladepunkte * 100, 0)} %, über 22 kW`], ['Ladeleistung gesamt', nf(E.ladeleistung_gw, 1) + ' GW', 'so viel wie rund 7 große Kraftwerksblöcke'], ['E-Autos je Ladepunkt', nf(E.bestand_bev / E.ladepunkte, 0), 'die meisten laden zu Hause oder bei der Arbeit']].forEach(([a, b, c]) => { const d = el('div'); d.append(el('span', null, a), el('b', null, b), el('em', null, c)); box.append(d); });
+    const tg = $('#lade-tag'); if (tg) tg.textContent = 'Stand ' + E.lade_stand;
+  }
+
   /* 30 Tage */
   function drawEE30() {
     const box = $('#c-ee30'); if (!S.ee30 || !S.ee30.length) { box.replaceChildren(el('p', 'err', 'Daten derzeit nicht verfügbar.')); return; }
@@ -1219,6 +1325,7 @@
     $$('.heat').forEach((b) => { try { drawHeat(b); } catch (e) { console.error(e); } }); drawStrip(); kpiHeat();
     try { drawTanks(); } catch (e) { console.error(e); }
     try { drawLiters(); } catch (e) { console.error(e); }
+    [drawSek, drawH2, drawH2Cost, drawEV, drawEVB, drawKm100, drawLade].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     drawNews();
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
@@ -1286,6 +1393,7 @@
     if (mb) mb.addEventListener('click', () => setMenu(!menu.classList.contains('in')));
     if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a') || e.target === menu) setMenu(false); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) { setMenu(false); mb.focus(); } });
+    sekSeg();
     /* Heatmap-Umschalter */
     const seg = $('.seg'), segInd = seg && $('.seg-ind', seg);
     const segMove = () => { const b = seg && seg.querySelector('[aria-selected="true"]'); if (!b || !segInd) return; segInd.style.width = b.offsetWidth + 'px'; segInd.style.transform = `translateX(${b.offsetLeft - 4}px)`; segInd.style.left = '4px'; };

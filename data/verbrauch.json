@@ -328,5 +328,263 @@
     "wert": 0.7
    }
   ]
+ },
+ "sektoren": {
+  "jahr": 2024,
+  "quelle": "AG Energiebilanzen, Energie- und Anwendungsbilanzen 2024 (RWI, Fraunhofer ISI)",
+  "rows": [
+   {
+    "id": "industrie",
+    "name": "Industrie",
+    "pj": 2187.5,
+    "traeger": [
+     [
+      "Erdgas & andere Gase",
+      783
+     ],
+     [
+      "Strom",
+      670
+     ],
+     [
+      "Steinkohle",
+      285
+     ],
+     [
+      "Erneuerbare",
+      121
+     ],
+     [
+      "Fernwärme",
+      117
+     ],
+     [
+      "Mineralöl",
+      80
+     ],
+     [
+      "Braunkohle",
+      56
+     ],
+     [
+      "Sonstige",
+      75
+     ]
+    ],
+    "zweck": [
+     [
+      "Prozesswärme (Öfen, Dampf)",
+      1465.2
+     ],
+     [
+      "Motoren & Maschinen",
+      468.5
+     ],
+     [
+      "Raumwärme & Warmwasser",
+      145.3
+     ],
+     [
+      "Kälte",
+      49.7
+     ],
+     [
+      "Licht",
+      32.1
+     ],
+     [
+      "IT & Kommunikation",
+      26.7
+     ]
+    ],
+    "fakten": [
+     "Zwei Drittel der Energie werden zu Prozesswärme: Hochöfen, Glas- und Zementöfen, Dampf für die Chemie.",
+     "Die Metallerzeugung setzt fast ein Drittel aller Brennstoffe der Industrie um.",
+     "Größter Stromkunde: 194 TWh, das sind 42 % des deutschen Stroms (2025)."
+    ]
+   },
+   {
+    "id": "haushalte",
+    "name": "Haushalte",
+    "pj": 2270.3,
+    "traeger": [
+     [
+      "Erdgas & Flüssiggas",
+      851.1
+     ],
+     [
+      "Strom",
+      476.1
+     ],
+     [
+      "Heizöl",
+      381.4
+     ],
+     [
+      "Holz",
+      255.9
+     ],
+     [
+      "Fernwärme",
+      185.3
+     ],
+     [
+      "Wärmepumpe (Umweltwärme)",
+      63.9
+     ],
+     [
+      "Solarthermie",
+      30.3
+     ],
+     [
+      "Sonstige",
+      26.3
+     ]
+    ],
+    "zweck": [
+     [
+      "Raumwärme",
+      1492.7
+     ],
+     [
+      "Warmwasser",
+      360.7
+     ],
+     [
+      "Kochen & Waschen",
+      149.6
+     ],
+     [
+      "Kühlen & Gefrieren",
+      112.7
+     ],
+     [
+      "IT & Unterhaltung",
+      80.7
+     ],
+     [
+      "Licht",
+      37.8
+     ],
+     [
+      "Motoren",
+      17.1
+     ]
+    ],
+    "fakten": [
+     "Zwei Drittel der Energie im Haushalt gehen in die Heizung, ein weiteres Sechstel ins Warmwasser.",
+     "Gas und Heizöl decken zusammen mehr als die Hälfte des Bedarfs.",
+     "Wärmepumpen holen 64 PJ Umweltwärme aus Luft und Boden, knapp 3 %."
+    ]
+   },
+   {
+    "id": "ghd",
+    "name": "Gewerbe & Handel",
+    "pj": 1196.7,
+    "traeger": [
+     [
+      "Strom",
+      459.2
+     ],
+     [
+      "Erdgas & andere Gase",
+      341.5
+     ],
+     [
+      "Heizöl",
+      171.5
+     ],
+     [
+      "Erneuerbare",
+      142.8
+     ],
+     [
+      "Fernwärme",
+      81.6
+     ]
+    ],
+    "zweck": [
+     [
+      "Raumwärme & Warmwasser",
+      638.8
+     ],
+     [
+      "Motoren & Maschinen",
+      161.7
+     ],
+     [
+      "IT & Kommunikation",
+      159.3
+     ],
+     [
+      "Licht",
+      150.1
+     ],
+     [
+      "Prozesswärme",
+      43.4
+     ],
+     [
+      "Kälte",
+      43.4
+     ]
+    ],
+    "fakten": [
+     "Büros, Läden, Krankenhäuser, Schulen, Landwirtschaft: Strom ist hier der wichtigste Energieträger.",
+     "Licht und IT brauchen zusammen ein Viertel der Energie, mehr als in jedem anderen Sektor.",
+     "Gut die Hälfte geht in Raumwärme und Warmwasser."
+    ]
+   },
+   {
+    "id": "verkehr",
+    "name": "Verkehr",
+    "pj": 2486.0,
+    "traeger": [
+     [
+      "Mineralöl (Diesel, Benzin, Kerosin)",
+      2298.3
+     ],
+     [
+      "Biokraftstoffe",
+      123.0
+     ],
+     [
+      "Strom",
+      62.5
+     ],
+     [
+      "Gas",
+      2.2
+     ]
+    ],
+    "zweck": [
+     [
+      "Antrieb",
+      2447.3
+     ],
+     [
+      "Licht",
+      12.9
+     ],
+     [
+      "Heizung im Fahrzeug",
+      12.9
+     ],
+     [
+      "IT & Steuerung",
+      10.4
+     ],
+     [
+      "Klimaanlage",
+      2.5
+     ]
+    ],
+    "fakten": [
+     "Der größte Energieverbraucher, und zu 92 % Öl.",
+     "Strom liefert nur 2,5 % der Verkehrsenergie, davon ein großer Teil für die Bahn.",
+     "Ein E-Auto braucht für 100 km etwa ein Drittel der Energie eines Benziners."
+    ]
+   }
+  ]
  }
 }
