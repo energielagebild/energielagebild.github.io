@@ -1,11 +1,13 @@
 {
- "liste_stand": "2026-12-20T11:57:52Z",
+ "liste_stand": "2026-12-20T12:04:52Z",
  "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
  "standorte": [
   {
    "name": "Boxberg",
    "typ": "braunkohle",
    "ort": "Görlitz",
+   "kreis": "Görlitz",
+   "land": "Sachsen",
    "mw": 2470.0,
    "bloecke": [
     {
@@ -38,6 +40,8 @@
    "name": "Niederaußem",
    "typ": "braunkohle",
    "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 2220.0,
    "bloecke": [
     {
@@ -65,6 +69,8 @@
    "name": "Neurath",
    "typ": "braunkohle",
    "ort": "Rhein-Kreis Neuss",
+   "kreis": "Rhein-Kreis Neuss",
+   "land": "Nordrhein-Westfalen",
    "mw": 2120.0,
    "bloecke": [
     {
@@ -87,6 +93,8 @@
    "name": "Kraftwerk Jänschwalde",
    "typ": "braunkohle",
    "ort": "Spree-Neiße",
+   "kreis": "Spree-Neiße",
+   "land": "Brandenburg",
    "mw": 2000.0,
    "bloecke": [
     {
@@ -119,6 +127,8 @@
    "name": "GKM",
    "typ": "steinkohle",
    "ort": "Mannheim",
+   "kreis": "Mannheim",
+   "land": "Baden-Württemberg",
    "mw": 1958.0,
    "bloecke": [
     {
@@ -151,6 +161,8 @@
    "name": "Kraftwerk Lippendorf",
    "typ": "braunkohle",
    "ort": "Leipzig",
+   "kreis": "Leipzig",
+   "land": "Sachsen",
    "mw": 1782.0,
    "bloecke": [
     {
@@ -173,6 +185,8 @@
    "name": "Kraftwerk Schwarze Pumpe",
    "typ": "braunkohle",
    "ort": "Spree-Neiße",
+   "kreis": "Spree-Neiße",
+   "land": "Brandenburg",
    "mw": 1510.0,
    "bloecke": [
     {
@@ -195,6 +209,8 @@
    "name": "Rheinhafen-Dampfkraftwerk RDK",
    "typ": "steinkohle",
    "ort": "Karlsruhe",
+   "kreis": "Karlsruhe",
+   "land": "Baden-Württemberg",
    "mw": 1351.0,
    "bloecke": [
     {
@@ -217,6 +233,8 @@
    "name": "Weisweiler",
    "typ": "braunkohle",
    "ort": "Städteregion Aachen",
+   "kreis": "Städteregion Aachen",
+   "land": "Nordrhein-Westfalen",
    "mw": 1319.0,
    "bloecke": [
     {
@@ -239,6 +257,8 @@
    "name": "Vianden",
    "typ": "pumpspeicher",
    "ort": "Stolzembourg",
+   "kreis": "",
+   "land": "",
    "mw": 1294.0,
    "bloecke": [
     {
@@ -306,6 +326,8 @@
    "name": "Datteln",
    "typ": "steinkohle",
    "ort": "Recklinghausen",
+   "kreis": "Recklinghausen",
+   "land": "Nordrhein-Westfalen",
    "mw": 1052.0,
    "bloecke": [
     {
@@ -323,6 +345,8 @@
    "name": "PSW Goldisthal PSS",
    "typ": "pumpspeicher",
    "ort": "Goldisthal",
+   "kreis": "Sonneberg",
+   "land": "Thüringen",
    "mw": 1052.0,
    "bloecke": [
     {
@@ -355,6 +379,8 @@
    "name": "PSW Markersbach PSS",
    "typ": "pumpspeicher",
    "ort": "Raschau-Markersbach",
+   "kreis": "Erzgebirgskreis",
+   "land": "Sachsen",
    "mw": 1045.2,
    "bloecke": [
     {
@@ -397,6 +423,8 @@
    "name": "Heizkraftwerk Heilbronn HLB",
    "typ": "steinkohle",
    "ort": "Heilbronn",
+   "kreis": "Heilbronn",
+   "land": "Baden-Württemberg",
    "mw": 1028.0,
    "bloecke": [
     {
@@ -424,6 +452,8 @@
    "name": "Emsland D",
    "typ": "gas",
    "ort": "Emsland",
+   "kreis": "Emsland",
+   "land": "Niedersachsen",
    "mw": 927.0,
    "bloecke": [
     {
@@ -451,6 +481,8 @@
    "name": "KW Wehr MS",
    "typ": "pumpspeicher",
    "ort": "Wehr",
+   "kreis": "Waldshut",
+   "land": "Baden-Württemberg",
    "mw": 910.0,
    "bloecke": [
     {
@@ -483,6 +515,8 @@
    "name": "Schkopau",
    "typ": "braunkohle",
    "ort": "Saalekreis",
+   "kreis": "Saalekreis",
+   "land": "Sachsen-Anhalt",
    "mw": 900.0,
    "bloecke": [
     {
@@ -505,6 +539,8 @@
    "name": "Trianel Gaskraftwerk Hamm",
    "typ": "gas",
    "ort": "Hamm",
+   "kreis": "Hamm",
+   "land": "Nordrhein-Westfalen",
    "mw": 890.0,
    "bloecke": [
     {
@@ -527,6 +563,8 @@
    "name": "Irsching",
    "typ": "gas",
    "ort": "Pfaffenhofen a.d. Ilm",
+   "kreis": "Pfaffenhofen a.d. Ilm",
+   "land": "Bayern",
    "mw": 876.0,
    "bloecke": [
     {
@@ -549,6 +587,8 @@
    "name": "Irsching 5",
    "typ": "gas",
    "ort": "Pfaffenhofen a.d. Ilm",
+   "kreis": "Pfaffenhofen a.d. Ilm",
+   "land": "Bayern",
    "mw": 846.0,
    "bloecke": [
     {
@@ -576,6 +616,8 @@
    "name": "Franken",
    "typ": "gas",
    "ort": "Nürnberg",
+   "kreis": "Nürnberg",
+   "land": "Bayern",
    "mw": 770.0,
    "bloecke": [
     {
@@ -598,6 +640,8 @@
    "name": "Trianel Kohlekraftwerk Lünen",
    "typ": "steinkohle",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 746.0,
    "bloecke": [
     {
@@ -615,6 +659,8 @@
    "name": "Bexbach",
    "typ": "steinkohle",
    "ort": "Saarpfalz-Kreis",
+   "kreis": "Saarpfalz-Kreis",
+   "land": "Saarland",
    "mw": 726.0,
    "bloecke": [
     {
@@ -632,6 +678,8 @@
    "name": "Kraftwerk Wilhelmshaven Onyx",
    "typ": "steinkohle",
    "ort": "Wilhelmshaven",
+   "kreis": "Wilhelmshaven",
+   "land": "Niedersachsen",
    "mw": 726.0,
    "bloecke": [
     {
@@ -649,6 +697,8 @@
    "name": "Walsum",
    "typ": "steinkohle",
    "ort": "Duisburg",
+   "kreis": "Duisburg",
+   "land": "Nordrhein-Westfalen",
    "mw": 725.0,
    "bloecke": [
     {
@@ -666,6 +716,8 @@
    "name": "Bergkamen",
    "typ": "steinkohle",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 720.0,
    "bloecke": [
     {
@@ -683,6 +735,8 @@
    "name": "Ingolstadt",
    "typ": "oel",
    "ort": "Eichstätt",
+   "kreis": "Eichstätt",
+   "land": "Bayern",
    "mw": 720.0,
    "bloecke": [
     {
@@ -705,6 +759,8 @@
    "name": "Scholven",
    "typ": "steinkohle",
    "ort": "Gelsenkirchen",
+   "kreis": "Gelsenkirchen",
+   "land": "Nordrhein-Westfalen",
    "mw": 690.0,
    "bloecke": [
     {
@@ -727,6 +783,8 @@
    "name": "Weiher",
    "typ": "steinkohle",
    "ort": "Regionalverband Saarbrücken",
+   "kreis": "Regionalverband Saarbrücken",
+   "land": "Saarland",
    "mw": 655.6,
    "bloecke": [
     {
@@ -744,6 +802,8 @@
    "name": "GuD Herne",
    "typ": "gas",
    "ort": "Herne",
+   "kreis": "Herne",
+   "land": "Nordrhein-Westfalen",
    "mw": 608.0,
    "bloecke": [
     {
@@ -761,6 +821,8 @@
    "name": "Huckingen",
    "typ": "gas",
    "ort": "Duisburg",
+   "kreis": "Duisburg",
+   "land": "Nordrhein-Westfalen",
    "mw": 606.0,
    "bloecke": [
     {
@@ -783,6 +845,8 @@
    "name": "SWD KWL GuD",
    "typ": "gas",
    "ort": "Düsseldorf",
+   "kreis": "Düsseldorf",
+   "land": "Nordrhein-Westfalen",
    "mw": 595.0,
    "bloecke": [
     {
@@ -800,6 +864,8 @@
    "name": "Staudinger",
    "typ": "gas",
    "ort": "Main-Kinzig-Kreis",
+   "kreis": "Main-Kinzig-Kreis",
+   "land": "Hessen",
    "mw": 580.0,
    "bloecke": [
     {
@@ -817,6 +883,8 @@
    "name": "HKW Reuter West Dampfturbine",
    "typ": "steinkohle",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 564.0,
    "bloecke": [
     {
@@ -839,6 +907,8 @@
    "name": "Dormagen",
    "typ": "gas",
    "ort": "Rhein-Kreis Neuss",
+   "kreis": "Rhein-Kreis Neuss",
+   "land": "Nordrhein-Westfalen",
    "mw": 562.0,
    "bloecke": [
     {
@@ -866,6 +936,8 @@
    "name": "Staudinger",
    "typ": "steinkohle",
    "ort": "Main-Kinzig-Kreis",
+   "kreis": "Main-Kinzig-Kreis",
+   "land": "Hessen",
    "mw": 522.0,
    "bloecke": [
     {
@@ -883,6 +955,8 @@
    "name": "Kraftwerk Rostock",
    "typ": "steinkohle",
    "ort": "Rostock",
+   "kreis": "Rostock",
+   "land": "Mecklenburg-Vorpommern",
    "mw": 514.0,
    "bloecke": [
     {
@@ -900,6 +974,8 @@
    "name": "KW Silz -",
    "typ": "pumpspeicher",
    "ort": "Silz",
+   "kreis": "",
+   "land": "",
    "mw": 500.0,
    "bloecke": [
     {
@@ -922,6 +998,8 @@
    "name": "Waldeck 2",
    "typ": "pumpspeicher",
    "ort": "Edertal",
+   "kreis": "Waldeck-Frankenberg",
+   "land": "Hessen",
    "mw": 480.0,
    "bloecke": [
     {
@@ -944,6 +1022,8 @@
    "name": "Kraftwerk Zolling",
    "typ": "steinkohle",
    "ort": "Freising",
+   "kreis": "Freising",
+   "land": "Bayern",
    "mw": 472.0,
    "bloecke": [
     {
@@ -961,6 +1041,8 @@
    "name": "GuD Niehl 3 RheinEnergie",
    "typ": "gas",
    "ort": "Köln",
+   "kreis": "Köln",
+   "land": "Nordrhein-Westfalen",
    "mw": 452.9,
    "bloecke": [
     {
@@ -978,6 +1060,8 @@
    "name": "GUD Mibü",
    "typ": "gas",
    "ort": "Bremen",
+   "kreis": "Bremen",
+   "land": "Bremen",
    "mw": 444.5,
    "bloecke": [
     {
@@ -995,6 +1079,8 @@
    "name": "Herne",
    "typ": "steinkohle",
    "ort": "Herne",
+   "kreis": "Herne",
+   "land": "Nordrhein-Westfalen",
    "mw": 435.0,
    "bloecke": [
     {
@@ -1012,6 +1098,8 @@
    "name": "Kraftwerk Emden Dampfturbine",
    "typ": "gas",
    "ort": "Emden",
+   "kreis": "Emden",
+   "land": "Niedersachsen",
    "mw": 433.0,
    "bloecke": [
     {
@@ -1029,6 +1117,8 @@
    "name": "Heizkraftwerk  Altbach/Deizisau HKW",
    "typ": "steinkohle",
    "ort": "Esslingen",
+   "kreis": "Esslingen",
+   "land": "Baden-Württemberg",
    "mw": 433.0,
    "bloecke": [
     {
@@ -1046,6 +1136,8 @@
    "name": "Kraftwerk Landesbergen Dampfturbine",
    "typ": "gas",
    "ort": "Nienburg (Weser)",
+   "kreis": "Nienburg (Weser)",
+   "land": "Niedersachsen",
    "mw": 431.0,
    "bloecke": [
     {
@@ -1063,6 +1155,8 @@
    "name": "Kraftwerk Knapsack",
    "typ": "gas",
    "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 430.0,
    "bloecke": [
     {
@@ -1080,6 +1174,8 @@
    "name": "Cuno Heizkraftwerk Herdecke",
    "typ": "gas",
    "ort": "Ennepe-Ruhr-Kreis",
+   "kreis": "Ennepe-Ruhr-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 417.0,
    "bloecke": [
     {
@@ -1097,6 +1193,8 @@
    "name": "Fenne",
    "typ": "steinkohle",
    "ort": "Regionalverband Saarbrücken",
+   "kreis": "Regionalverband Saarbrücken",
+   "land": "Saarland",
    "mw": 390.0,
    "bloecke": [
     {
@@ -1119,6 +1217,8 @@
    "name": "Emsland B",
    "typ": "gas",
    "ort": "Emsland",
+   "kreis": "Emsland",
+   "land": "Niedersachsen",
    "mw": 359.0,
    "bloecke": [
     {
@@ -1136,6 +1236,8 @@
    "name": "Emsland C",
    "typ": "gas",
    "ort": "Emsland",
+   "kreis": "Emsland",
+   "land": "Niedersachsen",
    "mw": 359.0,
    "bloecke": [
     {
@@ -1153,6 +1255,8 @@
    "name": "Gersteinwerk F DT (F2)",
    "typ": "gas",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 355.0,
    "bloecke": [
     {
@@ -1170,6 +1274,8 @@
    "name": "Gersteinwerk G DT (G2)",
    "typ": "gas",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 355.0,
    "bloecke": [
     {
@@ -1187,6 +1293,8 @@
    "name": "Gersteinwerk I DT (I2)",
    "typ": "gas",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 355.0,
    "bloecke": [
     {
@@ -1204,6 +1312,8 @@
    "name": "Rheinhafen- Dampfkraftwerk RDK 4S",
    "typ": "gas",
    "ort": "Karlsruhe",
+   "kreis": "Karlsruhe",
+   "land": "Baden-Württemberg",
    "mw": 353.0,
    "bloecke": [
     {
@@ -1226,6 +1336,8 @@
    "name": "GuD Süd",
    "typ": "gas",
    "ort": "Ludwigshafen am Rhein",
+   "kreis": "Ludwigshafen am Rhein",
+   "land": "Rheinland-Pfalz",
    "mw": 338.5,
    "bloecke": [
     {
@@ -1240,14 +1352,16 @@
     }
    ],
    "lonlat": [
-    11.582,
-    48.1351
+    8.4316,
+    49.5136
    ]
   },
   {
    "name": "SWM HKW Nord 2",
    "typ": "gas",
    "ort": "München",
+   "kreis": "München",
+   "land": "Bayern",
    "mw": 333.0,
    "bloecke": [
     {
@@ -1257,14 +1371,16 @@
     }
    ],
    "lonlat": [
-    14.3194,
-    53.0867
+    11.6396,
+    48.1805
    ]
   },
   {
    "name": "HKW Mitte Gasturbine",
    "typ": "gas",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 328.0,
    "bloecke": [
     {
@@ -1279,14 +1395,16 @@
     }
    ],
    "lonlat": [
-    10.5147,
-    52.2786
+    13.4209,
+    52.5117
    ]
   },
   {
    "name": "Hamborn",
    "typ": "gas",
    "ort": "Duisburg",
+   "kreis": "Duisburg",
+   "land": "Nordrhein-Westfalen",
    "mw": 326.3,
    "bloecke": [
     {
@@ -1309,6 +1427,8 @@
    "name": "Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb)",
    "typ": "steinkohle",
    "ort": "Esslingen",
+   "kreis": "Esslingen",
+   "land": "Baden-Württemberg",
    "mw": 323.0,
    "bloecke": [
     {
@@ -1326,6 +1446,8 @@
    "name": "Huntorf",
    "typ": "gas",
    "ort": "Wesermarsch",
+   "kreis": "Wesermarsch",
+   "land": "Niedersachsen",
    "mw": 321.0,
    "bloecke": [
     {
@@ -1343,6 +1465,8 @@
    "name": "bnBm Gaskraftwerk Leipheim",
    "typ": "gas",
    "ort": "Günzburg",
+   "kreis": "Günzburg",
+   "land": "Bayern",
    "mw": 310.0,
    "bloecke": [
     {
@@ -1360,6 +1484,8 @@
    "name": "Kraftwerk Marbach MAR",
    "typ": "oel",
    "ort": "Ludwigsburg",
+   "kreis": "Ludwigsburg",
+   "land": "Baden-Württemberg",
    "mw": 306.5,
    "bloecke": [
     {
@@ -1377,6 +1503,8 @@
    "name": "Knapsack I - Gasturbine GT12",
    "typ": "gas",
    "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 295.0,
    "bloecke": [
     {
@@ -1394,6 +1522,8 @@
    "name": "Knapsack I - Gasturbine  GT11",
    "typ": "gas",
    "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 295.0,
    "bloecke": [
     {
@@ -1411,6 +1541,8 @@
    "name": "KW3 GT31",
    "typ": "gas",
    "ort": "Mainz",
+   "kreis": "Mainz",
+   "land": "Rheinland-Pfalz",
    "mw": 291.3,
    "bloecke": [
     {
@@ -1428,6 +1560,8 @@
    "name": "Knapsack I - Dampfturbine - DT",
    "typ": "gas",
    "ort": "Rhein-Erft-Kreis",
+   "kreis": "Rhein-Erft-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 290.0,
    "bloecke": [
     {
@@ -1445,6 +1579,8 @@
    "name": "KW Kühtai -",
    "typ": "pumpspeicher",
    "ort": "Kühtai",
+   "kreis": "",
+   "land": "",
    "mw": 289.0,
    "bloecke": [
     {
@@ -1467,6 +1603,8 @@
    "name": "GT Niehl 2 RheinEnergie",
    "typ": "gas",
    "ort": "Köln",
+   "kreis": "Köln",
+   "land": "Nordrhein-Westfalen",
    "mw": 266.0,
    "bloecke": [
     {
@@ -1484,6 +1622,8 @@
    "name": "HKW Wedel",
    "typ": "steinkohle",
    "ort": "Pinneberg",
+   "kreis": "Pinneberg",
+   "land": "Schleswig-Holstein",
    "mw": 253.0,
    "bloecke": [
     {
@@ -1506,6 +1646,8 @@
    "name": "KW2 DT27",
    "typ": "gas",
    "ort": "Mainz",
+   "kreis": "Mainz",
+   "land": "Rheinland-Pfalz",
    "mw": 250.0,
    "bloecke": [
     {
@@ -1523,6 +1665,8 @@
    "name": "GuD Mitte GT11",
    "typ": "gas",
    "ort": "Ludwigshafen am Rhein",
+   "kreis": "Ludwigshafen am Rhein",
+   "land": "Rheinland-Pfalz",
    "mw": 204.0,
    "bloecke": [
     {
@@ -1532,14 +1676,16 @@
     }
    ],
    "lonlat": [
-    10.5147,
-    52.2786
+    8.4315,
+    49.514
    ]
   },
   {
    "name": "GuD Mitte GT12",
    "typ": "gas",
    "ort": "Ludwigshafen am Rhein",
+   "kreis": "Ludwigshafen am Rhein",
+   "land": "Rheinland-Pfalz",
    "mw": 204.0,
    "bloecke": [
     {
@@ -1549,14 +1695,16 @@
     }
    ],
    "lonlat": [
-    10.5147,
-    52.2786
+    8.4315,
+    49.514
    ]
   },
   {
    "name": "Weisweiler G",
    "typ": "gas",
    "ort": "Städteregion Aachen",
+   "kreis": "Städteregion Aachen",
+   "land": "Nordrhein-Westfalen",
    "mw": 200.0,
    "bloecke": [
     {
@@ -1574,6 +1722,8 @@
    "name": "Weisweiler H",
    "typ": "gas",
    "ort": "Städteregion Aachen",
+   "kreis": "Städteregion Aachen",
+   "land": "Nordrhein-Westfalen",
    "mw": 200.0,
    "bloecke": [
     {
@@ -1591,6 +1741,8 @@
    "name": "Pumpspeicherkraftwerk Erzhausen",
    "typ": "pumpspeicher",
    "ort": "Einbeck",
+   "kreis": "Northeim",
+   "land": "Niedersachsen",
    "mw": 200.0,
    "bloecke": [
     {
@@ -1608,6 +1760,8 @@
    "name": "GuD Marzahn Gasturbine",
    "typ": "gas",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 189.5,
    "bloecke": [
     {
@@ -1617,14 +1771,16 @@
     }
    ],
    "lonlat": [
-    13.3951,
-    52.5174
+    13.3387,
+    52.5034
    ]
   },
   {
    "name": "Tiefstack HKW",
    "typ": "steinkohle",
    "ort": "Hamburg",
+   "kreis": "Hamburg",
+   "land": "Hamburg",
    "mw": 189.0,
    "bloecke": [
     {
@@ -1642,6 +1798,8 @@
    "name": "GuD Lichterfelde Gasturbine",
    "typ": "gas",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 185.0,
    "bloecke": [
     {
@@ -1659,6 +1817,8 @@
    "name": "Koepchenwerk Bl.",
    "typ": "pumpspeicher",
    "ort": "Herdecke",
+   "kreis": "Ennepe-Ruhr-Kreis",
+   "land": "Nordrhein-Westfalen",
    "mw": 175.6,
    "bloecke": [
     {
@@ -1676,6 +1836,8 @@
    "name": "Ruhrort",
    "typ": "gas",
    "ort": "Duisburg",
+   "kreis": "Duisburg",
+   "land": "Nordrhein-Westfalen",
    "mw": 164.7,
    "bloecke": [
     {
@@ -1693,6 +1855,8 @@
    "name": "KW Mittelsbüren",
    "typ": "gas",
    "ort": "Bremen",
+   "kreis": "Bremen",
+   "land": "Bremen",
    "mw": 160.0,
    "bloecke": [
     {
@@ -1710,6 +1874,8 @@
    "name": "DT Niehl 2 RheinEnergie",
    "typ": "sonst",
    "ort": "Köln",
+   "kreis": "Köln",
+   "land": "Nordrhein-Westfalen",
    "mw": 147.0,
    "bloecke": [
     {
@@ -1727,6 +1893,8 @@
    "name": "SWM HKW Sued GuD2 GT61",
    "typ": "gas",
    "ort": "München",
+   "kreis": "München",
+   "land": "Bayern",
    "mw": 146.3,
    "bloecke": [
     {
@@ -1736,14 +1904,16 @@
     }
    ],
    "lonlat": [
-    7.0805,
-    50.7338
+    11.582,
+    48.1351
    ]
   },
   {
    "name": "SWM HKW Sued GuD2 GT62",
    "typ": "gas",
    "ort": "München",
+   "kreis": "München",
+   "land": "Bayern",
    "mw": 146.3,
    "bloecke": [
     {
@@ -1753,14 +1923,16 @@
     }
    ],
    "lonlat": [
-    7.0805,
-    50.7338
+    11.582,
+    48.1351
    ]
   },
   {
    "name": "Batteriespeicher Westfalen",
    "typ": "batterie",
    "ort": "Hamm",
+   "kreis": "Hamm",
+   "land": "Nordrhein-Westfalen",
    "mw": 140.0,
    "bloecke": [
     {
@@ -1778,6 +1950,8 @@
    "name": "KW3 DT32",
    "typ": "gas",
    "ort": "Mainz",
+   "kreis": "Mainz",
+   "land": "Rheinland-Pfalz",
    "mw": 139.7,
    "bloecke": [
     {
@@ -1795,6 +1969,8 @@
    "name": "Großbatteriespeicher Alfeld",
    "typ": "batterie",
    "ort": "Alfeld",
+   "kreis": "Hildesheim",
+   "land": "Niedersachsen",
    "mw": 137.5,
    "bloecke": [
     {
@@ -1812,6 +1988,8 @@
    "name": "Gasturbinenanlage",
    "typ": "gas",
    "ort": "Altötting",
+   "kreis": "Altötting",
+   "land": "Bayern",
    "mw": 137.0,
    "bloecke": [
     {
@@ -1829,6 +2007,8 @@
    "name": "GKH",
    "typ": "steinkohle",
    "ort": "Region Hannover",
+   "kreis": "Region Hannover",
+   "land": "Niedersachsen",
    "mw": 136.0,
    "bloecke": [
     {
@@ -1846,6 +2026,8 @@
    "name": "Kraftwerk Walheim",
    "typ": "oel",
    "ort": "Ludwigsburg",
+   "kreis": "Ludwigsburg",
+   "land": "Baden-Württemberg",
    "mw": 136.0,
    "bloecke": [
     {
@@ -1863,6 +2045,8 @@
    "name": "SWM HKW Sued GuD2 DT60",
    "typ": "gas",
    "ort": "München",
+   "kreis": "München",
+   "land": "Bayern",
    "mw": 127.6,
    "bloecke": [
     {
@@ -1880,6 +2064,8 @@
    "name": "HKW Mitte Dampfturbine",
    "typ": "sonst",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 116.0,
    "bloecke": [
     {
@@ -1889,14 +2075,16 @@
     }
    ],
    "lonlat": [
-    10.5147,
-    52.2786
+    13.4209,
+    52.5117
    ]
   },
   {
    "name": "Bitterfeld",
    "typ": "gas",
    "ort": "Anhalt-Bitterfeld",
+   "kreis": "Anhalt-Bitterfeld",
+   "land": "Sachsen-Anhalt",
    "mw": 115.3,
    "bloecke": [
     {
@@ -1914,6 +2102,8 @@
    "name": "GuD Lichterfelde Dampfturbine",
    "typ": "sonst",
    "ort": "Berlin",
+   "kreis": "Berlin",
+   "land": "Berlin",
    "mw": 115.0,
    "bloecke": [
     {
@@ -1931,6 +2121,8 @@
    "name": "Sammelschienen-Kraftwerk Gas- und Dampfturbinen",
    "typ": "gas",
    "ort": "Miltenberg",
+   "kreis": "Miltenberg",
+   "land": "Bayern",
    "mw": 112.7,
    "bloecke": [
     {
@@ -1940,14 +2132,16 @@
     }
    ],
    "lonlat": [
-    7.2062,
-    53.3422
+    9.2462,
+    49.6903
    ]
   },
   {
    "name": "Gersteinwerk",
    "typ": "gas",
    "ort": "Unna",
+   "kreis": "Unna",
+   "land": "Nordrhein-Westfalen",
    "mw": 112.0,
    "bloecke": [
     {
@@ -1965,6 +2159,8 @@
    "name": "HKW West",
    "typ": "gas",
    "ort": "Frankfurt am Main",
+   "kreis": "Frankfurt am Main",
+   "land": "Hessen",
    "mw": 110.8,
    "bloecke": [
     {
@@ -1974,14 +2170,16 @@
     }
    ],
    "lonlat": [
-    13.2426,
-    52.5351
+    8.6531,
+    50.0984
    ]
   },
   {
    "name": "Schkopau A+B Bahngenerator",
    "typ": "sonst",
    "ort": "Saalekreis",
+   "kreis": "Saalekreis",
+   "land": "Sachsen-Anhalt",
    "mw": 110.0,
    "bloecke": [
     {
@@ -1999,6 +2197,8 @@
    "name": "GuD Merkenich RheinEnergie",
    "typ": "gas",
    "ort": "Köln",
+   "kreis": "Köln",
+   "land": "Nordrhein-Westfalen",
    "mw": 108.2,
    "bloecke": [
     {
@@ -2016,6 +2216,8 @@
    "name": "1MKA",
    "typ": "oel",
    "ort": "Uckermark",
+   "kreis": "Uckermark",
+   "land": "Brandenburg",
    "mw": 106.0,
    "bloecke": [
     {
@@ -2033,6 +2235,8 @@
    "name": "2MKA",
    "typ": "oel",
    "ort": "Uckermark",
+   "kreis": "Uckermark",
+   "land": "Brandenburg",
    "mw": 106.0,
    "bloecke": [
     {
@@ -2050,6 +2254,8 @@
    "name": "Stendal BESS",
    "typ": "batterie",
    "ort": "Stendal",
+   "kreis": "Stendal",
+   "land": "Sachsen-Anhalt",
    "mw": 104.5,
    "bloecke": [
     {
@@ -2067,6 +2273,8 @@
    "name": "GuD-Heizkraftwerk M120",
    "typ": "gas",
    "ort": "Groß-Gerau",
+   "kreis": "Groß-Gerau",
+   "land": "Hessen",
    "mw": 103.0,
    "bloecke": [
     {
@@ -2084,6 +2292,8 @@
    "name": "Kraftwerk Kirchlengern_GT1",
    "typ": "gas",
    "ort": "Herford",
+   "kreis": "Herford",
+   "land": "Nordrhein-Westfalen",
    "mw": 102.0,
    "bloecke": [
     {
@@ -2101,6 +2311,8 @@
    "name": "GuD West 40 Gasturbine",
    "typ": "gas",
    "ort": "Wolfsburg",
+   "kreis": "Wolfsburg",
+   "land": "Niedersachsen",
    "mw": 101.0,
    "bloecke": [
     {
@@ -2110,14 +2322,16 @@
     }
    ],
    "lonlat": [
-    13.2426,
-    52.5351
+    9.438,
+    51.2529
    ]
   },
   {
    "name": "GuD West 50 Gasturbine",
    "typ": "gas",
    "ort": "Wolfsburg",
+   "kreis": "Wolfsburg",
+   "land": "Niedersachsen",
    "mw": 101.0,
    "bloecke": [
     {
@@ -2127,14 +2341,16 @@
     }
    ],
    "lonlat": [
-    13.2426,
-    52.5351
+    9.438,
+    51.2529
    ]
   },
   {
    "name": "QED_GuD_Staßfurt",
    "typ": "gas",
    "ort": "Salzlandkreis",
+   "kreis": "Salzlandkreis",
+   "land": "Sachsen-Anhalt",
    "mw": 100.0,
    "bloecke": [
     {
@@ -2152,6 +2368,8 @@
    "name": "SWD KWL AGuD",
    "typ": "gas",
    "ort": "Düsseldorf",
+   "kreis": "Düsseldorf",
+   "land": "Nordrhein-Westfalen",
    "mw": 100.0,
    "bloecke": [
     {
@@ -2167,7 +2385,7 @@
   }
  ],
  "ohne_ort": 0,
- "version": 2,
+ "version": 3,
  "installiert_gw": {
   "braunkohle": 14.776,
   "steinkohle": 15.063,
@@ -2177,5 +2395,5 @@
   "batterie": 23.995
  },
  "live": null,
- "stand": "2026-12-20T11:57:52Z"
+ "stand": "2026-12-20T12:04:52Z"
 }
