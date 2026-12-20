@@ -1877,7 +1877,7 @@
     thg: () => ['UBA März 2026, Jahr 2025', 'voraussichtlich März 2027 (Jahr 2026)'],
     bdew_ee: () => ['BDEW/ZSW 09.12.2026, vorläufig', 'endgültige Zahlen voraussichtlich März 2027 (UBA)'],
     uba_ee: () => ['UBA, Jahr 2025; 2026 vorläufig', 'voraussichtlich März 2027'],
-    agsi: () => [(kRow('gas_de') && kRow('gas_de').quelle || '').replace(/^.*Gastag /, 'Gastag '), 'täglich, sobald der AGSI-Zugang eingerichtet ist; bis dahin von Hand'],
+    agsi: () => [(kRow('gas_de') && kRow('gas_de').quelle || '').replace(/^.*Gastag /, 'Gastag '), 'täglich automatisch (neuer Gastag meist am Folgetag)'],
     ntp: () => [autoT(), 'stündlich (Intraday-Index mit etwa einem Tag Verzug)'],
     mw: () => [autoT(), 'monatlich, Anfang des Folgemonats'],
     oil: () => [S.ks && S.ks.stand ? 'Preise vom ' + fD(S.ks.stand) : '', 'wöchentlich (EU Weekly Oil Bulletin)'],
