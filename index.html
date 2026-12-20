@@ -45,7 +45,7 @@
 <div class="menu" id="menu" hidden>
   <div class="menu-in">
     <p class="eyebrow">Index</p>
-    <ol><li><a href="#jetzt"><span class="n">01</span><span class="t">Strom heute</span><span class="d">Mix · Frequenz · Preis</span></a></li><li><a href="#heatmap"><span class="n">02</span><span class="t">Heatmaps</span><span class="d">14 Tage × 24 Stunden</span></a></li><li><a href="#verbrauch"><span class="n">03</span><span class="t">Verbrauch</span><span class="d">Sektoren · Wärme · Preis</span></a></li><li><a href="#ausbau"><span class="n">04</span><span class="t">Ausbau</span><span class="d">Ökostrom über die Jahre</span></a></li><li><a href="#maerkte"><span class="n">05</span><span class="t">Märkte</span><span class="d">Gas · Öl · CO₂</span></a></li><li><a href="#europa"><span class="n">06</span><span class="t">Europa</span><span class="d">Nachbarn im Vergleich</span></a></li><li><a href="#welt"><span class="n">07</span><span class="t">Welt</span><span class="d">Globaler Strommix</span></a></li><li><a href="#news"><span class="n">08</span><span class="t">Nachrichten</span><span class="d">Stündlich gesammelt</span></a></li><li><a href="#glossar"><span class="n">09</span><span class="t">Glossar</span><span class="d">Begriffe erklärt</span></a></li></ol>
+    <ol><li><a href="#jetzt"><span class="n">01</span><span class="t">Strom heute</span><span class="d">Mix · Frequenz · Preis</span></a></li><li><a href="#heatmap"><span class="n">02</span><span class="t">Heatmaps</span><span class="d">14 Tage × 24 Stunden</span></a></li><li><a href="#verbrauch"><span class="n">03</span><span class="t">Verbrauch</span><span class="d">Sektoren · Wärme · Preis</span></a></li><li><a href="#ausbau"><span class="n">04</span><span class="t">Ausbau</span><span class="d">Ökostrom über die Jahre</span></a></li><li><a href="#maerkte"><span class="n">05</span><span class="t">Märkte</span><span class="d">Gas · Intraday · Regelenergie</span></a></li><li><a href="#europa"><span class="n">06</span><span class="t">Europa</span><span class="d">Nachbarn im Vergleich</span></a></li><li><a href="#welt"><span class="n">07</span><span class="t">Welt</span><span class="d">Globaler Strommix</span></a></li><li><a href="#news"><span class="n">08</span><span class="t">Nachrichten</span><span class="d">Stündlich gesammelt</span></a></li><li><a href="#glossar"><span class="n">09</span><span class="t">Glossar</span><span class="d">Begriffe erklärt</span></a></li></ol>
     <div class="menu-foot">
       <span>Netz <b id="menu-f">–</b> Hz</span>
       <span>Ökostrom <b data-k="ee_heute">–</b> %</span>
@@ -202,7 +202,7 @@
 
   <!-- MÄRKTE -->
   <section class="sec" id="maerkte" data-temp="maerkte">
-    <header class="sec-h rv"><span class="no">05</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer und die Großhandelspreise für Gas, Öl und CO₂.</p></header>
+    <header class="sec-h rv"><span class="no">05</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer, Großhandelspreise für Gas, Öl und CO₂ und der Stromhandel vom Vortag bis zur letzten Viertelstunde.</p></header>
     <div class="grid">
       <article class="c glass s6 rv">
         <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas"></span></div>
@@ -215,6 +215,25 @@
         <article class="c glass k rv" data-tile="brent"></article>
         <article class="c glass k rv" data-tile="boerse"></article>
       </div>
+      <article class="c glass s12 rv" id="card-id">
+        <div class="c-h"><h3>Day-Ahead und Intraday</h3><span class="tag" id="id-tag"></span></div>
+        <p class="sub">Was Strom am Vortag in der Auktion kostete und was er kurzfristig im Intraday-Handel kostete, je Viertelstunde</p>
+        <div class="minis" id="id-minis"></div>
+        <div class="chart" id="c-id" role="img" aria-label="Linien: Day-Ahead-Preis und Intraday-Durchschnittspreis der letzten Tage"></div>
+        <div class="legend" id="id-legend"></div>
+      </article>
+      <article class="c glass s6 rv" id="card-nrv">
+        <div class="c-h"><h3>Ausgleich im Netz</h3><span class="tag" id="nrv-tag"></span></div>
+        <p class="sub">Ungleichgewicht im deutschen Netz (NRV-Saldo), letzte 24 Stunden. Nach oben: zu wenig Strom, Regelkraftwerke fahren hoch. Nach unten: zu viel Strom.</p>
+        <div class="chart" id="c-nrv" role="img" aria-label="Balken: Ungleichgewicht im Netz je Viertelstunde"></div>
+        <p class="note" id="nrv-note"></p>
+      </article>
+      <article class="c glass s6 rv" id="card-mw">
+        <div class="c-h"><h3>Marktwerte</h3><span class="tag">monatlich</span></div>
+        <p class="sub">Was Solar- und Windstrom im Monatsmittel an der Börse wert war, im Vergleich zum Durchschnittspreis</p>
+        <div class="chart" id="c-mw" role="img" aria-label="Linien: monatliche Marktwerte für Solar, Wind und Börsenmittel"></div>
+        <div class="legend" id="mw-legend"></div>
+      </article>
     </div>
   </section>
 

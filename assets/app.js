@@ -45,7 +45,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -60,6 +60,7 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
+    S.ntp = v.markt_ntp;
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
@@ -613,6 +614,96 @@
       .on('pointerleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
   }
 
+
+  /* Day-Ahead gegen Intraday (ID-AEP), letzte Tage */
+  const legendSet = (id, items) => { const l = $(id); if (!l) return; l.replaceChildren(); items.forEach(([c, t, ln]) => { const s = el('span'); const i = el('i'); if (ln) { i.style.height = '0'; i.style.borderTop = `2px ${ln} ${c}`; i.style.width = '14px'; } else i.style.background = c; s.append(i, t); l.append(s); }); };
+  const hideCard = (id, on) => { const c = $(id); if (c) c.hidden = on; };
+  function drawIntraday() {
+    const box = $('#c-id'); if (!box) return; const N = S.ntp && S.ntp.intraday; hideCard('#card-id', !(N && N.length)); if (!N || !N.length) return;
+    const f = S.ct ? .1 : 1, u = S.ct ? 'ct/kWh' : '€/MWh', dg = S.ct ? 1 : 0;
+    const d = N.map((r) => ({ t: new Date(r.t * 1000), id: r.id * f, da: r.da == null ? null : r.da * f }));
+    const H = box.clientWidth < 500 ? 220 : 260, m = { t: 16, r: 8, b: 24, l: 40 }; const [svg, W] = svgIn(box, H);
+    const x = d3.scaleTime().domain(d3.extent(d, (r) => r.t)).range([m.l, W - m.r]);
+    const ys = d.flatMap((r) => [r.id, r.da]).filter((v) => v != null);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(ys)), d3.max(ys) * 1.08]).nice().range([H - m.b, m.t]);
+    yGrid(svg, y, m, W, (v) => nf(v, 0));
+    const fd = new Intl.DateTimeFormat('de-DE', W < 500 ? { timeZone: 'Europe/Berlin', day: 'numeric', month: 'numeric' } : { timeZone: 'Europe/Berlin', weekday: 'short', day: 'numeric', month: 'numeric' });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeDay.every(1)).tickSize(0).tickPadding(9).tickFormat((t) => fd.format(t)));
+    /* Tagesgrenzen */
+    svg.append('g').selectAll('line').data(x.ticks(d3.timeDay.every(1))).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', C.line).attr('stroke-dasharray', '2 4');
+    const cd = C.cool, ci = C.o;
+    /* Fläche zwischen beiden Linien: wo Intraday teurer war, warm; wo billiger, kühl */
+    const both = d.filter((r) => r.da != null);
+    const defs = svg.append('defs'); const cid = 'idc' + Math.random().toString(36).slice(2, 6);
+    defs.append('clipPath').attr('id', cid + 'a').append('path').attr('d', d3.area().x((r) => x(r.t)).y0(m.t).y1((r) => y(r.da)).curve(d3.curveMonotoneX)(both));
+    defs.append('clipPath').attr('id', cid + 'b').append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.da)).curve(d3.curveMonotoneX)(both));
+    const ar = d3.area().x((r) => x(r.t)).y0((r) => y(r.da)).y1((r) => y(r.id)).curve(d3.curveMonotoneX);
+    svg.append('path').datum(both).attr('d', ar).attr('fill', ci).attr('opacity', .22).attr('clip-path', `url(#${cid}a)`);
+    svg.append('path').datum(both).attr('d', ar).attr('fill', cd).attr('opacity', .2).attr('clip-path', `url(#${cid}b)`);
+    const ln = (k) => d3.line().defined((r) => r[k] != null).x((r) => x(r.t)).y((r) => y(r[k])).curve(d3.curveMonotoneX);
+    svg.append('path').datum(d).attr('fill', 'none').attr('stroke', cd).attr('stroke-width', 1.6).attr('stroke-dasharray', '4 3').attr('d', ln('da'));
+    const li = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', ci).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('d', ln('id'));
+    if (first('intraday')) { const L = li.node().getTotalLength(); li.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1400).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => li.attr('stroke-dasharray', null)); }
+    const dot = svg.append('circle').attr('r', 3.5).attr('fill', C.fg).style('opacity', 0); const t = tip(box); const bis = d3.bisector((r) => r.t).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; dot.attr('cx', x(r.t)).attr('cy', y(r.id)).style('opacity', 1);
+        const lines = [[fmtDT.format(r.t) + ' Uhr'], ['Intraday', nf(r.id, 2) + ' ' + u, ci]]; if (r.da != null) { lines.push(['Day-Ahead', nf(r.da, 2) + ' ' + u, cd]); lines.push(['Differenz', (r.id >= r.da ? '+' : '') + nf(r.id - r.da, 2)]); }
+        showTip(box, t, lines, x(r.t), y(r.id) - 20); })
+      .on('pointerleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
+    legendSet('#id-legend', [[cd, 'Day-Ahead (Auktion am Vortag)', 'dashed'], [ci, 'Intraday (ID-AEP, Durchschnitt aller Geschäfte)', 'solid'], [ci, 'Intraday teurer'], [cd, 'Intraday günstiger']]);
+    const diffs = both.map((r) => r.id - r.da); const mi = $('#id-minis');
+    if (mi && diffs.length) { mi.replaceChildren(); [['Ø Intraday', nf(d3.mean(d, (r) => r.id), dg) + ' ' + u], ['Ø Abweichung', nf(d3.mean(diffs.map(Math.abs)), dg) + ' ' + u], ['Größte Abweichung', (() => { const k = d3.maxIndex(diffs, Math.abs); return (diffs[k] > 0 ? '+' : '') + nf(diffs[k], 0) + ' · ' + fmtDT.format(both[k].t); })()]].forEach(([a, b]) => { const dv = el('div'); dv.append(el('span', null, a), el('b', null, b)); mi.append(dv); }); }
+    const tg = $('#id-tag'); if (tg) tg.textContent = 'bis ' + fmtDT.format(d[d.length - 1].t);
+  }
+
+  /* NRV-Saldo: Ungleichgewicht im Netz */
+  function drawNrv() {
+    const box = $('#c-nrv'); if (!box) return; const N = S.ntp && S.ntp.ausgleich; hideCard('#card-nrv', !(N && N.length)); if (!N || !N.length) return;
+    const d = N.map((r) => ({ t: new Date(r.t * 1000), v: r.nrv, p: r.srl_pos, n: r.srl_neg }));
+    const H = 220, m = { t: 14, r: 8, b: 24, l: 46 }; const [svg, W] = svgIn(box, H);
+    const x = d3.scaleBand().domain(d.map((r, i) => i)).range([m.l, W - m.r]).padding(.18);
+    const mx = d3.max(d, (r) => Math.abs(r.v)) * 1.1 || 1; const y = d3.scaleLinear().domain([-mx, mx]).nice().range([H - m.b, m.t]);
+    yGrid(svg, y, m, W, (v) => nf(v, 0));
+    const step = Math.ceil(d.length / (W < 500 ? 4 : 8));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d.map((r, i) => i).filter((i) => i % step === 0)).tickSize(0).tickPadding(9).tickFormat((i) => hhmm(d[i].t / 1000)));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', C.mute);
+    const bars = svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('rx', Math.min(1.5, x.bandwidth() / 2))
+      .attr('fill', (r) => r.v >= 0 ? heat(.62 + Math.min(1, r.v / mx) * .38) : heat(.36 - Math.min(1, -r.v / mx) * .3));
+    const ya = (r) => r.v >= 0 ? y(r.v) : y(0), ha = (r) => Math.abs(y(r.v) - y(0));
+    if (first('nrv')) bars.attr('y', y(0)).attr('height', 0).transition().delay((r, i) => i * 6).duration(500).ease(d3.easeCubicOut).attr('y', ya).attr('height', ha); else bars.attr('y', ya).attr('height', ha);
+    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', m.t + 10).text('zu wenig Strom');
+    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', H - m.b - 6).text('zu viel Strom');
+    const t = tip(box);
+    bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); const L = [[hhmm(r.t / 1000) + ' Uhr'], ['Saldo', nf(r.v, 0) + ' MW']]; if (r.p != null) L.push(['Regelleistung hoch', nf(r.p, 0) + ' MW']); if (r.n != null) L.push(['Regelleistung runter', nf(r.n, 0) + ' MW']); showTip(box, t, L, +this.getAttribute('x'), Math.min(+this.getAttribute('y'), y(0)) - 30); })
+      .on('pointerleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
+    const last = d[d.length - 1]; const tg = $('#nrv-tag'); if (tg) tg.textContent = 'Stand ' + hhmm(last.t / 1000 + 900) + ' Uhr';
+    const nt = $('#nrv-note'); if (nt) { const z = d.filter((r) => r.v > 0).length; nt.textContent = `In ${z} von ${d.length} Viertelstunden fehlte Strom. Größter Ausschlag ${nf(d3.max(d, (r) => Math.abs(r.v)), 0)} MW. Quelle: ${S.ntp.quelle}.`; }
+  }
+
+  /* Monatliche Marktwerte */
+  function drawMW() {
+    const box = $('#c-mw'); if (!box) return; const N = S.ntp && S.ntp.marktwerte; hideCard('#card-mw', !(N && N.length)); if (!N || !N.length) return;
+    const f = S.ct ? 1 : 10, u = S.ct ? 'ct/kWh' : '€/MWh';
+    const d = N.slice(-18).map((r) => ({ t: new Date(r.monat + '-15T12:00:00Z'), epex: r.epex == null ? null : r.epex * f, solar: r.solar == null ? null : r.solar * f, wind: r.wind_an == null ? null : r.wind_an * f }));
+    const H = 220, m = { t: 14, r: 10, b: 24, l: 40 }; const [svg, W] = svgIn(box, H);
+    const x = d3.scaleTime().domain(d3.extent(d, (r) => r.t)).range([m.l + 6, W - m.r - 6]);
+    const y = d3.scaleLinear().domain([0, d3.max(d.flatMap((r) => [r.epex, r.solar, r.wind]).filter((v) => v != null)) * 1.1]).nice().range([H - m.b, m.t]);
+    yGrid(svg, y, m, W, (v) => nf(v, 0));
+    const fm = new Intl.DateTimeFormat('de-DE', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickSize(0).tickPadding(9).tickFormat((t) => fm.format(t)));
+    const S3 = [['epex', 'Börsenmittel', C.fg, '3 3'], ['wind', 'Wind an Land', C.cool, null], ['solar', 'Solar', C.y, null]];
+    S3.forEach(([k, , c, dash]) => {
+      const p = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', c).attr('stroke-width', k === 'epex' ? 1.4 : 2.2).attr('stroke-dasharray', dash).attr('d', d3.line().defined((r) => r[k] != null).x((r) => x(r.t)).y((r) => y(r[k])).curve(d3.curveMonotoneX));
+      svg.append('g').selectAll('circle').data(d.filter((r) => r[k] != null)).join('circle').attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r[k])).attr('r', k === 'epex' ? 0 : 2.4).attr('fill', c);
+      if (!dash && first('mw' + k)) { const L = p.node().getTotalLength(); p.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1300).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => p.attr('stroke-dasharray', null)); }
+    });
+    const t = tip(box); const bis = d3.bisector((r) => r.t).center; const fl = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; const L = [[fl.format(r.t)]]; S3.forEach(([k, l, c]) => { if (r[k] != null) L.push([l, nf(r[k], S.ct ? 1 : 0) + ' ' + u, c]); }); if (r.solar != null && r.epex) L.push(['Solar erzielt', nf(r.solar / r.epex * 100, 0) + ' % des Mittels']); showTip(box, t, L, x(r.t), m.t + 10); })
+      .on('pointerleave', () => { t.style.opacity = 0; });
+    legendSet('#mw-legend', [[C.fg, 'Börsenmittel', 'dashed'], [C.cool, 'Wind an Land'], [C.y, 'Solar']]);
+  }
+
   /* 30 Tage */
   function drawEE30() {
     const box = $('#c-ee30'); if (!S.ee30 || !S.ee30.length) { box.replaceChildren(el('p', 'err', 'Daten derzeit nicht verfügbar.')); return; }
@@ -1057,7 +1148,7 @@
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
-    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
   }
 
   /* ---------------- Interaktion ---------------- */
