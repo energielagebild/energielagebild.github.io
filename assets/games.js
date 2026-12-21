@@ -9,8 +9,16 @@
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'play-btn play-edge gm-slide-el'; btn.setAttribute('aria-controls', 'spiele');
   btn.innerHTML = navBtn.innerHTML.replace('<span class="pb-in"></span>', '<span class="pb-in"><i class="pb-sh"></i></span>').replace('<span class="pb-t">Spiele</span>', '<span class="pb-t">Spiele</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>');
+  const bar = navBtn.parentNode, barHz = bar.querySelector('.hz');
   navBtn.remove(); btn.id = 'play-btn';
-  document.body.appendChild(btn);
+  /* Handy (Toms Wunsch): Knopf in der Leiste unten statt am Rand, gleiches Design */
+  const mqBar = matchMedia('(max-width:720px)');
+  const placeBtn = () => {
+    const inBar = mqBar.matches;
+    btn.classList.toggle('play-edge', !inBar); btn.classList.toggle('pb-bar', inBar); btn.classList.toggle('gm-slide-el', !inBar);
+    if (inBar) bar.insertBefore(btn, barHz); else document.body.appendChild(btn);
+  };
+  placeBtn(); mqBar.addEventListener('change', placeBtn);
 
   /* ---------- Helfer ---------- */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
