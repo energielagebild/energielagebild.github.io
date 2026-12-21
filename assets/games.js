@@ -54,7 +54,7 @@
 
   /* ---------- Rahmen ---------- */
   const GAMES = [
-    { k: 'wort', name: 'Stromwort', ic: 'text-aa', sub: 'Errate den Energiebegriff in sechs Versuchen.' },
+    { k: 'wort', name: 'Stromwort', ic: 'text-aa', sub: 'Errate den Energiebegriff in acht Versuchen.' },
     { k: 'leit', name: 'Vier Leitungen', ic: 'plugs-connected', sub: 'Sortiere 16 Begriffe in vier Gruppen.' },
     { k: 'schaetz', name: 'Energie-Schätzer', ic: 'target', sub: 'Fünf Zahlen aus den echten Daten von gestern.' }
   ];
@@ -217,7 +217,7 @@
       c.style.setProperty('--i', i);
       let res = '';
       if (st.done) {
-        if (g.k === 'wort') res = st.won ? `Gelöst in ${st.guesses.length}/6` : 'Heute nicht gelöst';
+        if (g.k === 'wort') res = st.won ? `Gelöst in ${st.guesses.length}/8` : 'Heute nicht gelöst';
         if (g.k === 'leit') res = st.won ? `Gelöst mit ${st.mist} Fehler${st.mist === 1 ? '' : 'n'}` : 'Heute nicht gelöst';
         if (g.k === 'schaetz') res = `${st.total} von 500 Punkten`;
       }
@@ -247,12 +247,15 @@
 
   /* ---------- Stromwort ---------- */
   const WORDS = S.woerter;
+  let dictP = null;
+  const loadDict = () => dictP || (dictP = fetch('assets/woerter-de.txt').then((r) => (r.ok ? r.text() : '')).then((t) => (t ? new Set(t.split('\n')) : null)).catch(() => null));
   const wordOrder = shuffle(WORDS.map((_, i) => i), rng(hash('stromwort-v1')));
   function wort() {
     titleB.textContent = 'Stromwort';
     titleS.textContent = `Nr. ${DAYNO} · ${dateLabel()}`;
     const [W, CAT, EXPL, GL] = WORDS[wordOrder[mod(DAYNO - 1, wordOrder.length)]];
-    const L = W.length, MAX = 6, key = 'wort:' + TODAY;
+    const L = W.length, MAX = 8, key = 'wort:' + TODAY;
+    loadDict();
     const st = LS.get(key, { guesses: [], done: false, won: false });
     if (st.w && st.w !== W) { st.guesses = []; st.done = false; st.won = false; }
     st.w = W;
@@ -319,6 +322,8 @@
       if (cur.length < L) { shake('Zu wenige Buchstaben'); return; }
       if (st.guesses.includes(cur)) { shake('Schon probiert'); return; }
       busy = true;
+      const dict = await loadDict();
+      if (dict && !dict.has(cur) && !WORDS.some((w) => w[0] === cur)) { busy = false; shake('Kein bekanntes Wort'); return; }
       const r = st.guesses.length, res = score(cur);
       st.guesses.push(cur); const g = cur; cur = '';
       rows[r].cells.forEach((t, i) => { t.classList.add(res[i]); t.style.setProperty('--d', i * 110 + 'ms'); t.classList.add('flip'); });
@@ -365,18 +370,18 @@
       const n = st.guesses.length;
       const word = W.charAt(0) + W.slice(1).toLowerCase().replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü');
       box.innerHTML = `<div class="gm-res ${st.won ? 'won' : 'lost'}">
-        <p class="eyebrow">${st.won ? ['Wahnsinn!', 'Stark!', 'Sehr gut!', 'Gut gemacht!', 'Geschafft!', 'Knapp!'][n - 1] : 'Diesmal nicht'}</p>
+        <p class="eyebrow">${st.won ? ['Wahnsinn!', 'Genial!', 'Stark!', 'Sehr gut!', 'Gut gemacht!', 'Geschafft!', 'Puh, geschafft!', 'Ganz knapp!'][n - 1] : 'Diesmal nicht'}</p>
         <h3 class="rw">${[...W].map((c, i) => `<i style="--i:${i}">${c}</i>`).join('')}</h3>
         <p class="ex">${esc(EXPL)}</p>
         ${GL ? `<button class="gm-link" type="button" data-gl="${esc(GL)}">Im Glossar: ${esc(GL)} →</button>` : ''}
       </div>`;
       const s = stats('wort');
       const dist = el('div', 'gm-dist');
-      const mx = Math.max(1, ...[1, 2, 3, 4, 5, 6].map((i) => s.dist[i] || 0));
-      dist.innerHTML = [1, 2, 3, 4, 5, 6].map((i) => `<div class="dr${st.won && i === n ? ' me' : ''}"><span>${i}</span><i style="--w:${((s.dist[i] || 0) / mx) * 100}%"><b>${s.dist[i] || 0}</b></i></div>`).join('');
+      const mx = Math.max(1, ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => s.dist[i] || 0));
+      dist.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<div class="dr${st.won && i === n ? ' me' : ''}"><span>${i}</span><i style="--w:${((s.dist[i] || 0) / mx) * 100}%"><b>${s.dist[i] || 0}</b></i></div>`).join('');
       box.appendChild(dist);
       const sym = { h: '🟧', p: '🟨', a: '⬛' };
-      box.appendChild(footer('wort', `Stromwort Nr. ${DAYNO} · ${st.won ? n : 'X'}/6\n` + st.guesses.map((g) => score(g).map((x) => sym[x]).join('')).join('\n')));
+      box.appendChild(footer('wort', `Stromwort Nr. ${DAYNO} · ${st.won ? n : 'X'}/8\n` + st.guesses.map((g) => score(g).map((x) => sym[x]).join('')).join('\n')));
       glLink(box);
       if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 150);
       void word;

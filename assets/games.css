@@ -130,7 +130,7 @@ html.gm-lock,html.gm-lock body{overflow:hidden}
 .gm-hint .lg i.g0{background:#1f7cf0}.gm-hint .lg i.g1{background:#57e36b}.gm-hint .lg i.g2{background:#f2ea32}.gm-hint .lg i.g3{background:#ef1f2f}
 
 /* ---- Stromwort ---- */
-.gm-wort{--ts:clamp(40px,calc((min(100vw,720px) - 60px) / var(--L) - 8px),62px);display:flex;flex-direction:column;align-items:center}
+.gm-wort{--ts:clamp(26px,min(calc((min(100vw,720px) - 50px) / var(--L) - 7px),calc((100dvh - 330px) / 8 - 7px)),58px);display:flex;flex-direction:column;align-items:center}
 .w-grid{display:grid;gap:7px;margin-bottom:18px}
 .w-row{display:flex;gap:7px}
 .w-t{position:relative;width:var(--ts);height:var(--ts);perspective:600px}

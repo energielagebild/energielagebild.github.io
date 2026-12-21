@@ -1899,6 +1899,7 @@
     ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0'],
     smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0'],
     mastr: ['Marktstammdatenregister (BNetzA)', 'https://www.marktstammdatenregister.de/', 'DL-DE/BY-2-0'],
+    wl: ['Deutsche Wortliste (enz/german-wordlist, Tanglet)', 'https://github.com/enz/german-wordlist', 'Wortliste für Wortspiele'],
     opsd: ['Open Power System Data', 'https://open-power-system-data.org/', 'offene Daten, Namensnennung'],
     entsoe: ['ENTSO-E Transparency Platform', 'https://transparency.entsoe.eu/', 'Nutzungsbedingungen ENTSO-E'],
     fnn: ['VDE FNN / Übertragungsnetzbetreiber', 'https://www.vde.com/de/fnn', 'zitiert'],
