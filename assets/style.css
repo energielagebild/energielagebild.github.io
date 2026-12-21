@@ -1191,3 +1191,49 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .lp a{color:var(--fg);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:2px}
 .lp-back{font:400 13px var(--mono);color:var(--mute)}
 .lp-st{color:var(--faint)!important;font-size:13px;margin-top:28px!important}
+
+/* ---------- Navigation neu (21.12.): PC seitliche Leiste, Handy/Tablet Knopf unten rechts mit Index-Pop-up ---------- */
+@media(min-width:1181px){
+  :root{--top:28px}
+  html{scroll-padding-top:20px}
+  .main{padding-left:max(0px,calc(84px - (100vw - 1240px) / 2))}
+  .nbar{left:14px;top:50%;transform:translateY(-50%);flex-direction:column;width:58px;max-width:none;height:auto;padding:8px 6px;gap:6px;border-radius:29px;
+    overflow:hidden;transition:width .4s var(--ease),background .5s var(--ease),box-shadow .5s var(--ease)}
+  .nbar:hover,.nbar:focus-within{width:212px}
+  .brand{width:100%;padding:4px 0 4px 10px;gap:12px}
+  .brand .bt{opacity:0;transition:opacity .25s}
+  .nbar:hover .brand .bt,.nbar:focus-within .brand .bt{opacity:1}
+  .links{flex-direction:column;align-items:stretch;height:auto;width:100%}
+  .links a{height:34px;padding:0 10px 0 12px;gap:14px;justify-content:flex-start;font-size:13px}
+  .links a::before{content:attr(data-n);font:500 11px var(--mono);min-width:22px;color:var(--faint);transition:color .25s}
+  .links a.on::before{color:#000}
+  .ind{height:34px;width:100%!important;left:0;right:0}
+  .hz{width:100%;box-sizing:border-box;justify-content:flex-start;padding:0 0 0 12px;height:36px;font-size:11.5px;gap:4px}
+  .hz small{display:none}
+  .nbar:hover .hz small,.nbar:focus-within .hz small{display:inline}
+  .menu-btn{margin-left:3px}
+  .prog{left:auto;right:-1px;top:26px;bottom:26px;width:2px;height:auto}
+  .prog i{height:100%;width:100%;transform-origin:top;transform:scaleY(var(--p,0))}
+}
+@media(max-width:1180px){
+  :root{--top:20px}
+  html{scroll-padding-top:16px}
+  .nbar{left:auto;right:max(14px,env(safe-area-inset-right));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;width:auto;height:52px;padding:0 6px 0 6px;gap:6px}
+  .nbar .brand,.nbar .cur,.nbar .prog,.nbar .links{display:none}
+  .hz{height:40px;padding:0 12px}
+  .menu-btn{width:40px;height:40px}
+}
+/* Info-Fenster an Graphen: immer oberhalb des Graphen, nie darüber */
+.tip{top:auto!important;bottom:calc(100% + 8px);white-space:normal;display:flex;flex-wrap:wrap;gap:3px 14px;width:max-content;max-width:min(620px,100%);box-sizing:border-box}
+.tip>div:first-child{flex-basis:100%;color:var(--fg);font-weight:500}
+.tip div{white-space:nowrap}
+@media(min-width:1181px){
+  .nbar:not(:hover):not(:focus-within) .links a{color:transparent}
+  .nbar:not(:hover):not(:focus-within) .hz{padding:0;justify-content:center;font-size:10px}
+  .nbar:not(:hover):not(:focus-within) .hz .dot{display:none}
+}
+@media(max-width:720px){
+  .nbar{padding:0;width:52px;height:52px;border-radius:50%;justify-content:center}
+  .nbar .hz{display:none}
+  .menu-btn{width:52px;height:52px}
+}

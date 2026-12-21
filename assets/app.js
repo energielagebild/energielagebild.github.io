@@ -644,7 +644,8 @@
   function showTip(box, t, lines, x, y) {
     t.replaceChildren();
     lines.forEach(([a, b, c]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
-    const w = t.offsetWidth || 160; t.style.left = Math.min(Math.max(0, x + 14), box.clientWidth - w) + 'px'; t.style.top = Math.max(0, y - 20) + 'px'; t.style.opacity = 1;
+    /* oberhalb des Graphen (CSS), waagerecht am Zeiger: verdeckt weder Graph noch Zeiger */
+    const w = t.offsetWidth || 160; t.style.left = Math.min(Math.max(0, x - w / 2), Math.max(0, box.clientWidth - w)) + 'px'; t.style.opacity = 1;
   }
   const svgIn = (box, H) => { const keep = box.querySelector('.tip'); box.replaceChildren(); if (keep) box.append(keep); const W = Math.max(240, box.clientWidth); return [d3.select(box).insert('svg', ':first-child').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`), W]; };
   const yGrid = (svg, y, m, W, f, n = 4) => {
@@ -1799,7 +1800,8 @@
         if (!f) { tipEl.hidden = true; return; }
         const r = data().get(f.id); const rk = rankOf().get(f.id); const b = wrap.getBoundingClientRect();
         tipEl.replaceChildren(el('small', null, (r && r.land) || f.properties.name || f.id), el('b', null, r ? nf(+r.anteil, 1) + ' %' : 'keine Daten'), el('small', null, r && rk ? `Ökostrom an der Last · Platz ${rk[0]}/${rk[1]}` : 'Energy-Charts liefert hier nichts'));
-        tipEl.hidden = false; const tw = tipEl.offsetWidth / 2 + 8; tipEl.style.left = Math.min(Math.max(ev.clientX - b.left, tw), b.width - tw) + 'px'; tipEl.style.top = (ev.clientY - b.top) + 'px';
+        /* in die untere Ecke gegenüber dem Zeiger, damit die Karte unter dem Zeiger frei bleibt */
+        tipEl.hidden = false; const tw = tipEl.offsetWidth / 2 + 16; tipEl.style.left = (ev.clientX - b.left > b.width / 2 ? tw : b.width - tw) + 'px'; tipEl.style.top = (b.height - 2) + 'px';
       };
       const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
       const mark = (id) => { ps.classed('on', (f) => f.id === id); g.select('.cty.de').raise(); if (id) ps.filter((f) => f.id === id).raise(); };
@@ -2005,7 +2007,9 @@
     const moveInd = () => {
       const a = nav && nav.querySelector('a.on'); if (!ind) return;
       if (!a || !nav.offsetParent) { ind.classList.remove('on'); return; }
-      ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; ind.classList.add('on');
+      const vert = getComputedStyle(nav).flexDirection === 'column';
+      if (vert) { ind.style.width = ''; ind.style.transform = `translateY(${a.offsetTop}px)`; } else { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; }
+      ind.classList.add('on');
     };
     const setCur = (id) => {
       if (id === curId) return; curId = id;
