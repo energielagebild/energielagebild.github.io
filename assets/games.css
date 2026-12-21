@@ -293,7 +293,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-val small{font:600 17px/1 var(--sans);color:var(--mute)}
 .s-track{position:relative;height:44px;margin:0 4px}
 .s-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:6px;background:#1c1c28}
-.s-track::after{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:6px;background:var(--heat);clip-path:inset(0 calc(100% - var(--p)) 0 0 round 6px);pointer-events:none}
+.s-track::after{content:"";position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;border-radius:6px;background:var(--heat);clip-path:inset(0 calc(100% - 15px - (100% - 30px) * var(--pn,0)) 0 0 round 6px);pointer-events:none}
 .s-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;z-index:2;cursor:grab}
 .s-track input:disabled{cursor:default}
 .s-track input::-webkit-slider-runnable-track{height:44px;background:none}
@@ -303,8 +303,9 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-track input:active::-webkit-slider-thumb{transform:scale(1.12)}
 .s-true{position:absolute;top:-6px;bottom:-6px;left:0;width:0;z-index:3;pointer-events:none}
 .s-track.rev .s-true{animation:s-true .65s var(--ease) both}
-@keyframes s-true{from{left:0;opacity:0}to{left:var(--t);opacity:1}}
-.s-track.rev .s-true{left:var(--t)}
+@keyframes s-true{from{left:15px;opacity:0}to{left:calc(15px + (100% - 30px) * var(--tn,0));opacity:1}}
+/* Mitte des Reglerknopfs: 15px + Anteil x (Breite - Knopfbreite 30px), damit Strich und Kreis bei gleichem Wert übereinanderliegen */
+.s-track.rev .s-true{left:calc(15px + (100% - 30px) * var(--tn,0))}
 .s-true i{position:absolute;left:-2px;top:0;bottom:0;width:4px;border-radius:2px;background:#ef1f2f;box-shadow:0 0 14px #ef1f2f,0 0 30px rgba(239,31,47,.6)}
 .s-true em{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:#ef1f2f;color:#fff;font:700 12px/1 var(--sans);font-style:normal;white-space:nowrap}
 .s-scale{display:flex;justify-content:space-between;margin:4px 4px 0;color:var(--faint);font:500 12px/1 var(--sans)}

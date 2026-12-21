@@ -633,20 +633,20 @@
   const lastRow = (rows, maxDay) => (rows || []).filter((r) => r.datum <= maxDay && (!r.h || r.h.filter((v) => v != null).length >= 24)).slice(-1)[0];
   const kzv = (d, id) => { const r = (d.kz || []).find((x) => x.id === id); return r ? r : null; };
   const QS = [
-    (d) => { const r = lastRow(d.ee30 && d.ee30.rows, YDAY); return r && { id: 'ee', q: `Wie viel Prozent des Stroms kamen ${dayLabel(r.datum)} aus Erneuerbaren?`, u: '%', min: 0, max: 100, step: 1, dec: 1, v: r.anteil, link: '#jetzt', ll: 'Strom heute' }; },
-    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = Math.max(...r.h), i = r.h.indexOf(m); return { id: 'pmax', q: `Was kostete die teuerste Stunde ${dayLabel(r.datum)} an der Strombörse?`, u: '€/MWh', min: 0, max: 500, step: 5, dec: 0, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
-    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = Math.min(...r.h), i = r.h.indexOf(m); return { id: 'pmin', q: `Und die günstigste Stunde ${dayLabel(r.datum)}?`, u: '€/MWh', min: -100, max: 300, step: 5, dec: 0, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
-    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = r.h.reduce((a, b) => a + b, 0) / r.h.length; return { id: 'pavg', q: `Wie hoch war der durchschnittliche Börsenstrompreis ${dayLabel(r.datum)}?`, u: '€/MWh', min: 0, max: 350, step: 5, dec: 0, v: m, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
-    (d) => { const r = lastRow(d.he && d.he.rows, YDAY); if (!r) return null; const m = Math.max(...r.h), i = r.h.indexOf(m); return { id: 'eemax', q: `Wie hoch war der Ökostrom-Anteil ${dayLabel(r.datum)} in der besten Stunde?`, u: '%', min: 0, max: 100, step: 1, dec: 1, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Erneuerbare' }; },
-    (d) => { const r = kzv(d, 'gas_de'); return r && { id: 'gas', q: 'Wie voll sind die deutschen Gasspeicher gerade?', u: '%', min: 0, max: 100, step: 1, dec: 1, v: r.wert, link: '#maerkte', ll: 'Gasspeicher' }; },
-    (d) => { const r = kzv(d, 'ttf'); return r && { id: 'ttf', q: 'Was kostet Erdgas im Großhandel (TTF, Frontmonat)?', u: '€/MWh', min: 0, max: 150, step: 1, dec: 1, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
-    (d) => { const r = kzv(d, 'co2'); return r && { id: 'co2', q: 'Was kostet eine Tonne CO₂ im EU-Emissionshandel?', u: '€/t', min: 0, max: 200, step: 1, dec: 0, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
-    (d) => { const r = kzv(d, 'brent'); return r && { id: 'brent', q: 'Wie viel kostet ein Barrel Rohöl der Sorte Brent?', u: '$', min: 20, max: 160, step: 1, dec: 1, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
-    (d) => { const rs = d.ks && d.ks.reihe; const r = rs && rs[rs.length - 1]; return r && r.super && { id: 'super', q: 'Was kostet ein Liter Super E5 in Deutschland im Schnitt?', u: '€/l', min: 1.2, max: 2.6, step: 0.01, dec: 2, v: r.super, link: '#kraftstoff', ll: 'Tanken & Heizen' }; },
-    (d) => { const rs = d.ks && d.ks.reihe; const r = rs && rs[rs.length - 1]; return r && r.super && r.super_netto && { id: 'tax', q: 'Wie viel Prozent vom Superpreis sind Steuern und Abgaben?', u: '%', min: 0, max: 100, step: 1, dec: 0, v: (1 - r.super_netto / r.super) * 100, link: '#kraftstoff', ll: 'Tanken & Heizen' }; },
-    (d) => { const a = d.mv && d.mv.tage7 && d.mv.tage7.anteile; return a && a.Wind != null && { id: 'wind', q: 'Welchen Anteil hatte Windstrom an der Erzeugung der letzten sieben Tage?', u: '%', min: 0, max: 100, step: 1, dec: 1, v: a.Wind, link: '#jetzt', ll: 'Strommix' }; },
-    (d) => { const a = d.mv && d.mv.tage7 && d.mv.tage7.anteile; return a && a.Braunkohle != null && { id: 'bk', q: 'Wie viel Prozent des Stroms kamen in den letzten sieben Tagen aus Braunkohle?', u: '%', min: 0, max: 60, step: 1, dec: 1, v: a.Braunkohle, link: '#jetzt', ll: 'Strommix' }; },
-    (d) => { const r = kzv(d, 'strom_hh'); return r && { id: 'hh', q: 'Was zahlen Haushalte im Schnitt für eine Kilowattstunde Strom?', u: 'ct/kWh', min: 10, max: 70, step: 0.5, dec: 1, v: r.wert, link: '#verbrauch', ll: 'Verbrauch' }; }
+    (d) => { const r = lastRow(d.ee30 && d.ee30.rows, YDAY); return r && { id: 'ee', q: `Wie viel Prozent des Stromverbrauchs (Last) deckten ${dayLabel(r.datum)} die Erneuerbaren im Tagesmittel?`, u: '%', min: 0, max: 100, step: 1, dec: 1, v: r.anteil, link: '#jetzt', ll: 'Strom heute' }; },
+    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = Math.max(...r.h), i = r.h.indexOf(m); return { id: 'pmax', q: `Was kostete die teuerste Stunde ${dayLabel(r.datum)} an der Strombörse (Day-Ahead, Deutschland)?`, u: '€/MWh', min: 0, max: 500, step: 5, dec: 0, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
+    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = Math.min(...r.h), i = r.h.indexOf(m); return { id: 'pmin', q: `Was kostete die günstigste Stunde ${dayLabel(r.datum)} an der Strombörse (Day-Ahead, Deutschland)?`, u: '€/MWh', min: -100, max: 300, step: 5, dec: 0, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
+    (d) => { const r = lastRow(d.hp && d.hp.rows, YDAY); if (!r) return null; const m = r.h.reduce((a, b) => a + b, 0) / r.h.length; return { id: 'pavg', q: `Wie hoch war der Börsenstrompreis ${dayLabel(r.datum)} im Tagesmittel (Day-Ahead, Deutschland)?`, u: '€/MWh', min: 0, max: 350, step: 5, dec: 0, v: m, link: '#heatmap', ll: 'Heatmap Börsenpreis' }; },
+    (d) => { const r = lastRow(d.he && d.he.rows, YDAY); if (!r) return null; const m = Math.max(...r.h), i = r.h.indexOf(m); return { id: 'eemax', q: `Wie viel Prozent des Stromverbrauchs (Last) deckten die Erneuerbaren ${dayLabel(r.datum)} in der besten Stunde?`, u: '%', min: 0, max: 100, step: 1, dec: 1, v: m, note: `um ${i} Uhr`, link: '#heatmap', ll: 'Heatmap Erneuerbare' }; },
+    (d) => { const r = kzv(d, 'gas_de'); return r && { id: 'gas', q: 'Zu wie viel Prozent sind die deutschen Gasspeicher laut letzter Meldung gefüllt?', u: '%', min: 0, max: 100, step: 1, dec: 1, v: r.wert, link: '#maerkte', ll: 'Gasspeicher' }; },
+    (d) => { const r = kzv(d, 'ttf'); return r && { id: 'ttf', q: 'Was kostet eine Megawattstunde Erdgas im Großhandel (TTF, Frontmonat, letzter Schlusskurs)?', u: '€/MWh', min: 0, max: 150, step: 1, dec: 1, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
+    (d) => { const r = kzv(d, 'co2'); return r && { id: 'co2', q: 'Was kostete eine Tonne CO₂ im EU-Emissionshandel zuletzt?', u: '€/t', min: 0, max: 200, step: 1, dec: 0, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
+    (d) => { const r = kzv(d, 'brent'); return r && { id: 'brent', q: 'Wie viel kostet ein Barrel Rohöl der Sorte Brent (Frontmonat, letzter Schlusskurs)?', u: '$', min: 20, max: 160, step: 1, dec: 1, v: r.wert, link: '#jetzt', ll: 'Kennzahlen' }; },
+    (d) => { const rs = d.ks && d.ks.reihe; const r = rs && rs[rs.length - 1]; return r && r.super && { id: 'super', q: 'Was kostete ein Liter Super E5 in Deutschland laut letztem EU-Wochenbericht im Schnitt?', u: '€/l', min: 1.2, max: 2.6, step: 0.01, dec: 2, v: r.super, link: '#kraftstoff', ll: 'Tanken & Heizen' }; },
+    (d) => { const rs = d.ks && d.ks.reihe; const r = rs && rs[rs.length - 1]; return r && r.super && r.super_netto && { id: 'tax', q: 'Wie viel Prozent vom Preis für Super E5 sind Steuern und Abgaben (Energiesteuer, CO₂-Preis, Mehrwertsteuer)?', u: '%', min: 0, max: 100, step: 1, dec: 0, v: (1 - r.super_netto / r.super) * 100, link: '#kraftstoff', ll: 'Tanken & Heizen' }; },
+    (d) => { const a = d.mv && d.mv.tage7 && d.mv.tage7.anteile; return a && a.Wind != null && { id: 'wind', q: 'Welchen Anteil hatte Windstrom an der öffentlichen Nettostromerzeugung der letzten sieben Tage?', u: '%', min: 0, max: 100, step: 1, dec: 1, v: a.Wind, link: '#jetzt', ll: 'Strommix' }; },
+    (d) => { const a = d.mv && d.mv.tage7 && d.mv.tage7.anteile; return a && a.Braunkohle != null && { id: 'bk', q: 'Welchen Anteil hatte Braunkohle an der öffentlichen Nettostromerzeugung der letzten sieben Tage?', u: '%', min: 0, max: 60, step: 1, dec: 1, v: a.Braunkohle, link: '#jetzt', ll: 'Strommix' }; },
+    (d) => { const r = kzv(d, 'strom_hh'); return r && { id: 'hh', q: 'Was zahlten Haushalte im letzten gemeldeten Halbjahr im Schnitt für eine Kilowattstunde Strom, alles inklusive (Statistisches Bundesamt)?', u: 'ct/kWh', min: 10, max: 70, step: 0.5, dec: 1, v: r.wert, link: '#verbrauch', ll: 'Verbrauch' }; }
   ];
   /* Größenordnungs-Fragen (log): Punkte nach Faktor, nicht nach Abstand */
   const nice = (v) => { if (v <= 0) return 0; const e = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / e) * e; };
@@ -716,17 +716,17 @@
       c.innerHTML = `<p class="eyebrow">Frage ${i + 1} von ${st.qs.length}</p>
         <h3>${esc(q.q)}</h3>
         <div class="s-val"><button class="s-pm" type="button" data-d="-1" aria-label="weniger">−</button><input class="s-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${fq(q, val, dShow)}" aria-label="Deine Schätzung, auch zum Eintippen">${q.u ? `<small>${esc(q.u)}</small>` : ''}<button class="s-pm" type="button" data-d="1" aria-label="mehr">+</button></div>
-        <div class="s-track" style="--p:${pos(val)}%">
+        <div class="s-track" style="--pn:${pos(val) / 100}">
           <input type="range" min="${rMin}" max="${rMax}" step="${rStep}" value="${x0}" aria-label="Deine Schätzung">
           <span class="s-true" hidden><i></i><em></em></span>
         </div>
-        <div class="s-scale"><span>${fq(q, q.min, q.step < 1 && !q.log ? 1 : q.min < 1 ? 2 : 0)}</span><span>${fq(q, q.max, q.step < 1 && !q.log ? 1 : 0)} ${esc(q.u)}</span></div>
+        <div class="s-scale"><span>${fq(q, q.min, q.step < 1 && !q.log ? 1 : q.min > 0 && q.min < 1 ? 2 : 0)}</span><span>${fq(q, q.max, q.step < 1 && !q.log ? 1 : 0)} ${esc(q.u)}</span></div>
         <div class="s-out"></div>
         <div class="s-ctl"><button class="gm-btn hot" type="button">Schätzen</button></div>`;
       stage.appendChild(c);
       const inp = c.querySelector('input[type=range]'), vb = c.querySelector('.s-in'), tr = c.querySelector('.s-track');
       const fmt = (v) => fq(q, v, Math.max(decs(v), q.log ? (v < 1 ? 2 : v < 10 ? 1 : 0) : dShow));
-      const upd = () => { val = toVal(+inp.value); vb.value = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); };
+      const upd = () => { val = toVal(+inp.value); vb.value = fmt(val); tr.style.setProperty('--pn', pos(val) / 100); };
       inp.addEventListener('input', upd);
       /* Eintippen: bis zwei Nachkommastellen, Komma oder Punkt */
       const lo = q.log ? (q.min > 0 ? q.min : 1) : q.min;
@@ -735,7 +735,7 @@
         if (v == null) return;
         val = Math.round(Math.min(q.max, Math.max(lo, v)) * 100) / 100;
         inp.value = q.log ? Math.round(pos(val) * 10) : val;
-        tr.style.setProperty('--p', pos(val) + '%');
+        tr.style.setProperty('--pn', pos(val) / 100);
       });
       vb.addEventListener('focus', () => vb.select());
       vb.addEventListener('blur', () => { vb.value = fmt(val); });
@@ -744,7 +744,7 @@
         const d = +b.dataset.d;
         if (q.log) { let x = +inp.value; const v0 = val; do { x += d; } while (x >= 0 && x <= 1000 && toVal(x) === v0); inp.value = Math.max(0, Math.min(1000, x)); }
         else inp.value = Math.max(q.min, Math.min(q.max, +inp.value + d * q.step));
-        if (!q.log && decs(val)) { inp.value = val; val = Math.round(Math.max(q.min, Math.min(q.max, val + d * q.step)) * 100) / 100; vb.value = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); inp.value = val; }
+        if (!q.log && decs(val)) { inp.value = val; val = Math.round(Math.max(q.min, Math.min(q.max, val + d * q.step)) * 100) / 100; vb.value = fmt(val); tr.style.setProperty('--pn', pos(val) / 100); inp.value = val; }
         else upd();
         vb.classList.remove('bump'); void vb.offsetWidth; vb.classList.add('bump');
       }));
@@ -756,7 +756,7 @@
         const p = pts(q, val);
         st.ans.push({ g: val, p }); LS.set(key, st);
         const t = c.querySelector('.s-true');
-        t.hidden = false; t.style.setProperty('--t', Math.max(0, Math.min(100, pos(q.v))) + '%');
+        t.hidden = false; t.style.setProperty('--tn', Math.max(0, Math.min(100, pos(q.v))) / 100);
         t.querySelector('em').textContent = fq(q, q.v, q.dec);
         tr.classList.add('rev');
         await wait(650);
