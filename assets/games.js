@@ -651,6 +651,17 @@
     const tol = q.tol || (q.max - q.min) * 0.22;
     return Math.round(100 * Math.max(0, 1 - Math.abs(guess - q.v) / tol) ** 1.3);
   };
+  const decs = (v) => { const c = Math.round(Math.abs(v) * 100) % 100; return c ? (c % 10 ? 2 : 1) : 0; };
+  /* "34,1" "34.1" "1.250" "1.250,5" → Zahl */
+  const parseNum = (t, yr) => {
+    t = String(t).trim().replace(/\s/g, '').replace('−', '-');
+    if (!t || t === '-') return null;
+    if (yr) t = t.replace(/\./g, '');
+    else if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    const v = parseFloat(t);
+    return Number.isFinite(v) ? v : null;
+  };
   const fq = (q, v, d) => (q.yr ? String(Math.round(v)) : nf(v, d)); /* Jahreszahlen ohne Tausenderpunkt */
   async function schaetz() {
     titleB.textContent = 'Energie-Schätzer';
@@ -700,7 +711,7 @@
       const c = el('div', 's-q');
       c.innerHTML = `<p class="eyebrow">Frage ${i + 1} von ${st.qs.length}</p>
         <h3>${esc(q.q)}</h3>
-        <div class="s-val"><button class="s-pm" type="button" data-d="-1" aria-label="weniger">−</button><b>${fq(q, val, dShow)}</b>${q.u ? `<small>${esc(q.u)}</small>` : ''}<button class="s-pm" type="button" data-d="1" aria-label="mehr">+</button></div>
+        <div class="s-val"><button class="s-pm" type="button" data-d="-1" aria-label="weniger">−</button><input class="s-in" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="${fq(q, val, dShow)}" aria-label="Deine Schätzung, auch zum Eintippen">${q.u ? `<small>${esc(q.u)}</small>` : ''}<button class="s-pm" type="button" data-d="1" aria-label="mehr">+</button></div>
         <div class="s-track" style="--p:${pos(val)}%">
           <input type="range" min="${rMin}" max="${rMax}" step="${rStep}" value="${x0}" aria-label="Deine Schätzung">
           <span class="s-true" hidden><i></i><em></em></span>
@@ -709,22 +720,35 @@
         <div class="s-out"></div>
         <div class="s-ctl"><button class="gm-btn hot" type="button">Schätzen</button></div>`;
       stage.appendChild(c);
-      const inp = c.querySelector('input'), vb = c.querySelector('.s-val b'), tr = c.querySelector('.s-track');
-      const fmt = (v) => fq(q, v, q.log ? (v < 1 ? 2 : v < 10 ? 1 : 0) : dShow);
-      const upd = () => { val = toVal(+inp.value); vb.textContent = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); };
+      const inp = c.querySelector('input[type=range]'), vb = c.querySelector('.s-in'), tr = c.querySelector('.s-track');
+      const fmt = (v) => fq(q, v, Math.max(decs(v), q.log ? (v < 1 ? 2 : v < 10 ? 1 : 0) : dShow));
+      const upd = () => { val = toVal(+inp.value); vb.value = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); };
       inp.addEventListener('input', upd);
+      /* Eintippen: bis zwei Nachkommastellen, Komma oder Punkt */
+      const lo = q.log ? (q.min > 0 ? q.min : 1) : q.min;
+      vb.addEventListener('input', () => {
+        const v = parseNum(vb.value, q.yr);
+        if (v == null) return;
+        val = Math.round(Math.min(q.max, Math.max(lo, v)) * 100) / 100;
+        inp.value = q.log ? Math.round(pos(val) * 10) : val;
+        tr.style.setProperty('--p', pos(val) + '%');
+      });
+      vb.addEventListener('focus', () => vb.select());
+      vb.addEventListener('blur', () => { vb.value = fmt(val); });
       c.querySelectorAll('.s-pm').forEach((b) => b.addEventListener('click', () => {
         if (inp.disabled) return;
         const d = +b.dataset.d;
         if (q.log) { let x = +inp.value; const v0 = val; do { x += d; } while (x >= 0 && x <= 1000 && toVal(x) === v0); inp.value = Math.max(0, Math.min(1000, x)); }
         else inp.value = Math.max(q.min, Math.min(q.max, +inp.value + d * q.step));
-        upd(); vb.classList.remove('bump'); void vb.offsetWidth; vb.classList.add('bump');
+        if (!q.log && decs(val)) { inp.value = val; val = Math.round(Math.max(q.min, Math.min(q.max, val + d * q.step)) * 100) / 100; vb.value = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); inp.value = val; }
+        else upd();
+        vb.classList.remove('bump'); void vb.offsetWidth; vb.classList.add('bump');
       }));
       const go = c.querySelector('.gm-btn');
       let revealed = false;
       const reveal = async () => {
         if (revealed) { next(); return; }
-        revealed = true; inp.disabled = true; go.disabled = true;
+        revealed = true; inp.disabled = true; vb.disabled = true; vb.value = fmt(val); go.disabled = true;
         const p = pts(q, val);
         st.ans.push({ g: val, p }); LS.set(key, st);
         const t = c.querySelector('.s-true');
@@ -765,7 +789,7 @@
       const verdict = tot >= 425 ? 'Netzleitstelle!' : tot >= 330 ? 'Energieprofi' : tot >= 220 ? 'Solide Prognose' : tot >= 120 ? 'Mit Schwankungen' : 'Dunkelflaute';
       box.innerHTML = `<div class="gm-res won"><p class="eyebrow">${verdict}</p>
         <div class="s-total"><b class="ct">0</b><small>von 500 Punkten</small></div>
-        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a ${q.link ? `href="${q.link}" data-go` : ''} class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${fq(q, a.g, q.log ? (a.g < 1 ? 2 : a.g < 10 ? 1 : 0) : q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0)} · echt: ${fq(q, q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
+        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a ${q.link ? `href="${q.link}" data-go` : ''} class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${fq(q, a.g, Math.max(decs(a.g), q.log ? (a.g < 1 ? 2 : a.g < 10 ? 1 : 0) : q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0))} · echt: ${fq(q, q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
       box.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => close()));
       countUp(box.querySelector('.ct'), tot, 0, 1200);
       const sq = (p) => (p >= 90 ? '🟥' : p >= 70 ? '🟧' : p >= 40 ? '🟨' : p >= 15 ? '🟩' : '🟦');

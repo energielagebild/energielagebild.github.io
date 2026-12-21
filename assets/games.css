@@ -406,3 +406,12 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .l-exg dt{font:600 13.5px/1.4 var(--sans);color:var(--fg)}
 .l-exg dd{margin:0;font:400 13.5px/1.45 var(--sans);color:#cfcfd8}
 @media(max-width:520px){.l-exg dl>div{grid-template-columns:1fr;gap:2px}}
+/* Schätzer: Zahl zum Eintippen, sieht aus wie die große Zahl */
+.s-val .s-in{font:750 clamp(44px,9vw,64px)/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--fg);
+  background:transparent;border:0;border-bottom:2px dashed rgba(255,255,255,.16);border-radius:0;padding:0 2px 4px;margin:0;text-align:center;
+  field-sizing:content;min-width:2ch;max-width:7.5ch;width:5ch;outline:none;transition:border-color .2s}
+@supports (field-sizing:content){.s-val .s-in{width:auto}}
+.s-val .s-in:hover{border-bottom-color:rgba(255,255,255,.3)}
+.s-val .s-in:focus{border-bottom-color:#ff7a1a}
+.s-val .s-in:disabled{border-bottom-color:transparent;opacity:1;-webkit-text-fill-color:var(--fg)}
+.s-val .s-in.bump{animation:w-pop .2s var(--ease)}
