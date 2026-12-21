@@ -1,5 +1,5 @@
 {
- "stand": "07:15",
+ "stand": "17:45",
  "datum": "2026-12-21",
  "art": "physikalische Flüsse",
  "quelle": "Energy-Charts (Fraunhofer ISE), ENTSO-E",
@@ -7,68 +7,68 @@
   {
    "code": "AT",
    "land": "Österreich",
-   "gw": 0.092,
-   "tag_gw": -0.266
+   "gw": 0.271,
+   "tag_gw": 0.025
   },
   {
    "code": "BE",
    "land": "Belgien",
-   "gw": 0.994,
-   "tag_gw": 0.921
+   "gw": 0.996,
+   "tag_gw": 0.898
   },
   {
    "code": "CZ",
    "land": "Tschechien",
-   "gw": -0.081,
-   "tag_gw": 0.74
+   "gw": 0.843,
+   "tag_gw": 0.616
   },
   {
    "code": "DK",
    "land": "Dänemark",
-   "gw": 0.237,
-   "tag_gw": -0.435
+   "gw": -0.169,
+   "tag_gw": 0.37
   },
   {
    "code": "FR",
    "land": "Frankreich",
-   "gw": 2.359,
-   "tag_gw": 2.791
+   "gw": 2.383,
+   "tag_gw": 3.315
   },
   {
    "code": "LU",
    "land": "Luxemburg",
-   "gw": -0.347,
-   "tag_gw": -0.27
+   "gw": -0.298,
+   "tag_gw": -0.353
   },
   {
    "code": "NL",
    "land": "Niederlande",
-   "gw": 2.75,
-   "tag_gw": -0.449
+   "gw": 2.698,
+   "tag_gw": 1.174
   },
   {
    "code": "NO",
    "land": "Norwegen",
-   "gw": 1.34,
-   "tag_gw": 0.454
+   "gw": 1.198,
+   "tag_gw": 0.855
   },
   {
    "code": "PL",
    "land": "Polen",
-   "gw": -1.519,
-   "tag_gw": -0.203
+   "gw": -1.366,
+   "tag_gw": -0.778
   },
   {
    "code": "SE",
    "land": "Schweden",
-   "gw": 0,
-   "tag_gw": 0.18
+   "gw": 0.376,
+   "tag_gw": 0.166
   },
   {
    "code": "CH",
    "land": "Schweiz",
-   "gw": 0.422,
-   "tag_gw": -0.839
+   "gw": 0.589,
+   "tag_gw": 0.098
   }
  ]
 }

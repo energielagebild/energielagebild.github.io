@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 21.8,
+  "wert": 23.2,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 09:00 Uhr · zuletzt 21 %",
+  "kontext": "Tagesmittel bis 18:45 Uhr · zuletzt 22 %",
   "bewertung": "schlecht",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -32,31 +32,31 @@
  {
   "id": "gas_de",
   "label": "Gasspeicher Deutschland",
-  "wert": 44.57,
+  "wert": 44.6,
   "einheit": "%",
-  "kontext": "Tagesveränderung +0,06 Pp.",
+  "kontext": "Tagesveränderung +0,03 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 19.12.2026",
+  "quelle": "GIE AGSI+, Gastag 20.12.2026",
   "link": "https://agsi.gie.eu/"
  },
  {
   "id": "gas_eu",
   "label": "Gasspeicher EU",
-  "wert": 55.73,
+  "wert": 55.54,
   "einheit": "%",
-  "kontext": "Tagesveränderung -0,14 Pp.",
+  "kontext": "Tagesveränderung -0,19 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 19.12.2026",
+  "quelle": "GIE AGSI+, Gastag 20.12.2026",
   "link": "https://agsi.gie.eu/"
  },
  {
   "id": "ttf",
   "label": "Gaspreis TTF (Frontmonat)",
-  "wert": 70.45,
+  "wert": 66.4,
   "einheit": "€/MWh",
-  "kontext": "-21,5 % in 30 Tagen",
+  "kontext": "-26,0 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 18.12.2026 17:50",
+  "quelle": "ICE Future via Yahoo Finance, 21.12.2026 13:39",
   "link": "https://finance.yahoo.com/quote/TTF=F"
  },
  {
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 87.42,
+  "wert": 88.41,
   "einheit": "$/bbl",
-  "kontext": "-2,2 % in 30 Tagen",
+  "kontext": "-1,1 % in 30 Tagen",
   "bewertung": "neutral",
-  "quelle": "ICE Future via Yahoo Finance, 21.12.2026 09:54",
+  "quelle": "ICE Future via Yahoo Finance, 21.12.2026 19:45",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {

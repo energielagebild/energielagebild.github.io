@@ -1,58 +1,134 @@
 {
- "stand": "2026-12-21T09:01:02Z",
+ "stand": "2026-12-21T18:51:52Z",
  "rows": [
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T08:10:00+00:00",
-   "titel": "Ads-Tec Energy erhält Baugenehmigung für 4 Gigawattstunden-Speicher in Ludwigsburg",
+   "ts": "2026-12-21T18:30:00+00:00",
+   "titel": "ExxonMobil Wins Brazil's First Bacalhau Cargo Since Shutdown",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/ExxonMobil-Wins-Brazils-First-Bacalhau-Cargo-Since-Shutdown.html",
+   "teaser": "A 1-million-barrel cargo of Brazilian government crude from the Bacalhau field is scheduled to load Jan. 28–29. It is the first government cargo from the 220,000-bpd field since output was halted on Nov. 18 after an incident damaged equipment aboard its floating production vessel. Equinor has given few details of the incident. ExxonMobil, which owns 40% of Bacalhau, won the cargo at a Dec.",
+   "titel_de": "ExxonMobil gewinnt Brasiliens erste Bacalhau-Fracht seit der Schließung",
+   "teaser_de": "Die Verladung einer 1 Million Barrel Rohöl der brasilianischen Regierung aus dem Bacalhau-Feld ist für den 28. bis 29. Januar geplant. Es handelt sich um die erste staatliche Ladung aus dem 220.000 bpd-Feld, seit die Förderung am 18. November eingestellt wurde, nachdem bei einem Zwischenfall die Ausrüstung an Bord des schwimmenden Produktionsschiffs beschädigt wurde. Equinor hat nur wenige Einzelheiten des Vorfalls bekannt gegeben. ExxonMobil, das 40 % von Bacalhau besitzt, gewann die Fracht bei einem Treffen im Dezember."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T17:30:00+00:00",
+   "titel": "Washington Moves Against Cuba's Solar Supply",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Washington-Moves-Against-Cubas-Solar-Supply.html",
+   "teaser": "The State Department on Friday sanctioned two companies that import Chinese solar panels into Cuba, where solar has kept roughly a fifth of the island's electricity running through nearly a year of U.S. fuel blockade. In the same week, defense officials confirmed plans to send hundreds of troops to Guantánamo Bay, and Havana forecast a fall of about 12% in GDP.",
+   "titel_de": "Washington geht gegen Kubas Solarversorgung vor",
+   "teaser_de": "Das Außenministerium hat am Freitag Sanktionen gegen zwei Unternehmen verhängt, die chinesische Solarmodule nach Kuba importieren, wo die Solarenergie während der fast einjährigen US-Brennstoffblockade etwa ein Fünftel des Stroms der Insel am Laufen gehalten hat. In derselben Woche bestätigten Verteidigungsbeamte Pläne, Hunderte Soldaten nach Guantánamo Bay zu schicken, und Havanna prognostizierte einen Rückgang des BIP um etwa 12 %."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T17:00:00+00:00",
+   "titel": "The US Microreactor Race Heats Up With $465 Million in Fresh Funding",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-US-Microreactor-Race-Heats-Up-With-465-Million-in-Fresh-Funding.html",
+   "teaser": "With the previous week's nuclear headlines being dominated by France's final investment decision for the first phase of their new grid-scale reactor fleet, the opposite end of the capacity spectrum was left to the back page. This recent week was different.",
+   "titel_de": "Der Wettlauf um Mikroreaktoren in den USA nimmt mit 465 Millionen US-Dollar an neuen Mitteln Fahrt auf",
+   "teaser_de": "Da die nuklearen Schlagzeilen der Vorwoche von der endgültigen Investitionsentscheidung Frankreichs für die erste Phase seiner neuen Netzreaktorflotte dominiert wurden, blieb das andere Ende des Kapazitätsspektrums auf der Rückseite. Diese letzte Woche war anders."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T16:30:00+00:00",
+   "titel": "Russia’s LNG Output Remains Flat at 32.9 Million Tons as EU Ban Looms",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-LNG-Output-Remains-Flat-at-329-Million-Tons-as-EU-Ban-Looms.html",
+   "teaser": "Russia’s LNG production is set to remain flat this year compared to 2025, but Moscow will have to pivot to new export markets after the EU ban on LNG imports takes effect on January 1. Russia’s production of liquefied natural gas is expected to remain this year at the 2025 level of 32.9 million metric tons, according to a report in Russian newspaper Izvestia, quoting the energy ministry.",
+   "titel_de": "Russlands LNG-Produktion bleibt bei 32,9 Millionen Tonnen stabil, da ein EU-Verbot droht",
+   "teaser_de": "Russlands LNG-Produktion dürfte in diesem Jahr im Vergleich zu 2025 stagnieren, aber Moskau muss sich auf neue Exportmärkte konzentrieren, nachdem das EU-Verbot für LNG-Importe am 1. Januar in Kraft tritt. Russlands Produktion von Flüssigerdgas wird in diesem Jahr voraussichtlich auf dem Niveau von 2025 von 32,9 Millionen Tonnen bleiben, heißt es in einem Bericht der russischen Zeitung Iswestija unter Berufung auf das Energieministerium."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T15:39:28+00:00",
+   "titel": "Was 15 Monate Großspeicher-Betriebsdaten zeigen",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/ads-tec-energy-erhaelt-baugenehmigung-fuer-4-gigawattstunden-speicher-in-ludwigsburg/",
-   "teaser": "Mit dem Abschluss des bau- und immissionsschutzrechtlichem Genehmigungsverfahren ist ein wichtiger Meilenstein für die Projektfinanzierung und Umsetzung erreicht. Der Investorenprozess für den 4-Stunden-Speicher soll im ersten Quartal beendet werden, um anschließend direkt mit dem Bau zu beginnen."
+   "url": "https://www.pv-magazine.de/2026/12/21/was-15-monate-grossspeicher-betriebsdaten-zeigen/",
+   "teaser": "Imbalance, also ein Ungleichgewicht im Ladezustand von Batteriespeichern, ist eine bekannte Performance-Einschränkung. Ein Autorenteam von Tauber Energy und Twaice zeigt anhand von realen Betriebsdaten über 15 Monate, wie ein solches entsteht und wie lange es dauert, bis Gegenmaßnahmen in den Daten sichtbar werden. Sie erläutern, was das für die Betriebsführungsangebote bedeutet."
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T07:30:00+00:00",
-   "titel": "Drones Hit Two Oil Tankers Off Iraq as Gulf Attacks Intensify",
+   "ts": "2026-12-21T15:30:00+00:00",
+   "titel": "Australia’s Gas Earnings to Top Gold Exports as LNG Prices Soar",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Drones-Hit-Two-Oil-Tankers-Off-Iraq-as-Gulf-Attacks-Intensify.html",
-   "teaser": "Drones attacked two tankers off the Iraqi coast on Sunday, damaging both, Bloomberg reported today, citing updates from the UK Maritime Trade Operations outlet, which also reported an attack on a bulk carrier in the Strait of Hormuz.",
-   "titel_de": "Drohnen treffen zwei Öltanker vor dem Irak, während sich die Angriffe am Golf verstärken",
-   "teaser_de": "Drohnen griffen am Sonntag zwei Tanker vor der irakischen Küste an und beschädigten beide, berichtete Bloomberg heute unter Berufung auf Aktualisierungen der britischen Agentur Maritime Trade Operations, die ebenfalls über einen Angriff auf einen Massengutfrachter in der Straße von Hormus berichtete."
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Australias-Gas-Earnings-to-Top-Gold-Exports-as-LNG-Prices-Soar.html",
+   "teaser": "Australia’s LNG export earnings are set to exceed the value of gold exports in 2026-2027 as soaring LNG prices amid the Iran war are boosting gas revenues, the Australian government said in its Resources and Energy Quarterly report on Monday.",
+   "titel_de": "Australiens Gaseinnahmen übersteigen die Goldexporte, während die LNG-Preise steigen",
+   "teaser_de": "Australiens Einnahmen aus LNG-Exporten dürften zwischen 2026 und 2027 den Wert der Goldexporte übersteigen, da die steigenden LNG-Preise während des Iran-Kriegs die Gaseinnahmen steigern, sagte die australische Regierung am Montag in ihrem vierteljährlichen Bericht zu Ressourcen und Energie."
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T05:45:00+00:00",
-   "titel": "Oil Prices Rise as Houthis Target Saudi Refineries Again",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Rise-as-Houthis-Target-Saudi-Refineries-Again.html",
-   "teaser": "Crude oil prices started the week with gains today, following reports on Friday of fresh Houthi attacks on Saudi targets including two Saudi oil refineries, two power stations, and a natural gas plant. At the time of writing, Brent crude was trading at $90.57 per barrel, and West Texas Intermediate was changing hands for $81.24 per barrel, after media reported the attacks, citing the Houthis.",
-   "titel_de": "Die Ölpreise steigen, da die Houthis erneut saudische Raffinerien ins Visier nehmen",
-   "teaser_de": "Die Rohölpreise starteten heute mit Zuwächsen in die Woche, nachdem am Freitag über erneute Houthi-Angriffe auf saudische Ziele berichtet wurde, darunter zwei saudische Ölraffinerien, zwei Kraftwerke und ein Erdgaswerk. Zum Zeitpunkt des Verfassens dieses Artikels wurde Brent-Rohöl für 90,57 US-Dollar pro Barrel gehandelt, und West Texas Intermediate wechselte für 81,24 US-Dollar pro Barrel den Besitzer, nachdem Medien unter Berufung auf die Houthis über die Angriffe berichtet hatten."
+   "ts": "2026-12-21T15:16:42+00:00",
+   "titel": "Photovoltaik-Installateure zwischen Ausnahme und Regel",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/21/photovoltaik-installateure-zwischen-ausnahme-und-regel/",
+   "teaser": "Nach einem Urteil des OLG Koblenz, bei dem es auch um die Eintragung in der Handwerksrolle ging, wird wieder einmal darüber diskutiert, welche Arbeiten Photovoltaik-Installateure ausführen dürfen und welche nicht. Die Handwerksverbände sehen ihre Rechtsauffassung bestätigt. Nur haben sie Schwierigkeiten, diese auch eindeutig darzulegen."
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T00:00:00+00:00",
-   "titel": "Oil Exports through Hormuz Have Rebounded, At A Cost",
+   "ts": "2026-12-21T15:00:00+00:00",
+   "titel": "Ukraine Hits Crimea Bridge as Russia Pounds Power Grid Ahead of Holiday Truce",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Oil-Exports-through-Hormuz-Have-Rebounded-At-A-Cost.html",
-   "teaser": "Middle East oil exporters have shown remarkable flexibility and inventiveness in pushing their crude cargoes out of the Strait of Hormuz ten months after the mother of all shocks hit the market.",
-   "titel_de": "Die Ölexporte durch die Straße von Hormus sind wieder gestiegen – aber zu einem hohen Preis",
-   "teaser_de": "Die Ölexporteure des Nahen Ostens haben bemerkenswerte Flexibilität und Erfindungsreichtum bewiesen, als sie ihre Rohölladungen zehn Monate, nachdem die größte aller Erschütterungen den Markt erreicht hatten, aus der Straße von Hormus hinausbeförderten."
+   "url": "https://oilprice.com/Geopolitics/Europe/Ukraine-Hits-Crimea-Bridge-as-Russia-Pounds-Power-Grid-Ahead-of-Holiday-Truce.html",
+   "teaser": "Rail traffic was temporarily suspended following an overnight attack on the key bridge linking the occupied Crimean Peninsula to Russia, as Ukrainian President Volodymyr Zelenskyy said Russian air strikes killed at least four people and injured 65 others in the past 24 hours.",
+   "titel_de": "Die Ukraine stößt auf die Krim-Brücke, während Russland im Vorfeld des Feiertags-Waffenstillstands das Stromnetz zerstört",
+   "teaser_de": "Der Bahnverkehr wurde nach einem nächtlichen Angriff auf die wichtige Brücke, die die besetzte Halbinsel Krim mit Russland verbindet, vorübergehend eingestellt. Der ukrainische Präsident Wolodymyr Selenskyj sagte, bei russischen Luftangriffen seien in den vergangenen 24 Stunden mindestens vier Menschen getötet und 65 weitere verletzt worden."
   },
   {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T22:00:00+00:00",
-   "titel": "How the Hormuz Crisis Is Redrawing India’s Energy Map",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/How-the-Hormuz-Crisis-Is-Redrawing-Indias-Energy-Map.html",
-   "teaser": "India, known for its strong refining industry, has long depended on imports from the Middle East for most of its liquefied natural gas (LNG). However, the war in Iran and the broader Middle East conflict have led India to rapidly diversify its energy imports over the last year. At the beginning, this appeared to be a temporary fix to ensure supplies.",
-   "titel_de": "Wie die Hormus-Krise Indiens Energiekarte neu zeichnet",
-   "teaser_de": "Indien, das für seine starke Raffinerieindustrie bekannt ist, ist für den Großteil seines Flüssigerdgases (LNG) seit langem auf Importe aus dem Nahen Osten angewiesen. Der Krieg im Iran und der umfassendere Nahostkonflikt haben Indien jedoch im letzten Jahr dazu veranlasst, seine Energieimporte rasch zu diversifizieren. Zu Beginn schien es sich hierbei um eine vorübergehende Lösung zur Sicherstellung der Versorgung zu handeln."
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T14:20:28+00:00",
+   "titel": "The Mobility House übernimmt Sonnen E-Services",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/21/the-mobility-house-uebernimmt-sonnen-e-services/",
+   "teaser": "Mit dem Kauf will das Münchner Unternehmen die Kompetenzen von bidirektionalem Laden mit der Vernetzung von Photovoltaik, Speicher, Wallboxen bündeln. Zudem baut The Mobility House damit sein Privatkundengeschäft mit integrierten Energielösungen für Auto und Haus weiter aus."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T13:26:57+00:00",
+   "titel": "Kleine Photovoltaik-Anlagen in der Direktvermarktung: Der Markt ist vertagt, aber nicht abgesagt",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/21/kleine-photovoltaik-anlagen-in-der-direktvermarktung-der-markt-ist-vertagt-aber-nicht-abgesagt/",
+   "teaser": "Das EEG 2027 lässt die feste Einspeisevergütung für kleine Dachanlagen noch bis 2030 bestehen. Damit fehlt Haushalten weiter ein Preissignal für den Zeitpunkt der Einspeisung. Warum Speicher, Steuerung und Direktvermarktung trotzdem schon heute zusammengehören und was sich bis 2031 ändern muss, erklärt Jan Rabe, CEO von Rabot Energy."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T12:00:30+00:00",
+   "titel": "Zelestra und BKW schließen 7-jährige Tolling-Vereinbarung für Großspeicher-Projekt in Deutschland",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/21/zelestra-und-bkw-schliessen-7-jaehrige-tolling-vereinbarung-fuer-grossspeicher-projekt-in-deutschland/",
+   "teaser": "Der Batteriespeicher soll nach der Fertigstellung im Frühjahr 2028 eine Kapazität von 412,5 Megawattstunden haben. Der Bau soll dank der nun geschlossenen Finanzierungsvereinbarung in Kürze beginnen."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T11:20:00+00:00",
+   "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T09:49:53+00:00",
+   "titel": "2026 bereits mehr als 500.000 Batteriespeicher installiert",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/21/2026-bereits-mehr-als-500-000-batteriespeicher-installiert/",
+   "teaser": "Insgesamt erreicht die Zahl der installierten Batteriespeicher in Deutschland damit die Marke von drei Millionen. Der Großteil der installierten mehr als 36 Gigawattstunden entfällt auf Photovoltaik-Heimspeicher, doch Großspeicher treiben mittlerweile das Marktwachstum, wie die Auswertung des Bundesverbands Solar- & Batteriewirtschaft zeigen."
   },
   {
    "datum": "2026-12-20",
@@ -71,28 +147,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T18:00:00+00:00",
-   "titel": "Geothermal Can't Match Wind or Solar on Cost, So Why Is Everyone Piling In?",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Geothermal-Cant-Match-Wind-or-Solar-on-Cost-So-Why-Is-Everyone-Piling-In.html",
-   "teaser": "Iceland is the global poster child for geothermal energy, which provides nearly one-third of the country’s electricity and helps to heat more than 90 percent of its homes. The island nation is naturally suited for production of the clean energy source thanks to numerous geological anomalies that bring the heat from the earth’s core up to the surface in the form of natural vents, geysers and hot springs.",
-   "titel_de": "Geothermie kann in puncto Kosten nicht mit Wind- oder Solarenergie mithalten, warum also packen alle mit?",
-   "teaser_de": "Island ist das weltweite Aushängeschild für Geothermie, das fast ein Drittel des Stroms des Landes liefert und zur Beheizung von mehr als 90 Prozent seiner Häuser beiträgt. Der Inselstaat ist aufgrund zahlreicher geologischer Anomalien, die die Wärme aus dem Erdkern in Form natürlicher Quellen, Geysire und heißer Quellen an die Oberfläche bringen, von Natur aus für die Produktion der sauberen Energiequelle geeignet."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T16:00:00+00:00",
-   "titel": "Pakistan’s Solar Boom Is Shielding It From the Hormuz Crisis",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Solar-Energy/Pakistans-Solar-Boom-Is-Shielding-It-From-the-Hormuz-Crisis.html",
-   "teaser": "Pakistan is pursuing a national energy security strategy through greater diversification to reduce its heavy reliance on fuel imports and bolster national security.",
-   "titel_de": "Pakistans Solarboom schützt das Land vor der Hormus-Krise",
-   "teaser_de": "Pakistan verfolgt eine nationale Energiesicherheitsstrategie durch stärkere Diversifizierung, um seine starke Abhängigkeit von Treibstoffimporten zu verringern und die nationale Sicherheit zu stärken."
   },
   {
    "datum": "2026-12-20",
@@ -169,33 +223,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T15:25:58+00:00",
-   "titel": "Elektroautos präziser laden mit der ISO 15118-20",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/elektroautos-praziser-laden-mit-der-iso-15118-20/",
-   "teaser": "Ab dem 1. Januar 2027 müssen neue Wallboxen mit der ISO 15118-20 kompatibel sein. Der Standard verbessert die Voraussetzungen für solaroptimiertes und bidirektionales Laden. In Elektroautos ist die neue Norm jedoch noch nicht implementiert – das sollte sich rasch ändern, erklärt Bernhard Wille-Haußmann vom Fraunhofer-Institut für Solare Energiesysteme ISE."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T14:05:00+00:00",
-   "titel": "Montel: Bei extrem kaltem Winter droht Versorgungslücke bis zu 30 Terawattstunden",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/montel-bei-extrem-kaltem-winter-droht-versorgungsluecke-bis-zu-30-terawattstunden/",
-   "teaser": "Nach Berechnungen der Analysten könnten sich die Kosten für die Wintervorsorge nahezu verdreifachen. Die bislang ergriffenen Maßnahmen hält Motel nicht für ausreichend."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T13:10:04+00:00",
-   "titel": "Das Europäische Parlament verlangt schärfere Made-in-Europe-Vorgaben",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/das-europaeische-parlament-verlangt-schaerfere-made-in-europe-vorgaben/",
-   "teaser": "Das Europäische Parlament strebt beim Industry Accelerator Act strengere Made-in-Europe-Anforderungen bei Ausschreibungen für erneuerbare Energien an als die Europäische Kommission in ihrem Entwurf. Sie sollen mindestens 40 Prozent des jährlichen Auktionsvolumens oder acht Gigawatt pro Mitgliedstaat betreffen."
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T12:10:52+00:00",
    "titel": "What the Democratic Republic of the Congo’s 2035 climate pledge means for forests",
    "region": "Welt",
@@ -207,21 +234,13 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T11:51:03+00:00",
-   "titel": "Next2Sun: Mehrere Investoren zeigen Interesse",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/next2sun-mehrere-investoren-zeigen-interesse/",
-   "teaser": "Das im Insolvenzverfahren befindliche Unternehmen nimmt zwei weitere vertikale Photovoltaik-Anlagen in Betrieb. Derweil gibt es vielversprechende Gespräche mit Interessenten, die bis Februar voraussichtlich abgeschlossen werden können."
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T10:49:45+00:00",
-   "titel": "Schwarzstart-Wechselrichter versorgt ganzes Dorf – ein Weilchen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/18/schwarzstart-wechselrichter-versorgt-ganzes-dorf-ein-weilchen/",
-   "teaser": "Die Gemeinde Fuchstal zeigt in einem Feldversuch, dass sich auch größere Netzregionen nur mit Wechselrichtern schwarzstarten lassen. Es ging auch darum, ob sie nur mit einem großen Batteriespeicher im Notfall als autarke Inseln laufen können. Der vorzeitige Abbruch des Tests sorgt nun für unterschiedliche Interpretationen, ob es ein Erfolg oder Misserfolg war."
+   "ts": "2026-12-18T11:14:23+00:00",
+   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
+   "region": "Industrie",
+   "quelle": "TotalEnergies.com",
+   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
+   "teaser": "",
+   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische Vereinbarung"
   },
   {
    "datum": "2026-12-18",
@@ -265,6 +284,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T18:05:39+00:00",
+   "titel": "Was geht, RWE?! Folge 07 Saison - 2026/27 mit dem RWE-Vorstand | #immeRWEiter #nurderrwe",
+   "region": "Industrie",
+   "quelle": "Rot-Weiss Essen",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSDVrUHVOeklYNlFVZWNfYWxwVGdxbm80SW94d3FjMGI4XzZGQTZSR3A3SXlucVFsTWFyRkp6VnJDM2hSN1pNV3hRZlFjTV9raDNmc2lzaVp2MDNhZ3Y1UUdLWmQxWTJrNm9Dcm9jekt4ZFNhNU8yUEplci16ekRnUkRiQzNIdXNiQlY2Tw?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T17:56:27+00:00",
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
    "region": "Welt",
@@ -273,24 +301,6 @@
    "teaser": "UK prime minister Andy Burnham’s new 10-year plan says the country will “not turn away from tackling” the “national security”…",
    "titel_de": "Fragen und Antworten: Was Andy Burnhams britischer „10-Jahres-Plan“ für Klima, Energie und Natur bedeutet",
    "teaser_de": "Der neue 10-Jahres-Plan des britischen Premierministers Andy Burnham besagt, dass das Land „sich nicht von der Bewältigung“ der „nationalen Sicherheit“ abwenden wird …"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T17:52:00+00:00",
-   "titel": "Kapazitätsmarkt soll drohende Stromlücken ab 2032 abfedern",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Dunkelflauten-und-Netzengpaesse-Deutschland-droht-Versorgungsrisiko-11565146.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Die Bundesnetzagentur sieht bis 2037 steigende Risiken bei Dunkelflauten und Netzengpässen. Die Regierung setzt auf Ausschreibungen und einen Kapazitätsmarkt."
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T14:53:00+00:00",
-   "titel": "KI-Agent im Kundenservice: 45 Prozent der Gespräche außerhalb der Servicezeiten",
-   "region": "Industrie",
-   "quelle": "Vattenfall",
-   "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOdXpJMGtuMWphWUswa2F1eEdWVUNnVnNxQXNIOE83YmhvdnNMRjVxeTZjY2xZYUxwZ0lCcnBVWlRpeHc2Z2h1eXd3ZnUwbi1ibU1ZUUlUWVc1Wkk5WGhDdFp3T08zaHU4MjFtZjVGSV9VSlg3UkpBSU1wbDJUb1hIcmVoakZ2cV9uVjYxWGk2V2hhOEF2c3hzOWJaZWZLS3ViTkh3SVQ5YmZMSWU1aWhDaUpPUFdISGlvWGI5eTUzYWtxVXVwcG1ES1ZkTWFLSkJTT1dERGIwZlZ5VHpOUXc?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-17",
@@ -310,15 +320,6 @@
    "region": "Industrie",
    "quelle": "DIE ZEIT",
    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOVVcwalhvelBrUDJQS3h0b3ItTmt5Z0xkeFRTOHo1ZHVXX2Ezem5oMHBRZnRDd1RuaWF3TGthT3kxNFBTNk55dnBPckhGSWZtM3BiVjhiSmc1a3lxSVdBMG5BaEFleXl0aDVUOWFYM2Qxam5hMF9HT2FibVUwQTI3QXQ2QTJaaGN1NV8xUGU5emRvemQ4ZlJB?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T08:29:00+00:00",
-   "titel": "Batteriespeicher Neckarwestheim: EnBW gibt grünes Licht",
-   "region": "Industrie",
-   "quelle": "EnBW",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQNnZZam9GVW9SbjVsemJWampsTzlHMktVclB5N1h6ZGxGVU0wTHFfZFFYNVI3UHpOVFNhUFZUYVZ5SXlpalJ4RHFNUGRLNGpadUl5SGQyUUlrZHZOUVp1WVk0R2d3MXE0ZmZxQ05UX1JGZm11WGlFakU4aXB5d2ZHbExBZndWTGV1MmYtMFZjSzRhb0VaOXlTeE9nVkc?oc=5",
    "teaser": ""
   },
   {
@@ -344,13 +345,22 @@
   },
   {
    "datum": "2026-12-16",
-   "ts": "2026-12-16T16:15:51+00:00",
-   "titel": "Energy briefs–gains for oil, Iranian drone attack and BP slashes costs",
+   "ts": "2026-12-16T14:58:26+00:00",
+   "titel": "EnBW Schnellladepark Giengen: Größter in Süddeutschland",
    "region": "Industrie",
-   "quelle": "Oklahoma Energy Today",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOUjhhSFBhc3Mtd3ZQSC1hd2ozZFFVR01QYUhiaU5tdXlDd05yajRLalkyUXZGQWc2U0J1cTFmMVJaTV9HQlJlNWpUUWNtYUh3WkxmeHZJXzRmUngxWElNQ3JaMHZQSm5vdUZQQkhBeUh6X3NaYWtrMmlwMUZEelA1b1ZHMExCNE1mYk5HVXl2SWJWbzdEaWxtSDYwZDMta0ZpVDZrbnVURQ?oc=5",
+   "quelle": "EnBW",
+   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1tTlZ2M3NMS0Z3bUdrYUszT3k4c1NuWWxoYXktQkpqTkFELXF2MDl6dVFqWTVLdzFwQkZfeWlLaE1ZM0hwcVlIYTByMVBtS2ZoaFh4SmR3ZlhObGlBcmwybVdKZjF6WUk1UmtVZm1rTTZ3MDlGTElF?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-16",
+   "ts": "2026-12-16T00:00:00+00:00",
+   "titel": "BP’s Record Earnings Expose the Cost of Its Energy Transition Gamble",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPMjRxYVNiOGtyTzVKNG84eE5qXzBPUTg1UXlmZUpLcGRWTm45SjB5RjF1cUx4MTRDWWZ1dy1IZXNSMlViN1ZOdGFuWDBUSXUtR3ZsdVVtWTg0M3E0ejZJMnhFSm1YMnlLMXNxVVFnTnZ4cmtMSExsNGJvY0hrcHJmdWJCSlY5MjB6UHMwUm5TX1Q?oc=5",
    "teaser": "",
-   "titel_de": "Energiebriefe – Gewinne für Öl, iranischer Drohnenangriff und BP senkt die Kosten"
+   "titel_de": "Die Rekordgewinne von BP verdeutlichen die Kosten seines Energiewende-Wettbewerbs"
   },
   {
    "datum": "2026-12-15",
@@ -372,16 +382,6 @@
    "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
    "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
    "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
-  },
-  {
-   "datum": "2026-12-14",
-   "ts": "2026-12-14T10:49:22+00:00",
-   "titel": "BP Strikes $3.6 Billion Deal to Sell Its Last North Sea Business",
-   "region": "Industrie",
-   "quelle": "The New York Times",
-   "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNc01VNVhoaURiTUpfYlVSY3ZhcW83VmVQWjc4V3l2UWtWNGdobEZTVGxPREM1d3lzQ216cjBmSjB1bkNsVV9ES0NiWnBRMGZCVmV0bTJ5TWZqdGJNdURKXzJnMWpfdld3TlJ2MFdGeFdxQXRFdDhkTDBJZWJHSU1SeA?oc=5",
-   "teaser": "",
-   "titel_de": "BP schließt 3,6-Milliarden-Dollar-Deal ab, um sein letztes Nordseegeschäft zu verkaufen"
   },
   {
    "datum": "2026-12-14",
