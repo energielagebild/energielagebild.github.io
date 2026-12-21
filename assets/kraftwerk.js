@@ -1,6 +1,7 @@
-/* „Kraftwerke von innen“: interaktives 3D-Modell (three.js, erst beim Annähern geladen).
-   Erste Anlage: Windenergieanlage Nordex N163/5.X auf 164-m-Hybridturm. Maße in Metern, Wind kommt aus −x. */
-import { WIND, QUELLEN, betrieb } from './kraftwerk-inhalt.js';
+/* „Kraftwerke von innen“: eigene Seite links neben dem Lagebild (wie die Spiele rechts),
+   darauf ein Raster der Anlagen. Jede Anlage ist ein interaktives 3D-Modell (three.js, erst beim Öffnen geladen).
+   Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
+import { WIND, PV, BATT, QUELLEN, betrieb, pvBetrieb, speicher, ocv } from './kraftwerk-inhalt.js';
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -17,16 +18,65 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 let MOTION = true;
 try { MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && localStorage.getItem('lagebild-motion') !== 'off'; } catch (e) { /* */ }
 
-const A = WIND;
-const ORDER = ['blatt', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'fundament', 'netz'];
-const INNER = new Set(['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut']);
+/* ---------- Bedienfeld je Anlage: Regler, Kurve, Anzeigen ---------- */
+const row = (l, v, u) => [l, v, u];
+WIND.ctl = {
+  label: 'Windgeschwindigkeit auf Nabenhöhe', min: 0, max: 30, step: 0.5, value: 9, out: (v) => fmt(v, 1) + ' m/s',
+  state: (v) => betrieb(v),
+  curve: { x: [0, 30], y: [0, 6], xt: [0, 5, 10, 15, 20, 25, 30], yt: [[5.7, '5,7']], f: (v) => betrieb(v).P, mark: (b) => [b.v, b.P], aria: 'Leistungskurve: Leistung in MW über Windgeschwindigkeit in m/s' },
+  read: (b) => ({ rows: [
+    row('Leistung', fmt(b.P, 2), 'MW'), row('Im Wind (Rotorfläche)', b.pw >= 100 ? fmt(b.pw, 0) : fmt(b.pw, 1), 'MW'),
+    row('Leistungsbeiwert c<sub>P</sub>', fmt(b.cp, 2), '/ Betz 0,59'), row('Rotor', fmt(b.n, 1), 'U/min'),
+    row('Generator', fmt(b.ng, 0), 'U/min'), row('Blattwinkel', fmt(b.pitch, 0), '°'), row('Blattspitze', fmt(b.tip, 0), 'km/h')], st: b.st }),
+};
+PV.ctl = {
+  label: 'Sonneneinstrahlung auf die Module (Luft 20 °C)', min: 0, max: 1100, step: 10, value: 700, out: (v) => fmt(v, 0) + ' W/m²',
+  state: (g) => pvBetrieb(g),
+  curve: { x: [0, 1100], y: [0, 320], xt: [0, 200, 400, 600, 800, 1000], yt: [[300, '300']], f: (g) => pvBetrieb(g).ac, mark: (b) => [b.G, b.ac], aria: 'Leistung des Wechselrichters in kW über der Einstrahlung in W/m²' },
+  read: (b) => ({ rows: [
+    row('Leistung (AC)', fmt(b.ac, 0), 'kW'), row('Module (DC)', fmt(b.dc, 0), 'kW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
+    row('Wirkungsgrad', fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
+    row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
+};
+BATT.ctl = {
+  label: 'Fahrplan: laden oder entladen', min: -100, max: 100, step: 5, value: 60, out: (v) => (v === 0 ? 'Pause' : (v < 0 ? 'Laden ' : 'Entladen ') + fmt(Math.abs(v), 0) + ' %'),
+  live: true, soc: 70,
+  state(v) { return speicher(v / 100, this.soc); },
+  // Zeitraffer: 1 s auf der Seite sind 1 min im Speicher
+  step(v, dt) { const s = speicher(v / 100, this.soc); this.soc = Math.max(0, Math.min(100, this.soc - s.dc * dt * 60 / 3600 / 16.3 * 100)); return s; },
+  curve: { x: [0, 100], y: [2.9, 3.5], xt: [0, 20, 40, 60, 80, 100], yt: [[3.3, '3,3 V']], f: (s) => ocv(s), mark: (b) => [b.soc, ocv(b.soc)], aria: 'Ruhespannung einer LFP-Zelle über dem Ladezustand in Prozent' },
+  read: (b) => ({ rows: [
+    row('Leistung', (b.P > 0 ? '+' : '') + fmt(b.P, 1), 'MW'), row('Ladezustand', fmt(b.soc, 0), '%'), row('Im Speicher', fmt(b.E, 1), 'MWh'),
+    row(b.P > 0 ? 'Leer in' : 'Voll in', b.rest == null ? '–' : b.rest >= 1 ? fmt(b.rest, 1) : fmt(b.rest * 60, 0), b.rest == null ? '' : b.rest >= 1 ? 'h' : 'min'),
+    row('Zellspannung', fmt(b.Ucell, 3), 'V'), row('Je Schrank', fmt(Math.abs(b.Irack), 0), 'A'), row('C-Rate', fmt(Math.abs(b.dc) / 16.3, 2), 'C')], st: b.st + ' · Zeitraffer: 1 s = 1 min' }),
+};
+const PLANTS = [WIND, PV, BATT];
 
-function init() {
-  const card = document.getElementById('pp'); if (!card || card.__pp) return; card.__pp = true;
+/* ---------- Karte einer Anlage aufbauen ---------- */
+function mountPlant(A, host) {
+  const card = document.createElement('article');
+  card.className = 'c pp'; card.id = 'pp-' + A.id; card.tabIndex = -1;
+  card.innerHTML = `<div class="c-h"><h3>${esc(A.name)}</h3><span class="tag">${esc(A.modell)}</span></div>
+      <div class="pp-grid">
+        <div class="pp-stage">
+          <canvas aria-label="3D-Modell ${esc(A.name)}: ziehen zum Drehen, Bauteile anklicken"></canvas>
+          <div class="pp-dots"></div><div class="pp-tools"></div>
+          <div class="pp-load"><span></span>3D-Modell wird geladen</div>
+        </div>
+        <aside class="pp-info" aria-live="polite"></aside>
+      </div>
+      <div class="pp-wind">
+        <div class="pp-ws"><label for="pp-ws-${A.id}">${esc(A.ctl.label)}</label><output></output><input type="range" id="pp-ws-${A.id}" min="${A.ctl.min}" max="${A.ctl.max}" step="${A.ctl.step}" value="${A.ctl.value}"></div>
+        <svg class="pp-curve" role="img" aria-label="${esc(A.ctl.curve.aria)}"></svg>
+        <div class="pp-read"></div>
+      </div>`;
+  host.append(card);
+  const ORDER = A.order;
   const stage = card.querySelector('.pp-stage'), info = card.querySelector('.pp-info'), dots = card.querySelector('.pp-dots');
   const tools = card.querySelector('.pp-tools'), load = card.querySelector('.pp-load');
-  const ws = card.querySelector('#pp-ws'), wv = card.querySelector('#pp-v'), read = card.querySelector('#pp-read'), curve = card.querySelector('#pp-curve');
-  let sel = null, view = null; // view = 3D-Schnittstelle, sobald geladen
+  const ws = card.querySelector('input[type=range]'), wv = card.querySelector('output'), read = card.querySelector('.pp-read'), curve = card.querySelector('.pp-curve');
+  if (A.ctl.min < 0) ws.classList.add('pp-bi');
+  let sel = null, view = null;
 
   /* ---------- Infobereich ---------- */
   const srcLine = (ids) => '<p class="pp-src">' + (ids.length > 1 ? 'Quellen: ' : 'Quelle: ') + ids.map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${esc(QUELLEN[i][0])}</a>`).join(', ') + '</p>';
@@ -36,7 +86,7 @@ function init() {
         <div class="pp-kpis">${A.kpi.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
         <dl class="pp-dl">${A.fakten.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         <div class="pp-chips">${ORDER.map((id, i) => `<button type="button" data-p="${id}"><i>${i + 1}</i>${esc(A.teile[id].t)}</button>`).join('')}</div>
-        ${srcLine(['tb', 'dim'])}`;
+        ${srcLine(A.src)}`;
     } else {
       const t = A.teile[sel], i = ORDER.indexOf(sel);
       info.innerHTML = `<div class="pp-nav"><button type="button" class="pp-back" data-a="ov">${svg('l')}Übersicht</button>
@@ -63,7 +113,7 @@ function init() {
   });
   card.addEventListener('keydown', (e) => {
     if (e.target.matches('input')) return;
-    if (e.key === 'Escape') { if (card.classList.contains('pp-max')) setMax(false); else if (sel) select(null); }
+    if (e.key === 'Escape') { if (card.classList.contains('pp-max')) { setMax(false); e.preventDefault(); } else if (sel) { select(null); e.preventDefault(); } }
     else if (sel && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       const i = ORDER.indexOf(sel), n = ORDER.length; select(ORDER[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n]); e.preventDefault();
     }
@@ -97,48 +147,50 @@ function init() {
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
 
-  /* ---------- Wind und Leistungskurve ---------- */
-  const W = 300, H = 96, X = (v) => 22 + v / 30 * (W - 30), Y = (p) => H - 16 - p / 6 * (H - 26);
-  let pth = ''; for (let v = 0; v <= 30.001; v += 0.25) { const b = betrieb(v); pth += (v ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(b.P).toFixed(1); }
+  /* ---------- Regler und Kurve ---------- */
+  const C = A.ctl, K = C.curve;
+  const W = 300, H = 96, X = (v) => 22 + (v - K.x[0]) / (K.x[1] - K.x[0]) * (W - 30), Y = (p) => H - 16 - (p - K.y[0]) / (K.y[1] - K.y[0]) * (H - 26);
+  let pth = ''; for (let i = 0; i <= 240; i++) { const v = K.x[0] + (K.x[1] - K.x[0]) * i / 240; pth += (i ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(K.f(v)).toFixed(1); }
   curve.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  curve.innerHTML = `<g class="ax">${[0, 5, 10, 15, 20, 25, 30].map((v) => `<text x="${X(v)}" y="${H - 3}">${v}</text>`).join('')}<text x="2" y="${Y(5.7) + 3}">5,7</text><line x1="${X(0)}" x2="${X(30)}" y1="${Y(5.7)}" y2="${Y(5.7)}"/><line x1="${X(0)}" x2="${X(30)}" y1="${Y(0)}" y2="${Y(0)}"/></g>
-    <path class="pc" d="${pth}"/><line class="mk-l" y1="${Y(6)}" y2="${Y(0)}"/><circle class="mk" r="4.5"/>`;
+  curve.innerHTML = `<g class="ax">${K.xt.map((v) => `<text x="${X(v)}" y="${H - 3}">${fmt(v)}</text>`).join('')}${K.yt.map(([v, l]) => `<text x="2" y="${Y(v) - 3}">${l}</text><line x1="${X(K.x[0])}" x2="${X(K.x[1])}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}<line x1="${X(K.x[0])}" x2="${X(K.x[1])}" y1="${Y(K.y[0])}" y2="${Y(K.y[0])}"/></g>
+    <path class="pc" d="${pth}"/><line class="mk-l" y1="${Y(K.y[1])}" y2="${Y(K.y[0])}"/><circle class="mk" r="4.5"/>`;
   const mkL = curve.querySelector('.mk-l'), mk = curve.querySelector('.mk');
-  function onWind() {
-    const v = +ws.value, b = betrieb(v);
-    wv.textContent = fmt(v, 1) + ' m/s';
-    ws.style.setProperty('--p', (v / 30 * 100).toFixed(1) + '%');
-    mk.setAttribute('cx', X(v)); mk.setAttribute('cy', Y(b.P)); mkL.setAttribute('x1', X(v)); mkL.setAttribute('x2', X(v));
-    read.innerHTML = [
-      ['Leistung', fmt(b.P, 2), 'MW'], ['Im Wind (Rotorfläche)', b.pw >= 100 ? fmt(b.pw, 0) : fmt(b.pw, 1), 'MW'],
-      ['Leistungsbeiwert c<sub>P</sub>', fmt(b.cp, 2), '/ Betz 0,59'], ['Rotor', fmt(b.n, 1), 'U/min'],
-      ['Generator', fmt(b.ng, 0), 'U/min'], ['Blattwinkel', fmt(b.pitch, 0), '°'], ['Blattspitze', fmt(b.tip, 0), 'km/h'],
-    ].map(([l, v, u]) => `<div><span>${l}</span><b>${v}<small>${u}</small></b></div>`).join('') + `<p class="pp-st">${b.st}</p>`;
-    if (view) view.setWind(b);
+  let lastRead = '';
+  function show(b) {
+    const [mx, my] = K.mark(b);
+    mk.setAttribute('cx', X(mx)); mk.setAttribute('cy', Y(my)); mkL.setAttribute('x1', X(mx)); mkL.setAttribute('x2', X(mx));
+    const r = C.read(b), html = r.rows.map(([l, v, u]) => `<div><span>${l}</span><b>${v}<small>${u}</small></b></div>`).join('') + `<p class="pp-st">${r.st}</p>`;
+    if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
+    if (view) view.set(b);
   }
-  ws.addEventListener('input', onWind); onWind();
+  function onInput() {
+    const v = +ws.value;
+    wv.textContent = C.out(v);
+    ws.style.setProperty('--p', ((v - C.min) / (C.max - C.min) * 100).toFixed(1) + '%');
+    show(C.state(v));
+  }
+  ws.addEventListener('input', onInput); onInput();
+  // Anlagen mit Zeitverlauf (Speicher): Zustand läuft weiter, solange die Karte sichtbar ist
+  if (C.live) {
+    let t0 = 0, on = false;
+    const tick = (t) => { if (!on) return; const dt = t0 ? Math.min(0.1, (t - t0) / 1000) : 0; t0 = t; show(C.step(+ws.value, dt)); requestAnimationFrame(tick); };
+    new IntersectionObserver((es) => { const v = es[0].isIntersecting; if (v && !on) { on = true; t0 = 0; requestAnimationFrame(tick); } else if (!v) on = false; }).observe(card);
+  }
 
-  /* ---------- 3D erst laden, wenn die Karte in die Nähe kommt ---------- */
-  let started = false;
-  const start = () => {
-    if (started) return; started = true;
-    Promise.all([import('./vendor/three.min.js')]).then(([T]) => {
-      view = build(T, { card, stage, dots, onPick: (id) => select(id) });
-      view.setWind(betrieb(+ws.value)); view.highlight(sel);
-      view.setFull(card.classList.contains('pp-max'));
-      load.classList.add('off');
-    }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
-  };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '900px 0px' });
-    io.observe(card);
-  } else start();
+  /* ---------- 3D laden ---------- */
+  import('./vendor/three.min.js').then((T) => {
+    view = build(T, { card, stage, dots, onPick: (id) => select(id), A });
+    view.set(C.state(+ws.value)); view.highlight(sel);
+    view.setFull(card.classList.contains('pp-max'));
+    load.classList.add('off');
+  }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
+  return { card };
 }
 
 /* =====================================================================
-   3D-Szene
+   3D-Szene: gemeinsamer Unterbau
    ===================================================================== */
-function build(T, { card, stage, dots, onPick }) {
+function build(T, { card, stage, dots, onPick, A }) {
   const D = Math.PI / 180; let needs = true;
   const canvas = stage.querySelector('canvas');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -236,7 +288,7 @@ function build(T, { card, stage, dots, onPick }) {
   const pickables = [], shells = [];
   function reg(mesh, part, opt = {}) {
     mesh.userData.part = part; (PARTS[part] ||= { meshes: [], mats: [] });
-    PARTS[part].meshes.push(mesh); if (!PARTS[part].mats.includes(mesh.material)) PARTS[part].mats.push(mesh.material);
+    PARTS[part].meshes.push(mesh); for (const mt of [].concat(mesh.material)) if (!PARTS[part].mats.includes(mt)) PARTS[part].mats.push(mt);
     if (opt.shell) { mesh.userData.shell = true; shells.push(mesh); }
     pickables.push(mesh); return mesh;
   }
@@ -284,6 +336,172 @@ function build(T, { card, stage, dots, onPick }) {
     parent.add(reg(im, part)); return im;
   };
 
+  /* Leuchtende Fließstreifen auf Kabeln: zeigen, wohin der Strom gerade fließt. Phase und Stärke setzt das Modell. */
+  const flow = (pts, r, color, parent, rep = 1) => {
+    const u = { uPh: { value: 0 }, uA: { value: 0 }, uR: { value: rep }, uC: { value: new T.Color(color) } };
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: u,
+      vertexShader: 'varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float uPh, uA, uR; uniform vec3 uC; varying float vU; void main(){ float f = fract(vU * uR - uPh); float a = smoothstep(0., .1, f) * (1. - smoothstep(.28, .4, f)); gl_FragColor = vec4(uC * a * uA, 1.); }' });
+    const c = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), false, 'catmullrom', 0.05);
+    const t = new T.Mesh(new T.TubeGeometry(c, Math.max(8, pts.length * 12), r, 6), m); t.renderOrder = 4; t.userData.fx = true; parent.add(t);
+    return u;
+  };
+  const V3 = (x, y, z) => new T.Vector3(x, y, z);
+  const mdl = MODELS[A.id]({ T, D, M, world, scene, sun, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, flow, PARTS, V3, MOTION });
+
+  /* ---------- Schatten ---------- */
+  world.traverse((o) => { if (o.isMesh && !o.userData.fx) { o.castShadow = !o.userData.lamp && !o.userData.noShadow; o.receiveShadow = true; } });
+  {
+    const sg = new T.Mesh(new T.CircleGeometry(300, 96).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.42, transparent: true, depthWrite: false }));
+    sg.position.y = 0.02; sg.receiveShadow = true; sg.renderOrder = 3; world.add(sg);
+  }
+
+  /* ---------- Hervorheben ---------- */
+  const ORANGE = new T.Color(0xff7a1a), HOVER = new T.Color(0xffc48a);
+  let selId = null, hovId = null;
+  world.traverse((o) => { if (o.userData.lamp) o.material.userData.lampMat = true; });
+  function paintSel() {
+    for (const [id, p] of Object.entries(PARTS)) for (const m of p.mats) {
+      if (m.userData.lampMat || !m.emissive) continue;
+      if (id === selId) { m.emissive.copy(ORANGE); m.emissiveIntensity = 0.55; }
+      else if (id === hovId) { m.emissive.copy(HOVER); m.emissiveIntensity = 0.28; }
+      else { m.emissive.setRGB(0, 0, 0); m.emissiveIntensity = 0; }
+    }
+    needs = true;
+  }
+
+  /* ---------- Kamera ---------- */
+  const ORDER = A.order, INNER = new Set(A.inner);
+  const HOME = mdl.HOME;
+  if (mdl.maxDist) controls.maxDistance = mdl.maxDist;
+  camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
+  let fly = null;
+  function flyTo(t, p, ms = 1100) { fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const tmpBox = new T.Box3(), tmpV = new T.Vector3(), tmpS = new T.Sphere();
+  function partBox(id) {
+    tmpBox.makeEmpty(); world.updateMatrixWorld(true);
+    for (const m of PARTS[id].meshes) tmpBox.expandByObject(m);
+    return tmpBox;
+  }
+  // Blickrichtung (von der Szene aus zur Kamera) und Abstand je Bauteil; Mittelpunkt sonst aus der Hüllkugel
+  const VIEW = mdl.VIEW || {};
+  function focus(id) {
+    if (!id) { home(); return; }
+    const v = VIEW[id] || {}; let c, d = v.d;
+    if (v.c) c = v.c(); else { partBox(id).getBoundingSphere(tmpS); c = tmpS.center.clone(); d = d || Math.max(9, tmpS.radius * 3.4); }
+    const dir = v.dir ? V3(...v.dir).normalize() : camera.position.clone().sub(controls.target).normalize();
+    flyTo(c, c.clone().addScaledVector(dir, d));
+  }
+  function home() { flyTo(HOME.t.clone(), HOME.p.clone()); }
+
+  /* ---------- Punkte ---------- */
+  const anchor = {};
+  for (const id of ORDER) if (PARTS[id]) { partBox(id).getCenter(tmpV); anchor[id] = tmpV.clone(); }
+  Object.assign(anchor, mdl.anchor || {});
+  const dyn = mdl.dyn || {};
+  // Punkte erst ab dieser Kameranähe zeigen, damit sie sich in der Gesamtansicht nicht stapeln
+  const DOTR = mdl.DOTR || {};
+  const dotEls = {}; dots.querySelectorAll('button').forEach((b) => { dotEls[b.dataset.p] = b; });
+
+  /* ---------- Zeiger: Auswählen und Hover ---------- */
+  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  let xray = 0, down = null;
+  function pick(e) {
+    const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(pickables, false);
+    for (const h of hits) { if (h.object.userData.shell && xray > 0.5) continue; if (!h.object.visible) continue; return h.object.userData.part; }
+    return null;
+  }
+  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+    if (moved > 6) return; const id = pick(e); onPick(id);
+  });
+  let hovQ = null;
+  const unhover = () => { hovQ = null; if (hovId) { dotEls[hovId] && dotEls[hovId].classList.remove('hov'); hovId = null; paintSel(); canvas.style.cursor = ''; } };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) hovQ = e; });
+  canvas.addEventListener('pointerleave', unhover); canvas.addEventListener('mouseleave', unhover);
+  controls.addEventListener('start', () => { fly = null; });
+  controls.addEventListener('change', () => { needs = true; });
+
+  /* ---------- Größe, Sichtbarkeit, Vollbild ---------- */
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  let full = false;
+  function setFull(on) {
+    full = on; controls.enableZoom = on || !coarse; controls.enabled = on || !coarse;
+    canvas.style.touchAction = controls.enabled ? 'none' : 'pan-y';
+    needs = true;
+  }
+  canvas.addEventListener('wheel', (e) => { if (!full && !e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needs = true;
+  }
+  new ResizeObserver(resize).observe(stage); resize();
+  let visible = true, running = false;
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; kick(); }, { rootMargin: '100px' }).observe(stage);
+  document.addEventListener('visibilitychange', kick);
+
+  /* ---------- Schleife ---------- */
+  let last = performance.now(); const pf = { n: 0, s: 0 };
+  function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+  function loop(now) {
+    if (!visible || document.hidden) { running = false; return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    // Auflösung passt sich an: ruckelt es, rendert die Szene etwas gröber, sonst wieder scharf
+    pf.n++; pf.s += dt;
+    if (pf.n >= 60) { const avg = pf.s / pf.n; pf.n = 0; pf.s = 0;
+      if (avg > 1 / 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
+      else if (avg < 1 / 100 && dpr < DPR) { dpr = Math.min(DPR, dpr + 0.25); renderer.setPixelRatio(dpr); resize(); } }
+    mdl.tick(dt, now);
+    if (fly) {
+      const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k);
+      controls.target.lerpVectors(fly.a.t, fly.b.t, e); camera.position.lerpVectors(fly.a.p, fly.b.p, e);
+      if (k >= 1) fly = null;
+    }
+    controls.update();
+    shadowFit(controls.target, camera.position.distanceTo(controls.target));
+    // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
+    if (shells.length) {
+      const tgt = mdl.xray ? mdl.xray(camera, selId, INNER) : 0;
+      xray += (tgt - xray) * Math.min(1, dt * 5); XR.value = xray;
+      for (const s of shells) {
+        s.material.depthWrite = xray < 0.5; s.castShadow = xray < 0.5;
+        if (s.userData.edges) s.userData.edges.material.opacity = 0.16 * xray;
+      }
+    }
+    if (hovQ) { const id = pick(hovQ); hovQ = null; if (id !== hovId) { if (dotEls[hovId]) dotEls[hovId].classList.remove('hov'); hovId = id; if (dotEls[id]) dotEls[id].classList.add('hov'); paintSel(); canvas.style.cursor = id ? 'pointer' : ''; } }
+    renderer.render(scene, camera);
+    // Punkte projizieren
+    const W = stage.clientWidth, H = stage.clientHeight;
+    for (const id of ORDER) {
+      const el = dotEls[id]; const p = dyn[id] ? dyn[id](tmpV) : anchor[id]; if (!p || !el) continue;
+      const show = id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9);
+      tmpV.copy(p).project(camera);
+      const vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
+      el.classList.toggle('vis', vis);
+      if (vis) el.style.transform = `translate3d(${((tmpV.x + 1) / 2 * W).toFixed(1)}px,${((1 - tmpV.y) / 2 * H).toFixed(1)}px,0)`;
+    }
+    needs = false;
+    requestAnimationFrame(loop);
+  }
+  kick();
+
+  return {
+    highlight(id) { selId = id; paintSel(); },
+    focus, home,
+    dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
+    set(b) { mdl.set(b); kick(); }, setFull,
+  };
+}
+
+/* =====================================================================
+   Windenergieanlage (Nordex N163/5.X auf 164-m-Hybridturm). Wind kommt aus −x.
+   ===================================================================== */
+function modelWind(c) {
+  const { T, D, M, world, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, PARTS, V3, MOTION } = c;
   /* ---------- Fundament (Ø 24 m, 2,8 m hoch, 0,89 m eingebunden) ---------- */
   const slopeY = (r) => 1.31 - (r - 5.45) * (1.5 / 6.55); // Oberseite des Sporns
   {
@@ -550,217 +768,431 @@ function build(T, { card, stage, dots, onPick }) {
     yaw.add(reg(new T.Mesh(new T.TubeGeometry(oil, 48, 0.06, 8), M.dark()), 'kuehlung'));
   }
 
-  /* ---------- Schatten ---------- */
-  world.traverse((o) => { if (o.isMesh) { o.castShadow = !o.userData.lamp; o.receiveShadow = true; } });
-  {
-    const sg = new T.Mesh(new T.CircleGeometry(300, 96).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.42, transparent: true, depthWrite: false }));
-    sg.position.y = 0.02; sg.receiveShadow = true; sg.renderOrder = 3; world.add(sg);
-  }
-
-  /* ---------- Hervorheben ---------- */
-  const ORANGE = new T.Color(0xff7a1a), HOVER = new T.Color(0xffc48a);
-  let selId = null, hovId = null;
-  function paintSel() {
-    for (const [id, p] of Object.entries(PARTS)) for (const m of p.mats) {
-      if (m.userData.lampMat) continue;
-      if (id === selId) { m.emissive.copy(ORANGE); m.emissiveIntensity = 0.55; }
-      else if (id === hovId) { m.emissive.copy(HOVER); m.emissiveIntensity = 0.28; }
-      else { m.emissive.setRGB(0, 0, 0); m.emissiveIntensity = 0; }
-    }
-    needs = true;
-  }
-  // Lampenmaterial: eigenes Leuchten, nicht überschreiben
-  PARTS.befeuerung.meshes.forEach((m) => { if (m.userData.lamp) m.material.userData.lampMat = true; });
-
-  /* ---------- Kamera ---------- */
-  const HOME = { t: new T.Vector3(0, 118, 0), p: new T.Vector3(-250, 150, 330) };
-  camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
-  let fly = null;
-  function flyTo(t, p, ms = 1100) { fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
-  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-  const tmpBox = new T.Box3(), tmpV = new T.Vector3(), tmpS = new T.Sphere();
-  function partBox(id) {
-    tmpBox.makeEmpty(); world.updateMatrixWorld(true);
-    for (const m of PARTS[id].meshes) tmpBox.expandByObject(m);
-    return tmpBox;
-  }
-  // Blickrichtung (von der Szene aus zur Kamera) und Abstand je Bauteil; Mittelpunkt sonst aus der Hüllkugel
-  const V3 = (x, y, z) => new T.Vector3(x, y, z);
-  const VIEW = {
-    blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 250 },
-    nabe: { dir: [-1, 0.3, -0.3], d: 24 },
-    welle: { dir: [-0.35, 0.5, -1], d: 14 },
-    getriebe: { dir: [-0.3, 0.5, -1], d: 15 },
-    bremse: { dir: [0.15, 0.15, -1], d: 8 },
-    generator: { dir: [0.08, 0.07, -1], d: 11 },
-    umrichter: { dir: [0.25, 0.45, 1], d: 13 },
-    trafo: { dir: [0.75, 0.28, -1], d: 12 },
-    kuehlung: { dir: [0.6, 0.6, -1], d: 17 },
-    messung: { dir: [0.2, 0.45, -1], d: 13 },
-    befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 290 },
-    azimut: { dir: [-0.35, -0.5, -1], d: 13 },
-    gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
-    turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 360 },
-    fundament: { c: () => V3(0, 0, 0), dir: [0.55, 0.6, 0.8], d: 50 },
-    netz: { c: () => V3(-2, 0, 10), dir: [-0.7, 0.55, 0.8], d: 42 },
-  };
-  function focus(id) {
-    if (!id) { home(); return; }
-    const v = VIEW[id] || {}; let c, d = v.d;
-    if (v.c) c = v.c(); else { partBox(id).getBoundingSphere(tmpS); c = tmpS.center.clone(); d = d || Math.max(9, tmpS.radius * 3.4); }
-    const dir = v.dir ? V3(...v.dir).normalize() : camera.position.clone().sub(controls.target).normalize();
-    flyTo(c, c.clone().addScaledVector(dir, d));
-  }
-  function home() { flyTo(HOME.t.clone(), HOME.p.clone()); }
-
-  /* ---------- Punkte ---------- */
-  const anchor = {};
-  const fixedAnchor = (id) => { partBox(id).getCenter(tmpV); return tmpV.clone(); };
-  for (const id of ORDER) if (PARTS[id]) anchor[id] = fixedAnchor(id);
-  anchor.turm = new T.Vector3(0, 70, 0); anchor.fundament = new T.Vector3(0, 0.6, 9); anchor.netz = new T.Vector3(-4.7, 3.2, 0);
-  anchor.befeuerung = null; anchor.blatt = null; anchor.nabe = null; anchor.gondel = null;
-  const lampDach = PARTS.befeuerung.meshes.find((m) => m.userData.lamp === 'dach');
-  const nacC = new T.Vector3();
-  const dyn = {
-    blatt: () => blades[0].localToWorld(tmpV.set(0, 46, 0)),
-    nabe: () => rotor.localToWorld(tmpV.set(-2.2, 0, 0)),
-    gondel: () => yaw.localToWorld(tmpV.set(1.8, NH + 0.1, NW / 2)),
-    befeuerung: () => lampDach.getWorldPosition(tmpV),
-  };
-  // Punkte erst ab dieser Kameranähe zeigen, damit sie sich in der Gesamtansicht nicht stapeln
-  const DOTR = { gondel: 150, befeuerung: 150, netz: 150 }; INNER.forEach((id) => { DOTR[id] = 70; });
-  const dotEls = {}; dots.querySelectorAll('button').forEach((b) => { dotEls[b.dataset.p] = b; });
-
-  /* ---------- Zeiger: Auswählen und Hover ---------- */
-  const ray = new T.Raycaster(), ndc = new T.Vector2();
-  let xray = 0, xrayT = 0, down = null;
-  function pick(e) {
-    const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(pickables, false);
-    for (const h of hits) { if (h.object.userData.shell && xray > 0.5) continue; if (!h.object.visible) continue; return h.object.userData.part; }
-    return null;
-  }
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
-    if (moved > 6) return; const id = pick(e); onPick(id);
-  });
-  let hovQ = null;
-  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) hovQ = e; });
-  canvas.addEventListener('pointerleave', () => { hovQ = null; if (hovId) { dotEls[hovId] && dotEls[hovId].classList.remove('hov'); hovId = null; paintSel(); canvas.style.cursor = ''; } });
-  canvas.addEventListener('mouseleave', () => { hovQ = null; if (hovId) { dotEls[hovId] && dotEls[hovId].classList.remove('hov'); hovId = null; paintSel(); canvas.style.cursor = ''; } });
-  controls.addEventListener('start', () => { fly = null; });
-  controls.addEventListener('change', () => { needs = true; });
-
-  /* ---------- Größe, Sichtbarkeit, Vollbild ---------- */
-  const coarse = matchMedia('(pointer: coarse)').matches;
-  let full = false;
-  function setFull(on) {
-    full = on; controls.enableZoom = on || !coarse; controls.enabled = on || !coarse;
-    canvas.style.touchAction = controls.enabled ? 'none' : 'pan-y';
-    needs = true;
-  }
-  canvas.addEventListener('wheel', (e) => { if (!full && !e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
-  function resize() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needs = true;
-  }
-  new ResizeObserver(resize).observe(stage); resize();
-  let visible = true, running = false;
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; kick(); }, { rootMargin: '100px' }).observe(stage);
-  document.addEventListener('visibilitychange', kick);
-
   /* ---------- Betrieb ---------- */
-  let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, angFast = 0, vNow = wind.v;
-  let aInd = 0.25;
-  function setWind(b) {
-    wind = b;
-    // Axialer Induktionsfaktor aus cP = 4a(1−a)² (Strahltheorie), kleine Lösung
-    let lo = 0, hi = 1 / 3; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (4 * m * (1 - m) ** 2 < b.cp) lo = m; else hi = m; } aInd = lo;
-    kick();
-  }
-
-  /* ---------- Schleife ---------- */
-  let last = performance.now(); const pf = { n: 0, s: 0 };
-  function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
-  const hubW = new T.Vector3();
-  function loop(now) {
-    if (!visible || document.hidden) { running = false; return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    // Auflösung passt sich an: ruckelt es, rendert die Szene etwas gröber, sonst wieder scharf
-    pf.n++; pf.s += dt;
-    if (pf.n >= 60) { const avg = pf.s / pf.n; pf.n = 0; pf.s = 0;
-      if (avg > 1 / 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
-      else if (avg < 1 / 100 && dpr < DPR) { dpr = Math.min(DPR, dpr + 0.25); renderer.setPixelRatio(dpr); resize(); } }
-    // Drehzahl und Pitch folgen dem Wind mit Trägheit
-    nNow += (wind.n - nNow) * Math.min(1, dt * 0.6); pitchNow += Math.sign(wind.pitch - pitchNow) * Math.min(Math.abs(wind.pitch - pitchNow), dt * 7);
-    vNow += (wind.v - vNow) * Math.min(1, dt * 1.5);
-    if (MOTION) {
-      ang += nNow * 2 * Math.PI / 60 * dt; rotor.rotation.x = ang; // im Uhrzeigersinn, von vorn gesehen
-      angFast += nNow * 121.5 * 2 * Math.PI / 60 * dt; fast.rotation.x = angFast % (Math.PI * 2);
-      yaw.userData.cups.rotation.y -= vNow * 1.6 * dt;
-    }
-    pitchG.forEach((p) => { p.rotation.y = -pitchNow * D; }); // Vorderkante dreht in den Wind
-    // Lampen: „Feuer W, rot“ 1 s an, 0,5 s aus, 1 s an, 1,5 s aus
-    const ph = (now / 1000) % 4, on = ph < 1 || (ph >= 1.5 && ph < 2.5);
-    for (const m of PARTS.befeuerung.meshes) if (m.userData.lamp) m.material.emissiveIntensity = m.userData.lamp === 'turm' ? 1.2 : (on ? 1.6 : 0.05);
-    // Partikel: Strömung bremst im Rotor ab (Strahltheorie: Scheibe 1−a, Nachlauf 1−2a)
-    rotor.getWorldPosition(hubW);
-    if (MOTION) {
-      const R2 = 81.5 * 81.5;
-      for (let i = 0; i < NP; i++) {
-        const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-        const rr = (y - hubW.y) ** 2 + z * z; let f = 1;
-        if (rr < R2 * 1.1) { const s = (1 + Math.tanh((x - hubW.x) / 28)) / 2; f = 1 - aInd * (1 + s) * Math.min(1, (R2 * 1.1 - rr) / (R2 * 0.25)); }
-        pos[i * 3] = x + vNow * f * seed[i] * dt * 2.2; // 2,2-fach beschleunigt, damit man die Strömung sieht
-        if (pos[i * 3] > 280) reseed(i, -280);
-        writeSeg(i, vNow * f * seed[i] * 0.9);
-      }
-      pg.attributes.position.needsUpdate = true;
-    }
-    pmat.uniforms.uO.value = Math.min(0.5, 0.1 + vNow / 30) * (wind.v < 0.5 ? 0 : 1);
-    // Kamera-Flug
-    if (fly) {
-      const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k);
-      controls.target.lerpVectors(fly.a.t, fly.b.t, e); camera.position.lerpVectors(fly.a.p, fly.b.p, e);
-      if (k >= 1) fly = null;
-    }
-    controls.update();
-    shadowFit(controls.target, camera.position.distanceTo(controls.target));
-    // Hülle durchsichtig, sobald man nahe an der Gondel ist oder ein Innenteil gewählt hat
-    yaw.localToWorld(nacC.set(1.8, 2, 0));
-    const dN = camera.position.distanceTo(nacC);
-    xrayT = (dN < 75 || (selId && (INNER.has(selId) || selId === 'nabe' || selId === 'welle'))) ? 1 : 0;
-    xray += (xrayT - xray) * Math.min(1, dt * 5);
-    XR.value = xray;
-    for (const s of shells) {
-      s.material.depthWrite = xray < 0.5; s.castShadow = xray < 0.5;
-      if (s.userData.edges) s.userData.edges.material.opacity = 0.16 * xray;
-    }
-    // Hover
-    if (hovQ) { const id = pick(hovQ); hovQ = null; if (id !== hovId) { if (dotEls[hovId]) dotEls[hovId].classList.remove('hov'); hovId = id; if (dotEls[id]) dotEls[id].classList.add('hov'); paintSel(); canvas.style.cursor = id ? 'pointer' : ''; } }
-    renderer.render(scene, camera);
-    // Punkte projizieren
-    const W = stage.clientWidth, H = stage.clientHeight;
-    for (const id of ORDER) {
-      const el = dotEls[id]; const p = dyn[id] ? dyn[id]() : anchor[id]; if (!p || !el) continue;
-      const show = id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9);
-      tmpV.copy(p).project(camera);
-      const vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
-      el.classList.toggle('vis', vis);
-      if (vis) el.style.transform = `translate3d(${((tmpV.x + 1) / 2 * W).toFixed(1)}px,${((1 - tmpV.y) / 2 * H).toFixed(1)}px,0)`;
-    }
-    needs = false;
-    requestAnimationFrame(loop);
-  }
-  kick();
-
+  let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, angFast = 0, vNow = wind.v, aInd = 0.25;
+  const lampDach = PARTS.befeuerung.meshes.find((m) => m.userData.lamp === 'dach');
+  const hubW = new T.Vector3(), nacC = new T.Vector3();
+  const DOTR = { gondel: 150, befeuerung: 150, netz: 150 }; ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut'].forEach((id) => { DOTR[id] = 70; });
   return {
-    highlight(id) { selId = id; paintSel(); },
-    focus, home,
-    dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); },
-    setWind, setFull,
+    HOME: { t: V3(0, 118, 0), p: V3(-250, 150, 330) },
+    VIEW: {
+      blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 250 },
+      nabe: { dir: [-1, 0.3, -0.3], d: 24 },
+      welle: { dir: [-0.35, 0.5, -1], d: 14 },
+      getriebe: { dir: [-0.3, 0.5, -1], d: 15 },
+      bremse: { dir: [0.15, 0.15, -1], d: 8 },
+      generator: { dir: [0.08, 0.07, -1], d: 11 },
+      umrichter: { dir: [0.25, 0.45, 1], d: 13 },
+      trafo: { dir: [0.75, 0.28, -1], d: 12 },
+      kuehlung: { dir: [0.6, 0.6, -1], d: 17 },
+      messung: { dir: [0.2, 0.45, -1], d: 13 },
+      befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 290 },
+      azimut: { dir: [-0.35, -0.5, -1], d: 13 },
+      gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
+      turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 360 },
+      fundament: { c: () => V3(0, 0, 0), dir: [0.55, 0.6, 0.8], d: 50 },
+      netz: { c: () => V3(-2, 0, 10), dir: [-0.7, 0.55, 0.8], d: 42 },
+    },
+    anchor: { turm: V3(0, 70, 0), fundament: V3(0, 0.6, 9), netz: V3(-4.7, 3.2, 0) },
+    dyn: {
+      blatt: (v) => blades[0].localToWorld(v.set(0, 46, 0)),
+      nabe: (v) => rotor.localToWorld(v.set(-2.2, 0, 0)),
+      gondel: (v) => yaw.localToWorld(v.set(1.8, NH + 0.1, NW / 2)),
+      befeuerung: (v) => lampDach.getWorldPosition(v),
+    },
+    DOTR,
+    set(b) {
+      wind = b;
+      // Axialer Induktionsfaktor aus cP = 4a(1−a)² (Strahltheorie), kleine Lösung
+      let lo = 0, hi = 1 / 3; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (4 * m * (1 - m) ** 2 < b.cp) lo = m; else hi = m; } aInd = lo;
+    },
+    xray(camera, sel, INNER) {
+      yaw.localToWorld(nacC.set(1.8, 2, 0));
+      return (camera.position.distanceTo(nacC) < 75 || (sel && (INNER.has(sel) || sel === 'nabe' || sel === 'welle'))) ? 1 : 0;
+    },
+    tick(dt, now) {
+      // Drehzahl und Pitch folgen dem Wind mit Trägheit
+      nNow += (wind.n - nNow) * Math.min(1, dt * 0.6); pitchNow += Math.sign(wind.pitch - pitchNow) * Math.min(Math.abs(wind.pitch - pitchNow), dt * 7);
+      vNow += (wind.v - vNow) * Math.min(1, dt * 1.5);
+      if (MOTION) {
+        ang += nNow * 2 * Math.PI / 60 * dt; rotor.rotation.x = ang; // im Uhrzeigersinn, von vorn gesehen
+        angFast += nNow * 121.5 * 2 * Math.PI / 60 * dt; fast.rotation.x = angFast % (Math.PI * 2);
+        yaw.userData.cups.rotation.y -= vNow * 1.6 * dt;
+      }
+      pitchG.forEach((p) => { p.rotation.y = -pitchNow * D; }); // Vorderkante dreht in den Wind
+      // Lampen: „Feuer W, rot“ 1 s an, 0,5 s aus, 1 s an, 1,5 s aus
+      const ph = (now / 1000) % 4, on = ph < 1 || (ph >= 1.5 && ph < 2.5);
+      for (const m of PARTS.befeuerung.meshes) if (m.userData.lamp) m.material.emissiveIntensity = m.userData.lamp === 'turm' ? 1.2 : (on ? 1.6 : 0.05);
+      // Partikel: Strömung bremst im Rotor ab (Strahltheorie: Scheibe 1−a, Nachlauf 1−2a)
+      rotor.getWorldPosition(hubW);
+      if (MOTION) {
+        const R2 = 81.5 * 81.5;
+        for (let i = 0; i < NP; i++) {
+          const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+          const rr = (y - hubW.y) ** 2 + z * z; let f = 1;
+          if (rr < R2 * 1.1) { const s = (1 + Math.tanh((x - hubW.x) / 28)) / 2; f = 1 - aInd * (1 + s) * Math.min(1, (R2 * 1.1 - rr) / (R2 * 0.25)); }
+          pos[i * 3] = x + vNow * f * seed[i] * dt * 2.2; // 2,2-fach beschleunigt, damit man die Strömung sieht
+          if (pos[i * 3] > 280) reseed(i, -280);
+          writeSeg(i, vNow * f * seed[i] * 0.9);
+        }
+        pg.attributes.position.needsUpdate = true;
+      }
+      pmat.uniforms.uO.value = Math.min(0.5, 0.1 + vNow / 30) * (wind.v < 0.5 ? 0 : 1);
+    },
+  };
+}
+
+/* =====================================================================
+   Solarpark: ein Wechselrichter-Block, 13 Reihen à 2 Tische, je Tisch 2 × 13 Module (ein String).
+   x = Osten, z = Süden, Module nach Süden um 20° geneigt.
+   ===================================================================== */
+function modelPV(c) {
+  const { T, D, M, world, scene, sun, mesh, reg, span, at, flow, PARTS, V3, MOTION } = c;
+  const TILT = 20 * D, ML = 2.278, MW = 1.134, MT = 0.03, GAP = 0.02, NC = 13;
+  const TL = NC * MW + (NC - 1) * GAP, SL = 2 * ML + GAP; // Tischlänge 14,98 m, Schräglänge 4,576 m
+  const XT = [-1.5 - TL / 2, 1.5 + TL / 2]; // Tischmitten, 3 m breite Gasse in der Mitte
+  const NR = 13, PITCH = 7, Z0 = -44 + SL * Math.cos(TILT); // Unterkante Reihe 0
+  const zLow = (i) => Z0 + i * PITCH, LOW = 0.8;
+  /* Wiese im Zaun */
+  {
+    const g = new T.PlaneGeometry(44, 108, 1, 1).rotateX(-Math.PI / 2);
+    const m = c.M.paint(); m.color.set(0x2f3b26); m.roughness = 0.95; m.clearcoat = 0;
+    const w = at(new T.Mesh(g, m), 0, 0.01, -2); w.userData.noShadow = true; world.add(w);
+  }
+  /* Modul-Textur: 144 Halbzellen (6 × 24), dünne Kontaktfinger, Mittelfuge */
+  const tex = (() => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const g = cv.getContext('2d');
+    g.fillStyle = '#1b1f27'; g.fillRect(0, 0, 256, 512);
+    const cw = 256 / 6, chh = (512 - 6) / 24;
+    for (let r = 0; r < 24; r++) for (let k = 0; k < 6; k++) {
+      const x = k * cw + 1.2, y = r * chh + (r >= 12 ? 6 : 0) + 1.2, w = cw - 2.4, h = chh - 2.4;
+      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#16203a'); gr.addColorStop(1, '#0d1426');
+      g.fillStyle = gr; g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(170,180,200,.22)'; for (let f = 1; f < 8; f++) g.fillRect(x + f * w / 8, y, 0.6, h);
+    }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  })();
+  const glass = new T.MeshPhysicalMaterial({ map: tex, roughness: 0.12, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.05, color: 0xffffff });
+  const back = new T.MeshPhysicalMaterial({ map: tex, roughness: 0.3, color: 0x9aa0aa });
+  const frame = new T.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.35, metalness: 0.85 });
+  const modGeo = new T.BoxGeometry(MW, MT, ML);
+  const modMats = [frame, frame, glass, back, frame, frame];
+  const tables = [];
+  for (let i = 0; i < NR; i++) for (const xc of XT) {
+    const g = new T.Group(); g.position.set(xc, LOW, zLow(i)); g.rotation.x = TILT; world.add(g); g.updateMatrixWorld(true);
+    tables.push({ g, i, xc });
+  }
+  // Module als Instanzen: lokal z ∈ [−SL, 0] (hangaufwärts = −z), y ∈ [0, MT]
+  const im = new T.InstancedMesh(modGeo, modMats, tables.length * NC * 2);
+  { const m4 = new T.Matrix4(), o = new T.Object3D(); let n = 0;
+    for (const tb of tables) for (let r = 0; r < 2; r++) for (let k = 0; k < NC; k++) {
+      o.position.set(-TL / 2 + MW / 2 + k * (MW + GAP), MT / 2, -ML / 2 - r * (ML + GAP)); o.updateMatrix();
+      im.setMatrixAt(n++, m4.multiplyMatrices(tb.g.matrixWorld, o.matrix));
+    } }
+  world.add(reg(im, 'modul'));
+  // Unterkonstruktion: Pfetten (längs) auf Sparren (schräg) auf Pfosten (gerammt)
+  const steel = M.steel(); steel.color.set(0xa7adb4); steel.roughness = 0.45;
+  const pfe = [], spa = [], pfo = [];
+  const PX = [-6.6, -3.3, 0, 3.3, 6.6];
+  for (const tb of tables) {
+    for (const z of [-0.45, -ML + 0.45, -ML - GAP - 0.45, -SL + 0.45]) pfe.push([tb, 0, -0.07, 0, z]);
+    for (const x of PX) {
+      spa.push([tb, x]);
+      for (const zl of [-0.75, -3.75]) {
+        const top = tb.g.localToWorld(V3(x, -0.21, zl));
+        pfo.push([tb.xc + x, top.y, top.z]);
+      }
+    }
+  }
+  const inst = (geo, list, place) => { const m = new T.InstancedMesh(geo, steel, list.length), m4 = new T.Matrix4(), o = new T.Object3D(); list.forEach((e, n) => { place(o, e); o.updateMatrix(); m.setMatrixAt(n, e[0] && e[0].g ? m4.multiplyMatrices(e[0].g.matrixWorld, o.matrix) : o.matrix); }); world.add(reg(m, 'gestell')); };
+  inst(new T.BoxGeometry(TL + 0.1, 0.07, 0.05), pfe, (o, e) => { o.position.set(0, -0.035, e[4]); o.rotation.set(0, 0, 0); });
+  inst(new T.BoxGeometry(0.08, 0.14, SL - 0.3), spa, (o, e) => { o.position.set(e[1], -0.07 - 0.07, -SL / 2); });
+  { // Pfosten: vom Boden (etwas eingegraben) bis unter den Sparren
+    const geo = new T.BoxGeometry(0.1, 1, 0.07), m = new T.InstancedMesh(geo, steel, pfo.length), m4 = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
+    pfo.forEach(([x, y, z], n) => { p.set(x, (y - 0.2) / 2, z); s.set(1, y + 0.2, 1); m.setMatrixAt(n, m4.compose(p, q, s)); });
+    world.add(reg(m, 'gestell'));
+  }
+  /* Strings: je Tisch ein Kabel unter der oberen Pfette zur Gasse, dort in die Kabelrinne zum Wechselrichter */
+  const INV = V3(0, 0, (zLow(6) + zLow(7) - SL * Math.cos(TILT)) / 2);
+  span(-0.25, 0.25, 0, 0.14, zLow(0) - 3.5, zLow(NR - 1) - 0.5, M.dark(), 'string', world); // Kabelrinne in der Gasse
+  const cab = M.dark(); cab.color.set(0x15161a);
+  const flows = [];
+  for (const tb of tables) {
+    const side = Math.sign(tb.xc), a = tb.g.localToWorld(V3(-side * (TL / 2 - 0.6), -0.12, -SL / 2)), b = tb.g.localToWorld(V3(-side * (TL / 2 - 0.05), -0.12, -SL / 2));
+    const zz = b.z, pts = [[side * 1.48, b.y, zz], [side * 0.6, 0.6, zz], [side * 0.15, 0.16, zz]];
+    const tube = new T.TubeGeometry(new T.CatmullRomCurve3([a, b, ...pts.map((q) => V3(...q))]), 16, 0.012, 5);
+    world.add(mesh(tube, cab, 'string'));
+  }
+  // Fluss in der Rinne: von beiden Enden zum Wechselrichter
+  flows.push(flow([[0, 0.17, zLow(0) - 3.3], [0, 0.17, INV.z - 0.6]], 0.05, 0xffc23a, world, 16));
+  flows.push(flow([[0, 0.17, zLow(NR - 1) - 0.7], [0, 0.17, INV.z + 0.6]], 0.05, 0xffc23a, world, 16));
+  /* Wechselrichter auf eigenem Gestell mit Sonnendach */
+  {
+    const g = new T.Group(); g.position.copy(INV); world.add(g);
+    for (const x of [-0.45, 0.45]) span(x - 0.04, x + 0.04, 0, 1.95, -0.035, 0.035, steel, 'wechselrichter', g);
+    span(-0.55, 0.55, 1.95, 1.99, -0.6, 0.6, steel, 'wechselrichter', g); // Dach
+    span(-0.5, 0.5, 0.62, 0.68, 0.035, 0.1, steel, 'wechselrichter', g); // Montageplatte
+    span(-0.524, 0.524, 0.55, 1.282, 0.1, 0.495, M.cab(), 'wechselrichter', g, 0.03);
+    for (let k = 0; k < 6; k++) g.add(at(mesh(new T.CylinderGeometry(0.025, 0.025, 0.05, 10), M.dark(), 'wechselrichter'), -0.38 + k * 0.15, 0.525, 0.3));
+    span(-0.3, 0.3, 1.05, 1.12, 0.495, 0.5, M.dark(), 'wechselrichter', g); // Typenschild/Anzeige
+  }
+  /* AC-Kabel nach Norden zur Trafostation, im Boden (Kabelrinne) */
+  const ST = V3(0, 0, -58);
+  span(-0.2, 0.2, 0, 0.1, ST.z + 1.5, INV.z - 0.7, M.dark(), 'string', world);
+  flows.push(flow([[0.0, 0.13, INV.z - 0.6], [0, 0.13, ST.z + 1.6]], 0.04, 0xffffff, world, 8));
+  /* Trafostation (Beton-Fertigteil) */
+  {
+    const g = new T.Group(); g.position.copy(ST); world.add(g);
+    const con = M.concrete(); con.vertexColors = false; con.color.set(0xb8b4ac);
+    span(-2.1, 2.1, 0, 2.6, -1.3, 1.3, con, 'trafostation', g, 0.04);
+    span(-2.25, 2.25, 2.6, 2.75, -1.45, 1.45, con, 'trafostation', g, 0.03);
+    for (const x of [-1.4, 0, 1.4]) span(x - 0.5, x + 0.5, 0.15, 2.2, 1.3, 1.34, M.cab(), 'trafostation', g); // Türen Richtung Park
+    for (const x of [-1.4, 0, 1.4]) for (let k = 0; k < 6; k++) span(x - 0.4, x + 0.4, 1.55 + k * 0.09, 1.58 + k * 0.09, 1.34, 1.37, M.dark(), 'trafostation', g); // Lüftungsgitter
+  }
+  /* Wetterstation am Rand */
+  {
+    const g = new T.Group(); g.position.set(-18.5, 0, -46); world.add(g);
+    g.add(at(mesh(new T.CylinderGeometry(0.04, 0.05, 3, 10), steel, 'wetter'), 0, 1.5, 0));
+    span(-0.02, 0.9, 2.6, 2.64, -0.02, 0.02, steel, 'wetter', g);
+    for (const [x, tilt] of [[0.45, 0], [0.85, 20]]) {
+      const p = new T.Group(); p.position.set(x, 2.64, 0); p.rotation.x = tilt * D; g.add(p);
+      span(-0.1, 0.1, 0, 0.04, -0.1, 0.1, M.cab(), 'wetter', p);
+      p.add(at(mesh(new T.SphereGeometry(0.05, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55 }), 'wetter'), 0, 0.04, 0));
+    }
+    span(-0.2, 0.2, 1.0, 1.45, 0.05, 0.3, M.cab(), 'wetter', g, 0.02); // Datenlogger
+  }
+  /* Zaun: Pfosten alle 3 m, Maschendraht als Textur, Bodenabstand für Kleintiere */
+  {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g2 = cv.getContext('2d');
+    g2.strokeStyle = 'rgba(200,205,210,.9)'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(0, 32); g2.lineTo(32, 0); g2.lineTo(64, 32); g2.lineTo(32, 64); g2.closePath(); g2.stroke();
+    const mt = new T.CanvasTexture(cv); mt.wrapS = mt.wrapT = T.RepeatWrapping;
+    const X0 = -21, X1 = 21, Za = -52, Zb = 47;
+    const side = (x0, z0, x1, z1, skip) => {
+      const L = Math.hypot(x1 - x0, z1 - z0), t = mt.clone(); t.needsUpdate = true; t.repeat.set(L / 0.12, 1.85 / 0.12);
+      const m = new T.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: T.DoubleSide, metalness: 0.6, roughness: 0.4 });
+      const p = mesh(new T.PlaneGeometry(L, 1.85), m, 'zaun'); p.position.set((x0 + x1) / 2, 0.15 + 0.925, (z0 + z1) / 2); p.rotation.y = -Math.atan2(z1 - z0, x1 - x0); world.add(p); p.userData.noShadow = true;
+      const n = Math.round(L / 3); for (let k = 0; k <= n; k++) { const f = k / n; world.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 2.1, 6), steel, 'zaun'), x0 + (x1 - x0) * f, 1.05, z0 + (z1 - z0) * f)); }
+    };
+    side(X0, Za, -2.5, Za); side(2.5, Za, X1, Za); side(X1, Za, X1, Zb); side(X1, Zb, X0, Zb); side(X0, Zb, X0, Za);
+    // Tor zur Station
+    for (const x of [-2.5, 2.5]) world.add(at(mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), steel, 'zaun'), x, 1.1, Za));
+  }
+  /* Netzanschluss: Kabel aus der Station in den Boden, Kabelmerkstein und Kabelweg zum Umspannwerk */
+  {
+    const cab2 = M.copper(); const curve = new T.CatmullRomCurve3([V3(1.2, 0.3, ST.z - 1.3), V3(1.2, -0.3, ST.z - 2.2), V3(3, -0.6, ST.z - 30), V3(8, -0.6, ST.z - 140)]);
+    world.add(mesh(new T.TubeGeometry(curve, 40, 0.07, 8), cab2, 'netz'));
+    span(1.0, 1.4, 0, 0.5, ST.z - 1.45, ST.z - 1.3, M.cab(), 'netz', world); // Kabelendverschluss außen
+    for (let k = 1; k < 6; k++) world.add(at(mesh(new T.CylinderGeometry(0.08, 0.1, 0.35, 8), new T.MeshStandardMaterial({ color: 0xd0d4d8, roughness: 0.6 }), 'netz'), 2.6 + k * 0.9, 0.17, ST.z - 8 - k * 18));
+    flows.push(flow([[1.2, 0.3, ST.z - 1.3], [1.2, 0.05, ST.z - 2.2], [3, 0.04, ST.z - 30], [8, 0.04, ST.z - 140]], 0.1, 0xffffff, world, 14));
+  }
+  let st = pvBetrieb(700), pNow = 0;
+  const modP = V3(XT[0] + 2, LOW + 1, zLow(NR - 1) - 1);
+  return {
+    HOME: { t: V3(0, 1, -4), p: V3(-62, 42, 92) }, maxDist: 420,
+    VIEW: {
+      modul: { c: () => V3(XT[0] + 3, 1.6, zLow(NR - 1) - 2), dir: [0.2, 0.55, 1], d: 15 },
+      gestell: { c: () => V3(XT[1], 1.0, zLow(NR - 1) - 2.1), dir: [0.35, 0.3, -1], d: 6.5 },
+      string: { c: () => V3(0, 0.6, INV.z + 6), dir: [0.55, 0.75, 1], d: 14 },
+      wechselrichter: { c: () => V3(0, 1.0, INV.z + 0.3), dir: [0.35, 0.25, 1], d: 5.5 },
+      trafostation: { c: () => V3(0, 1.4, ST.z), dir: [0.7, 0.45, 1], d: 14 },
+      wetter: { c: () => V3(-18.1, 2.2, -46), dir: [-0.4, 0.35, 1], d: 5.5 },
+      zaun: { c: () => V3(-21, 1, 47), dir: [-0.8, 0.45, 0.9], d: 22 },
+      netz: { c: () => V3(2, 0.5, ST.z - 8), dir: [0.9, 0.7, -0.5], d: 24 },
+    },
+    anchor: { modul: modP, gestell: V3(XT[1] + TL / 2 - 0.4, 0.5, zLow(NR - 1) - 1.6), string: V3(0, 0.3, INV.z + 9), zaun: V3(-21, 1.6, 20), netz: V3(1.2, 0.6, ST.z - 1.4), wechselrichter: V3(0, 1.4, INV.z + 0.3), trafostation: V3(0, 2.9, ST.z) },
+    set(b) { st = b; },
+    tick(dt) {
+      const k = st.dc / 392; pNow += (k - pNow) * Math.min(1, dt * 3);
+      sun.intensity = 0.25 + 2.5 * Math.min(1, st.G / 1000); scene.environmentIntensity = 0.25 + 0.55 * Math.min(1, st.G / 1000);
+      flows.forEach((u, n) => { if (MOTION) u.uPh.value += dt * (0.4 + 1.2 * pNow) * (n < 2 ? 1 : 0.8); u.uA.value = Math.min(1, pNow * 1.4); });
+    },
+  };
+}
+
+/* =====================================================================
+   Batteriespeicher: 4 × 20-Fuß-LFP-Container, 2 Umrichter-Stationen, Leitwarte, Schaltanlage.
+   ===================================================================== */
+function modelBatt(c) {
+  const { T, D, M, world, mesh, reg, span, at, flow, PARTS, V3, MOTION } = c;
+  const CL = 6.058, CW = 2.438, CH = 2.896, CX = [-13.5, -4.5, 4.5, 13.5], FY = 0.3; // Containerlänge x, Tiefe z, Höhe
+  const steel = M.steel();
+  /* Schotterfläche und Streifenfundamente */
+  {
+    const m = M.cab(); m.color.set(0x5b5a57); m.roughness = 1;
+    const p = at(new T.Mesh(new T.BoxGeometry(46, 0.1, 34), m), 0, 0.05, 1); p.userData.noShadow = true; world.add(p);
+  }
+  const con = M.concrete(); con.vertexColors = false; con.color.set(0xa9a59d);
+  /* Container-Hülle (Röntgenglas) mit Türen, Kältegerät, Brandschutz */
+  const racksAll = [], doors = [], fans = [];
+  const modTex = (() => { // Frontseite eines Batteriemoduls: Griffe, Lüftungsschlitze, Etikett
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
+    g.fillStyle = '#d9dce0'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#9aa1aa'; for (let k = 0; k < 18; k++) g.fillRect(60 + k * 7, 18, 3, 28);
+    g.fillStyle = '#2a2f36'; g.fillRect(8, 22, 30, 20); g.fillRect(218, 22, 30, 20); g.fillStyle = '#ff7a1a'; g.fillRect(196, 8, 14, 8);
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
+  })();
+  const modMat = new T.MeshStandardMaterial({ color: 0xffffff, map: modTex, roughness: 0.5, metalness: 0.2 });
+  const modSide = M.cab(); modSide.color.set(0xd9dce0);
+  CX.forEach((x0, ci) => {
+    const g = new T.Group(); g.position.set(x0, 0, 0); world.add(g);
+    for (const x of [-CL / 2 + 0.3, CL / 2 - 0.3]) span(x - 0.3, x + 0.3, 0, FY, -CW / 2 - 0.1, CW / 2 + 0.1, con, 'container', g);
+    // Hülle
+    const hb = at(mesh(new T.BoxGeometry(CL, CH, CW), M.shell(0xe4e6e8), 'container', { shell: true }), 0, FY + CH / 2, 0); g.add(hb);
+    const ed = new T.LineSegments(new T.EdgesGeometry(hb.geometry), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); hb.add(ed); hb.userData.edges = ed;
+    // Eckbeschläge und Sicken außen (berühren die Hülle nur)
+    for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) span(sx * CL / 2 - (sx > 0 ? 0.18 : 0), sx * CL / 2 + (sx < 0 ? 0.18 : 0), FY + sy * (CH - 0.12), FY + sy * (CH - 0.12) + 0.12, sz * CW / 2 - (sz > 0 ? 0.16 : 0), sz * CW / 2 + (sz < 0 ? 0.16 : 0), M.dark(), 'container', g);
+    // Schranktüren auf der Längsseite (+z): 5 Doppeltüren
+    for (let k = 0; k < 5; k++) {
+      const xm = -CL / 2 + 0.55 + k * 1.1;
+      for (const s of [-1, 1]) {
+        const hinge = new T.Group(); hinge.position.set(xm + s * 0.5, FY + 0.15, CW / 2 + 0.005); g.add(hinge);
+        hinge.add(at(mesh(new T.BoxGeometry(0.48, CH - 0.3, 0.03), M.shell(0xdfe1e4), 'container', { shell: true }), s > 0 ? -0.25 : 0.25, (CH - 0.3) / 2, 0.015));
+        span(s > 0 ? -0.08 : 0.04, s > 0 ? -0.04 : 0.08, 1.1, 1.5, 0.03, 0.06, M.dark(), 'container', hinge);
+        if (ci === 1 && k === 2) doors.push([hinge, s]);
+      }
+    }
+    // Racks innen: 5 Schränke à 8 Module, Hochvolt-Box oben
+    for (let k = 0; k < 5; k++) {
+      const xm = -CL / 2 + 0.55 + k * 1.1, r = new T.Group(); r.position.set(xm, FY + 0.12, CW / 2 - 0.1); g.add(r);
+      for (const sx of [-1, 1]) for (const sz of [0, -2.01]) span(sx * 0.47 - 0.02, sx * 0.47 + 0.02, 0, 2.5, sz - 0.04, sz, steel, 'rack', r);
+      span(-0.49, 0.49, 2.5, 2.54, -2.05, 0, steel, 'rack', r);
+      span(-0.44, 0.44, 2.18, 2.48, -2.0, -0.06, M.dark(), 'rack', r); // Hochvolt-Box mit Schützen und Sicherung
+      for (let m = 0; m < 8; m++) {
+        if (ci === 1 && k === 2 && m === 3) continue; // dieses Modul steht zur Wartung draußen
+        const y0 = 0.06 + m * 0.265;
+        const mm = mesh(new T.BoxGeometry(0.86, 0.24, 1.95), [modSide, modSide, modSide, modSide, modMat, modSide], 'modul'); at(mm, 0, y0 + 0.12, -1.02); r.add(mm);
+      }
+      racksAll.push(r);
+    }
+    // Kältegerät an der Stirnseite (+x), mit Lüfter oben
+    const ch = new T.Group(); ch.position.set(CL / 2, FY, 0); g.add(ch);
+    span(0, 0.9, 0.2, 2.3, -0.9, 0.9, M.cab(), 'kuehlung', ch, 0.04);
+    for (const z of [-0.45, 0.45]) {
+      ch.add(at(mesh(new T.CylinderGeometry(0.36, 0.36, 0.04, 28), M.dark(), 'kuehlung'), 0.45, 2.32, z));
+      const f = new T.Group(); f.position.set(0.45, 2.33, z); ch.add(f); fans.push(f);
+      for (let b = 0; b < 5; b++) { const bl = at(mesh(new T.BoxGeometry(0.3, 0.01, 0.08), steel, 'kuehlung'), 0.16, 0, 0); const h = new T.Group(); h.rotation.y = b / 5 * Math.PI * 2; h.add(bl); f.add(h); bl.rotation.x = 0.4; }
+    }
+    for (let k = 0; k < 8; k++) span(0.9, 0.93, 0.5 + k * 0.2, 0.56 + k * 0.2, -0.75, 0.75, M.dark(), 'kuehlung', ch); // Lamellen
+    // Brandschutz: Druckentlastung im Dach, trockene Löschleitung mit Kupplung an der Stirnseite (−x), Aerosol und Melder innen
+    for (const x of [-1.6, 1.6]) span(x - 0.4, x + 0.4, FY + CH, FY + CH + 0.04, -0.4, 0.4, M.red(), 'brandschutz', g);
+    const pipe = new T.CatmullRomCurve3([V3(-CL / 2 - 0.05, FY + 0.5, -0.6), V3(-CL / 2 - 0.12, FY + 0.6, -0.6), V3(-CL / 2 - 0.12, FY + CH - 0.3, -0.6), V3(-CL / 2 - 0.05, FY + CH - 0.2, -0.6)], false, 'catmullrom', 0.1);
+    g.add(mesh(new T.TubeGeometry(pipe, 24, 0.045, 8), M.red(), 'brandschutz'));
+    g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.12, 12).rotateZ(Math.PI / 2), steel, 'brandschutz'), -CL / 2 - 0.2, FY + 0.5, -0.6));
+    for (let k = 0; k < 3; k++) g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.18, 12), M.red(), 'brandschutz'), -1.65 + k * 1.65, FY + CH - 0.11, -0.75));
+    span(-0.12, 0.12, FY + CH - 0.1, FY + CH - 0.02, 0.2, 0.44, M.cab(), 'brandschutz', g); // Gasmelder
+    // DC-Kabel im Boden zur Umrichter-Station
+  });
+  /* Wartung: ein Modul steht auf einem Rollwagen vor dem offenen Schrank, Deckel ab, Zellen sichtbar */
+  const cart = new T.Group(); cart.position.set(CX[1] - CL / 2 + 0.55 + 2 * 1.1, 0.1, CW / 2 + 1.75); world.add(cart);
+  {
+    span(-0.55, 0.55, 0.62, 0.66, -1.05, 1.05, steel, 'modul', cart);
+    for (const x of [-0.5, 0.5]) for (const z of [-1.0, 1.0]) { span(x - 0.02, x + 0.02, 0.12, 0.62, z - 0.02, z + 0.02, steel, 'modul', cart); cart.add(at(mesh(new T.CylinderGeometry(0.06, 0.06, 0.04, 12).rotateZ(Math.PI / 2), M.dark(), 'modul'), x, 0.06, z)); }
+    // Modulwanne ohne Deckel: innen 0,80 × 1,90 m
+    const tray = M.cab(); tray.color.set(0xd9dce0);
+    span(-0.43, 0.43, 0.66, 0.69, -0.975, 0.975, tray, 'modul', cart);
+    for (const z of [-0.975, 0.95]) span(-0.43, 0.43, 0.69, 0.9, z, z + 0.025, tray, 'modul', cart);
+    for (const x of [-0.43, 0.405]) span(x, x + 0.025, 0.69, 0.9, -0.95, 0.95, tray, 'modul', cart);
+    // 104 prismatische Zellen (173,7 × 207,2 × 71,7 mm), 4 nebeneinander, 26 hintereinander
+    const cg = new T.BoxGeometry(0.1737 * 0.99, 0.2072, 0.0717 * 0.985), cm = new T.MeshStandardMaterial({ color: 0x5d6fa0, roughness: 0.35, metalness: 0.6 });
+    const cells = new T.InstancedMesh(cg, cm, 104), m4 = new T.Matrix4(), q = new T.Quaternion(), s1 = new T.Vector3(1, 1, 1);
+    let n = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 26; j++) cells.setMatrixAt(n++, m4.compose(V3(-0.3474 + 0.08685 + i * 0.1737, 0.69 + 0.1036, -0.9321 + 0.03585 + j * 0.0717), q, s1));
+    cart.add(reg(cells, 'zelle'));
+    // Zellverbinder über den Polen
+    for (let i = 0; i < 4; i++) for (const o of [-0.05, 0.05]) span(-0.3474 + 0.08685 + i * 0.1737 + o - 0.012, -0.3474 + 0.08685 + i * 0.1737 + o + 0.012, 0.8972, 0.9012, -0.92, 0.92, steel, 'zelle', cart);
+  }
+  /* Umrichter-Stationen: Stahlrahmen mit Umrichter, Transformator, Ringkabelschalter */
+  const PS = [-9, 9], PZ = 9.5;
+  PS.forEach((x0) => {
+    const g = new T.Group(); g.position.set(x0, 0, PZ); world.add(g);
+    span(-3.1, 3.1, 0, 0.25, -1.3, 1.3, con, 'pcs', g);
+    span(-3.0, 3.0, 0.25, 0.4, -1.2, 1.2, M.dark(), 'pcs', g);
+    // Umrichterschränke
+    span(-2.9, -0.7, 0.4, 2.7, -1.1, 0.2, M.cab(), 'pcs', g, 0.03);
+    for (let k = 0; k < 3; k++) span(-2.8 + k * 0.72, -2.14 + k * 0.72, 0.6, 2.5, 0.2, 0.23, M.paint(), 'pcs', g);
+    span(-2.9, -0.7, 2.7, 2.9, -1.1, 0.2, M.dark(), 'pcs', g); // Lüfteraufsatz
+    // Transformator mit Kühlrippen und Durchführungen
+    span(-0.3, 1.7, 0.4, 2.2, -0.8, 0.8, M.dark(), 'trafo', g);
+    for (let k = 0; k < 8; k++) for (const z of [-1, 1]) span(-0.15 + k * 0.24, -0.11 + k * 0.24, 0.6, 2.0, z < 0 ? -1.15 : 0.8, z < 0 ? -0.8 : 1.15, M.dark(), 'trafo', g);
+    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.06, 0.09, 0.45, 12), M.cab(), 'trafo'), 0.3, 2.425, z));
+    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 0.3, 12), M.cab(), 'trafo'), 1.2, 2.35, z));
+    // Ringkabelschalter
+    span(2.0, 2.95, 0.4, 2.0, -0.6, 0.6, M.cab(), 'netz', g, 0.03);
+  });
+  /* Leitwarte (EMS) und Schaltanlage */
+  {
+    const g = new T.Group(); g.position.set(-18, 0, -10); world.add(g);
+    span(-1.6, 1.6, 0, 0.2, -1.3, 1.3, con, 'ems', g);
+    span(-1.5, 1.5, 0.2, 2.8, -1.2, 1.2, M.cab(), 'ems', g, 0.04);
+    span(-0.5, 0.5, 0.25, 2.3, 1.2, 1.24, M.paint(), 'ems', g);
+    span(0.9, 1.3, 1.6, 2.2, 1.2, 1.23, new T.MeshPhysicalMaterial({ color: 0x1b2230, roughness: 0.05, metalness: 0.2 }), 'ems', g);
+    g.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 3.0, 8), steel, 'ems'), 1.2, 4.3, -0.9));
+    g.add(at(mesh(new T.CylinderGeometry(0.25, 0.25, 0.06, 20).rotateX(Math.PI / 2.3), M.paint(), 'ems'), 1.2, 4.9, -0.75));
+    const h = new T.Group(); h.position.set(18, 0, -10); world.add(h);
+    span(-2.2, 2.2, 0, 0.2, -1.4, 1.4, con, 'netz', h);
+    span(-2.1, 2.1, 0.2, 3.0, -1.3, 1.3, con, 'netz', h, 0.04);
+    for (const x of [-1.2, 0, 1.2]) span(x - 0.45, x + 0.45, 0.3, 2.4, 1.3, 1.34, M.paint(), 'netz', h);
+  }
+  /* Kabel und Fließstreifen: Container → Station (DC), Station → Schaltanlage → Netz (AC) */
+  const dcF = [], acF = [];
+  const cabM = M.dark(); cabM.color.set(0x15161a);
+  CX.forEach((x0, ci) => {
+    const xs = PS[ci < 2 ? 0 : 1], pts = [[x0 - CL / 2 + 0.4, 0.12, CW / 2 + 0.3], [x0 - CL / 2 + 0.4, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 1.35]];
+    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.05, 6), cabM, 'pcs'));
+    dcF.push(flow(pts, 0.075, 0x5ee6b0, world, 6));
+  });
+  PS.forEach((xs) => {
+    const k = xs < 0 ? 0 : 1, zr = PZ + 1.9 + 0.3 * k, xr = 21 + 0.3 * k;
+    const pts = [[xs + 2.5, 0.12, PZ + 0.6], [xs + 2.5, 0.12, zr], [xr, 0.12, zr], [xr, 0.12, -9 + 0.3 * k], [20.25, 0.12, -9 + 0.3 * k]];
+    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.06, 6), cabM, 'netz'));
+    acF.push(flow(pts, 0.085, 0xffffff, world, 6));
+  });
+  { const pts = [[20.3, 0.12, -10], [24, 0.12, -10], [60, -0.5, -12], [150, -0.5, -14]];
+    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q))), 40, 0.09, 8), M.copper(), 'netz'));
+    acF.push(flow([[20.3, 0.14, -10], [24, 0.14, -10], [60, 0.05, -12], [150, 0.05, -14]], 0.12, 0xffffff, world, 10)); }
+  /* Zaun */
+  {
+    const st2 = M.steel(); const X0 = -23, X1 = 23, Z0 = -16, Z1 = 18;
+    const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3); for (let k = 0; k <= n; k++) { const f = k / n; world.add(at(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.4, 6), st2), x0 + (x1 - x0) * f, 1.2, z0 + (z1 - z0) * f)); }
+      for (const y of [0.3, 1.3, 2.35]) { const b = new T.Mesh(new T.BoxGeometry(L, 0.02, 0.02), st2); b.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); world.add(b); } };
+    fence(X0, Z0, X1, Z0); fence(X1, Z0, X1, Z1); fence(X1, Z1, X0, Z1); fence(X0, Z1, X0, Z0);
+  }
+  let st = speicher(0.6, 70), pNow = 0, doorA = 0; const tmpC = V3(0, 0, 0);
+  return {
+    HOME: { t: V3(0, 1.5, 2), p: V3(-34, 26, 44) }, maxDist: 300,
+    VIEW: {
+      zelle: { c: () => cart.localToWorld(V3(0, 0.85, 0.3)), dir: [0.6, 1, 0.5], d: 3.2 },
+      modul: { c: () => cart.localToWorld(V3(0, 0.9, -0.6)), dir: [0.6, 0.55, 1], d: 5.5 },
+      rack: { c: () => V3(CX[1], 1.6, 0.3), dir: [0.25, 0.25, 1], d: 6 },
+      container: { c: () => V3(CX[1], 1.6, 0), dir: [-0.5, 0.35, 1], d: 13 },
+      kuehlung: { c: () => V3(CX[1] + CL / 2 + 0.4, 1.5, 0), dir: [0.6, 0.5, 1], d: 6.5 },
+      brandschutz: { c: () => V3(CX[0] - CL / 2, 2, -0.3), dir: [-1, 0.6, 0.4], d: 9 },
+      pcs: { c: () => V3(PS[0] - 1.8, 1.5, PZ), dir: [-0.3, 0.45, 1], d: 9 },
+      trafo: { c: () => V3(PS[1] + 0.7, 1.4, PZ), dir: [0.3, 0.5, 1], d: 7.5 },
+      ems: { c: () => V3(-18, 2, -10), dir: [-0.6, 0.45, 1], d: 11 },
+      netz: { c: () => V3(18, 1.5, -7), dir: [0.8, 0.6, 0.9], d: 16 },
+    },
+    anchor: {
+      zelle: cart.localToWorld(V3(0.1, 0.95, 0.4)), modul: cart.localToWorld(V3(-0.43, 0.8, -0.7)), rack: V3(CX[2], FY + 1.6, CW / 2 - 0.2),
+      container: V3(CX[0], FY + CH + 0.3, 0), kuehlung: V3(CX[3] + CL / 2 + 0.45, FY + 2.4, 0), brandschutz: V3(CX[0] - CL / 2 - 0.15, FY + 1.6, -0.6),
+      pcs: V3(PS[0] - 1.8, 2.9, PZ), trafo: V3(PS[1] + 0.7, 2.5, PZ), ems: V3(-18, 3.1, -10), netz: V3(18, 3.2, -10),
+    },
+    DOTR: { zelle: 40, modul: 40, rack: 60 },
+    set(b) { st = b; },
+    xray(camera, sel, INNER) {
+      if (sel && (INNER.has(sel) || sel === 'container' || sel === 'brandschutz')) return 1;
+      let d = 1e9; for (const x of CX) d = Math.min(d, camera.position.distanceTo(tmpC.set(x, 1.6, 0)));
+      return d < 9 ? 1 : 0;
+    },
+    tick(dt) {
+      const k = st.P / 8.15; pNow += (k - pNow) * Math.min(1, dt * 3);
+      if (MOTION) {
+        dcF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
+        acF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
+        fans.forEach((f) => { f.rotation.y += dt * (2 + 14 * Math.abs(pNow)); });
+      }
+      dcF.concat(acF).forEach((u) => { u.uA.value = Math.min(1, Math.abs(pNow) * 1.4); });
+      doorA += (1 - doorA) * Math.min(1, dt * 2);
+      doors.forEach(([h, s]) => { h.rotation.y = s * doorA * 1.75; });
+    },
   };
 }
 
@@ -817,4 +1249,133 @@ function bladeGeo(T) {
   return g;
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt };
+
+/* =====================================================================
+   Technik-Seite: links neben dem Lagebild, Randknopf links, Fahrt wie bei den Spielen
+   ===================================================================== */
+const PH = {"wind": "<path d=\"M120,96a24,24,0,1,1,24-24A24,24,0,0,1,120,96Zm88-16a24,24,0,1,0,24,24A24,24,0,0,0,208,80Zm-56,80a24,24,0,1,0,24,24A24,24,0,0,0,152,160Z\" opacity=\"0.2\"/><path d=\"M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C137.74,195.27,145,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80a32,32,0,0,0,0-64c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C105.74,60.73,113,56,120,56a16,16,0,0,1,0,32H24a8,8,0,0,0,0,16Zm88-32c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C193.74,92.73,201,88,208,88a16,16,0,0,1,0,32H32a8,8,0,0,0,0,16H208a32,32,0,0,0,0-64Z\"/>", "solar-panel": "<path d=\"M232,216H24l40.7-72H191.3Z\" opacity=\"0.2\"/><path d=\"M32,104a8,8,0,0,1,8-8H56a8,8,0,0,1,0,16H40A8,8,0,0,1,32,104ZM71.43,58.75A8,8,0,0,0,82.75,47.43L71.43,36.12A8,8,0,0,0,60.12,47.43ZM128,40a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V32A8,8,0,0,0,128,40Zm50.91,21.09a8,8,0,0,0,5.66-2.34l11.31-11.32a8,8,0,0,0-11.31-11.31L173.25,47.43a8,8,0,0,0,5.66,13.66ZM192,104a8,8,0,0,0,8,8h16a8,8,0,0,0,0-16H200A8,8,0,0,0,192,104ZM88,112a8,8,0,0,0,8-8,32,32,0,0,1,64,0,8,8,0,0,0,16,0,48,48,0,0,0-96,0A8,8,0,0,0,88,112ZM238.91,220a8,8,0,0,1-6.91,4H24a8,8,0,0,1-7-11.94l40.69-72a8,8,0,0,1,7-4.06H191.3a8,8,0,0,1,7,4.06l40.69,72A8,8,0,0,1,238.91,220Zm-52.27-68H162.27l3.48,16h29.93Zm-37.26,16-3.48-16H110.1l-3.48,16Zm-46.24,16-5.21,24h60.14l-5.21-24ZM60.32,168H90.25l3.48-16H69.36ZM37.71,208H81.55l5.22-24H51.28Zm180.58,0-13.57-24H169.23l5.22,24Z\"/>", "battery-charging-vertical": "<path d=\"M192,56V224a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V56A16,16,0,0,1,80,40h96A16,16,0,0,1,192,56Z\" opacity=\"0.2\"/><path d=\"M150.81,131.79a8,8,0,0,1,.35,7.79l-16,32a8,8,0,0,1-14.32-7.16L131.06,144H112a8,8,0,0,1-7.16-11.58l16-32a8,8,0,1,1,14.32,7.16L124.94,128H144A8,8,0,0,1,150.81,131.79ZM96,16h64a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM200,56V224a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V56A24,24,0,0,1,80,32h96A24,24,0,0,1,200,56Zm-16,0a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8V224a8,8,0,0,0,8,8h96a8,8,0,0,0,8-8Z\"/>", "flame": "<path d=\"M208,144A80,80,0,0,1,130.06,224,40,40,0,0,0,168,184c0-40-40-64-40-64s-40,24-40,64A40,40,0,0,0,125.94,224,80,80,0,0,1,48,144c0-72,80-120,80-120S208,72,208,144Z\" opacity=\"0.2\"/><path d=\"M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Zm77.27,15.93A47.8,47.8,0,0,0,176,184c0-44-42.09-69.79-43.88-70.86a8,8,0,0,0-8.24,0C122.09,114.21,80,140,80,184a47.8,47.8,0,0,0,2.73,15.93A71.88,71.88,0,0,1,56,144c0-34.41,20.4-63.15,37.52-81.19A216.21,216.21,0,0,1,128,33.54a215.77,215.77,0,0,1,34.48,29.27C193.49,95.5,200,125,200,144A71.88,71.88,0,0,1,173.27,199.93Z\"/>", "gear": "<path d=\"M207.86,123.18l16.78-21a99.14,99.14,0,0,0-10.07-24.29l-26.7-3a81,81,0,0,0-6.81-6.81l-3-26.71a99.43,99.43,0,0,0-24.3-10l-21,16.77a81.59,81.59,0,0,0-9.64,0l-21-16.78A99.14,99.14,0,0,0,77.91,41.43l-3,26.7a81,81,0,0,0-6.81,6.81l-26.71,3a99.43,99.43,0,0,0-10,24.3l16.77,21a81.59,81.59,0,0,0,0,9.64l-16.78,21a99.14,99.14,0,0,0,10.07,24.29l26.7,3a81,81,0,0,0,6.81,6.81l3,26.71a99.43,99.43,0,0,0,24.3,10l21-16.77a81.59,81.59,0,0,0,9.64,0l21,16.78a99.14,99.14,0,0,0,24.29-10.07l3-26.7a81,81,0,0,0,6.81-6.81l26.71-3a99.43,99.43,0,0,0,10-24.3l-16.77-21A81.59,81.59,0,0,0,207.86,123.18ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8.06,8.06,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8.06,8.06,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z\"/>"};
+const ico = (k) => `<svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${PH[k]}</svg>`;
+const CHEV_L = '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>';
+const CHEV_R = '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>';
+const TILES = [
+  { A: WIND, ic: 'wind', col: '#3a6fd8', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
+  { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['676', 'Module'], ['300', 'kW']], sub: 'Vom Modul über Strings und Wechselrichter bis ins Netz.' },
+  { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['16', 'MWh'], ['2', 'h']], sub: 'LFP-Zellen, Container, Umrichter, Brandschutz.' },
+  { soon: true, name: 'Gaskraftwerk', ic: 'flame', col: '#ff8a2a', sub: 'Gas-und-Dampf-Anlage, wasserstofffähig.' },
+];
+
+function page() {
+  if (document.getElementById('technik-seite')) return;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const h = document.documentElement;
+  /* Randknopf links (Handy: runder Knopf unten links) */
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'play-btn play-edge play-home tk-edge'; btn.setAttribute('aria-controls', 'technik-seite'); btn.setAttribute('aria-label', 'Technik: Anlagen von innen');
+  btn.innerHTML = `<span class="pb-in"><i class="pb-sh"></i></span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_L}</svg>${ico('gear')}<span class="pb-t">Technik</span>`;
+  const mqFab = matchMedia('(max-width:720px)');
+  const placeBtn = () => { const f = mqFab.matches; btn.classList.toggle('play-edge', !f); btn.classList.toggle('play-home', !f); btn.classList.toggle('pb-fab', f); };
+  placeBtn(); mqFab.addEventListener('change', placeBtn);
+  document.body.appendChild(btn);
+
+  const pg = document.createElement('div');
+  pg.className = 'tk'; pg.id = 'technik-seite'; pg.hidden = true;
+  pg.setAttribute('role', 'region'); pg.setAttribute('aria-label', 'Technik: Anlagen von innen');
+  pg.innerHTML = `<button class="tk-home play-btn play-edge" type="button" aria-label="Zurück zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><span class="pb-t">Lagebild</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_R}</svg></button>
+    <div class="tk-panel">
+      <header class="tk-h">
+        <button class="tk-ib tk-back" type="button" aria-label="Zurück zur Übersicht" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_L}</svg></button>
+        <div class="tk-t"><b>Kraftwerke von innen</b><small>Echte Anlagen als 3D-Modell. Jedes Bauteil lässt sich anklicken und wird erklärt.</small></div>
+      </header>
+      <div class="tk-body">
+        <div class="tk-hub">${TILES.map((t, i) => `<button type="button" class="tk-tile${t.soon ? ' soon' : ''}" ${t.soon ? 'disabled' : `data-plant="${t.A.id}"`} style="--c:${t.col};--i:${i}">
+            <span class="tk-img">${t.soon ? `<span class="tk-ic">${ico(t.ic)}</span>` : `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async"><span class="tk-ic sm">${ico(t.ic)}</span>`}</span>
+            <span class="tk-txt">
+            <span class="tk-nm">${esc(t.soon ? t.name : t.A.name)}</span>
+            <span class="tk-sub">${esc(t.sub)}</span>
+            ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>`}</span>
+          </button>`).join('')}</div>
+        <div class="tk-view" hidden></div>
+      </div>
+    </div>`;
+  document.body.appendChild(pg);
+  const hub = pg.querySelector('.tk-hub'), vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
+  const titleB = pg.querySelector('.tk-t b'), titleS = pg.querySelector('.tk-t small');
+  const T0 = [titleB.textContent, titleS.textContent];
+  const mounted = {}; let cur = null;
+
+  function showHub() {
+    cur = null; vw.hidden = true; hub.hidden = false; back.hidden = true;
+    Object.values(mounted).forEach((m) => { m.card.hidden = true; });
+    titleB.textContent = T0[0]; titleS.textContent = T0[1]; body.scrollTop = 0;
+  }
+  function showPlant(id) {
+    const t = TILES.find((x) => x.A && x.A.id === id); if (!t) return;
+    cur = id; hub.hidden = true; vw.hidden = false; back.hidden = false;
+    Object.entries(mounted).forEach(([k, m]) => { m.card.hidden = k !== id; });
+    if (!mounted[id]) mounted[id] = mountPlant(t.A, vw);
+    titleB.textContent = t.A.name; titleS.textContent = t.A.modell; body.scrollTop = 0;
+    if (location.hash !== '#technik-' + id) history.replaceState(null, '', '#technik-' + id);
+  }
+  hub.addEventListener('click', (e) => { const b = e.target.closest('.tk-tile[data-plant]'); if (b) showPlant(b.dataset.plant); });
+  back.addEventListener('click', () => { showHub(); history.replaceState(null, '', '#technik'); });
+
+  /* Fahrt: Hauptseite gleitet nach rechts, Technik-Seite kommt von links, Wärmebild schwenkt mit (gemeinsame Startzeit) */
+  const OPEN_MS = 950, CLOSE_MS = 800, EZ = 'cubic-bezier(.55,0,.25,1)';
+  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e !== pg && !e.classList.contains('pp-max') && !e.classList.contains('skip') && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
+  let fly = [], closing = false;
+  const travel = (dir, ms, done) => {
+    const W = pg.getBoundingClientRect().width || innerWidth;
+    fly.forEach((a) => a.cancel());
+    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: RM ? 1 : ms, easing: EZ, fill: 'forwards' };
+    const panel = pg.querySelector('.tk-panel');
+    fly = pageEls().map((e) => e.animate([{ translate: `${W * from}px 0` }, { translate: `${W * to}px 0` }], o));
+    fly.push(pg.animate([{ translate: `${-W * (1 - from)}px 0` }, { translate: `${-W * (1 - to)}px 0` }], o));
+    fly.push(panel.animate([{ transform: `scale(${from ? 1 : .94})` }, { transform: `scale(${to ? 1 : .94})` }], o));
+    fly.forEach((a) => a.pause());
+    Promise.all(fly.map((a) => a.ready)).then(() => requestAnimationFrame(() => {
+      const st = document.timeline.currentTime;
+      fly.forEach((a) => { a.startTime = st; });
+      if (window.bgCam) window.bgCam(-to * W / innerWidth, RM ? 1 : ms, st);
+      fly[0].finished.then(done, () => {});
+    }));
+  };
+  const open = (id) => {
+    if (!pg.hidden) { if (id) showPlant(id); return; }
+    h.classList.add('gm-prep', 'gm-lock', 'gm-mv', 'tk-on');
+    pg.hidden = false; pg.style.translate = '-100vw 0';
+    if (id) showPlant(id); else showHub();
+    if (!location.hash.startsWith('#technik')) history.replaceState(null, '', '#technik' + (id ? '-' + id : ''));
+    requestAnimationFrame(() => { pg.style.translate = ''; travel(1, OPEN_MS, () => { h.classList.remove('gm-mv'); }); });
+  };
+  const close = () => {
+    if (pg.hidden || closing) return; closing = true;
+    h.classList.add('gm-mv');
+    if (location.hash.startsWith('#technik')) history.replaceState(null, '', location.pathname + location.search);
+    travel(-1, CLOSE_MS, () => {
+      fly.forEach((a) => a.cancel()); fly = [];
+      pg.hidden = true; closing = false;
+      h.classList.remove('gm-lock', 'gm-mv', 'gm-prep', 'tk-on');
+      btn.focus({ preventScroll: true });
+    });
+  };
+  btn.addEventListener('click', () => open());
+  pg.querySelector('.tk-home').addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (pg.hidden || e.defaultPrevented || e.key !== 'Escape' || document.querySelector('.pp-max')) return;
+    e.preventDefault(); if (cur) { showHub(); history.replaceState(null, '', '#technik'); } else close();
+  });
+  /* Wischen: vom linken Rand nach rechts öffnet, in der Übersicht nach links schließt */
+  let sw = null;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; sw = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, edge: t.clientX < 28 } : null; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; const s0 = sw; sw = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (pg.hidden && s0.edge && dx > 0 && !document.getElementById('spiele')?.checkVisibility?.()) open();
+    else if (!pg.hidden && !cur && dx < 0) close();
+  }, { passive: true });
+  const fromHash = () => { const m = location.hash.match(/^#technik(?:-(\w+))?$/); if (m) open(m[1]); };
+  setTimeout(fromHash, 400);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', page); else page();
