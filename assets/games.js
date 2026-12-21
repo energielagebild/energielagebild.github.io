@@ -380,7 +380,7 @@
       const mx = Math.max(1, ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => s.dist[i] || 0));
       dist.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<div class="dr${st.won && i === n ? ' me' : ''}"><span>${i}</span><i style="--w:${((s.dist[i] || 0) / mx) * 100}%"><b>${s.dist[i] || 0}</b></i></div>`).join('');
       box.appendChild(dist);
-      const sym = { h: '🟧', p: '🟨', a: '⬛' };
+      const sym = { h: '🟩', p: '🟦', a: '⬛' };
       box.appendChild(footer('wort', `Stromwort Nr. ${DAYNO} · ${st.won ? n : 'X'}/8\n` + st.guesses.map((g) => score(g).map((x) => sym[x]).join('')).join('\n')));
       glLink(box);
       if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 150);
