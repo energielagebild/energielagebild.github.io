@@ -130,11 +130,17 @@ void main(){
     let last = 0, t0 = performance.now(), sc = 0;
     /* Kamera-Schwenk: dieselbe Kurve wie der Seitenwechsel in games.css (easeInOutQuart) */
     let cam = 0, camFrom = 0, camTo = 0, camT0 = 0, camMs = 1;
-    const eio = (k) => (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2);
+    /* dieselbe cubic-bezier wie --gm-ez in games.css, damit Wärmebild und Seite exakt gleich laufen */
+    const bez = (x1, y1, x2, y2) => {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+      return (x) => { let t = x; for (let i = 0; i < 8; i++) { const e = X(t) - x, d = dX(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; } t = Math.min(1, Math.max(0, t)); return Y(t); };
+    };
+    const eio = bez(.55, 0, .25, 1);
     window.bgCam = (to, ms) => { camFrom = cam; camTo = to; camT0 = performance.now(); camMs = Math.max(1, ms); if (reduce) { cam = to; last = 0; frame(performance.now() + 1e4); } };
     const frame = (now) => {
       if (!document.hidden) {
-        const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100) adapt(ms);
+        const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */
         temp += (target - temp) * Math.min(1, dt * 1.6);
         act += ((CALM.has(active) ? 0 : 1) - act) * Math.min(1, dt * .8); tm += dt * (1 + act * 2.2);
         const want = scrollY / Math.max(1, innerHeight); sc += (want - sc) * Math.min(1, dt * 4);

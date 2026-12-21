@@ -107,32 +107,37 @@
 
   const dateLabel = () => new Date(Date.parse(TODAY + 'T12:00:00Z')).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-  const OPEN_MS = 1000, CLOSE_MS = 820; let mvT, firstShow = false;
+  const OPEN_MS = 1500, CLOSE_MS = 1250; let mvT, firstShow = false, closing = false;
   const open = (k) => {
     const d = TODAY; setDay(); if (d !== TODAY) updBadge();
-    if (dlg.hidden) {
-      dlg.hidden = false;
-      void dlg.offsetWidth;
-      const h = document.documentElement;
-      h.classList.add('gm-lock', 'gm-go', 'gm-first'); firstShow = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        h.classList.add('gm-on', 'gm-mv'); if (window.bgCam) window.bgCam(1, OPEN_MS);
-        clearTimeout(mvT); mvT = setTimeout(() => h.classList.remove('gm-mv'), RM ? 0 : OPEN_MS);
-      }));
-      setTimeout(() => dlg.querySelector('.gm-back').focus({ preventScroll: true }), RM ? 0 : OPEN_MS);
-    }
+    if (!dlg.hidden) { show(k || 'hub'); return; }
+    const h = document.documentElement;
+    /* 1) vorbereiten: Glas und Animationen der Hauptseite ruhen, Ebenen anlegen, Spiele-Seite fertig rendern */
+    h.classList.add('gm-prep', 'gm-lock', 'gm-go', 'gm-first'); firstShow = true;
+    dlg.hidden = false;
     show(k || 'hub');
+    void dlg.offsetWidth;
+    /* 2) erst wenn das gezeichnet ist, startet die Fahrt (zwei Frames später) */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      h.classList.add('gm-on', 'gm-mv'); if (window.bgCam) window.bgCam(1, OPEN_MS);
+      clearTimeout(mvT); mvT = setTimeout(() => { h.classList.remove('gm-mv'); dlg.querySelector('.gm-back').focus({ preventScroll: true }); }, RM ? 0 : OPEN_MS);
+    }));
   };
   const close = () => {
-    if (dlg.hidden) return;
-    clearTimers(); keyHandler = null;
+    if (dlg.hidden || closing) return;
+    closing = true; clearTimers(); keyHandler = null;
     const h = document.documentElement;
-    h.classList.remove('gm-on', 'gm-first'); h.classList.add('gm-out', 'gm-mv');
-    if (window.bgCam) window.bgCam(0, CLOSE_MS);
-    clearTimeout(mvT);
-    setTimeout(() => { dlg.hidden = true; body.innerHTML = ''; h.classList.remove('gm-lock', 'gm-go', 'gm-out', 'gm-mv'); }, RM ? 0 : CLOSE_MS + 20);
-    btn.focus({ preventScroll: true });
-    updBadge();
+    h.classList.add('gm-out');
+    requestAnimationFrame(() => {
+      h.classList.remove('gm-on', 'gm-first'); h.classList.add('gm-mv');
+      if (window.bgCam) window.bgCam(0, CLOSE_MS);
+      clearTimeout(mvT);
+      mvT = setTimeout(() => {
+        dlg.hidden = true; body.innerHTML = ''; closing = false;
+        h.classList.remove('gm-lock', 'gm-go', 'gm-out', 'gm-mv', 'gm-prep');
+        btn.focus({ preventScroll: true }); updBadge();
+      }, RM ? 0 : CLOSE_MS + 30);
+    });
   };
   const show = (k) => {
     if (!firstShow) document.documentElement.classList.remove('gm-first'); firstShow = false;
