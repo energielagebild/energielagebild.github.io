@@ -7,7 +7,7 @@
 <meta name="description" content="Live-Lagebild zur Energieversorgung in Deutschland: Strommix, Netzfrequenz, Preise, Verbrauch, Gasspeicher, Europa und Nachrichten.">
 <meta name="theme-color" content="#000000">
 <meta name="live-proxy" content="https://live.energie-lagebild.workers.dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.energy-charts.info https://*.workers.dev https://translate.googleapis.com https://api.mymemory.translated.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.energy-charts.info https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="Energie-Lagebild">
 <meta property="og:description" content="Strommix, Netzfrequenz, Preise, Wärme, Verkehr, Wasserstoff und Klimapolitik in Deutschland, live und anschaulich.">
@@ -18,9 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="assets/d3.min.js"></script>
@@ -547,7 +545,12 @@
     <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
     <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
   </div>
-  <div class="credit"><span id="build"></span></div>
+  <div class="qsl">
+    <h4>Quellen &amp; Lizenzen</h4>
+    <ul class="srcs qs" id="quellen-liste"></ul>
+    <p class="note" data-keep>Alle Zahlen stammen aus den genannten Quellen und sind an jeder Karte verlinkt. Daten unter CC BY 4.0 oder der Datenlizenz Deutschland werden mit Namensnennung verwendet. Eigene Berechnungen (etwa Anteile, Kosten je 100 km oder Wasserstoffkosten) sind als solche beschrieben. Alle Angaben ohne Gewähr, keine Anlage- oder Rechtsberatung.</p>
+  </div>
+  <div class="credit"><span id="build"></span><!--LEGAL--></div>
   <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
     <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
     <div class="crumbs" id="modal-crumbs"></div>

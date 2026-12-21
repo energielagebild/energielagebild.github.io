@@ -1,3 +1,5 @@
+@font-face{font-family:'Geist';src:url(fonts/Geist-Variable.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(fonts/GeistMono-Variable.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* Energie-Lagebild – Glas über Wärmebild.
    Ein durchgehender, animierter Wärmebild-Hintergrund (assets/bg.js), darüber Glas-Karten.
    Farbe kommt aus der Wärmebild-Skala (kalt Indigo → heiß Rot), sonst Schwarz und Weiß. */
@@ -1172,3 +1174,20 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .stamp span:first-child{color:var(--mute)}
 .c.k .stamp{margin-top:10px;padding-top:8px;font-size:10px}
 .globe-c>.stamp{position:relative;z-index:1;border-top:0;padding-top:0;margin-top:4px;pointer-events:none}
+
+/* Quellen, Impressum */
+.foot .qsl{grid-column:1/-1}
+.srcs.qs{columns:3 260px;column-gap:32px}
+.srcs.qs li{grid-template-columns:1fr auto;break-inside:avoid;padding:4px 0}
+.srcs.qs a,.stamp a,.legal a{color:var(--mute);text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:2px}
+.srcs.qs a:hover,.stamp a:hover,.legal a:hover{color:var(--fg);text-decoration-color:currentColor}
+.qsl .note{max-width:80ch;margin-top:14px}
+.legal{display:flex;gap:18px;margin-top:10px;font:400 12px var(--mono)}
+.legal-page{background:var(--bg)}
+.lp{max-width:720px;margin:0 auto;padding:56px 24px 80px}
+.lp h1{font-size:clamp(30px,5vw,44px);font-weight:600;letter-spacing:-.02em;margin:24px 0 28px}
+.lp h2{font:500 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.12em;margin:32px 0 8px}
+.lp p{color:var(--fg);margin:0 0 10px}
+.lp a{color:var(--fg);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:2px}
+.lp-back{font:400 13px var(--mono);color:var(--mute)}
+.lp-st{color:var(--faint)!important;font-size:13px;margin-top:28px!important}

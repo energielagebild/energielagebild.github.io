@@ -508,15 +508,13 @@ if feeds_ok and items:
     # Englische Meldungen ins Deutsche übersetzen (bereits übersetzte werden aus dem alten Stand übernommen)
     n_tr, fehler = 0, 0
     for it in rows[:60]:
-        if it.get("region") == "Deutschland" or (it.get("titel_de") and (it.get("teaser_de") or not it.get("teaser"))):
+        if it.get("region") == "Deutschland" or it.get("titel_de"):
             continue
         if not looks_english(it["titel"] + " " + (it.get("teaser") or "")):
             continue
         try:
             if not it.get("titel_de"):
                 it["titel_de"] = translate(it["titel"])[:200]
-            if it.get("teaser") and not it.get("teaser_de"):
-                it["teaser_de"] = translate(it["teaser"])
             n_tr += 1
             time.sleep(0.4)
         except Exception as e:
@@ -525,6 +523,9 @@ if feeds_ok and items:
             if fehler >= 3:
                 break
     log.append(f"  übersetzt: {n_tr}")
+    # Teaser dienen nur dem Stichwortfilter; veröffentlicht werden Überschrift, Quelle und Link
+    for it in rows:
+        it.pop("teaser", None); it.pop("teaser_de", None)
     save("news", {"stand": stamp(), "rows": rows[:60]})
     ok("news")
 else:

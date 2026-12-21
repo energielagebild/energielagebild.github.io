@@ -800,7 +800,7 @@
     bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); const L = [[hhmm(r.t / 1000) + ' Uhr'], ['Saldo', nf(r.v, 0) + ' MW']]; if (r.p != null) L.push(['Regelleistung hoch', nf(r.p, 0) + ' MW']); if (r.n != null) L.push(['Regelleistung runter', nf(r.n, 0) + ' MW']); showTip(box, t, L, +this.getAttribute('x'), Math.min(+this.getAttribute('y'), y(0)) - 30); })
       .on('pointerleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
     const last = d[d.length - 1]; const tg = $('#nrv-tag'); if (tg) tg.textContent = 'Stand ' + hhmm(last.t / 1000 + 900) + ' Uhr';
-    const nt = $('#nrv-note'); if (nt) { const z = d.filter((r) => r.v > 0).length; nt.textContent = `In ${z} von ${d.length} Viertelstunden fehlte Strom. Größter Ausschlag ${nf(d3.max(d, (r) => Math.abs(r.v)), 0)} MW. Quelle: ${S.ntp.quelle}.`; }
+    const nt = $('#nrv-note'); if (nt) { const z = d.filter((r) => r.v > 0).length; nt.textContent = `In ${z} von ${d.length} Viertelstunden fehlte Strom. Größter Ausschlag ${nf(d3.max(d, (r) => Math.abs(r.v)), 0)} MW.`; }
   }
 
   /* Monatliche Marktwerte */
@@ -920,7 +920,7 @@
     const rank = de ? n - d.indexOf(de) : null;
     const sub = $('#eu-sprit-sub'); if (sub && rank) sub.textContent = `Deutschland ist das ${rank}.-teuerste von ${n} EU-Ländern.`;
     const tg = $('#eu-sprit-tag'); if (tg && S.ks.stichtag_laender) tg.textContent = new Date(S.ks.stichtag_laender + 'T12:00:00Z').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
-    const nt = $('#sprit-note'); if (nt) nt.textContent = 'Quelle: ' + S.ks.quelle + '. Die Kommission veröffentlicht die Preise wöchentlich.';
+    const nt = $('#sprit-note'); if (nt) nt.textContent = 'Landesdurchschnitt inklusive Steuern.';
   }
 
 
@@ -1060,7 +1060,7 @@
       }
       box.append(t);
     });
-    box.after(el('p', 'note', `Anteil Erneuerbarer am Verbrauch je Bereich, ${EES.stand}. Quelle: ${EES.quelle}.`));
+    box.after(el('p', 'note', `Anteil Erneuerbarer am Verbrauch je Bereich, ${EES.stand}.`));
   }
 
   /* Elektrisch unterwegs: Pkw, Bus, Lkw, Bahn */
@@ -1818,25 +1818,10 @@
   }
 
   /* Nachrichten */
-  /* Notfall-Übersetzung im Browser, falls eine englische Meldung ohne deutsche Fassung ankommt. Ergebnis bleibt lokal gespeichert. */
-  const EN_RX = /\b(the|and|of|to|for|with|is|are|was|will|has|its|from|by|on|as|at|this|that|be)\b/gi;
-  const looksEn = (t) => { const w = (t || '').match(/[A-Za-zÄÖÜäöüß]+/g) || []; return w.length >= 3 && !/[äöüß]/.test(t) && ((t.match(EN_RX) || []).length / w.length > .08); };
-  const trMem = new Map();
-  function trDe(t) {
-    const k = 'tr:' + t.slice(0, 200); if (trMem.has(k)) return trMem.get(k);
-    const c = store.get(k); if (c) return Promise.resolve(c);
-    const p = fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t&q=' + encodeURIComponent(t.slice(0, 1500)))
-      .then((r) => (r.ok ? r.json() : null)).then((js) => (js && js[0] ? js[0].map((x) => (x && x[0]) || '').join('').trim() : '')).catch(() => '')
-      /* zweiter Übersetzer, falls Google nicht antwortet */
-      .then((o) => o || fetch('https://api.mymemory.translated.net/get?langpair=en|de&q=' + encodeURIComponent(t.slice(0, 480)))
-        .then((r) => (r.ok ? r.json() : null)).then((js) => { const x = js && js.responseStatus == 200 ? String(js.responseData.translatedText || '') : ''; return /MYMEMORY WARNING/i.test(x) ? '' : x.trim(); }).catch(() => ''))
-      .then((o) => { if (o) store.set(k, o); return o; });
-    trMem.set(k, p); return p;
-  }
   function drawNews() {
     const ul = $('#news-liste'); ul.replaceChildren();
     const q = S.q.trim().toLowerCase();
-    const text = (r) => [r.titel_de, r.titel, r.zusammenfassung, r.teaser_de, r.teaser, r.quelle].filter(Boolean).join(' ').toLowerCase();
+    const text = (r) => [r.titel_de, r.titel, r.quelle].filter(Boolean).join(' ').toLowerCase();
     const list = S.news.filter((r) => (!S.region || r.region === S.region) && (!q || text(r).includes(q))).sort((a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum)).slice(0, 18);
     if (!list.length) { const li = el('li'); li.append(el('span', 'empty', q ? `Keine Meldung enthält „${S.q.trim()}“.` : 'Keine Meldungen in dieser Auswahl.')); ul.append(li); return; }
     const hl = (node, t) => { if (!q) { node.textContent = t; return; } const i = t.toLowerCase().indexOf(q); if (i < 0) { node.textContent = t; return; } node.append(t.slice(0, i), el('mark', null, t.slice(i, i + q.length)), t.slice(i + q.length)); };
@@ -1845,9 +1830,6 @@
       const li = el('li'); const dt = new Date(r.ts || r.datum + 'T12:00:00Z');
       const when = el('div', 'when'); when.append(el('b', null, fD.format(dt)), r.ts ? fT.format(dt) + ' Uhr' : '');
       const body = el('div'); const h = el('h3'); hl(h, r.titel_de || r.titel); body.append(h);
-      const sum = r.zusammenfassung || r.teaser_de || r.teaser; if (sum) { const p = el('p', 'sum'); hl(p, sum); body.append(p); }
-      if (!r.titel_de && looksEn(r.titel)) trDe(r.titel).then((t) => { if (t) { r.titel_de = t; h.textContent = t; } });
-      if (!r.zusammenfassung && !r.teaser_de && r.teaser && looksEn(r.teaser)) trDe(r.teaser).then((t) => { const p = body.querySelector('.sum'); if (t && p) { r.teaser_de = t; p.textContent = t; } });
       const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region), el('span', null, r.quelle));
       const u = safeUrl(r.url); if (u) { const a = el('a', null, 'Zum Artikel ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; meta.append(a); }
       body.append(meta); li.append(when, body);
@@ -1903,12 +1885,91 @@
     'tile:welt_ee': () => [null, 'voraussichtlich April 2027'],
     'tile:welt_solar': () => [null, 'voraussichtlich April 2027'],
   };
+
+  /* Quellen: ein Register für alle Karten (Name, Link, Lizenz). Jede Karte zeigt ihre Quellen verlinkt in der Stand-Zeile. */
+  const QS = {
+    ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0'],
+    smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0'],
+    mastr: ['Marktstammdatenregister (BNetzA)', 'https://www.marktstammdatenregister.de/', 'DL-DE/BY-2-0'],
+    opsd: ['Open Power System Data', 'https://open-power-system-data.org/', 'offene Daten, Namensnennung'],
+    entsoe: ['ENTSO-E Transparency Platform', 'https://transparency.entsoe.eu/', 'Nutzungsbedingungen ENTSO-E'],
+    fnn: ['VDE FNN / Übertragungsnetzbetreiber', 'https://www.vde.com/de/fnn', 'zitiert'],
+    ntp: ['Netztransparenz.de (Übertragungsnetzbetreiber)', 'https://www.netztransparenz.de/', 'Nutzungsbedingungen Netztransparenz'],
+    agsi: ['GIE AGSI+', 'https://agsi.gie.eu/', 'Namensnennung GIE'],
+    bnetza: ['Bundesnetzagentur', 'https://www.bundesnetzagentur.de/', 'zitiert'],
+    bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert'],
+    ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert'],
+    uba: ['Umweltbundesamt / AGEE-Stat', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/erneuerbare-energien-in-zahlen', 'zitiert'],
+    destatis: ['Destatis', 'https://www.destatis.de/', 'DL-DE/BY-2-0'],
+    oil: ['EU-Kommission, Weekly Oil Bulletin', 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en', 'CC BY 4.0'],
+    ice: ['ICE-Futures (über Yahoo Finance)', 'https://finance.yahoo.com/', 'zitiert'],
+    co2: ['ICE EUA-Future (über GMK Center)', 'https://gmk.center/', 'zitiert'],
+    kba: ['Kraftfahrt-Bundesamt', 'https://www.kba.de/', 'zitiert'],
+    db: ['Deutsche Bahn', 'https://ir.deutschebahn.com/', 'zitiert'],
+    isi: ['Fraunhofer ISI / Transport & Environment', 'https://www.transportenvironment.org/', 'zitiert'],
+    eu: ['EUR-Lex (Amtsblatt der EU)', 'https://eur-lex.europa.eu/', 'amtliches Werk'],
+    breg: ['Bundesregierung', 'https://www.bundesregierung.de/', 'zitiert'],
+    iea: ['IEA', 'https://www.iea.org/', 'zitiert'],
+    ember: ['Ember', 'https://ember-energy.org/', 'CC BY 4.0'],
+    bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'zitiert'],
+    dpa: ['dpa', 'https://www.dpa.com/', 'zitiert'],
+    bgbl: ['Bundesgesetzblatt', 'https://www.recht.bund.de/', 'amtliches Werk'],
+    brat: ['Bundesrat', 'https://www.bundesrat.de/', 'zitiert'],
+    bmwe: ['Bundeswirtschaftsministerium', 'https://www.bundeswirtschaftsministerium.de/', 'zitiert'],
+    dehst: ['Deutsche Emissionshandelsstelle (UBA)', 'https://www.dehst.de/', 'zitiert'],
+    rat: ['Rat der EU', 'https://www.consilium.europa.eu/de/', 'zitiert'],
+    ep: ['Europäisches Parlament', 'https://www.europarl.europa.eu/', 'zitiert'],
+    unfccc: ['UNFCCC (UN-Klimasekretariat)', 'https://unfccc.int/', 'zitiert'],
+  };
+  /* Gesetzes-Karten: offizielle Stellen je Karte */
+  const LAWQ = [[/Gebäude/, ['bgbl', 'breg']], [/EEG/, ['brat', 'bgbl']], [/Netzpaket/, ['brat', 'bnetza']], [/Gaskraftwerke/, ['bmwe', 'bgbl']], [/Entlastungen/, ['breg']],
+    [/CO₂-Preis/, ['dehst', 'eu']], [/2040/, ['rat', 'ep']], [/russischem/, ['rat', 'ep']], [/Kyoto|Pariser|Weltklima/, ['unfccc']], [/G7/, ['breg']]];
+  function drawLawSrc() {
+    $$('article.law').forEach((card) => {
+      const h = (card.querySelector('h3') || {}).textContent || ''; const m = LAWQ.find(([rx]) => rx.test(h)); if (!m) return;
+      let p = card.querySelector(':scope > .stamp'); if (!p) { p = el('p', 'stamp'); card.append(p); }
+      p.replaceChildren(srcSpan(m[1]));
+    });
+  }
+  const SRCK = {
+    live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
+    bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew'], gasimp: ['bnetza'],
+    thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
+    h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
+    km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], 'tile:std': ['ec'],
+  };
+  /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */
+  const SRCH = [[/grenze/i, ['ec', 'entsoe']]];
+  /* Kacheln: Quelle steht im Datensatz, hier nur dem Register zuordnen */
+  const SRCX = [[/energy-charts/i, 'ec'], [/smard/i, 'smard'], [/agsi/i, 'agsi'], [/yahoo/i, 'ice'], [/gmk/i, 'co2'], [/destatis/i, 'destatis'], [/bdew|zsw/i, 'bdew'], [/ember/i, 'ember'], [/uba|umweltbundesamt/i, 'uba'],
+    [/battery-charts/i, 'bc'], [/bundesnetzagentur/i, 'bnetza'], [/bundesregierung/i, 'breg'], [/dpa/i, 'dpa']];
+  const idsOf = (q) => SRCX.filter(([rx]) => rx.test(q || '')).map(([, id]) => id);
+  function srcIds(card) {
+    const k = card.dataset.upd;
+    const f = card.dataset.fakt ? ((S.vb && S.vb.fakten) || []).find((x) => x.id === card.dataset.fakt) : card.dataset.zfakt ? ((S.zk && S.zk.h2 && S.zk.h2.fakten) || []).find((x) => x.id === card.dataset.zfakt) : null;
+    if (f) return idsOf(f.quelle);
+    if (SRCK[k]) { const h = (card.querySelector('h3') || {}).textContent || ''; const m = SRCH.find(([rx]) => rx.test(h)); return m ? m[1] : SRCK[k]; }
+    if (k.startsWith('tile:')) { const r = kRow(k.slice(5)); return idsOf(r && r.quelle); }
+    return [];
+  }
+  function srcSpan(ids) {
+    const sp = el('span', 'src-l'); sp.append(ids.length > 1 ? 'Quellen: ' : 'Quelle: ');
+    ids.forEach((id, i) => { const q = QS[id]; if (!q) return; if (i) sp.append(', '); const a = el('a', null, q[0]); a.href = q[1]; a.target = '_blank'; a.rel = 'noopener'; sp.append(a); });
+    return sp;
+  }
+  function drawQuellen() {
+    const ul = $('#quellen-liste'); if (!ul) return; ul.replaceChildren();
+    Object.values(QS).forEach(([n, u, lz]) => { const li = el('li'); const a = el('a', null, n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; li.append(a, el('span', 't', lz)); ul.append(li); });
+  }
   function drawStamps() {
     $$('[data-upd]').forEach((card) => {
       const f = UPD[card.dataset.upd]; if (!f) return; let st, nx; try { [st, nx] = f(); } catch (e) { return; }
       let p = card.querySelector(':scope > .stamp'); if (!p) p = el('p', 'stamp');
       p.replaceChildren(); if (st) p.append(el('span', null, 'Stand ' + st.replace(/^Stand /, '')));
       if (nx) p.append(el('span', null, 'Update: ' + nx));
+      const ids = srcIds(card); if (ids.length) p.append(srcSpan(ids));
+      /* doppelte Quellenzeilen in der Karte entfernen, die Stand-Zeile nennt sie verlinkt */
+      card.querySelectorAll('.note').forEach((n) => { if (n.dataset.keep != null) return; const t = n.textContent; if (/^\s*Quellen?:/.test(t)) n.remove(); else if (/Quellen?:/.test(t) && !n.children.length) n.textContent = t.replace(/\s*Quellen?:[\s\S]*$/, '').trim(); });
       card.append(p); /* immer ans Ende, auch nach Neuzeichnen */
     });
   }
@@ -1925,7 +1986,7 @@
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
-    try { drawStamps(); } catch (e) { console.error('drawStamps', e); }
+    try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
   }
 
   /* ---------------- Interaktion ---------------- */
