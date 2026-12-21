@@ -1261,3 +1261,13 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
   .prog{width:3px;right:0}
 }
 @media(min-width:1181px){.main{padding-left:clamp(0px,calc(1724px - 100vw),200px)}}
+/* Handy/Tablet: Knopf zeigt den drehenden Farbring statt zwei Strichen; offen: Kreuz */
+@media(max-width:1180px){
+  .menu-btn{background:conic-gradient(from 200deg,var(--t1),var(--t2),var(--t3),var(--t4),var(--t5),var(--t6),var(--t7),var(--t1));position:relative;animation:spin 14s linear infinite}
+  .menu-btn::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#07070b}
+  .menu-btn i{display:none}
+  .menu-open .menu-btn{animation:none;background:rgba(255,255,255,.12)}
+  .menu-open .menu-btn::after{display:none}
+  .menu-open .menu-btn i{display:block;position:relative;z-index:1}
+}
+@media(max-width:720px){.menu-btn::after{inset:13px}}

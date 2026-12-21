@@ -553,7 +553,7 @@
         if (r.datum === today && h === nowH) c.style.outlineColor = C.fg;
         c.style.transitionDelay = MOTION ? Math.min(600, (ri * 24 + h) * 2) + 'ms' : '0ms';
         c.addEventListener('pointerenter', () => { const bx = c.getBoundingClientRect(), pb = box.getBoundingClientRect(); showTip(box, t, [[`${wd} ${dfmt(r.datum)}, ${String(h).padStart(2, '0')}–${String(h + 1).padStart(2, '0')} Uhr`], [v == null ? 'keine Daten' : `${nf(v * f, kind === 'preis' ? (S.ct ? 1 : 0) : 0)} ${u}`]], bx.left - pb.left, bx.top - pb.top - 26); });
-        c.addEventListener('pointerleave', () => { t.style.opacity = 0; });
+        ['pointerleave', 'mouseleave'].forEach((e) => c.addEventListener(e, () => { t.style.opacity = 0; }));
         g.append(c);
       });
     });
@@ -628,7 +628,7 @@
     P.set = (i, src) => { if (!n) return; P.i = (i + n) % n; txt.textContent = `${P.i + 1} von ${n}`; onSel(P.i, src); };
     prev.addEventListener('click', () => P.set(P.i < 0 ? 0 : P.i - 1, 'key')); next.addEventListener('click', () => P.set(P.i + 1, 'key'));
     box.tabIndex = 0; box.setAttribute('aria-label', (box.getAttribute('aria-label') || '') + '. Mit Pfeiltasten durchblättern.');
-    let over = false; box.onpointerenter = () => { over = true; }; box.onpointerleave = () => { over = false; };
+    let over = false; box.onpointerenter = () => { over = true; }; box.onpointerleave = box.onmouseleave = () => { over = false; };
     if (box.__pkKey) document.removeEventListener('keydown', box.__pkKey);
     box.__pkKey = (e) => {
       if (!(over || document.activeElement === box || bar.contains(document.activeElement))) return;
@@ -642,6 +642,8 @@
   }
   function tip(box) { let t = box.querySelector('.tip'); if (!t) { t = el('div', 'tip'); box.append(t); } return t; }
   function showTip(box, t, lines, x, y) {
+    /* verschwindet, sobald der Zeiger den Graphen verlässt */
+    if (!box._tipOff) { box._tipOff = true; const off = () => { const q = box.querySelector('.tip'); if (q) q.style.opacity = 0; }; box.addEventListener('pointerleave', off); box.addEventListener('mouseleave', off); }
     t.replaceChildren();
     lines.forEach(([a, b, c]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
     /* oberhalb des Graphen (CSS), waagerecht am Zeiger: verdeckt weder Graph noch Zeiger */
@@ -691,7 +693,7 @@
         const tot = keys.reduce((a, k) => a + r[k], 0); const ee = r.wind + r.solar + r.bio;
         showTip(box, t, [[r.t + ' Uhr', `· ${nf(ee / tot * 100, 0)} % erneuerbar`], ...keys.slice().reverse().filter((k) => r[k] > .05).map((k) => [GNAME[k], nf(r[k], 1) + ' GW', COLS[k]]), ...(r.last != null ? [['Last', nf(r.last, 1) + ' GW']] : [])], x(i), 30);
       })
-      .on('pointerleave', () => { t.style.opacity = 0; vl.style('opacity', 0); });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; vl.style('opacity', 0); });
     leg.replaceChildren(...keys.map((k) => { const s = el('span'); const i = el('i'); i.style.background = COLS[k]; s.append(i, GNAME[k]); return s; }), (() => { const s = el('span'); s.append(el('i', 'ln'), 'Verbrauch (Last)'); return s; })());
   }
   function drawMixBars(box, leg) {
@@ -737,7 +739,7 @@
     const dot = svg.append('circle').attr('r', 3.5).attr('fill', C.fg).style('opacity', 0); const t = tip(box);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(n, Math.round(x.invert(px)))); const r = d[i]; dot.attr('cx', x(i)).attr('cy', y(r.v)).style('opacity', 1); showTip(box, t, [[r.zeit + ' Uhr'], [nf(r.v, 2) + ' ' + u]], x(i), y(r.v) - 20); })
-      .on('pointerleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
   }
 
 
@@ -775,7 +777,7 @@
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; dot.attr('cx', x(r.t)).attr('cy', y(r.id)).style('opacity', 1);
         const lines = [[fmtDT.format(r.t) + ' Uhr'], ['Intraday', nf(r.id, 2) + ' ' + u, ci]]; if (r.da != null) { lines.push(['Day-Ahead', nf(r.da, 2) + ' ' + u, cd]); lines.push(['Differenz', (r.id >= r.da ? '+' : '') + nf(r.id - r.da, 2)]); }
         showTip(box, t, lines, x(r.t), y(r.id) - 20); })
-      .on('pointerleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
     legendSet('#id-legend', [[cd, 'Day-Ahead (Auktion am Vortag)', 'dashed'], [ci, 'Intraday (ID-AEP, Durchschnitt aller Geschäfte)', 'solid'], [ci, 'Intraday teurer'], [cd, 'Intraday günstiger']]);
     const diffs = both.map((r) => r.id - r.da); const mi = $('#id-minis');
     if (mi && diffs.length) { mi.replaceChildren(); [['Ø Intraday', nf(d3.mean(d, (r) => r.id), dg) + ' ' + u], ['Ø Abweichung', nf(d3.mean(diffs.map(Math.abs)), dg) + ' ' + u], ['Größte Abweichung', (() => { const k = d3.maxIndex(diffs, Math.abs); return (diffs[k] > 0 ? '+' : '') + nf(diffs[k], 0) + ' · ' + fmtDT.format(both[k].t); })()]].forEach(([a, b]) => { const dv = el('div'); dv.append(el('span', null, a), el('b', null, b)); mi.append(dv); }); }
@@ -799,7 +801,7 @@
     if (first('nrv')) bars.attr('y', y(0)).attr('height', 0).transition().delay((r, i) => i * 6).duration(500).ease(d3.easeCubicOut).attr('y', ya).attr('height', ha); else bars.attr('y', ya).attr('height', ha);
     const t = tip(box);
     bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); const L = [[hhmm(r.t / 1000) + ' Uhr'], ['Saldo', nf(r.v, 0) + ' MW']]; if (r.p != null) L.push(['Regelleistung hoch', nf(r.p, 0) + ' MW']); if (r.n != null) L.push(['Regelleistung runter', nf(r.n, 0) + ' MW']); showTip(box, t, L, +this.getAttribute('x'), Math.min(+this.getAttribute('y'), y(0)) - 30); })
-      .on('pointerleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
+      .on('pointerleave mouseleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
     const last = d[d.length - 1]; const tg = $('#nrv-tag'); if (tg) tg.textContent = 'Stand ' + hhmm(last.t / 1000 + 900) + ' Uhr';
     const nt = $('#nrv-note'); if (nt) { const z = d.filter((r) => r.v > 0).length; nt.textContent = `In ${z} von ${d.length} Viertelstunden fehlte Strom. Größter Ausschlag ${nf(d3.max(d, (r) => Math.abs(r.v)), 0)} MW.`; }
   }
@@ -824,7 +826,7 @@
     const t = tip(box); const bis = d3.bisector((r) => r.t).center; const fl = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; const L = [[fl.format(r.t)]]; S3.forEach(([k, l, c]) => { if (r[k] != null) L.push([l, nf(r[k], S.ct ? 1 : 0) + ' ' + u, c]); }); if (r.solar != null && r.epex) L.push(['Solar erzielt', nf(r.solar / r.epex * 100, 0) + ' % des Mittels']); showTip(box, t, L, x(r.t), m.t + 10); })
-      .on('pointerleave', () => { t.style.opacity = 0; });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; });
     legendSet('#mw-legend', [[C.fg, 'Börsenmittel', 'dashed'], [ET.wind, 'Wind an Land'], [ET.solar, 'Solar']]);
   }
 
@@ -897,7 +899,7 @@
     const ln = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', C.faint).style('opacity', 0);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; ln.attr('x1', x(r.t)).attr('x2', x(r.t)).style('opacity', 1); const L = [['Woche ab ' + fd(r.t)]]; SER.slice().reverse().forEach(([k, l, c]) => { if (r[k] != null) L.push([l, nf(r[k], 2) + ' €/l', c]); }); showTip(box, t, L, x(r.t), m.t + 20); })
-      .on('pointerleave', () => { t.style.opacity = 0; ln.style('opacity', 0); });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; ln.style('opacity', 0); });
     legendSet('#sprit-legend', [[C.o, 'Super 95'], [C.cool, 'Diesel'], [C.g2, 'Heizöl'], [C.faint, 'Super EU-Schnitt', 'dashed']]);
   }
   function drawEuSprit() {
@@ -917,7 +919,7 @@
     const lab = (r, txt, up) => { const px = x(r.super); svg.append('text').attr('class', 'ann').attr('x', px).attr('y', up ? m.t - 12 : H - m.b - 8).attr('text-anchor', px < m.l + 60 ? 'start' : px > W - 80 ? 'end' : 'middle').text(txt); };
     lab(d[0], `${d[0].land} ${nf(d[0].super, 2)}`, false); lab(d[n - 1], `${d[n - 1].land} ${nf(d[n - 1].super, 2)}`, false);
     if (de) lab(de, `Deutschland ${nf(de.super, 2)} €`, true);
-    const t = tip(box); dots.on('pointerenter', function (ev, r) { showTip(box, t, [[r.land], ['Super 95', nf(r.super, 2) + ' €/l'], ...(r.diesel ? [['Diesel', nf(r.diesel, 2) + ' €/l']] : [])], +this.getAttribute('cx'), +this.getAttribute('cy') - 30); }).on('pointerleave', () => { t.style.opacity = 0; });
+    const t = tip(box); dots.on('pointerenter', function (ev, r) { showTip(box, t, [[r.land], ['Super 95', nf(r.super, 2) + ' €/l'], ...(r.diesel ? [['Diesel', nf(r.diesel, 2) + ' €/l']] : [])], +this.getAttribute('cx'), +this.getAttribute('cy') - 30); }).on('pointerleave mouseleave', () => { t.style.opacity = 0; });
     const rank = de ? n - d.indexOf(de) : null;
     const sub = $('#eu-sprit-sub'); if (sub && rank) sub.textContent = `Deutschland ist das ${rank}.-teuerste von ${n} EU-Ländern.`;
     const tg = $('#eu-sprit-tag'); if (tg && S.ks.stichtag_laender) tg.textContent = new Date(S.ks.stichtag_laender + 'T12:00:00Z').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
@@ -1253,10 +1255,10 @@
       const cy = d.y0 + d.h / 2; if (Math.abs(d.ly - cy) > 3) g.append('path').attr('class', 'sk-lead').attr('d', side === 'l' ? `M${xL - 2},${cy}L${x + 4},${d.ly}` : `M${xR + nw + 2},${cy}L${x - 4},${d.ly}`);
       g.append('text').attr('class', 'sk-n').attr('x', x).attr('y', d.ly - 3).attr('text-anchor', an).text(d.n);
       const tv = g.append('text').attr('class', 'sk-v').attr('x', x).attr('y', d.ly + 13).attr('text-anchor', an); tv.append('tspan').text(nf(d.v, 1) + ' GW'); tv.append('tspan').attr('class', 'sk-p').text('  ' + pc(d.v));
-      g.on('pointerenter', () => hi(d.link)).on('pointerleave', () => hi(null)); return g.node(); };
+      g.on('pointerenter', () => hi(d.link)).on('pointerleave mouseleave', () => hi(null)); return g.node(); };
     const labs = d3.selectAll([...L.map((d) => lab(d, 'l')), ...R.map((d) => lab(d, 'r'))]);
     ps.on('pointerenter', function (ev, a) { hi(a); }).on('pointermove', function (ev, a) { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.o.n, '', a.c], [nf(a.o.v, 1) + ' GW', `· ${pc(a.o.v)}`]], px, py - 12); })
-      .on('pointerleave', () => { hi(null); t.style.opacity = 0; });
+      .on('pointerleave mouseleave', () => { hi(null); t.style.opacity = 0; });
     const tg = $('#sk-tag'); if (tg) tg.textContent = F.t;
   }
 
@@ -1319,7 +1321,7 @@
     };
     const mpk = picker(box, box, M.blocks.length, msel, 'Block');
     svg.on('pointermove', (ev) => { const [px] = d3.pointer(ev); const v = x.invert(px); let k = M.blocks.findIndex((q) => q.x1 >= v); if (k < 0) k = M.blocks.length - 1; if (px >= m.l && k !== mpk.i) mpk.set(k, 'ptr'); })
-      .on('pointerleave', () => { t.style.opacity = 0; hl.style('opacity', 0); bars.classed('pk', false); });
+      .on('pointerleave mouseleave', () => { t.style.opacity = 0; hl.style('opacity', 0); bars.classed('pk', false); });
     const used = [...new Set(M.blocks.map((b) => b.typ))]; legendSet('#mo-legend', used.map((k) => [col[k], lbl[k]]));
     const nt = $('#mo-note'); if (nt) nt.textContent = `Vereinfachtes Modell mit den ${M.blocks.filter((b) => !b.klein && b.typ !== 'ee' && b.typ !== 'bio').length} Kraftwerksblöcken ab 100 MW. Kosten = Brennstoff ÷ Wirkungsgrad + CO₂ + Betrieb. Gas ${nf(M.ttf, 0)} €/MWh (TTF), CO₂ ${nf(M.co2, 0)} €/t, Steinkohle ~${MO.kohle_th} €/MWh thermisch. Importe, Speicher und Nichtverfügbarkeit fehlen, daher weicht das Modell vom echten Börsenpreis ab.`;
     const tg = $('#mo-tag'); if (tg) tg.textContent = 'Erzeugung ' + M.t + ' Uhr';
@@ -1404,7 +1406,7 @@
     svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', y(avg) - 6).text(`Ø ${nf(avg, 1)} %`);
     const t = tip(box);
     bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); showTip(box, t, [[f2(r.dt)], [nf(r.v, 1) + ' % erneuerbar']], +this.getAttribute('x'), +this.getAttribute('y') - 30); })
-      .on('pointerleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
+      .on('pointerleave mouseleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
   }
 
   /* Langfristig */
@@ -1428,7 +1430,7 @@
     }
     const dots = svg.selectAll('circle.p').data(ist).join('circle').attr('class', 'p').attr('cx', (r) => x(r.j)).attr('cy', (r) => y(r.v)).attr('r', 3.5).attr('fill', (r) => r.a === 'vorläufig' ? C.surface : C.y).attr('stroke', C.y).attr('stroke-width', 1.5);
     svg.selectAll('text.v').data(ist).join('text').attr('class', 'v').attr('x', (r) => x(r.j)).attr('y', (r) => y(r.v) - 11).attr('text-anchor', (r, i) => i === 0 ? 'start' : 'middle').style('fill', C.fg).text((r) => nf(r.v, 1));
-    const t = tip(box); dots.on('pointerenter', (ev, r) => showTip(box, t, [[String(r.j)], [nf(r.v, 1) + ' %', r.a === 'vorläufig' ? 'vorläufig' : '']], x(r.j), y(r.v) - 30)).on('pointerleave', () => { t.style.opacity = 0; });
+    const t = tip(box); dots.on('pointerenter', (ev, r) => showTip(box, t, [[String(r.j)], [nf(r.v, 1) + ' %', r.a === 'vorläufig' ? 'vorläufig' : '']], x(r.j), y(r.v) - 30)).on('pointerleave mouseleave', () => { t.style.opacity = 0; });
   }
 
   /* ---------- Strommix im Vergleich: heute, 7 und 30 Tage, frühere Jahre ---------- */
@@ -1458,7 +1460,7 @@
       const bar = el('div', 'vbar');
       VG.forEach(([k], i) => { const v = r.an[k] || 0; if (v < .05) return; const s = el('i'); s.style.width = v + '%'; s.style.background = col[k]; s.style.transitionDelay = (ri * 50 + i * 25) + 'ms';
         s.addEventListener('pointerenter', (ev) => { const b = box.getBoundingClientRect(); showTip(box, t, [[`${r.l}: ${k}`, nf(v, 1) + ' %', col[k]]], ev.clientX - b.left, ev.clientY - b.top); });
-        s.addEventListener('pointerleave', () => { t.style.opacity = 0; }); bar.append(s); });
+        ['pointerleave', 'mouseleave'].forEach((e) => s.addEventListener(e, () => { t.style.opacity = 0; })); bar.append(s); });
       li.append(el('span', 'l', r.l), bar, el('span', 'e', nf(ee, 0) + ' %'));
       if (r.s) li.title = r.s;
       ul.append(li);
@@ -1543,7 +1545,7 @@
       let best = -1, bd = 1e9; order.forEach((s, k) => { const dx = Math.max(0, Math.abs(p.x - s.x) - s.r), dy = p.y > s.y ? p.y - s.y : p.y < s.y - s.h ? s.y - s.h - p.y : 0; const d = dx * dx + dy * dy * .6; if (d < bd) { bd = d; best = k; } });
       if (best >= 0 && bd < 1600 && best !== pk.i) pk.set(best, 'ptr');
     });
-    svg.addEventListener('pointerleave', () => { t.style.opacity = 0; g.classList.remove('sel'); sites.forEach((q) => q.gg.classList.remove('on')); });
+    ['pointerleave', 'mouseleave'].forEach((e) => svg.addEventListener(e, () => { t.style.opacity = 0; g.classList.remove('sel'); sites.forEach((q) => q.gg.classList.remove('on')); }));
     /* Kennzahlen je Art */
     const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = el('div'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
     const lgd = $('#kw-legend'); if (lgd) { lgd.replaceChildren(); Object.entries(KW_L).filter(([k]) => sites.some((s) => s.typ === k)).forEach(([k, l]) => { const s = el('span'); const sw = el('i'); sw.style.background = col[k]; s.append(sw, l); lgd.append(s); }); }
@@ -1806,7 +1808,7 @@
       const tileOn = (id) => $$('#c-europa .t').forEach((t) => t.classList.toggle('on', t.dataset.code === id));
       const mark = (id) => { ps.classed('on', (f) => f.id === id); g.select('.cty.de').raise(); if (id) ps.filter((f) => f.id === id).raise(); };
       ps.on('pointerenter pointermove', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); })
-        .on('pointerleave', () => { mark(G.focus); tileOn(G.focus); tipEl.hidden = true; })
+        .on('pointerleave mouseleave', () => { mark(G.focus); tileOn(G.focus); tipEl.hidden = true; })
         .on('click', (ev, f) => { mark(f.id); tileOn(f.id); showTip(f, ev); });
       const old = wrap.querySelector('svg.emap'); if (old) old.replaceWith(svg.node()); else wrap.prepend(svg.node());
       G.focusTo = (id) => { G.focus = id || null; mark(G.focus); };
