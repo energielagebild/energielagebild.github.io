@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-20T22:16:24Z",
+ "stand": "2026-12-21T01:58:21Z",
  "rows": [
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T00:00:00+00:00",
+   "titel": "Oil Exports through Hormuz Have Rebounded, At A Cost",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Oil-Exports-through-Hormuz-Have-Rebounded-At-A-Cost.html",
+   "teaser": "Middle East oil exporters have shown remarkable flexibility and inventiveness in pushing their crude cargoes out of the Strait of Hormuz ten months after the mother of all shocks hit the market.",
+   "titel_de": "Die Ölexporte durch die Straße von Hormus sind wieder gestiegen – aber zu einem hohen Preis",
+   "teaser_de": "Die Ölexporteure im Nahen Osten haben bemerkenswerte Flexibilität und Erfindungsgabe an den Tag gelegt, als sie ihre Rohölladungen zehn Monate nach dem größten Schock, der den Markt je getroffen hat, durch die Straße von Hormus schickten."
+  },
   {
    "datum": "2026-12-20",
    "ts": "2026-12-20T22:00:00+00:00",
@@ -109,17 +120,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Europas-XXL-Batteriespeicher-kommt-nach-Baden-Wuerttemberg-11567026.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Ein gigantischer Batteriespeicher bei Pulverdingen soll eine Strommenge vorhalten, die dem Tagesstromverbrauch hunderttausender Einfamilienhäuser entspricht."
-  },
-  {
-   "datum": "2026-12-19",
-   "ts": "2026-12-19T16:00:00+00:00",
-   "titel": "Australia’s Largest Untapped Gas Resource Faces a Funding Crunch",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html",
-   "teaser": "Woodside got its Australian North West Shelf (NWS) Project operating license extended until 2070 last year, which could allow it to process third-party gas, such as from the Browse Basin, if broader development proposals are approved. However, environmentalists are concerned over what this extension may mean for Australia’s long-term climate goals.",
-   "titel_de": "Australiens größte ungenutzte Gasressource steht vor einer Finanzierungskrise",
-   "teaser_de": "Woodside hat letztes Jahr die Betriebslizenz für das australische North West Shelf (NWS)-Projekt bis 2070 verlängert, was es ihm ermöglichen könnte, Gas von Drittanbietern, beispielsweise aus dem Browse Basin, zu verarbeiten, wenn umfassendere Entwicklungsvorschläge genehmigt werden. Umweltschützer sind jedoch besorgt darüber, welche Auswirkungen diese Verlängerung auf die langfristigen Klimaziele Australiens haben könnte."
   },
   {
    "datum": "2026-12-19",
@@ -296,15 +296,6 @@
   },
   {
    "datum": "2026-12-17",
-   "ts": "2026-12-17T09:33:04+00:00",
-   "titel": "Klimaschutz: Peruaner reichen Klimaklage gegen RWE ein",
-   "region": "Industrie",
-   "quelle": "DIE ZEIT",
-   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOVVcwalhvelBrUDJQS3h0b3ItTmt5Z0xkeFRTOHo1ZHVXX2Ezem5oMHBRZnRDd1RuaWF3TGthT3kxNFBTNk55dnBPckhGSWZtM3BiVjhiSmc1a3lxSVdBMG5BaEFleXl0aDVUOWFYM2Qxam5hMF9HT2FibVUwQTI3QXQ2QTJaaGN1NV8xUGU5emRvemQ4ZlJB?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
    "ts": "2026-12-17T09:13:00+00:00",
    "titel": "Anbieter EnBW gibt Stromsteuersenkung weiter",
    "region": "Industrie",
@@ -341,6 +332,15 @@
    "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…",
    "titel_de": "Der Klimawandel wird in den nächsten sechs Monaten zu einer „katastrophalen“ Massenbleiche von Korallen führen",
    "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
+  },
+  {
+   "datum": "2026-12-16",
+   "ts": "2026-12-16T16:33:09+00:00",
+   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-15",
