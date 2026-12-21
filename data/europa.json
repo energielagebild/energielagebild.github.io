@@ -1,15 +1,15 @@
 {
- "stand": "2026-12-21T08:45:21Z",
+ "stand": "2026-12-21T09:01:02Z",
  "rows": [
-  {
-   "land": "Litauen",
-   "code": "LT",
-   "anteil": 97.0
-  },
   {
    "land": "Kroatien",
    "code": "HR",
    "anteil": 95.9
+  },
+  {
+   "land": "Litauen",
+   "code": "LT",
+   "anteil": 93.0
   },
   {
    "land": "Norwegen",
@@ -27,14 +27,14 @@
    "anteil": 74.6
   },
   {
+   "land": "Lettland",
+   "code": "LV",
+   "anteil": 69.8
+  },
+  {
    "land": "Irland",
    "code": "IE",
    "anteil": 67.3
-  },
-  {
-   "land": "Lettland",
-   "code": "LV",
-   "anteil": 67.2
   },
   {
    "land": "Slowenien",
@@ -59,17 +59,17 @@
   {
    "land": "Finnland",
    "code": "FI",
-   "anteil": 45.3
-  },
-  {
-   "land": "Italien",
-   "code": "IT",
-   "anteil": 43.7
+   "anteil": 45.8
   },
   {
    "land": "Rumänien",
    "code": "RO",
-   "anteil": 36.1
+   "anteil": 36.5
+  },
+  {
+   "land": "Italien",
+   "code": "IT",
+   "anteil": 34.4
   },
   {
    "land": "Polen",
@@ -114,12 +114,12 @@
   {
    "land": "Ungarn",
    "code": "HU",
-   "anteil": 7.7
+   "anteil": 7.5
   },
   {
    "land": "Niederlande",
    "code": "NL",
-   "anteil": 7.1
+   "anteil": 7.4
   }
  ]
 }
