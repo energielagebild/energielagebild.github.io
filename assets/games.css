@@ -48,13 +48,6 @@ html.gm-out body>:not(#bg):not(.gm){transition-duration:1.25s}
 html.gm-on .gm{translate:0 0}
 html.gm-out .gm{transition-duration:1.25s}
 .gm[hidden]{display:none}
-/* Nahtstelle zwischen den Seiten: glühende Kante im Wärmebild-Verlauf, nur während der Fahrt */
-.gm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;pointer-events:none;opacity:0;
-  background:linear-gradient(180deg,#2d24a8,#1f7cf0,#1fd2d0,#57e36b,#f2ea32,#ff7a1a,#ef1f2f);
-  box-shadow:0 0 18px 3px rgba(255,140,40,.5),0 0 50px 10px rgba(255,90,30,.2)}
-html.gm-mv .gm::before{animation:gm-seam 1.5s linear both}
-html.gm-out.gm-mv .gm::before{animation-duration:1.25s}
-@keyframes gm-seam{0%{opacity:0}20%,70%{opacity:1}100%{opacity:0}}
 /* Panel: nur transform/opacity, kein 3D, keine Unschärfe – läuft komplett auf der Grafikkarte */
 .gm-panel{position:relative;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
   background:linear-gradient(180deg,rgba(16,16,24,.9),rgba(8,8,12,.86) 40%);border:1px solid rgba(255,255,255,.09);
