@@ -9,16 +9,12 @@
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'play-btn play-edge gm-slide-el'; btn.setAttribute('aria-controls', 'spiele');
   btn.innerHTML = navBtn.innerHTML.replace('<span class="pb-in"></span>', '<span class="pb-in"><i class="pb-sh"></i></span>').replace('<span class="pb-t">Spiele</span>', '<span class="pb-t">Spiele</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>');
-  const bar = navBtn.parentNode, barHz = bar.querySelector('.hz');
   navBtn.remove(); btn.id = 'play-btn';
-  /* Handy (Toms Wunsch): Knopf in der Leiste unten statt am Rand, gleiches Design */
-  const mqBar = matchMedia('(max-width:720px)');
-  const placeBtn = () => {
-    const inBar = mqBar.matches;
-    btn.classList.toggle('play-edge', !inBar); btn.classList.toggle('pb-bar', inBar); btn.classList.toggle('gm-slide-el', !inBar);
-    if (inBar) bar.insertBefore(btn, barHz); else document.body.appendChild(btn);
-  };
-  placeBtn(); mqBar.addEventListener('change', placeBtn);
+  /* Handy (Toms Wunsch): runder, schwebender Knopf unten rechts über der Leiste, Leiste bleibt frei */
+  const mqFab = matchMedia('(max-width:720px)');
+  const placeBtn = () => { const f = mqFab.matches; btn.classList.toggle('play-edge', !f); btn.classList.toggle('pb-fab', f); };
+  placeBtn(); mqFab.addEventListener('change', placeBtn);
+  document.body.appendChild(btn);
 
   /* ---------- Helfer ---------- */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,7 +113,7 @@
 
   const dateLabel = () => new Date(Date.parse(TODAY + 'T12:00:00Z')).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
-  const OPEN_MS = 1500, CLOSE_MS = 1250; let mvT, firstShow = false, closing = false;
+  const OPEN_MS = 950, CLOSE_MS = 800; let mvT, firstShow = false, closing = false;
   /* Kamerafahrt: alle Ebenen (Hauptseite, Spiele-Seite, Wärmebild) laufen mit EINER gemeinsamen Startzeit.
      Die Animationen werden erst angelegt, dann gemeinsam gestartet, sobald alle bereit sind;
      so kann keine Ebene hinterherhinken, auch wenn der Browser für die große Hauptseite länger braucht. */

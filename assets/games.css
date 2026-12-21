@@ -388,10 +388,7 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.play-home .pb-ar{animation-name:pe-nudge-l}
 .play-btn.play-home:hover{padding-left:30px;padding-right:18px}
 @keyframes pe-nudge-l{0%,60%,100%{translate:0 0}30%{translate:-4px 0}}
-@media(max-width:1100px){.play-btn.play-home{top:auto;transform:none;bottom:max(16px,env(safe-area-inset-bottom));height:48px;padding:0 14px 0 12px;gap:9px}
-  .play-btn.play-home:hover,.play-btn.play-home:active{transform:none;padding-left:12px}
-  .play-btn.play-home .pb-t{font-size:16px}
-  .gm-body{padding-bottom:96px}}
+@media(max-width:720px){.gm-body{padding-bottom:96px}}
 
 /* Vier Leitungen: Begriffe kurz erklärt */
 .l-ex{margin:18px 0 6px;text-align:left}
@@ -416,20 +413,29 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .s-val .s-in:disabled{border-bottom-color:transparent;opacity:1;-webkit-text-fill-color:var(--fg)}
 .s-val .s-in.bump{animation:w-pop .2s var(--ease)}
 
-/* Handy: Spiele-Knopf in der Leiste unten, gleiches Design wie am Rand (Ring, Glühen, Lichtstreifen, Schriftschimmer) */
-.play-btn.pb-bar{height:42px;gap:7px;padding:0 13px 0 11px;margin:0 2px}
-.play-btn.pb-bar::before{padding:2px;animation-duration:1.4s}
-.play-btn.pb-bar::after{inset:-7px;filter:blur(12px);animation:pa-spin 1.4s linear infinite,pe-breathe 2.6s ease-in-out infinite}
-.play-btn.pb-bar .pb-in{inset:2px;overflow:hidden;background:radial-gradient(80% 120% at 15% 50%,rgba(255,122,26,.2),transparent 60%),#0a0a0f}
-.play-btn.pb-bar .pb-sh{position:absolute;top:-20%;bottom:-20%;width:38%;left:-50%;transform:skewX(-22deg);
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14) 40%,rgba(255,255,255,.3) 50%,rgba(255,255,255,.14) 60%,transparent);
+/* Handy (21.12., Toms Wunsch): Spiele als runder, schwebender Knopf unten rechts über der Leiste.
+   Er hängt nicht am Rand, daher ist "Lagebild" auf der Spiele-Seite hier eine eigenständige Pille (kein Gegenstück). */
+.play-btn.pb-fab{position:fixed;z-index:60;right:14px;bottom:calc(58px + env(safe-area-inset-bottom) + 14px);width:62px;height:62px;padding:0;gap:0;justify-content:center;border-radius:50%}
+.play-btn.pb-fab::before{padding:2.5px;animation-duration:1.4s}
+.play-btn.pb-fab::after{inset:-9px;filter:blur(14px);animation:pa-spin 1.4s linear infinite,pe-breathe 2.6s ease-in-out infinite}
+.play-btn.pb-fab .pb-in{inset:2.5px;overflow:hidden;background:radial-gradient(70% 70% at 50% 40%,rgba(255,122,26,.25),transparent 70%),#0a0a0f}
+.play-btn.pb-fab .pb-sh{position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 40%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 60%,transparent);
   animation:pe-shine 3.6s cubic-bezier(.45,0,.2,1) infinite}
-.play-btn.pb-bar .ph{width:22px;height:22px;filter:drop-shadow(0 0 6px rgba(255,122,26,.7))}
-.play-btn.pb-bar .pb-t{position:static;width:auto;height:auto;overflow:visible;clip:auto;font:700 15px/1 var(--sans);letter-spacing:.01em;
-  background:linear-gradient(90deg,#fff 0%,#ffd3a8 25%,#fff 50%,#ffd3a8 75%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:pe-text 3s linear infinite}
-.play-btn.pb-bar .pb-ar{display:none}
-.play-btn.pb-bar .pb-n{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;border-radius:10px;font-size:11px;animation:pe-badge 2.6s cubic-bezier(.22,1,.36,1) infinite}
-.play-btn.pb-bar:hover{transform:none}
-html.gm-prep .play-btn.pb-bar,html.gm-prep .play-btn.pb-bar *,html.gm-prep .play-btn.pb-bar::before,html.gm-prep .play-btn.pb-bar::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.play-btn.pb-bar,.play-btn.pb-bar *{animation:none!important}}
+.play-btn.pb-fab .ph{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(255,122,26,.75));animation:pa-hue 3.2s linear infinite,pf-bob 7s cubic-bezier(.22,1,.36,1) 2.5s infinite}
+.play-btn.pb-fab .pb-t,.play-btn.pb-fab .pb-ar{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.play-btn.pb-fab .pb-n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;font-size:11.5px;animation:pe-badge 2.6s cubic-bezier(.22,1,.36,1) infinite}
+.play-btn.pb-fab:hover{transform:none}
+.play-btn.pb-fab:active{transform:scale(.92)}
+@keyframes pf-bob{0%,84%,100%{rotate:0deg;scale:1}88%{rotate:-14deg;scale:1.12}92%{rotate:10deg}96%{rotate:-4deg;scale:1}}
+html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play-btn.pb-fab::before,html.gm-prep .play-btn.pb-fab::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.play-btn.pb-fab,.play-btn.pb-fab *{animation:none!important}}
+@media(max-width:720px){
+  .play-btn.play-home{top:auto;transform:none;left:14px;bottom:max(16px,env(safe-area-inset-bottom));height:48px;padding:0 16px 0 12px;gap:8px;border-radius:999px}
+  .play-btn.play-home::before{border-radius:999px;padding:2px}
+  .play-btn.play-home::after{inset:-7px;border-radius:999px}
+  .play-btn.play-home .pb-in{inset:2px;border-radius:999px}
+  .play-btn.play-home:hover,.play-btn.play-home:active{transform:none;padding-left:12px;padding-right:16px}
+  .play-btn.play-home .pb-t{font-size:16px}
+  .play-btn.play-home .pb-ar{display:block;width:16px;height:16px}
+}
