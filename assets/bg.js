@@ -13,7 +13,7 @@ if (gl) {
   const fs = `precision mediump float;
 #define VK 1.65
 #define VP .82
-uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm;uniform vec2 uM;uniform vec3 uP[6];
+uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm,uX;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
@@ -37,7 +37,7 @@ vec3 scene(vec2 fc){
   p/=mix(.7,1.,clamp(a,0.,1.)); /* Hochformat: Flecken etwas kleiner */
   float t=uT;
   /* Konvektion: warme Luft steigt, das ganze Feld treibt langsam nach oben; beim Scrollen läuft es mit */
-  vec2 q=p+vec2(0.,uS*.55-t*.012);
+  vec2 q=p+vec2(uX*a/mix(.7,1.,clamp(a,0.,1.)),uS*.55-t*.012); /* uX: Kamera-Schwenk in Bildschirmbreiten (Spiele-Seite) */
   /* 1) Umgebungswärme: verwirbeltes Rauschen (Domain Warping nach Inigo Quilez), sehr langsam */
   vec2 w1=vec2(fbm(q*1.6+vec2(0.,t*.02)),fbm(q*1.6+vec2(5.2,1.3)-t*.017));
   vec2 w2=vec2(fbm(q*1.6+.9*w1+vec2(1.7,9.2)+t*.025),fbm(q*1.6+.9*w1+vec2(8.3,2.8)-t*.02));
@@ -91,7 +91,7 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uA', 'uTm'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uA', 'uTm', 'uX'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
        Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
@@ -128,6 +128,10 @@ void main(){
     document.addEventListener('pointerleave', () => { hasP = false; });
 
     let last = 0, t0 = performance.now(), sc = 0;
+    /* Kamera-Schwenk: dieselbe Kurve wie der Seitenwechsel in games.css (easeInOutQuart) */
+    let cam = 0, camFrom = 0, camTo = 0, camT0 = 0, camMs = 1;
+    const eio = (k) => (k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2);
+    window.bgCam = (to, ms) => { camFrom = cam; camTo = to; camT0 = performance.now(); camMs = Math.max(1, ms); if (reduce) { cam = to; last = 0; frame(performance.now() + 1e4); } };
     const frame = (now) => {
       if (!document.hidden) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100) adapt(ms);
@@ -143,6 +147,8 @@ void main(){
         for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.42 - i * .055); }
         gl.uniform3fv(U.uP, P);
         gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
+        { const k = Math.min(1, (performance.now() - camT0) / camMs); cam = camFrom + (camTo - camFrom) * (reduce ? 1 : eio(k)); }
+        gl.uniform1f(U.uX, cam);
         gl.uniform1f(U.uS, sc); gl.uniform1f(U.uA, act); gl.uniform1f(U.uTm, tm); gl.uniform2f(U.uM, mx, my);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }

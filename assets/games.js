@@ -8,7 +8,7 @@
   /* Spiele als eigene Seite rechts neben dem Lagebild: Knopf am rechten Rand statt in der Leiste */
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'play-btn play-edge gm-slide-el'; btn.setAttribute('aria-controls', 'spiele');
-  btn.innerHTML = navBtn.innerHTML.replace('<span class="pb-t">Spiele</span>', '<span class="pb-t">Spiele</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>');
+  btn.innerHTML = navBtn.innerHTML.replace('<span class="pb-in"></span>', '<span class="pb-in"><i class="pb-sh"></i></span>').replace('<span class="pb-t">Spiele</span>', '<span class="pb-t">Spiele</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>');
   navBtn.remove(); btn.id = 'play-btn';
   document.body.appendChild(btn);
 
@@ -107,14 +107,19 @@
 
   const dateLabel = () => new Date(Date.parse(TODAY + 'T12:00:00Z')).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
+  const OPEN_MS = 1000, CLOSE_MS = 820; let mvT, firstShow = false;
   const open = (k) => {
     const d = TODAY; setDay(); if (d !== TODAY) updBadge();
     if (dlg.hidden) {
       dlg.hidden = false;
       void dlg.offsetWidth;
-      document.documentElement.classList.add('gm-lock', 'gm-go');
-      requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('gm-on')));
-      setTimeout(() => dlg.querySelector('.gm-back').focus({ preventScroll: true }), RM ? 0 : 640);
+      const h = document.documentElement;
+      h.classList.add('gm-lock', 'gm-go', 'gm-first'); firstShow = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        h.classList.add('gm-on', 'gm-mv'); if (window.bgCam) window.bgCam(1, OPEN_MS);
+        clearTimeout(mvT); mvT = setTimeout(() => h.classList.remove('gm-mv'), RM ? 0 : OPEN_MS);
+      }));
+      setTimeout(() => dlg.querySelector('.gm-back').focus({ preventScroll: true }), RM ? 0 : OPEN_MS);
     }
     show(k || 'hub');
   };
@@ -122,12 +127,15 @@
     if (dlg.hidden) return;
     clearTimers(); keyHandler = null;
     const h = document.documentElement;
-    h.classList.remove('gm-on'); h.classList.add('gm-out');
-    setTimeout(() => { dlg.hidden = true; body.innerHTML = ''; h.classList.remove('gm-lock', 'gm-go', 'gm-out'); }, RM ? 0 : 520);
+    h.classList.remove('gm-on', 'gm-first'); h.classList.add('gm-out', 'gm-mv');
+    if (window.bgCam) window.bgCam(0, CLOSE_MS);
+    clearTimeout(mvT);
+    setTimeout(() => { dlg.hidden = true; body.innerHTML = ''; h.classList.remove('gm-lock', 'gm-go', 'gm-out', 'gm-mv'); }, RM ? 0 : CLOSE_MS + 20);
     btn.focus({ preventScroll: true });
     updBadge();
   };
   const show = (k) => {
+    if (!firstShow) document.documentElement.classList.remove('gm-first'); firstShow = false;
     clearTimers(); keyHandler = null; view = k;
     body.classList.remove('in'); void body.offsetWidth;
     body.innerHTML = '';
