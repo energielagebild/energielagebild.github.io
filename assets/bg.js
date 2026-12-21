@@ -137,7 +137,7 @@ void main(){
       return (x) => { let t = x; for (let i = 0; i < 8; i++) { const e = X(t) - x, d = dX(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; } t = Math.min(1, Math.max(0, t)); return Y(t); };
     };
     const eio = bez(.55, 0, .25, 1);
-    window.bgCam = (to, ms) => { camFrom = cam; camTo = to; camT0 = performance.now(); camMs = Math.max(1, ms); if (reduce) { cam = to; last = 0; frame(performance.now() + 1e4); } };
+    window.bgCam = (to, ms, at) => { camFrom = cam; camTo = to; camT0 = at == null ? performance.now() : at; camMs = Math.max(1, ms); if (reduce) { cam = to; last = 0; frame(performance.now() + 1e4); } };
     const frame = (now) => {
       if (!document.hidden) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */

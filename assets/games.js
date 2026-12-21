@@ -83,7 +83,7 @@
   const dlg = el('div', 'gm');
   dlg.id = 'spiele'; dlg.hidden = true;
   dlg.setAttribute('role', 'region'); dlg.setAttribute('aria-label', 'Tagesspiele');
-  dlg.innerHTML = `<button class="gm-home" type="button" aria-label="Zurück zum Lagebild">${icon('arrow-left')}<span>Lagebild</span></button>
+  dlg.innerHTML = `<button class="gm-home play-btn play-edge play-home" type="button" aria-label="Zurück zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg><span class="pb-t">Lagebild</span></button>
     <div class="gm-panel">
       <header class="gm-h">
         <button class="gm-ib gm-back" type="button" aria-label="Zurück zur Übersicht">${icon('arrow-left')}</button>
@@ -108,35 +108,52 @@
   const dateLabel = () => new Date(Date.parse(TODAY + 'T12:00:00Z')).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
   const OPEN_MS = 1500, CLOSE_MS = 1250; let mvT, firstShow = false, closing = false;
+  /* Kamerafahrt: alle Ebenen (Hauptseite, Spiele-Seite, Wärmebild) laufen mit EINER gemeinsamen Startzeit.
+     Die Animationen werden erst angelegt, dann gemeinsam gestartet, sobald alle bereit sind;
+     so kann keine Ebene hinterherhinken, auch wenn der Browser für die große Hauptseite länger braucht. */
+  const EZ = 'cubic-bezier(.55,0,.25,1)';
+  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e !== dlg && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
+  let fly = [];
+  const travel = (dir, ms, done) => {
+    const h = document.documentElement, W = dlg.getBoundingClientRect().width || innerWidth;
+    fly.forEach((a) => a.cancel());
+    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: RM ? 1 : ms, easing: EZ, fill: 'forwards' };
+    const panel = dlg.querySelector('.gm-panel');
+    fly = pageEls().map((e) => e.animate([{ translate: `${-W * from}px 0` }, { translate: `${-W * to}px 0` }], o));
+    fly.push(dlg.animate([{ translate: `${W * (1 - from)}px 0` }, { translate: `${W * (1 - to)}px 0` }], o));
+    fly.push(panel.animate([{ transform: `scale(${from ? 1 : .94})` }, { transform: `scale(${to ? 1 : .94})` }], o));
+    fly.forEach((a) => a.pause());
+    Promise.all(fly.map((a) => a.ready)).then(() => requestAnimationFrame((t) => {
+      const st = document.timeline.currentTime;
+      fly.forEach((a) => { a.startTime = st; });
+      if (window.bgCam) window.bgCam(to * W / innerWidth, RM ? 1 : ms, st);
+      const last = fly[0]; (last ? last.finished : Promise.resolve()).then(done, () => {});
+    }));
+  };
   const open = (k) => {
     const d = TODAY; setDay(); if (d !== TODAY) updBadge();
     if (!dlg.hidden) { show(k || 'hub'); return; }
     const h = document.documentElement;
-    /* 1) vorbereiten: Glas und Animationen der Hauptseite ruhen, Ebenen anlegen, Spiele-Seite fertig rendern */
-    h.classList.add('gm-prep', 'gm-lock', 'gm-go', 'gm-first'); firstShow = true;
+    /* vorbereiten: Glas und Animationen der Hauptseite ruhen, Ebenen anlegen, Spiele-Seite fertig rendern */
+    h.classList.add('gm-prep', 'gm-lock', 'gm-first', 'gm-mv'); firstShow = true;
     dlg.hidden = false;
+    dlg.style.translate = '100vw 0';
     show(k || 'hub');
-    void dlg.offsetWidth;
-    /* 2) erst wenn das gezeichnet ist, startet die Fahrt (zwei Frames später) */
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      h.classList.add('gm-on', 'gm-mv'); if (window.bgCam) window.bgCam(1, OPEN_MS);
-      clearTimeout(mvT); mvT = setTimeout(() => { h.classList.remove('gm-mv'); dlg.querySelector('.gm-back').focus({ preventScroll: true }); }, RM ? 0 : OPEN_MS);
-    }));
+    requestAnimationFrame(() => {
+      dlg.style.translate = '';
+      travel(1, OPEN_MS, () => { h.classList.remove('gm-mv'); dlg.querySelector('.gm-back').focus({ preventScroll: true }); });
+    });
   };
   const close = () => {
     if (dlg.hidden || closing) return;
     closing = true; clearTimers(); keyHandler = null;
     const h = document.documentElement;
-    h.classList.add('gm-out');
-    requestAnimationFrame(() => {
-      h.classList.remove('gm-on', 'gm-first'); h.classList.add('gm-mv');
-      if (window.bgCam) window.bgCam(0, CLOSE_MS);
-      clearTimeout(mvT);
-      mvT = setTimeout(() => {
-        dlg.hidden = true; body.innerHTML = ''; closing = false;
-        h.classList.remove('gm-lock', 'gm-go', 'gm-out', 'gm-mv', 'gm-prep');
-        btn.focus({ preventScroll: true }); updBadge();
-      }, RM ? 0 : CLOSE_MS + 30);
+    h.classList.remove('gm-first'); h.classList.add('gm-mv');
+    travel(-1, CLOSE_MS, () => {
+      fly.forEach((a) => a.cancel()); fly = [];
+      dlg.hidden = true; body.innerHTML = ''; closing = false;
+      h.classList.remove('gm-lock', 'gm-mv', 'gm-prep');
+      btn.focus({ preventScroll: true }); updBadge();
     });
   };
   const show = (k) => {

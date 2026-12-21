@@ -40,37 +40,21 @@ html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot,html.gm-prep .board,ht
 html.gm-prep .board,html.gm-prep .lit{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(12,12,18,.66)!important}
 html.gm-prep main *,html.gm-prep main *::before,html.gm-prep main *::after{animation-play-state:paused!important}
 html.gm-prep body>:not(#bg):not(.gm){will-change:translate}
-html.gm-go body>:not(#bg):not(.gm){transition:translate 1.5s var(--gm-ez)}
-html.gm-on body>:not(#bg):not(.gm){translate:-100vw 0}
-html.gm-out body>:not(#bg):not(.gm){transition-duration:1.25s}
 .gm{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:center;padding:clamp(14px,3vh,32px) clamp(0px,3vw,36px);
-  translate:100vw 0;transition:translate 1.5s var(--gm-ez);will-change:translate}
-html.gm-on .gm{translate:0 0}
-html.gm-out .gm{transition-duration:1.25s}
+  will-change:translate}
 .gm[hidden]{display:none}
 /* Panel: nur transform/opacity, kein 3D, keine Unschärfe – läuft komplett auf der Grafikkarte */
 .gm-panel{position:relative;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
   background:linear-gradient(180deg,rgba(16,16,24,.9),rgba(8,8,12,.86) 40%);border:1px solid rgba(255,255,255,.09);
   box-shadow:0 40px 120px -20px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4);
-  transform:scale(.94);transition:transform 1.5s var(--gm-ez)}
-html.gm-on .gm-panel{transform:none}
-html.gm-out .gm-panel{transition-duration:1.25s}
+  }
 /* Karten nach der Fahrt nacheinander von rechts */
-html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(900ms + var(--i)*110ms)}
+html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(420ms + var(--i)*110ms)}
 @keyframes gm-card-in{from{opacity:0;transform:translateX(60px)}}
 .gm-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--heat);opacity:.9}
 .gm-panel::after{content:"";position:absolute;left:-20%;right:-20%;top:-180px;height:320px;pointer-events:none;
   background:radial-gradient(50% 50% at 30% 50%,rgba(255,122,26,.16),transparent 70%),radial-gradient(40% 50% at 75% 40%,rgba(31,124,240,.14),transparent 70%)}
 .gm-x{display:none!important}
-/* Rückweg am linken Rand */
-.gm-home{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:9px;height:52px;padding:0 20px 0 16px;
-  border:1px solid rgba(255,255,255,.12);border-left:0;border-radius:0 999px 999px 0;background:#0a0a0f;color:var(--fg);cursor:pointer;
-  font:600 14px/1 var(--sans);box-shadow:0 10px 30px -10px rgba(0,0,0,.8);transition:padding .35s cubic-bezier(.22,1,.36,1),background .2s}
-.gm-home .ph{width:18px;height:18px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.gm-home:hover{padding-left:22px;background:#14141c}
-.gm-home:hover .ph{transform:translateX(-3px)}
-@media(max-width:1100px){.gm-home{display:none}}
-
 /* Knopf am rechten Rand der Hauptseite: waagerechte Pille mit Farbring, Glühen und Lichtstreifen */
 .play-btn.play-edge{position:fixed;right:0;top:50%;z-index:60;height:64px;gap:12px;padding:0 20px 0 18px;
   border-radius:999px 0 0 999px;transform:translateY(-50%);transition:padding .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1);
@@ -389,5 +373,19 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-pm:active{transform:scale(.94)}
 .s-val b.bump{animation:w-pop .2s var(--ease)}
 .s-x{margin:12px 2px 0;color:#d6d6df;font:400 14.5px/1.5 var(--sans)}
-html.gm-go .play-btn.play-edge{animation:none}
-html.gm-prep .play-btn.play-edge,html.gm-prep .play-btn.play-edge *,html.gm-prep .play-btn.play-edge::before,html.gm-prep .play-btn.play-edge::after{animation-play-state:paused!important}
+html.gm-prep .play-btn.play-edge:not(.play-home){animation:none}
+html.gm-prep .play-btn.play-edge:not(.play-home),html.gm-prep .play-btn.play-edge:not(.play-home) *,html.gm-prep .play-btn.play-edge:not(.play-home)::before,html.gm-prep .play-btn.play-edge:not(.play-home)::after,
+html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html.gm-mv .play-home::after{animation-play-state:paused!important}
+
+/* Spiegelbild auf der Spiele-Seite: "Lagebild" am linken Rand. Während der Fahrt liegen beide Hälften
+   aneinander und wirken wie ein einziger Knopf (gleiche Höhe, gleicher Ring, gleiche Pfeile). */
+.gm-body{overflow-x:hidden}
+.play-btn.play-home{position:absolute;left:0;right:auto;padding:0 18px 0 20px;border-radius:0 999px 999px 0;animation:none}
+.play-btn.play-home::before{border-radius:0 999px 999px 0;padding:2.2px;padding-left:0}
+.play-btn.play-home::after{inset:-10px -12px -10px 0;border-radius:0 999px 999px 0}
+.play-btn.play-home .pb-in{inset:2.2px 2.2px 2.2px 0;border-radius:0 999px 999px 0;
+  background:radial-gradient(80% 120% at 90% 50%,rgba(255,122,26,.18),transparent 60%),#0a0a0f}
+.play-btn.play-home .pb-ar{animation-name:pe-nudge-l}
+.play-btn.play-home:hover{padding-left:30px;padding-right:18px}
+@keyframes pe-nudge-l{0%,60%,100%{translate:0 0}30%{translate:-4px 0}}
+@media(max-width:1100px){.play-btn.play-home{display:none}}
