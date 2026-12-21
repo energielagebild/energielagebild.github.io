@@ -388,4 +388,21 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.play-home .pb-ar{animation-name:pe-nudge-l}
 .play-btn.play-home:hover{padding-left:30px;padding-right:18px}
 @keyframes pe-nudge-l{0%,60%,100%{translate:0 0}30%{translate:-4px 0}}
-@media(max-width:1100px){.play-btn.play-home{display:none}}
+@media(max-width:1100px){.play-btn.play-home{top:auto;transform:none;bottom:max(16px,env(safe-area-inset-bottom));height:48px;padding:0 14px 0 12px;gap:9px}
+  .play-btn.play-home:hover,.play-btn.play-home:active{transform:none;padding-left:12px}
+  .play-btn.play-home .pb-t{font-size:16px}
+  .gm-body{padding-bottom:96px}}
+
+/* Vier Leitungen: Begriffe kurz erklärt */
+.l-ex{margin:18px 0 6px;text-align:left}
+.l-ex>.eyebrow{text-align:center;margin-bottom:12px}
+.l-exg{--gc:#1f7cf0;margin-bottom:10px;padding:12px 16px 6px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-left:3px solid var(--gc);
+  animation:gm-in .5s var(--ease) both;animation-delay:calc(var(--i)*80ms)}
+.l-exg.g1{--gc:#57e36b}.l-exg.g2{--gc:#f2ea32}.l-exg.g3{--gc:#ef1f2f}
+.l-exg h4{margin:0 0 6px;font:650 14.5px/1.3 var(--sans);color:var(--gc)}
+.l-exg dl{margin:0}
+.l-exg dl>div{display:grid;grid-template-columns:minmax(96px,150px) 1fr;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06)}
+.l-exg dl>div:first-child{border-top:0}
+.l-exg dt{font:600 13.5px/1.4 var(--sans);color:var(--fg)}
+.l-exg dd{margin:0;font:400 13.5px/1.45 var(--sans);color:#cfcfd8}
+@media(max-width:520px){.l-exg dl>div{grid-template-columns:1fr;gap:2px}}

@@ -28,6 +28,8 @@
       localStorage.setItem('spiel:reset', 'r2');
     }
   } catch (e) { /* privat */ }
+  /* Schätzer mit neuen Fragen (Jahreszahlen, Technik): heutige Runde einmal neu (21.12.2026) */
+  try { if (localStorage.getItem('spiel:reset-s') !== 's3') { Object.keys(localStorage).filter((k) => k.startsWith('spiel:schaetz:')).forEach((k) => localStorage.removeItem(k)); localStorage.setItem('spiel:reset-s', 's3'); } } catch (e) { /* privat */ }
   const nf = (v, d = 0) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
   const icon = (k, cls = '') => `<svg class="ph ${cls}" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${S.icons[k] || ''}</svg>`;
 
@@ -86,7 +88,7 @@
   dlg.innerHTML = `<button class="gm-home play-btn play-edge play-home" type="button" aria-label="Zurück zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg><span class="pb-t">Lagebild</span></button>
     <div class="gm-panel">
       <header class="gm-h">
-        <button class="gm-ib gm-back" type="button" aria-label="Zurück zur Übersicht">${icon('arrow-left')}</button>
+        <button class="gm-ib gm-back" type="button" aria-label="Zurück zur Übersicht"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>
         <div class="gm-t"><b></b><small></small></div>
         <button class="gm-ib gm-x" type="button" aria-label="Schließen">${icon('x')}</button>
       </header>
@@ -141,7 +143,7 @@
     show(k || 'hub');
     requestAnimationFrame(() => {
       dlg.style.translate = '';
-      travel(1, OPEN_MS, () => { h.classList.remove('gm-mv'); dlg.querySelector('.gm-back').focus({ preventScroll: true }); });
+      travel(1, OPEN_MS, () => { h.classList.remove('gm-mv'); if (!backBtn.hidden) backBtn.focus({ preventScroll: true }); });
     });
   };
   const close = () => {
@@ -162,7 +164,7 @@
     body.classList.remove('in'); void body.offsetWidth;
     body.innerHTML = '';
     dlg.dataset.view = k;
-    backBtn.setAttribute('aria-label', k === 'hub' ? 'Zurück zum Lagebild' : 'Zurück zur Übersicht');
+    backBtn.hidden = k === 'hub'; /* in der Übersicht führt der Randknopf „Lagebild“ zurück */
     if (k === 'hub') hub(); else if (k === 'wort') wort(); else if (k === 'leit') leit(); else if (k === 'schaetz') schaetz();
     body.classList.add('in');
     body.scrollTop = 0;
@@ -604,6 +606,10 @@
       const txt = `Vier Leitungen Nr. ${DAYNO} · ${st.won ? st.mist + ' Fehler' : 'nicht gelöst'}\n` + st.tries.map((tr) => tr.map((t) => sq[groups[groupOf(t)].l]).join('')).join('\n');
       box.innerHTML = `<div class="gm-res ${st.won ? 'won' : 'lost'}"><p class="eyebrow">${st.won ? ['Perfekt, ohne Fehler!', 'Stark!', 'Gut gemacht!', 'Knapp geschafft!'][st.mist] : 'Diesmal nicht'}</p>
         <div class="l-path">${st.tries.map((tr) => `<div>${tr.map((t) => `<i class="g${groups[groupOf(t)].l}"></i>`).join('')}</div>`).join('')}</div></div>`;
+      /* Kurz erklärt: jeder Begriff mit einem Satz, nach Gruppen */
+      const ex = el('div', 'l-ex');
+      ex.innerHTML = `<p class="eyebrow">Die Begriffe kurz erklärt</p>` + [...groups].sort((a, b) => a.l - b.l).map((g, gi) => `<div class="l-exg g${g.l}" style="--i:${gi}"><h4>${esc(g.n)}</h4><dl>${g.t.map((t, i) => `<div><dt>${esc(t)}</dt><dd>${esc((g.e && g.e[i]) || '')}</dd></div>`).join('')}</dl></div>`).join('');
+      box.appendChild(ex);
       box.appendChild(footer('leit', txt));
       if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 200);
     };
@@ -642,9 +648,10 @@
   const nice = (v) => { if (v <= 0) return 0; const e = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / e) * e; };
   const pts = (q, guess) => {
     if (q.log) { const f = Math.abs(Math.log(guess / q.v)); return Math.round(100 * Math.max(0, 1 - f / Math.log(3)) ** 1.15); }
-    const tol = (q.max - q.min) * 0.22;
+    const tol = q.tol || (q.max - q.min) * 0.22;
     return Math.round(100 * Math.max(0, 1 - Math.abs(guess - q.v) / tol) ** 1.3);
   };
+  const fq = (q, v, d) => (q.yr ? String(Math.round(v)) : nf(v, d)); /* Jahreszahlen ohne Tausenderpunkt */
   async function schaetz() {
     titleB.textContent = 'Energie-Schätzer';
     titleS.textContent = `Nr. ${DAYNO} · ${dateLabel()}`;
@@ -661,7 +668,10 @@
       const r = rng(hash('schaetz-v1-' + TODAY));
       const first = all.find((q) => q.id === 'ee');
       const rest = shuffle(all.filter((q) => q !== first), r);
-      const facts = shuffle((S.fakten || []).map((f, i) => ({ id: 'f' + i, q: f.q, u: f.u, min: f.min, max: f.max, step: f.step || 1, log: f.log, dec: f.log ? (f.v < 10 ? (f.v < 1 ? 2 : 1) : 0) : f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0, v: f.v, note: f.src, x: f.x })), r);
+      const facts0 = shuffle((S.fakten || []).map((f, i) => ({ id: 'f' + i, k: f.k, q: f.q, u: f.u, min: f.min, max: f.max, step: f.step || 1, log: f.log, yr: f.yr, tol: f.tol, dec: f.log ? (f.v < 10 ? (f.v < 1 ? 2 : 1) : 0) : (f.step || 1) < 0.1 ? 2 : (f.step || 1) < 1 ? 1 : 0, v: f.v, note: f.src, x: f.x })), r);
+      // je Tag eine Jahreszahl, ein technischer Wert und eine weitere Bauchgefühl-Frage
+      const fy = facts0.find((f) => f.k === 'jahr'), ft = facts0.find((f) => f.k === 'tech'), fo = facts0.find((f) => !f.k);
+      const facts = [fy, ft, fo].filter(Boolean);
       // Mischung: Ökostrom gestern, eine weitere Datenfrage, drei Fragen fürs Bauchgefühl
       const pick = first ? [first] : [];
       pick.push(...rest.slice(0, 5 - pick.length - Math.min(3, facts.length)));
@@ -679,9 +689,9 @@
 
     const ask = (i) => {
       const q = st.qs[i];
-      const lmin = Math.log(q.min || 1), lmax = Math.log(q.max);
+      const lmin = Math.log(q.min > 0 ? q.min : 1), lmax = Math.log(q.max);
       const toVal = (x) => (q.log ? nice(Math.exp(lmin + (lmax - lmin) * x / 1000)) : Math.round(x / q.step) * q.step);
-      const pos = (v) => (q.log ? ((Math.log(Math.max(v, q.min || 1)) - lmin) / (lmax - lmin)) * 100 : ((v - q.min) / (q.max - q.min)) * 100);
+      const pos = (v) => (q.log ? ((Math.log(Math.max(v, q.min > 0 ? q.min : 1)) - lmin) / (lmax - lmin)) * 100 : ((v - q.min) / (q.max - q.min)) * 100);
       const rMin = q.log ? 0 : q.min, rMax = q.log ? 1000 : q.max, rStep = q.log ? 1 : q.step;
       let x0 = q.log ? 500 : Math.round((q.min + (q.max - q.min) / 2) / q.step) * q.step;
       let val = toVal(x0);
@@ -690,17 +700,17 @@
       const c = el('div', 's-q');
       c.innerHTML = `<p class="eyebrow">Frage ${i + 1} von ${st.qs.length}</p>
         <h3>${esc(q.q)}</h3>
-        <div class="s-val"><button class="s-pm" type="button" data-d="-1" aria-label="weniger">−</button><b>${nf(val, dShow)}</b><small>${esc(q.u)}</small><button class="s-pm" type="button" data-d="1" aria-label="mehr">+</button></div>
+        <div class="s-val"><button class="s-pm" type="button" data-d="-1" aria-label="weniger">−</button><b>${fq(q, val, dShow)}</b>${q.u ? `<small>${esc(q.u)}</small>` : ''}<button class="s-pm" type="button" data-d="1" aria-label="mehr">+</button></div>
         <div class="s-track" style="--p:${pos(val)}%">
           <input type="range" min="${rMin}" max="${rMax}" step="${rStep}" value="${x0}" aria-label="Deine Schätzung">
           <span class="s-true" hidden><i></i><em></em></span>
         </div>
-        <div class="s-scale"><span>${nf(q.min, q.step < 1 ? 1 : 0)}</span><span>${nf(q.max, q.step < 1 ? 1 : 0)} ${esc(q.u)}</span></div>
+        <div class="s-scale"><span>${fq(q, q.min, q.step < 1 && !q.log ? 1 : q.min < 1 ? 2 : 0)}</span><span>${fq(q, q.max, q.step < 1 && !q.log ? 1 : 0)} ${esc(q.u)}</span></div>
         <div class="s-out"></div>
         <div class="s-ctl"><button class="gm-btn hot" type="button">Schätzen</button></div>`;
       stage.appendChild(c);
       const inp = c.querySelector('input'), vb = c.querySelector('.s-val b'), tr = c.querySelector('.s-track');
-      const fmt = (v) => nf(v, q.log ? (v < 1 ? 2 : v < 10 ? 1 : 0) : dShow);
+      const fmt = (v) => fq(q, v, q.log ? (v < 1 ? 2 : v < 10 ? 1 : 0) : dShow);
       const upd = () => { val = toVal(+inp.value); vb.textContent = fmt(val); tr.style.setProperty('--p', pos(val) + '%'); };
       inp.addEventListener('input', upd);
       c.querySelectorAll('.s-pm').forEach((b) => b.addEventListener('click', () => {
@@ -719,16 +729,16 @@
         st.ans.push({ g: val, p }); LS.set(key, st);
         const t = c.querySelector('.s-true');
         t.hidden = false; t.style.setProperty('--t', Math.max(0, Math.min(100, pos(q.v))) + '%');
-        t.querySelector('em').textContent = nf(q.v, q.dec);
+        t.querySelector('em').textContent = fq(q, q.v, q.dec);
         tr.classList.add('rev');
         await wait(650);
         const out = c.querySelector('.s-out');
         const diff = val - q.v;
-        out.innerHTML = `<div class="s-real"><span>Echter Wert</span><b><span class="cu">0</span> ${esc(q.u)}</b>${q.note ? `<small>${esc(q.note)}</small>` : ''}</div>
-          <div class="s-pts"><span>${q.log ? (Math.abs(diff) < q.v * 0.05 ? 'Fast genau getroffen' : `Du lagst ${val > q.v ? 'um den Faktor ' + nf(val / q.v, 1) + ' zu hoch' : 'um den Faktor ' + nf(q.v / val, 1) + ' zu niedrig'}`) : `Abweichung ${diff >= 0 ? '+' : '−'}${nf(Math.abs(diff), Math.max(q.dec, dShow))} ${q.u === '%' ? 'Prozentpunkte' : esc(q.u)}`}</span><div class="pb"><i style="--w:${p}%"></i></div><b><span class="cp">0</span> Punkte</b></div>
+        out.innerHTML = `<div class="s-real"><span>Echter Wert</span><b><span class="cu">0</span>${q.u ? ' ' + esc(q.u) : ''}</b>${q.note ? `<small>${esc(q.note)}</small>` : ''}</div>
+          <div class="s-pts"><span>${q.log ? (Math.abs(diff) < q.v * 0.05 ? 'Fast genau getroffen' : `Du lagst ${val > q.v ? 'um den Faktor ' + nf(val / q.v, 1) + ' zu hoch' : 'um den Faktor ' + nf(q.v / val, 1) + ' zu niedrig'}`) : q.yr ? (Math.round(diff) === 0 ? 'Aufs Jahr genau!' : `Du lagst ${nf(Math.abs(Math.round(diff)), 0)} Jahr${Math.abs(Math.round(diff)) === 1 ? '' : 'e'} zu ${diff > 0 ? 'spät' : 'früh'}`) : `Abweichung ${diff >= 0 ? '+' : '−'}${nf(Math.abs(diff), Math.max(q.dec, dShow))} ${q.u === '%' ? 'Prozentpunkte' : esc(q.u)}`}</span><div class="pb"><i style="--w:${p}%"></i></div><b><span class="cp">0</span> Punkte</b></div>
           ${q.x ? `<p class="s-x">${esc(q.x)}</p>` : ''}
           ${q.link ? `<a class="gm-link" href="${q.link}" data-go>Zur Karte: ${esc(q.ll)} →</a>` : ''}`;
-        countUp(out.querySelector('.cu'), q.v, q.dec, 800);
+        if (q.yr) out.querySelector('.cu').textContent = fq(q, q.v, 0); else countUp(out.querySelector('.cu'), q.v, q.dec, 800);
         countUp(out.querySelector('.cp'), p, 0, 900);
         const lk = out.querySelector('[data-go]'); if (lk) lk.addEventListener('click', () => close());
         paintSteps();
@@ -755,7 +765,7 @@
       const verdict = tot >= 425 ? 'Netzleitstelle!' : tot >= 330 ? 'Energieprofi' : tot >= 220 ? 'Solide Prognose' : tot >= 120 ? 'Mit Schwankungen' : 'Dunkelflaute';
       box.innerHTML = `<div class="gm-res won"><p class="eyebrow">${verdict}</p>
         <div class="s-total"><b class="ct">0</b><small>von 500 Punkten</small></div>
-        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a ${q.link ? `href="${q.link}" data-go` : ''} class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${nf(a.g, q.log ? (a.g < 1 ? 2 : a.g < 10 ? 1 : 0) : q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0)} · echt: ${nf(q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
+        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a ${q.link ? `href="${q.link}" data-go` : ''} class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${fq(q, a.g, q.log ? (a.g < 1 ? 2 : a.g < 10 ? 1 : 0) : q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0)} · echt: ${fq(q, q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
       box.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => close()));
       countUp(box.querySelector('.ct'), tot, 0, 1200);
       const sq = (p) => (p >= 90 ? '🟥' : p >= 70 ? '🟧' : p >= 40 ? '🟨' : p >= 15 ? '🟩' : '🟦');
