@@ -1,15 +1,10 @@
 {
- "stand": "2026-12-21T05:18:47Z",
+ "stand": "2026-12-21T05:28:43Z",
  "rows": [
   {
    "land": "Kroatien",
    "code": "HR",
    "anteil": 100
-  },
-  {
-   "land": "Litauen",
-   "code": "LT",
-   "anteil": 96.5
   },
   {
    "land": "Norwegen",
@@ -34,7 +29,7 @@
   {
    "land": "Österreich",
    "code": "AT",
-   "anteil": 65.4
+   "anteil": 66.6
   },
   {
    "land": "Lettland",
@@ -89,7 +84,7 @@
   {
    "land": "Deutschland",
    "code": "DE",
-   "anteil": 23.2
+   "anteil": 23.1
   },
   {
    "land": "Schweiz",
@@ -112,14 +107,14 @@
    "anteil": 8.5
   },
   {
+   "land": "Belgien",
+   "code": "BE",
+   "anteil": 6.3
+  },
+  {
    "land": "Niederlande",
    "code": "NL",
    "anteil": 4.9
-  },
-  {
-   "land": "Belgien",
-   "code": "BE",
-   "anteil": 3.0
   }
  ]
 }

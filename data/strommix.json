@@ -1,25 +1,25 @@
 {
- "stand": "2026-12-21T05:18:47Z",
- "zeitraum": "heute 00:00–05:15 Uhr · SMARD",
+ "stand": "2026-12-21T05:28:43Z",
+ "zeitraum": "heute 00:00–05:30 Uhr · SMARD",
  "rows": [
   {
    "quelle": "Braunkohle",
-   "gw": 8.99,
+   "gw": 9.01,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Steinkohle",
-   "gw": 5.62,
+   "gw": 5.63,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Erdgas",
-   "gw": 13.89,
+   "gw": 13.92,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Wind an Land",
-   "gw": 5.16,
+   "gw": 5.15,
    "gruppe": "Erneuerbar"
   },
   {
@@ -29,7 +29,7 @@
   },
   {
    "quelle": "Biomasse",
-   "gw": 4.19,
+   "gw": 4.2,
    "gruppe": "Erneuerbar"
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "quelle": "Pumpspeicher",
-   "gw": 0.23,
+   "gw": 0.25,
    "gruppe": "Speicher"
   }
  ],
@@ -187,7 +187,7 @@
    "sk": 5.48,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 44.73
+   "last": 44.74
   },
   {
    "t": "02:30",
@@ -201,7 +201,7 @@
    "sk": 5.44,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 45.07
+   "last": 45.08
   },
   {
    "t": "02:45",
@@ -215,7 +215,7 @@
    "sk": 5.44,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 45.39
+   "last": 45.4
   },
   {
    "t": "03:00",
@@ -243,7 +243,7 @@
    "sk": 5.46,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 45.87
+   "last": 45.88
   },
   {
    "t": "03:30",
@@ -271,7 +271,7 @@
    "sk": 5.5,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 45.94
+   "last": 45.95
   },
   {
    "t": "04:00",
@@ -285,7 +285,7 @@
    "sk": 5.58,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 46.57
+   "last": 46.56
   },
   {
    "t": "04:15",
@@ -299,7 +299,7 @@
    "sk": 5.69,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 46.54
+   "last": 46.53
   },
   {
    "t": "04:30",
@@ -313,7 +313,7 @@
    "sk": 5.75,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 46.75
+   "last": 46.74
   },
   {
    "t": "04:45",
@@ -356,6 +356,20 @@
    "oel": 0.0,
    "pump": 0.0,
    "last": 48.07
+  },
+  {
+   "t": "05:30",
+   "wind": 5.1,
+   "solar": 0.0,
+   "bio": 5.44,
+   "gas": 14.59,
+   "kohle": 15.24,
+   "rest": 2.27,
+   "bk": 9.46,
+   "sk": 5.78,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 48.78
   }
  ],
  "quelle": "SMARD (Bundesnetzagentur)"
