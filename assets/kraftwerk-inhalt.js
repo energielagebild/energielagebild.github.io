@@ -10,6 +10,7 @@ export const QUELLEN = {
   bnk: ['BWE, Faktencheck Bedarfsgesteuerte Nachtkennzeichnung (2026)', 'https://www.wind-energie.de/fileadmin/redaktion/dokumente/publikationen-oeffentlich/themen/02-technik-und-netze/06-betrieb/20260213_Faktencheck_BNK.pdf'],
   swd: ['Stadtwerke Düsseldorf, Datenblatt Block Fortuna (2017)', 'https://www.swd-ag.de/medien/dokumente/ueber-uns/erzeugung-standorte/datenblatt-fortuna-2017.pdf'],
   sie: ['Siemens, Broschüre Kraftwerk Lausward', 'https://assets.new.siemens.com/siemens/assets/api/uuid:ea476657-06f0-49a5-a6ff-10669c6b3dc4/lausward-broschuere.pdf'],
+  kwa: ['kadawittfeldarchitektur, Kraftwerk Lausward (Lageplan, Schnitt, Fotos Jens Kirchner)', 'https://www.archdaily.com/789269/lausward-power-plant-kadawittfeldarchitektur'],
   ing: ['ingenieur.de, Schöne Fortuna (2016)', 'https://www.ingenieur.de/technik/fachbereiche/architektur/lausward-ein-kraftwerk-richtig-gut-aussehen/'],
   pm: ['POWER Magazine, Plant of the Year 2016: Lausward Fortuna', 'https://www.powermag.com/long-form-stories/2016-POWER-Plant-of-the-Year-Award/'],
   sgt: ['Siemens, SGT5-8000H Gas Turbine Series', 'https://assets.new.siemens.com/siemens/assets/api/uuid:13a463f34cfb80b549bf3f46da7a552e5e11c349/sgt-8000h-gas-turbine-series-en.pdf'],
@@ -468,20 +469,20 @@ export const GAS = {
   inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator'],
   teile: {
     halle: {
-      t: 'Maschinenhalle', k: 'Hier stehen Generator und Dampfturbine, 50 Meter Maschine in einer Reihe.',
+      t: 'Maschinenhalle', k: 'Hier stehen Gasturbine, Generator und Dampfturbine, 50 Meter Maschine in einer Reihe.',
       p: [
-        'Der Block besteht aus drei aneinandergebauten Gebäuden: dem hohen Kesselhaus mit Gasturbine und Abhitzekessel, der niedrigeren Maschinenhalle mit Generator und Dampfturbine und einem Mehrzweckgebäude mit der Fernwärmestation. Am Nordostende steht der Glasturm.',
+        'Die Gebäude stehen in einer Reihe: im Westen das Mehrzweckgebäude mit der Fernwärmestation, dann die rund 30 Meter hohe Maschinenhalle mit der ganzen Wellenlinie, dahinter das gut 45 Meter hohe Kesselhaus und am Ende der 58 Meter hohe Glasturm. An der Südseite der Halle liegt ein schwarzer Sockelbau mit abgerundeter Ecke, auf ihm das weiße Ansaughaus.',
         'Gasturbine, Generator und Dampfturbine stehen hintereinander auf einem massiven Betontisch. Er ist vom Hallenboden entkoppelt, damit sich Schwingungen der Maschinen nicht ins Gebäude übertragen.',
         'Unter dem Dach läuft ein Brückenkran. Bei einer Revision hebt er Gehäusehälften und Läufer heraus, die einzelnen Teile wiegen bis zu einigen hundert Tonnen.',
-        'Außen sind die Gebäude mit senkrechten, silbern beschichteten Blechkassetten verkleidet, hell und dunkel, mit unregelmäßigen Fugen. Nachts leuchten die Kanten grün. Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und die gelben Hallenkrane auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
+        'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
       ],
-      z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t']],
-      q: ['ing', 'sie', 'pm'],
+      z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t'], ['Halle (Modell, nach Lageplan)', 'ca. 60 × 34 m, 29 m hoch']],
+      q: ['kwa', 'ing', 'sie', 'pm'],
     },
     ansaug: {
       t: 'Ansaughaus', k: 'Hier atmet die Gasturbine: rund 850 kg Luft pro Sekunde.',
       p: [
-        'Die Turbine saugt etwa dreimal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus sitzt deshalb groß auf dem Dach.',
+        'Die Turbine saugt etwa dreimal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Südseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
         'Mehrere Filterstufen holen Staub, Pollen und Salz aus der Luft. Schon eine dünne Schmutzschicht auf den Verdichterschaufeln kostet messbar Leistung. Schalldämpfer-Kulissen im Kanal fangen das Fauchen des Verdichters ab.',
         'Kalte Luft ist dichter: An einem Wintertag schafft die Turbine einige Prozent mehr Leistung als im Hochsommer.',
       ],
@@ -566,11 +567,11 @@ export const GAS = {
       p: [
         'Was übrig bleibt, ist vor allem Stickstoff, Sauerstoff, Wasserdampf und CO₂. Ruß, Schwefel und Staub entstehen beim Erdgas praktisch nicht. Bei Volllast sind es gut 300 Gramm CO₂ pro Kilowattstunde Strom, mit Fernwärme gerechnet etwa 230.',
         'Das Abgas ist nur noch knapp 80 °C warm. Kälter geht kaum: Sonst kondensiert Wasser im Kamin.',
-        'In Düsseldorf steht der Stahlschornstein in einem rund 60 Meter hohen, voll verglasten Turm, dem „Stadtfenster“. Nur die Spitze ragt oben heraus. Auf 45 Metern gibt es eine Besucherplattform, abends leuchtet der Turm grün.',
+        'In Düsseldorf steht der Stahlschornstein (gut 8 Meter dick) in einem 58 Meter hohen Turm, dem „Stadtfenster“. Nach Osten und Westen ist er verglast, man schaut also durch ihn hindurch. Die Seiten sind geschlossen, im Südteil liegen Treppen, Aufzug und Technikräume. Unten umschließt ein Kasten den Abgaseintritt, oben ragt der Schornstein mit einer runden Plattform über das Dach. Auf 45 Metern liegt die Besucherebene, abends leuchtet der Turm grün.',
         'Messgeräte im Schornstein überwachen ständig Stickoxide und Kohlenmonoxid für die Behörde.',
       ],
-      z: [['CO₂ bei Volllast', 'ca. 327 g/kWh (berechnet), 230 g/kWh mit Fernwärme'], ['Abgastemperatur', 'ca. 80 °C'], ['Glasturm', 'ca. 60 m, Besucherplattform auf 45 m'], ['Höhe im Modell', 'ca. 66 m (angenommen)']],
-      q: ['pm', 'bnw'],
+      z: [['CO₂ bei Volllast', 'ca. 327 g/kWh (berechnet), 230 g/kWh mit Fernwärme'], ['Abgastemperatur', 'ca. 80 °C'], ['Glasturm', '58 m hoch, ca. 38 m breit, Besucherebene auf 45 m'], ['Schornstein', 'Ø ca. 8,4 m, Spitze ca. 63 m']],
+      q: ['kwa', 'pm', 'bnw'],
     },
     speicher: {
       t: 'Fernwärme und Wärmespeicher', k: 'Bis 300 MW Wärme für Düsseldorf, gepuffert in einem 57-Meter-Tank.',
