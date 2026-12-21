@@ -2012,6 +2012,8 @@
       const vert = getComputedStyle(nav).flexDirection === 'column';
       if (vert) { ind.style.width = ''; ind.style.transform = `translateY(${a.offsetTop}px)`; } else { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; }
       ind.classList.add('on');
+      /* Leiste scrollbar (schmale Bildschirme): aktives Thema in die Mitte holen */
+      if (nav.scrollWidth > nav.clientWidth + 4) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: MOTION ? 'smooth' : 'auto' });
     };
     const setCur = (id) => {
       if (id === curId) return; curId = id;
