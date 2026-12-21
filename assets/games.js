@@ -56,7 +56,8 @@
   const GAMES = [
     { k: 'wort', name: 'Stromwort', ic: 'text-aa', sub: 'Errate den Energiebegriff in acht Versuchen.' },
     { k: 'leit', name: 'Vier Leitungen', ic: 'plugs-connected', sub: 'Sortiere 16 Begriffe in vier Gruppen.' },
-    { k: 'schaetz', name: 'Energie-Schätzer', ic: 'target', sub: 'Fünf Zahlen aus den echten Daten von gestern.' }
+    { k: 'bohr', name: 'Tiefenbohrung', ic: 'drop', sub: 'Nenne seltene Antworten und bohre möglichst tief.' },
+    { k: 'schaetz', name: 'Energie-Schätzer', ic: 'target', sub: 'Fünf Zahlen schätzen: aus den Daten von gestern und fürs Bauchgefühl.' }
   ];
   const isDone = (k) => !!(LS.get(k + ':' + TODAY, {}).done);
   const updBadge = () => {
@@ -116,7 +117,7 @@
     body.innerHTML = '';
     dlg.dataset.view = k;
     backBtn.hidden = k === 'hub';
-    if (k === 'hub') hub(); else if (k === 'wort') wort(); else if (k === 'leit') leit(); else if (k === 'schaetz') schaetz();
+    if (k === 'hub') hub(); else if (k === 'wort') wort(); else if (k === 'leit') leit(); else if (k === 'schaetz') schaetz(); else if (k === 'bohr') bohr();
     body.classList.add('in');
     body.scrollTop = 0;
   };
@@ -220,6 +221,7 @@
         if (g.k === 'wort') res = st.won ? `Gelöst in ${st.guesses.length}/8` : 'Heute nicht gelöst';
         if (g.k === 'leit') res = st.won ? `Gelöst mit ${st.mist} Fehler${st.mist === 1 ? '' : 'n'}` : 'Heute nicht gelöst';
         if (g.k === 'schaetz') res = `${st.total} von 500 Punkten`;
+        if (g.k === 'bohr') res = `${nf(st.total || 0)} m tief`;
       }
       c.innerHTML = `<span class="art" aria-hidden="true">${art(g.k)}</span>
         <span class="tx"><span class="nm">${icon(g.ic, 'gi')}${g.name}</span><span class="sb">${g.sub}</span></span>
@@ -240,6 +242,7 @@
       for (let i = 0; i < 16; i++) s += `<i class="g${[0, 1, 2, 3][(i * 7 + (i >> 2)) % 4]}" style="--i:${i}"></i>`;
       return s + '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M12 12 L37 37 L62 12 L87 37"/><path d="M12 62 L37 87 L62 62 L87 87"/></svg></span>';
     }
+    if (k === 'bohr') return `<span class="a-bohr"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span class="sh"></span><span class="bt"></span></span>`;
     return `<span class="a-schaetz"><svg viewBox="0 0 120 70"><defs><linearGradient id="gmg" x1="0" x2="1"><stop offset="0" stop-color="#1f7cf0"/><stop offset=".5" stop-color="#57e36b"/><stop offset=".78" stop-color="#f2ea32"/><stop offset="1" stop-color="#ef1f2f"/></linearGradient></defs>
       <path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="url(#gmg)" stroke-width="9" stroke-linecap="round"/>
       <g class="nd"><line x1="60" y1="62" x2="60" y2="22" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="62" r="5" fill="#f5f5f7"/></svg></span>`;
@@ -402,7 +405,9 @@
 
   /* ---------- Vier Leitungen ---------- */
   const LV = ['Leicht', 'Mittel', 'Knifflig', 'Schwer'];
+  const raetselOrder = S.raetsel ? shuffle(S.raetsel.map((_, i) => i), rng(hash('raetsel-v1'))) : [];
   const pickGroups = (day) => {
+    if (S.raetsel && S.raetsel.length) return S.raetsel[raetselOrder[mod(DAYNO - 1, raetselOrder.length)]].slice().sort((a, b) => a.l - b.l);
     const r = rng(hash('leitungen-v1-' + day));
     const out = [], fams = new Set(), terms = new Set();
     for (let l = 0; l < 4; l++) {
@@ -423,6 +428,7 @@
     let order = st.order || shuffle(groups.flatMap((g) => g.t), r0);
     st.order = order;
     const groupOf = (t) => groups.findIndex((g) => g.t.includes(t));
+    if (st.order && !st.order.every((t) => groupOf(t) >= 0)) { st.solved = []; st.tries = []; st.mist = 0; st.done = false; st.won = false; st.order = null; }
     let sel = [];
 
     const root = el('div', 'gm-leit');
@@ -591,6 +597,7 @@
     body.appendChild(root);
     const key = 'schaetz:' + TODAY;
     let st = LS.get(key, null);
+    if (st && st.qs && S.fakten && !st.qs.some((q) => String(q.id).startsWith('f'))) st = null;
     if (!st || !st.qs) {
       const d = await loadData();
       const all = QS.map((f) => { try { return f(d); } catch (e) { return null; } }).filter(Boolean);
@@ -598,13 +605,12 @@
       const r = rng(hash('schaetz-v1-' + TODAY));
       const first = all.find((q) => q.id === 'ee');
       const rest = shuffle(all.filter((q) => q !== first), r);
-      // höchstens zwei Preisfragen vom selben Tag
+      const facts = shuffle((S.fakten || []).map((f, i) => ({ id: 'f' + i, q: f.q, u: f.u, min: f.min, max: f.max, step: f.step, dec: f.step < 0.1 ? 2 : f.step < 1 ? 1 : 0, v: f.v, note: f.src })), r);
+      // Mischung: Ökostrom gestern, eine weitere Datenfrage, drei Fragen fürs Bauchgefühl
       const pick = first ? [first] : [];
-      for (const q of rest) {
-        if (pick.length >= 5) break;
-        if (q.id.startsWith('p') && pick.filter((x) => x.id.startsWith('p')).length >= 2) continue;
-        pick.push(q);
-      }
+      pick.push(...rest.slice(0, 5 - pick.length - Math.min(3, facts.length)));
+      pick.push(...facts.slice(0, 5 - pick.length));
+      const ord = shuffle(pick.slice(1), r); pick.splice(1, pick.length - 1, ...ord);
       st = { qs: pick, ans: [], done: false };
       LS.set(key, st);
     }
@@ -652,10 +658,10 @@
         const diff = val - q.v;
         out.innerHTML = `<div class="s-real"><span>Echter Wert</span><b><span class="cu">0</span> ${esc(q.u)}</b>${q.note ? `<small>${esc(q.note)}</small>` : ''}</div>
           <div class="s-pts"><span>Abweichung ${diff >= 0 ? '+' : '−'}${nf(Math.abs(diff), Math.max(q.dec, dShow))} ${esc(q.u)}</span><div class="pb"><i style="--w:${p}%"></i></div><b><span class="cp">0</span> Punkte</b></div>
-          <a class="gm-link" href="${q.link}" data-go>Zur Karte: ${esc(q.ll)} →</a>`;
+          ${q.link ? `<a class="gm-link" href="${q.link}" data-go>Zur Karte: ${esc(q.ll)} →</a>` : ''}`;
         countUp(out.querySelector('.cu'), q.v, q.dec, 800);
         countUp(out.querySelector('.cp'), p, 0, 900);
-        out.querySelector('[data-go]').addEventListener('click', () => close());
+        const lk = out.querySelector('[data-go]'); if (lk) lk.addEventListener('click', () => close());
         paintSteps();
         if (p >= 90) confetti(centerOf(t));
         go.textContent = i + 1 < st.qs.length ? 'Nächste Frage' : 'Auswertung';
@@ -680,7 +686,7 @@
       const verdict = tot >= 425 ? 'Netzleitstelle!' : tot >= 330 ? 'Energieprofi' : tot >= 220 ? 'Solide Prognose' : tot >= 120 ? 'Mit Schwankungen' : 'Dunkelflaute';
       box.innerHTML = `<div class="gm-res won"><p class="eyebrow">${verdict}</p>
         <div class="s-total"><b class="ct">0</b><small>von 500 Punkten</small></div>
-        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a href="${q.link}" class="s-li" data-go style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${nf(a.g, q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0)} · echt: ${nf(q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
+        <div class="s-list">${st.qs.map((q, i) => { const a = st.ans[i]; return `<a ${q.link ? `href="${q.link}" data-go` : ''} class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">Du: ${nf(a.g, q.step < 0.1 ? 2 : q.step < 1 ? 1 : 0)} · echt: ${nf(q.v, q.dec)} ${esc(q.u)}</span><b class="${a.p >= 70 ? 'hi' : a.p >= 30 ? 'mid' : 'lo'}">${a.p}</b></a>`; }).join('')}</div></div>`;
       box.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', () => close()));
       countUp(box.querySelector('.ct'), tot, 0, 1200);
       const sq = (p) => (p >= 90 ? '🟥' : p >= 70 ? '🟧' : p >= 40 ? '🟨' : p >= 15 ? '🟩' : '🟦');
@@ -690,6 +696,163 @@
 
     if (st.done || st.ans.length >= st.qs.length) finish(!st.done);
     else ask(st.ans.length);
+  }
+
+  /* ---------- Tiefenbohrung: seltene Antworten bohren tiefer ---------- */
+  const TIER = [
+    { n: 'Nicht gültig', m: 0, c: 't0', e: '⬛' },
+    { n: 'Häufig', m: 100, c: 't1', e: '🟫' },
+    { n: 'Selten', m: 300, c: 't2', e: '🟧' },
+    { n: 'Tiefenfund', m: 700, c: 't3', e: '🟥' },
+    { n: 'Einer unter Millionen', m: 1500, c: 't4', e: '💎' }
+  ];
+  const LAYERS = [
+    [0, 'Mutterboden', '#5a3b22'], [150, 'Sand und Kies', '#8a6a3a'], [600, 'Ton', '#6b5a4a'], [1200, 'Sandstein', '#9a5a32'],
+    [2000, 'Kalkstein', '#7d7a70'], [3200, 'Salzstock', '#a7a2b0'], [4500, 'Granit', '#4a4550'], [6000, 'Heißes Tiefenwasser', '#c0442a'], [8500, 'Glühendes Gestein', '#ff5a1a']
+  ];
+  const layerAt = (m) => LAYERS.filter((l) => m >= l[0]).pop();
+  const norm = (x) => String(x).toLowerCase().replace(/₂/g, '2').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+  const lev = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  };
+  const judge = async (q, raw) => {
+    const x = norm(raw);
+    if (x.length < 2) return { t: 0 };
+    let best = null;
+    for (const [t, ...names] of q.a) for (const nm of names) {
+      const y = norm(nm);
+      if (y === x) return { t, name: names[0] === nm ? nm : nm };
+      const tol = y.length >= 9 ? 2 : y.length >= 5 ? 1 : 0;
+      if (tol && (!best || best.t < t) && lev(x, y) <= tol) best = { t, name: nm };
+    }
+    if (best) return best;
+    if (q.r) { // Regel: Wortanfang/-ende, echtes Wort aus der Wortliste
+      const [kind, part, t] = q.r;
+      const up = x.toUpperCase();
+      const ok = kind === 'pre' ? x.startsWith(part) && x.length > part.length + 2 : x.endsWith(part) && x.length > part.length + 2;
+      if (ok) { const dict = await loadDict(); if (!dict || dict.has(up)) return { t, name: raw.trim() }; }
+    }
+    return { t: 0 };
+  };
+  const bohrOrder = S.bohr ? shuffle(S.bohr.map((_, i) => i), rng(hash('bohr-v1'))) : [];
+  function bohr() {
+    titleB.textContent = 'Tiefenbohrung';
+    titleS.textContent = `Nr. ${DAYNO} · ${dateLabel()}`;
+    const N = Math.min(7, bohrOrder.length), SEC = 25;
+    const qs = Array.from({ length: N }, (_, i) => S.bohr[bohrOrder[mod((DAYNO - 1) * N + i, bohrOrder.length)]]);
+    const key = 'bohr:' + TODAY;
+    const st = LS.get(key, { ans: [], done: false });
+    const depth = () => st.ans.reduce((a, b) => a + TIER[b.t].m, 0);
+    const MAXD = 9000;
+
+    const root = el('div', 'gm-bohr');
+    root.innerHTML = `<div class="b-shaft" aria-hidden="true">
+        <div class="b-rig">${icon('drop')}</div>
+        <div class="b-earth">${LAYERS.map((l, i) => { const nx = (LAYERS[i + 1] || [MAXD])[0]; return `<i style="top:${(l[0] / MAXD) * 100}%;height:${((nx - l[0]) / MAXD) * 100}%;--lc:${l[2]}"><em>${l[1]}</em></i>`; }).join('')}
+          <span class="b-hole"></span><span class="b-bit"></span></div>
+      </div>
+      <div class="b-main"><div class="b-top"><div class="b-depth"><b>0</b><small>m tief</small></div><div class="b-layer"></div></div><div class="b-stage"></div><div class="b-end"></div></div>`;
+    body.appendChild(root);
+    const hole = root.querySelector('.b-hole'), bit = root.querySelector('.b-bit');
+    const dB = root.querySelector('.b-depth b'), lyr = root.querySelector('.b-layer');
+    const stage = root.querySelector('.b-stage');
+    let shown = 0;
+    const paintDepth = (anim) => {
+      const d = depth(), pc = Math.min(100, (d / MAXD) * 100);
+      hole.style.height = pc + '%'; bit.style.top = pc + '%';
+      root.classList.toggle('drill', !!anim);
+      if (anim) { countFrom(dB, shown, d, 1100); setTimeout(() => root.classList.remove('drill'), 1150); } else dB.textContent = nf(d);
+      shown = d;
+      const L = layerAt(d); lyr.innerHTML = `<i style="background:${L[2]}"></i>${L[1]}`;
+    };
+    const countFrom = (node, a, b, ms) => {
+      if (RM) { node.textContent = nf(b); return; }
+      const t0 = performance.now();
+      const f = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); node.textContent = nf(Math.round(a + (b - a) * e)); if (k < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    };
+    paintDepth(false);
+
+    const rareList = (q, t) => q.a.filter((x) => x[0] >= Math.max(3, t + 1)).flatMap((x) => x.slice(1).filter((n) => n.length > 3).slice(0, 3).map((n) => [x[0], n])).slice(0, 5);
+
+    const ask = (i) => {
+      const q = qs[i];
+      stage.innerHTML = '';
+      const c = el('div', 'b-q');
+      c.innerHTML = `<p class="eyebrow">Frage ${i + 1} von ${N}</p>
+        <h3>${esc(q.q)}</h3>
+        <div class="b-timer"><i></i><span>${SEC}</span></div>
+        <form class="b-form" autocomplete="off"><input type="text" maxlength="40" placeholder="Deine Antwort" aria-label="Deine Antwort" enterkeyhint="go" autocapitalize="sentences" spellcheck="false"><button class="gm-btn hot" type="submit">Bohren</button></form>
+        <div class="b-out"></div>`;
+      stage.appendChild(c);
+      const inp = c.querySelector('input'), form = c.querySelector('form'), bar = c.querySelector('.b-timer i'), sec = c.querySelector('.b-timer span');
+      setTimeout(() => inp.focus({ preventScroll: true }), 50);
+      const t0 = Date.now(); let fin = false;
+      const tick = setInterval(() => {
+        const left = Math.max(0, SEC - (Date.now() - t0) / 1000);
+        bar.style.transform = `scaleX(${left / SEC})`; sec.textContent = Math.ceil(left);
+        c.classList.toggle('hurry', left < 6);
+        if (left <= 0) submit(true);
+      }, 100);
+      timers.push(tick);
+      const submit = async (timeout) => {
+        if (fin) return; fin = true; clearInterval(tick);
+        inp.disabled = true; form.querySelector('button').disabled = true;
+        const raw = timeout ? '' : inp.value;
+        const r = timeout && !inp.value.trim() ? { t: 0 } : await judge(q, timeout ? inp.value : raw);
+        st.ans.push({ a: (timeout ? inp.value : raw).trim(), t: r.t, n: r.name || '' }); LS.set(key, st);
+        const T = TIER[r.t];
+        const out = c.querySelector('.b-out');
+        const rl = rareList(q, r.t);
+        out.innerHTML = `<div class="b-res ${T.c}"><span class="tg">${r.t === 4 ? icon('diamond') : ''}${T.n}</span><b>${r.t ? '+' + nf(T.m) + ' m' : (timeout && !inp.value.trim() ? 'Zeit abgelaufen' : 'Kein Treffer')}</b></div>
+          ${rl.length ? `<p class="b-rare"><span>${r.t >= 3 ? 'Ebenfalls tief:' : 'Tiefer wären gewesen:'}</span> ${rl.map(([t, n]) => `<em class="t${t}">${esc(n)}</em>`).join(' ')}</p>` : ''}
+          <div class="s-ctl"><button class="gm-btn hot" type="button">${i + 1 < N ? 'Weiterbohren' : 'Auswertung'}</button></div>`;
+        paintDepth(r.t > 0);
+        if (r.t === 4) confetti(centerOf(out.querySelector('.b-res')));
+        const nb = out.querySelector('.gm-btn');
+        nb.focus({ preventScroll: true });
+        nb.addEventListener('click', () => { if (i + 1 < N) { c.classList.add('out'); setTimeout(() => ask(i + 1), RM ? 0 : 200); } else finish(true); });
+        keyHandler = (e) => { if (e.key === 'Enter') { e.preventDefault(); nb.click(); } };
+      };
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (inp.value.trim()) submit(false); });
+      keyHandler = null;
+    };
+
+    const finish = (fresh) => {
+      keyHandler = null;
+      st.done = true; st.total = depth();
+      if (fresh) { LS.set(key, st); record('bohr', true, null); updBadge(); }
+      stage.innerHTML = '';
+      const d = st.total, L = layerAt(d);
+      const box = root.querySelector('.b-end');
+      box.innerHTML = `<div class="gm-res won"><p class="eyebrow">Bohrung beendet</p>
+        <div class="s-total"><b class="ct">0</b><small>Meter tief · ${esc(L[1])}</small></div>
+        <p class="b-cmp">${d >= 9000 ? 'Tiefer als fast jede Bohrung in Deutschland.' : d >= 6000 ? 'Hier holt man Wärme für Geothermie-Kraftwerke.' : d >= 3000 ? 'So tief liegen viele Erdgaslagerstätten.' : d >= 1000 ? 'Hier beginnen tiefe Erdwärmebohrungen.' : 'Erdwärmesonden für Häuser reichen etwa 100 Meter tief.'}</p>
+        <div class="s-list">${qs.map((q, i) => { const a = st.ans[i] || { a: '', t: 0 }; return `<div class="s-li" style="--i:${i}"><span class="q">${esc(q.q)}</span><span class="v">${a.a ? esc(a.a) : '–'}${a.t ? ' · ' + TIER[a.t].n : ''}</span><b class="b${a.t}">${a.t ? '+' + nf(TIER[a.t].m) : '0'}</b></div>`; }).join('')}</div></div>`;
+      countUp(box.querySelector('.ct'), d, 0, 1300);
+      box.appendChild(footer('bohr', `Tiefenbohrung Nr. ${DAYNO} · ${nf(d)} m\n` + st.ans.map((a) => TIER[a.t].e).join('')));
+      if (fresh && d >= 4000) setTimeout(() => confetti(centerOf(box.querySelector('.s-total'))), 500);
+    };
+
+    if (st.done || st.ans.length >= N) finish(!st.done);
+    else {
+      const p = el('div', 'b-start');
+      if (!st.ans.length) {
+        p.innerHTML = `<p>Sieben Fragen, je ${SEC} Sekunden. Gesucht sind richtige Antworten, die möglichst wenige nennen: Je seltener, desto tiefer bohrst du.</p>
+          <div class="b-tiers">${TIER.slice(1).map((t) => `<span class="${t.c}">${t.n} <b>+${nf(t.m)} m</b></span>`).join('')}</div>
+          <div class="s-ctl"><button class="gm-btn hot" type="button">Bohrung starten</button></div>`;
+        stage.appendChild(p);
+        p.querySelector('button').addEventListener('click', () => ask(0));
+        keyHandler = (e) => { if (e.key === 'Enter') { e.preventDefault(); ask(0); } };
+      } else ask(st.ans.length);
+    }
   }
 
   updBadge();
