@@ -1237,3 +1237,27 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
   .nbar .hz{display:none}
   .menu-btn{width:52px;height:52px}
 }
+/* 21.12. ~9 Uhr: Leiste am PC immer offen mit Themen, Netzfrequenz oben links groß, Fortschritt im Wärmebild-Verlauf */
+@media(min-width:1181px){
+  .main{padding-left:max(0px,calc(236px - (100vw - 1240px) / 2))}
+  .nbar,.nbar:hover,.nbar:focus-within{width:204px;top:16px;transform:none;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none}
+  .nbar .brand .bt{opacity:1}
+  .nbar:not(:hover):not(:focus-within) .links a{color:var(--mute)}
+  .nbar .links a.on{color:#000}
+  .nbar .hz,.nbar:not(:hover):not(:focus-within) .hz{order:-1;width:100%;height:auto;padding:12px 14px;box-sizing:border-box;justify-content:flex-start;gap:8px;font-size:22px;font-weight:600;border-radius:22px;letter-spacing:-.02em}
+  .nbar .hz small,.nbar:not(:hover):not(:focus-within) .hz small{display:inline;font-size:12px}
+  .nbar .hz .dot,.nbar:not(:hover):not(:focus-within) .hz .dot{display:inline-block}
+  .nbar .menu-btn{display:none}
+  .prog i{background:linear-gradient(180deg,var(--t0),var(--t1),var(--t2),var(--t3),var(--t4),var(--t5),var(--t6),var(--t7));transform:scaleY(var(--p,0));-webkit-mask:linear-gradient(#000,#000)}
+}
+@media(min-width:1181px){
+  .nbar .hz{flex-wrap:wrap;row-gap:2px;align-items:baseline}
+  .nbar .hz::before{content:"Netzfrequenz";flex-basis:100%;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .nbar .hz .dot{align-self:center}
+}
+@media(min-width:1181px){
+  .nbar .links a.on,.nbar:not(:hover):not(:focus-within) .links a.on{color:#000}
+  .nbar .links a:hover{color:var(--fg)}
+  .prog{width:3px;right:0}
+}
+@media(min-width:1181px){.main{padding-left:clamp(0px,calc(1724px - 100vw),200px)}}
