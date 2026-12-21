@@ -10,6 +10,7 @@ const IC = {
   minus: '<path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/>',
   home: '<path d="M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z"/>',
   l: '<path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/>',
+  moon: '<path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/>',
   r: '<path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 256 256" aria-hidden="true">${IC[k]}</svg>`;
@@ -154,6 +155,7 @@ function mountPlant(A, host) {
     if (a === 'max') setMax(!card.classList.contains('pp-max'));
     else if (!view) return;
     else if (a === 'home') { select(null, false); view.home(); }
+    else if (a === 'night') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
 
@@ -194,6 +196,7 @@ function mountPlant(A, host) {
     view = build(T, { card, stage, dots, onPick: (id) => select(id), A });
     view.set(C.state(+ws.value)); view.highlight(sel);
     view.setFull(card.classList.contains('pp-max'));
+    if (view.hasNight) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="night" aria-label="Nachtansicht" aria-pressed="false">${svg('moon')}</button>`);
     load.classList.add('off');
   }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
   return { card };
@@ -228,7 +231,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     env.add(sky);
     const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 0.75; pm.dispose();
   }
-  scene.add(new T.HemisphereLight(0xcfdcff, 0x2a2420, 0.35));
+  const hemi = new T.HemisphereLight(0xcfdcff, 0x2a2420, 0.35); scene.add(hemi);
   const sun = new T.DirectionalLight(0xfff1dc, 2.6); sun.castShadow = true; scene.add(sun, sun.target);
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0002; sun.shadow.radius = 3;
   const rim = new T.DirectionalLight(0x9fb8ff, 0.45); rim.position.set(200, 120, -200); scene.add(rim);
@@ -459,7 +462,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   setInterval(() => { if (!running && !document.hidden && inView(stage)) { visible = true; kick(); } }, 600);
 
   /* ---------- Schleife ---------- */
-  let last = performance.now(); const pf = { n: 0, s: 0 };
+  let last = performance.now(); const pf = { n: 0, s: 0 }; let night = 0, nightT = 0;
   function kick() { if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
   function loop(now) {
     if (!visible || document.hidden) { running = false; return; }
@@ -470,6 +473,13 @@ function build(T, { card, stage, dots, onPick, A }) {
       if (avg > 1 / 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
       else if (avg < 1 / 100 && dpr < DPR) { dpr = Math.min(DPR, dpr + 0.25); renderer.setPixelRatio(dpr); resize(); } }
     mdl.tick(dt, now);
+    // Nachtansicht: Licht weich herunterfahren, das Modell schaltet seine eigene Beleuchtung dazu
+    if (night !== nightT) {
+      night = nightT > night ? Math.min(nightT, night + dt * 1.2) : Math.max(nightT, night - dt * 1.2);
+      const n = night * night * (3 - 2 * night);
+      sun.intensity = 2.6 * (1 - 0.94 * n); rim.intensity = 0.45 * (1 - 0.5 * n); hemi.intensity = 0.35 * (1 - 0.6 * n);
+      scene.environmentIntensity = 0.75 * (1 - 0.88 * n); mdl.night(n);
+    }
     if (fly) {
       const k = Math.min(1, (now - fly.t0) / fly.ms), e = ease(k);
       controls.target.lerpVectors(fly.a.t, fly.b.t, e); camera.position.lerpVectors(fly.a.p, fly.b.p, e);
@@ -508,6 +518,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     focus, home,
     dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
     set(b) { mdl.set(b); kick(); }, setFull,
+    hasNight: !!mdl.night, setNight(on) { nightT = on ? 1 : 0; kick(); },
   };
 }
 
@@ -1252,14 +1263,40 @@ function modelGas(c) {
     while (x < 512) { const w = W[k % W.length]; g.fillStyle = k % 3 === 1 ? dark : light; g.fillRect(x, 0, w, 8); g.fillStyle = 'rgba(10,14,12,.8)'; g.fillRect(x, 0, 2.5, 8); x += w; k++; }
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.repeat.set(rep, 1); return t;
   };
+  /* Nachts leuchten die Kanten der Fassadenplatten grün (Stadtwerke-Grün): Leuchtkarte mit hellen Fugen und weichem Saum */
+  const glowTex = (rep) => {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 8; const g = cv.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 8);
+    let x = 0, k = 0; const W = [34, 12, 22, 8, 40, 14, 26, 10, 18, 30];
+    while (x < 512) {
+      const X = x * 2 + 2.5, gr = g.createLinearGradient(X - 12, 0, X + 12, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.4, 'rgba(255,255,255,.28)'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(0.6, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(X - 12, 0, 24, 8); x += W[k % W.length]; k++;
+    }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.repeat.set(rep, 1); return t;
+  };
+  const NIGHT = { fac: [], glass: null, lines: null, halo: null };
   const shellBox = (x0, x1, y1, z0, z1, part, light, dark, rep) => {
     const m = M.shell(0xffffff); m.map = facade(light, dark, rep); m.metalness = 0.35;
     const b = at(mesh(new T.BoxGeometry(x1 - x0, y1, z1 - z0), m, part, { shell: true }), (x0 + x1) / 2, y1 / 2 + 0.1, (z0 + z1) / 2); world.add(b);
+    // Leuchtschicht knapp vor der Fassade, nur Seitenflächen; nicht anklickbar, damit die Auswahl-Färbung unberührt bleibt
+    const gm = new T.MeshBasicMaterial({ map: glowTex(rep), color: 0x2bff78, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }), no = new T.MeshBasicMaterial({ visible: false });
+    const gw = at(new T.Mesh(new T.BoxGeometry(x1 - x0 + 0.08, y1, z1 - z0 + 0.08), [gm, gm, no, no, gm, gm]), (x0 + x1) / 2, y1 / 2 + 0.1, (z0 + z1) / 2);
+    gw.visible = false; gw.renderOrder = 4; gw.userData.noShadow = true; world.add(gw); NIGHT.fac.push(gw);
     const ed = new T.LineSegments(new T.EdgesGeometry(b.geometry), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); b.add(ed); b.userData.edges = ed;
     span(x0 - 0.4, x1 + 0.4, 0, 0.1, z0 - 0.4, z1 + 0.4, con, part, world);
     return b;
   };
 
+  /* ---------- Grüner Lichtschein auf dem Gelände (nur nachts sichtbar) ---------- */
+  {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+    const gr = g.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, 'rgba(40,255,120,.5)'); gr.addColorStop(0.5, 'rgba(40,255,120,.16)'); gr.addColorStop(1, 'rgba(40,255,120,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
+    NIGHT.halo = new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+    const h = new T.Mesh(new T.PlaneGeometry(150, 110).rotateX(-Math.PI / 2), NIGHT.halo); h.position.set(4, 0.16, -8); h.visible = false; h.renderOrder = 3; world.add(h);
+  }
   /* ---------- Gebäude ---------- */
   const MH = { x0: -44, x1: -9.1, z: 13, h: 27 };            // Maschinenhalle
   const KH = { x0: -9.1, x1: 46, z: 14, h: 44 };             // Kesselhaus, dominiert den Block
@@ -1488,7 +1525,8 @@ function modelGas(c) {
     for (const z of [-GZ, GZ]) { for (let x = GX0; x <= GX1 + 0.01; x += (GX1 - GX0) / 4) Ln([x, 0.1, z], [x, GH + 0.1, z]); for (let y = 0.1; y <= GH + 0.2; y += 3) Ln([GX0, y, z], [GX1, y, z]); }
     for (const x of [GX1]) { for (let z = -GZ; z <= GZ + 0.01; z += GZ / 3) Ln([x, 0.1, z], [x, GH + 0.1, z]); for (let y = 0.1; y <= GH + 0.2; y += 3) Ln([x, y, -GZ], [x, y, GZ]); }
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(v, 3));
-    world.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0x2a2f36, transparent: true, opacity: 0.85 })));
+    NIGHT.lines = new T.LineBasicMaterial({ color: 0x2a2f36, transparent: true, opacity: 0.85 }); NIGHT.glass = gl;
+    world.add(new T.LineSegments(lg, NIGHT.lines));
     world.add(at(new T.Mesh(new T.RingGeometry(3.45, 9, 48).rotateX(-Math.PI / 2), dk), STX, GH + 0.12, 0));
   }
   /* ---------- Blocktransformator, Eigenbedarfstransformator und gekapselte Ableitung ---------- */
@@ -1574,6 +1612,12 @@ function modelGas(c) {
     },
     DOTR: { verdichter: 70, brennkammer: 70, turbine: 70, generator: 110, dampfturbine: 110, kondensator: 110 },
     set(b) { st = b; },
+    night(n) {
+      for (const g of NIGHT.fac) { g.visible = n > 0.01; g.material[0].opacity = n; }
+      NIGHT.glass.emissive.set(0x18e060); NIGHT.glass.emissiveIntensity = 0.9 * n; NIGHT.glass.opacity = 0.16 + 0.12 * n;
+      NIGHT.lines.color.set(0x2a2f36).lerp(new T.Color(0x6dffa8), n);
+      NIGHT.halo.opacity = 0.55 * n; NIGHT.halo.visible = n > 0.01;
+    },
     xray(camera, sel, INNER) {
       if (sel && (INNER.has(sel) || sel === 'kessel')) return 1;
       const p = camera.position;
