@@ -17,6 +17,7 @@
 const UPSTREAM = 'https://api.energy-charts.info';
 const ALLOWED_ORIGINS = [
   'https://toms865.github.io',
+  'https://energielagebild.github.io',
   'http://localhost:8767',
 ];
 const PASS = { '/ec/public_power': 300, '/ec/price': 300, '/ec/public_power_forecast': 900 };
