@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energie-Lagebild</title>
+<meta name="description" content="Live-Lagebild zur Energieversorgung in Deutschland: Strommix, Netzfrequenz, Preise, Verbrauch, Gasspeicher, Europa und Nachrichten.">
+<meta name="theme-color" content="#000000">
+<meta name="live-proxy" content="https://live.energie-lagebild.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Du+OJKJSbdUgz5nrHeWWINvez6XKDDU/tyj/5c2uvwo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.energy-charts.info https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:image:width" content="1200"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script defer src="assets/d3.min.js"></script>
+<script defer src="assets/app.js"></script>
+<script type="module" src="assets/bg.js"></script>
+<script type="module" src="assets/glass.js"></script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="bg-fallback" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<a class="skip" href="#jetzt">Zum Inhalt</a>
+
+<header class="nbar" id="topbar">
+  <a class="brand" href="#top" aria-label="Energie-Lagebild, nach oben"><span class="logo" aria-hidden="true"></span><span class="bt">Energie-Lagebild</span></a>
+  <nav class="links" aria-label="Bereiche"><span class="ind" aria-hidden="true"></span><a href="#jetzt" data-n="01">Heute</a><a href="#system" data-n="02">Netz</a><a href="#heatmap" data-n="03">Heatmaps</a><a href="#verbrauch" data-n="04">Verbrauch</a><a href="#ausbau" data-n="05">Ausbau</a><a href="#maerkte" data-n="06">Märkte</a><a href="#kraftstoff" data-n="07">Tanken</a><a href="#wasserstoff" data-n="08">H₂</a><a href="#emobil" data-n="09">E-Mobilität</a><a href="#europa" data-n="10">Europa &amp; Welt</a><a href="#recht" data-n="11">Recht</a><a href="#news" data-n="12">News</a><a href="#glossar" data-n="13">Glossar</a></nav>
+  <span class="cur" id="cur-sec" aria-hidden="true">Übersicht</span>
+  <div class="hz" title="Netzfrequenz"><span class="dot" id="live-dot"></span><b id="side-f">–</b><small>Hz</small></div>
+  <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span class="sr">Index öffnen</span></button>
+  <span class="prog" aria-hidden="true"><i id="prog"></i></span>
+</header>
+<div class="menu" id="menu" hidden>
+  <div class="menu-in">
+    <p class="eyebrow">Index</p>
+    <ol><li><a href="#jetzt"><span class="n">01</span><span class="t">Strom heute</span><span class="d">Mix · Frequenz · Preis</span></a></li><li><a href="#system"><span class="n">02</span><span class="t">Wie das Netz tickt</span><span class="d">Fluss · Merit-Order · Grenzen · CO₂</span></a></li><li><a href="#heatmap"><span class="n">03</span><span class="t">Heatmaps</span><span class="d">14 Tage × 24 Stunden</span></a></li><li><a href="#verbrauch"><span class="n">04</span><span class="t">Verbrauch</span><span class="d">Sektoren · Wärme · Preis</span></a></li><li><a href="#ausbau"><span class="n">05</span><span class="t">Ausbau</span><span class="d">Ökostrom über die Jahre</span></a></li><li><a href="#maerkte"><span class="n">06</span><span class="t">Märkte</span><span class="d">Gas · Intraday · Regelenergie</span></a></li><li><a href="#kraftstoff"><span class="n">07</span><span class="t">Tanken &amp; Heizen</span><span class="d">Benzin · Diesel · Heizöl</span></a></li><li><a href="#wasserstoff"><span class="n">08</span><span class="t">Wasserstoff</span><span class="d">Elektrolyse · Kernnetz · Kosten</span></a></li><li><a href="#emobil"><span class="n">09</span><span class="t">E-Mobilität</span><span class="d">Neuzulassungen · Bestand · Laden</span></a></li><li><a href="#europa"><span class="n">10</span><span class="t">Europa &amp; Welt</span><span class="d">Nachbarn · globaler Strommix</span></a></li><li><a href="#recht"><span class="n">11</span><span class="t">Recht &amp; Regeln</span><span class="d">Gesetze in EU und Bund</span></a></li><li><a href="#news"><span class="n">12</span><span class="t">Nachrichten</span><span class="d">Stündlich gesammelt</span></a></li><li><a href="#glossar"><span class="n">13</span><span class="t">Glossar</span><span class="d">Begriffe erklärt</span></a></li></ol>
+    <div class="menu-foot">
+      <span>Netz <b id="menu-f">–</b> Hz</span>
+      <span>Ökostrom <b data-k="ee_heute">–</b> %</span>
+      <span>Börse <b data-k="boerse" data-price>–</b> <small data-punit>€/MWh</small></span>
+    </div>
+  </div>
+</div>
+
+<main class="main" id="top">
+<div class="wrap">
+  <section class="hero" data-temp="hero">
+    <div class="hero-txt">
+      <p class="eyebrow rv"><span class="dot" aria-hidden="true"></span><span id="stand">lädt …</span></p>
+      <h1 class="rv">Deutschlands Energie.<br><span class="grad">Live.</span></h1>
+      <p class="lede rv" id="lede">Erneuerbare deckten 2026 rund <b data-k="ee_jahr">–</b> % des Stromverbrauchs. Heute liefern sie bisher <b data-k="ee_heute">–</b> % der Last, die Gasspeicher sind zu <b data-k="gas_de">–</b> % gefüllt.</p>
+          </div>
+    <div class="board glass rv">
+      <div class="kpis">
+        <button type="button" class="kpi" data-info="ee_heute"><span class="l">Ökostrom heute</span><span class="v"><span data-k="ee_heute" data-count>–</span><small>%</small></span><span class="s" id="kpi-ee-s">Anteil an der Last</span><span class="meter"><i id="m-ee-bar"></i></span></button>
+        <button type="button" class="kpi" data-info="frequenz"><span class="l">Netzfrequenz <i class="live" id="f-live"></i></span><span class="v"><span id="kpi-f">–</span><small>Hz</small></span><span class="s" id="kpi-f-s">wird geladen</span><span class="meter dev"><i id="m-f-mark"></i></span></button>
+        <button type="button" class="kpi" data-info="boerse"><span class="l">Börsenstrom heute</span><span class="v"><span data-k="boerse" data-count data-price>–</span><small data-punit>€/MWh</small></span><span class="s">Day-Ahead, Tagesmittel</span><span class="meter"><i id="m-p-bar"></i></span></button>
+        <button type="button" class="kpi" data-info="gas_de"><span class="l">Gasspeicher</span><span class="v"><span data-k="gas_de" data-count>–</span><small>%</small></span><span class="s" id="kpi-gas-s">Füllstand Deutschland</span><span class="meter"><i id="m-g-bar"></i></span></button>
+      </div>
+      <div class="strip">
+        <div class="strip-h"><span>Börsenpreis heute, Stunde für Stunde</span><span class="strip-l"><i></i>günstig<i class="hot"></i>teuer</span></div>
+        <div class="strip-cells" id="strip" aria-label="Börsenstrompreis heute je Stunde"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JETZT -->
+  <section class="sec" id="jetzt" data-temp="jetzt">
+    <header class="sec-h rv"><span class="no">01</span><h2>Strom heute</h2><p>Was gerade im deutschen Netz passiert.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" data-upd="live15">
+        <div class="c-h"><h3>Erzeugung heute</h3><span class="tag" id="live-mix"></span></div>
+        <p class="sub">Leistung nach Quelle und Verbrauch (Last) in Gigawatt (GW), <span id="mix-zeitraum">heute</span></p>
+        <div class="minis">
+          <div><span>Wind</span><b id="m-wind">–</b></div>
+          <div><span>Solar</span><b id="m-solar">–</b></div>
+          <div><span>Last</span><b id="m-last">–</b></div>
+          <div><span>Erneuerbar zuletzt</span><b id="m-ee">–</b></div>
+        </div>
+        <div class="chart" id="c-stack" role="img" aria-label="Gestapeltes Flächendiagramm: Stromerzeugung heute nach Quelle mit Lastkurve"></div>
+        <div class="legend" id="stack-legend"></div>
+      </article>
+      <article class="c glass s12 rv" data-upd="std">
+        <div class="c-h"><h3>Strommix im Vergleich</h3></div>
+        <p class="sub">Heute neben den letzten Tagen und früheren Jahren, Anteile an der Nettostromerzeugung</p>
+        <div class="chart" id="c-vgl"></div>
+      </article>
+      <article class="c glass s12 rv" data-upd="kw">
+        <div class="c-h"><h3>Kraftwerke jetzt</h3></div>
+        <p class="sub">Großkraftwerke ab 100 MW. Säulenhöhe ist die Leistung, die Füllung zeigt, wie stark sie gerade laufen.</p>
+        <div class="minis" id="kw-sum"></div>
+        <div class="chart" id="c-kw" role="img" aria-label="Deutschlandkarte mit Kraftwerken"></div>
+        <div class="legend" id="kw-legend"></div>
+        <p class="note" id="kw-note"></p>
+      </article>
+      <article class="c glass s12 rv freq" data-upd="freq">
+        <div class="c-h"><h3>Netzfrequenz</h3><span class="tag" id="f-tag">–</span></div>
+        <div class="f-wrap">
+          <div class="f-side">
+            <p class="sub">Sollwert 50 Hz. Weicht sie ab, sind Erzeugung und Verbrauch kurz aus dem Gleichgewicht.</p>
+            <div class="f-big"><span id="f-val">–</span><small>Hz</small></div>
+            <div class="f-dev" id="f-dev">–</div>
+            <p class="note" id="f-note">Energy-Charts (Fraunhofer ISE), Sekundenwerte mit 1–3 Minuten Verzug</p>
+          </div>
+          <div class="chart f-chart" id="c-freq" role="img" aria-label="Linie: Netzfrequenz der letzten Minuten um die 50-Hz-Mittellinie"></div>
+        </div>
+      </article>
+      <article class="c glass s12 rv" id="card-fstufen" data-upd="fst">
+        <div class="c-h"><h3>Was bei welcher Frequenz passiert</h3><span class="tag">Kontinentaleuropa</span></div>
+        <p class="sub">Strom wird im selben Moment verbraucht, in dem er erzeugt wird. Fehlt Leistung, bremsen die Generatoren ab und die Frequenz sinkt. Ist zu viel da, drehen sie schneller und sie steigt. Für jede Abweichung gibt es feste Schutzstufen.</p>
+        <div class="chart fs-chart" id="c-fscale" role="img" aria-label="Frequenzleiter von 47 bis 52 Hertz mit Schutzstufen und dem aktuellen Wert"></div>
+        <div class="fs-grid" id="fs-grid"></div>
+        <div class="fs-info">
+          <div class="fs-box">
+            <h4>Ein Hertz zu wenig oder zu viel</h4>
+            <p><b>49 Hz</b> heißt: Europaweit fehlen viele Gigawatt, mehr als die Regelleistung auffangen kann. Genau hier beginnt der automatische Lastabwurf, die ersten Netzbereiche werden dunkel. Fällt die Frequenz weiter, folgen Stufe um Stufe weitere.</p>
+            <p><b>51 Hz</b> heißt: viel zu viel Einspeisung, etwa nach dem Ausfall einer großen Leitung in einem Exportgebiet. Solar- und Windanlagen drosseln dann automatisch stark, ab 51,5 Hz gehen Erzeuger ganz vom Netz.</p>
+            <p>Den Sturz bremst zuerst die <b>Schwungmasse</b>: Turbinen und Generatoren drehen schwer weiter und geben Energie ab. Das verschafft die Sekunden, bis die Regelleistung greift.</p>
+          </div>
+          <div class="fs-box">
+            <h4>Was Inselbetrieb ist</h4>
+            <p><b>Netzinsel:</b> Ein Teil des Netzes trennt sich vom Rest ab und läuft allein weiter, mit eigener Frequenz. Damit er stabil bleibt, müssen Erzeugung und Verbrauch in der Insel wieder ins Gleichgewicht kommen.</p>
+            <p><b>Eigenbedarfsinsel:</b> Fällt die Frequenz unter 47,5 Hz, trennt sich ein Kraftwerk vom Netz und versorgt nur noch sich selbst: Pumpen, Mühlen, Lüfter. So bleibt es warm und betriebsbereit und kann das Netz nach einem Blackout schnell wieder mit aufbauen. Klappt das nicht, braucht es einen <b>Schwarzstart</b> mit Anlagen, die ohne Netz anlaufen, etwa Wasserkraft.</p>
+            <ul class="fs-ev">
+              <li><b>4. Nov. 2006:</b> Nach einer Leitungsabschaltung über die Ems zerfiel das europäische Netz in drei Inseln. Im Westen fiel die Frequenz auf rund 49 Hz, der Lastabwurf traf etwa 15 Mio. Haushalte.</li>
+              <li><b>8. Jan. 2021:</b> Netzauftrennung in Kroatien. Im Nordwesten Europas sank die Frequenz auf 49,74 Hz, die Reserven fingen das ab.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Quellen: VDE FNN, Übertragungsnetzbetreiber (Bericht frequenzabhängiger Lastabwurf 2023), ENTSO-E</p>
+      </article>
+      <article class="c glass s12 rv" data-upd="da">
+        <div class="c-h"><h3>Börsenstrompreis heute</h3><span class="tag" id="live-preis"></span></div>
+        <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
+        <div class="minis">
+          <div><span>Mittel</span><b><span data-k="boerse" data-price>–</span> <em data-punit>€/MWh</em></b></div>
+          <div><span>Tief</span><b id="p-min">–</b></div>
+          <div><span>Hoch</span><b id="p-max">–</b></div>
+        </div>
+        <div class="chart" id="c-preis" role="img" aria-label="Day-Ahead-Strompreis heute je Viertelstunde"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SYSTEM -->
+  <section class="sec" id="system" data-temp="system">
+    <header class="sec-h rv"><span class="no">02</span><h2>Wie das Stromnetz tickt</h2><p>Woher der Strom gerade kommt, wohin er fließt, wer den Preis bestimmt und was das für das Klima bedeutet.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" id="card-sankey" data-upd="live15">
+        <div class="c-h"><h3>Woher der Strom kommt, wohin er geht</h3><span class="tag" id="sk-tag"></span></div>
+        <p class="sub">Links die Quellen, rechts die Verbraucher. Die Breite zeigt die Leistung. Der Verbrauch ist nach den Jahresanteilen der Sektoren aufgeteilt.</p>
+        <div class="c-ctl"><div class="seg" id="sk-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Jetzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div></div>
+        <div class="mo-head sk-sum" id="sk-sum"></div>
+        <div class="chart" id="c-sankey" role="img" aria-label="Sankey-Diagramm: Stromquellen fließen ins Netz und von dort zu den Verbrauchern"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-merit" data-upd="kw">
+        <div class="c-h"><h3>Wer den Strompreis macht</h3><span class="tag" id="mo-tag"></span></div>
+        <p class="sub">Merit-Order: Alle Kraftwerke stehen nach ihren Kosten je Megawattstunde in einer Reihe, das günstigste zuerst. Das teuerste Kraftwerk, das noch gebraucht wird, setzt den Preis für alle. Ziehe am Regler, um die Nachfrage zu ändern.</p>
+        <div class="mo-head" id="mo-head"></div>
+        <div class="chart" id="c-merit" role="img" aria-label="Treppe der Kraftwerkskosten mit Nachfragelinie"></div>
+        <div class="mo-ctrl"><span>Nachfrage</span><input type="range" id="mo-range" min="20" max="90" step="0.5" value="55" aria-label="Nachfrage in Gigawatt"><b id="mo-d">–</b></div>
+        <div class="legend" id="mo-legend"></div>
+        <p class="note" id="mo-note"></p>
+      </article>
+      <article class="c glass s6 rv" id="card-grenz" data-upd="std">
+        <div class="c-h"><h3>Strom über die Grenzen</h3><span class="tag" id="gr-tag"></span></div>
+        <p class="sub" id="gr-sub">Physikalische Flüsse zwischen Deutschland und seinen Nachbarn</p>
+        <div class="c-ctl"><div class="seg" id="gr-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="jetzt">Zuletzt</button><button type="button" role="tab" aria-selected="false" data-v="tag">Heute im Mittel</button></div></div>
+        <div class="chart" id="c-grenz" role="img" aria-label="Karte: Stromflüsse zwischen Deutschland und den Nachbarländern"></div>
+        <div class="legend" id="gr-legend"></div>
+      </article>
+      <article class="c glass s6 rv" id="card-co2" data-upd="live15">
+        <div class="c-h"><h3>CO₂-Uhr</h3><span class="tag" id="co2-tag">läuft</span></div>
+        <p class="sub">So viel CO₂ hat die deutsche Stromerzeugung seit Mitternacht ausgestoßen, hochgerechnet bis jetzt.</p>
+        <div class="co2" id="co2"></div>
+        <p class="note" id="co2-note"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- HEATMAPS -->
+  <section class="sec" id="heatmap" data-temp="heatmap">
+    <header class="sec-h rv"><span class="no">03</span><h2>Heatmaps</h2><p>Zwei Wochen, Stunde für Stunde: wann Strom billig ist und wann Wind und Sonne das Netz tragen.</p></header>
+    <article class="c glass rv heat-card" data-upd="std">
+      <div class="c-h">
+        <div class="seg" role="tablist" aria-label="Heatmap wählen"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-heat="ee">Ökostrom-Anteil</button><button type="button" role="tab" aria-selected="false" data-heat="preis">Börsenpreis</button></div>
+        <span class="tag" id="he-tag">14 Tage</span>
+      </div>
+      <div class="heat-views">
+        <div class="heat-view on" data-view="ee"><p class="sub">Anteil von Wind, Sonne, Biomasse und Wasser am Verbrauch, in Prozent. Je heißer die Farbe, desto mehr Ökostrom.</p><div class="heat" id="heat-ee" data-kind="ee"></div></div>
+        <div class="heat-view" data-view="preis"><p class="sub">Day-Ahead DE-LU, Stundenmittel in <span data-punit>€/MWh</span>. Kalt heißt günstig, heiß heißt teuer. <span id="hp-tag"></span></p><div class="heat" id="heat-preis" data-kind="preis"></div></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- VERBRAUCH -->
+  <section class="sec" id="verbrauch" data-temp="verbrauch">
+    <header class="sec-h rv"><span class="no">04</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird, mit einem Blick in jeden Sektor. Jahreswerte.</p></header>
+    <div class="grid">
+      <article class="c glass s3 k rv" data-fakt="brutto" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="saldo" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="pv" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="wind" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="speicher" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="gasverbrauch" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="lng" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="thg" data-upd="fakt"></article>
+      <article class="c glass s6 rv" data-upd="bdew_ev"><div class="c-h"><h3>Wer den Strom verbraucht</h3></div><p class="sub" id="v-strom-sub"></p><div data-share="strom_sektoren" data-abs></div></article>
+      <article class="c glass s6 rv" data-upd="ageb_eev"><div class="c-h"><h3>Gesamte Energie nach Sektoren</h3></div><p class="sub" id="v-eev-sub"></p><div data-share="endenergie_sektoren"></div></article>
+      <article class="c glass s12 rv sek-card" id="card-sek" data-upd="ageb_anw">
+        <div class="c-h">
+          <div class="seg" id="sek-seg" role="tablist" aria-label="Sektor wählen"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-sek="industrie">Industrie</button><button type="button" role="tab" aria-selected="false" data-sek="haushalte">Haushalte</button><button type="button" role="tab" aria-selected="false" data-sek="ghd">Gewerbe</button><button type="button" role="tab" aria-selected="false" data-sek="verkehr">Verkehr</button></div>
+          <span class="tag" id="sek-tag">2024</span>
+        </div>
+        <div class="sek" id="sek"></div>
+      </article>
+      <article class="c glass s6 rv fill" data-upd="ageb_anw"><div class="c-h"><h3>Wofür die Energie gebraucht wird</h3></div><p class="sub">Mehr als die Hälfte der Endenergie wird zu Wärme. Anwendungsbilanz 2024.</p><div data-bars="anwendung" data-desc></div></article>
+      <article class="c glass s6 rv" data-upd="heiz"><div class="c-h"><h3>Wie Deutschland heizt</h3></div><p class="sub" id="v-heiz-sub"></p><div data-houses="heizung"></div></article>
+      <article class="c glass s6 rv fill" data-upd="pev"><div class="c-h"><h3>Primärenergie-Mix</h3></div><p class="sub" id="v-pev-sub"></p><div data-share="primaer" data-desc></div></article>
+      <article class="c glass s6 rv" data-upd="spa"><div class="c-h"><h3>Woraus der Strompreis besteht</h3></div><p class="sub" id="v-sp-sub"></p><div data-coins="strompreis"></div></article>
+      <article class="c glass s6 rv" data-upd="gasimp"><div class="c-h"><h3>Woher das Gas kommt</h3></div><p class="sub" id="v-gas-sub"></p><div data-gasflow></div></article>
+      <article class="c glass s6 rv" data-upd="thg"><div class="c-h"><h3>Treibhausgase nach Sektor</h3></div><p class="sub" id="v-thg-sub"></p><div data-thg></div></article>
+    </div>
+  </section>
+
+  <!-- AUSBAU -->
+  <section class="sec" id="ausbau" data-temp="ausbau">
+    <header class="sec-h rv"><span class="no">05</span><h2>Ökostrom-Ausbau</h2><p>Die Entwicklung der letzten Wochen und Jahre, dazu die Preise für Haushalte.</p></header>
+    <div class="grid">
+      <article class="c glass s3 k rv" data-tile="ee_jahr" data-upd="tile:ee_jahr"></article>
+      <article class="c glass s3 k rv" data-upd="tile:std">
+        <div class="lab"><span>Ø Ökostrom, letzte 30 Tage</span></div>
+        <div class="val"><span id="ee30-mittel">–</span><span class="unit">%</span></div>
+        <div class="ctx" id="ee30-ctx"></div>
+        <div class="src">Energy-Charts (Fraunhofer ISE)</div>
+      </article>
+      <article class="c glass s3 k rv" data-tile="strom_hh" data-upd="tile:strom_hh"></article>
+      <article class="c glass s3 k rv" data-tile="gas_hh" data-upd="tile:gas_hh"></article>
+      <article class="c glass s8 rv" data-upd="std">
+        <div class="c-h"><h3>Anteil an der Last, Tag für Tag</h3></div>
+        <p class="sub">Tagesmittel der letzten 30 Tage · gestrichelt das Ziel für 2030</p>
+        <div class="chart" id="c-ee30" role="img" aria-label="Säulen: täglicher Anteil Erneuerbarer an der Last, letzte 30 Tage"></div>
+      </article>
+      <article class="c glass s4 rv" data-upd="bdew_ee">
+        <div class="c-h"><h3>Ökostrom 2026 nach Quelle</h3></div>
+        <p class="sub">Erzeugung in TWh, Veränderung zu 2025 · BDEW/ZSW, vorläufig</p>
+        <div id="c-erz"></div>
+      </article>
+      <article class="c glass s12 rv" data-upd="uba_ee">
+        <div class="c-h"><h3>Der Weg zu 80 %</h3></div>
+        <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), Ziel 2030</p>
+        <div class="chart" id="c-jahr" role="img" aria-label="Linie: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 2030"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-ees" data-upd="uba_ee">
+        <div class="c-h"><h3>Erneuerbare über den Strom hinaus</h3><span class="tag">2025</span></div>
+        <p class="sub">Beim Strom ist mehr als die Hälfte geschafft, beim Heizen und im Verkehr erst ein Bruchteil</p>
+        <div class="tanks ees" id="ee-sek"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- MÄRKTE -->
+  <section class="sec" id="maerkte" data-temp="maerkte">
+    <header class="sec-h rv"><span class="no">06</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer, Großhandelspreise für Gas, Öl und CO₂ und der Stromhandel vom Vortag bis zur letzten Viertelstunde.</p></header>
+    <div class="grid">
+      <article class="c glass s6 rv" data-upd="agsi">
+        <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas"></span></div>
+        <p class="sub">Füllstand in Prozent der Speicherkapazität</p>
+        <div class="tanks" id="tanks"></div>
+      </article>
+      <div class="s6 sub2">
+        <article class="c glass k rv" data-tile="ttf" data-upd="tile:ttf"></article>
+        <article class="c glass k rv" data-tile="co2" data-upd="tile:co2"></article>
+        <article class="c glass k rv" data-tile="brent" data-upd="tile:brent"></article>
+        <article class="c glass k rv" data-tile="boerse" data-upd="tile:boerse"></article>
+      </div>
+      <article class="c glass s12 rv" id="card-id" data-upd="ntp">
+        <div class="c-h"><h3>Day-Ahead und Intraday</h3><span class="tag" id="id-tag"></span></div>
+        <p class="sub">Was Strom am Vortag in der Auktion kostete und was er kurzfristig im Intraday-Handel kostete, je Viertelstunde</p>
+        <div class="minis" id="id-minis"></div>
+        <div class="chart" id="c-id" role="img" aria-label="Linien: Day-Ahead-Preis und Intraday-Durchschnittspreis der letzten Tage"></div>
+        <div class="legend" id="id-legend"></div>
+      </article>
+      <article class="c glass s6 rv" id="card-nrv" data-upd="ntp">
+        <div class="c-h"><h3>Ausgleich im Netz</h3><span class="tag" id="nrv-tag"></span></div>
+        <p class="sub">Ungleichgewicht im deutschen Netz (NRV-Saldo), letzte 24 Stunden. Nach oben: zu wenig Strom, Regelkraftwerke fahren hoch. Nach unten: zu viel Strom.</p>
+        <div class="chart" id="c-nrv" role="img" aria-label="Balken: Ungleichgewicht im Netz je Viertelstunde"></div>
+        <p class="note" id="nrv-note"></p>
+      </article>
+      <article class="c glass s6 rv" id="card-mw" data-upd="mw">
+        <div class="c-h"><h3>Marktwerte</h3><span class="tag">monatlich</span></div>
+        <p class="sub">Was Solar- und Windstrom im Monatsmittel an der Börse wert war, im Vergleich zum Durchschnittspreis</p>
+        <div class="chart" id="c-mw" role="img" aria-label="Linien: monatliche Marktwerte für Solar, Wind und Börsenmittel"></div>
+        <div class="legend" id="mw-legend"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TANKEN & HEIZEN -->
+  <section class="sec" id="kraftstoff" data-temp="kraftstoff">
+    <header class="sec-h rv"><span class="no">07</span><h2>Tanken &amp; Heizen</h2><p>Energie ist mehr als Strom: was Benzin, Diesel und Heizöl gerade kosten und wie viel davon Steuern sind. Wochenwerte, Durchschnitt über ganz Deutschland.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" id="card-liter" data-upd="oil">
+        <div class="c-h"><h3>Was ein Liter kostet</h3><span class="tag" id="liter-tag"></span></div>
+        <p class="sub">Jede Säule ist ein Liter. Die Farben zeigen, wofür das Geld an der Zapfsäule oder beim Heizöl-Händler geht.</p>
+        <div class="liters" id="liters"></div>
+        <div class="legend" id="liter-legend"></div>
+      </article>
+      <article class="c glass s6 rv" data-upd="oil">
+        <div class="c-h"><h3>Preise der letzten 10 Jahre</h3><span class="tag">wöchentlich</span></div>
+        <p class="sub">Euro je Liter, Deutschland. Gestrichelt: EU-Durchschnitt für Super.</p>
+        <div class="chart" id="c-sprit" role="img" aria-label="Linien: Preise für Super, Diesel und Heizöl der letzten zehn Jahre"></div>
+        <div class="legend" id="sprit-legend"></div>
+      </article>
+      <article class="c glass s6 rv" data-upd="oil">
+        <div class="c-h"><h3>Super im EU-Vergleich</h3><span class="tag" id="eu-sprit-tag"></span></div>
+        <p class="sub" id="eu-sprit-sub">Jeder Punkt ist ein EU-Land</p>
+        <div class="chart" id="c-eusprit" role="img" aria-label="Punkte: Preis für Super 95 in den EU-Ländern"></div>
+        <p class="note" id="sprit-note"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- WASSERSTOFF -->
+  <section class="sec" id="wasserstoff" data-temp="wasserstoff">
+    <header class="sec-h rv"><span class="no">08</span><h2>Wasserstoff</h2><p>Der Hoffnungsträger für Stahl, Chemie und Schwerlast: wie weit der Hochlauf ist und was ein Kilo kostet.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" id="card-h2" data-upd="h2">
+        <div class="c-h"><h3>Elektrolyse: Ziel und Wirklichkeit</h3><span class="tag" id="h2-tag"></span></div>
+        <p class="sub">Bis 2030 sollen in Deutschland Elektrolyseure mit 10 Gigawatt grünen Wasserstoff erzeugen. Jedes Feld steht für 100 Megawatt.</p>
+        <div class="h2grid" id="h2grid"></div>
+        <div class="legend" id="h2-legend"></div>
+        <div class="pipe" id="pipe"></div>
+      </article>
+      <article class="c glass s12 rv" data-upd="h2c">
+        <div class="c-h"><h3>Die Farben des Wasserstoffs</h3><span class="tag">heute</span></div>
+        <p class="sub">Wasserstoff ist immer gleich. Die Farbe sagt, woraus und mit welcher Energie er gemacht wurde. Links die Energiekosten für 1 kg mit heutigen Marktpreisen, ohne Anlagenkosten. Rechts, woher der Wasserstoff der Welt heute kommt.</p>
+        <div class="h2f">
+          <div class="h2cost" id="h2cost"></div>
+          <div class="h2mix" id="h2mix"></div>
+        </div>
+        <p class="note" id="h2cost-note"></p>
+      </article>
+      <article class="c glass s6 k rv" data-zfakt="h2_tank" data-upd="h2"></article>
+      <article class="c glass s6 k rv" data-zfakt="h2_import" data-upd="h2"></article>
+    </div>
+  </section>
+
+  <!-- E-MOBILITÄT -->
+  <section class="sec" id="emobil" data-temp="emobil">
+    <header class="sec-h rv"><span class="no">09</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" id="card-modi" data-upd="modi">
+        <div class="c-h"><h3>Jenseits des Autos</h3><span class="tag">Straße, Schiene, Luft</span></div>
+        <p class="sub">Wie weit Busse, Lkw, Bahn und Flugzeuge schon mit Strom oder klimafreundlichem Treibstoff unterwegs sind. E-Autos folgen darunter.</p>
+        <div class="modes" id="modi"></div>
+        <p class="note" id="modi-q"></p>
+      </article>
+      <article class="c glass s12 rv" id="card-ev" data-upd="kba_neu">
+        <div class="c-h"><h3>Von 100 neuen Autos</h3><span class="tag" id="ev-tag"></span></div>
+        <p class="sub" id="ev-sub"></p>
+        <div class="evgrid" id="evgrid"></div>
+        <div class="legend" id="ev-legend"></div>
+      </article>
+      <article class="c glass s6 rv" data-upd="kba_best">
+        <div class="c-h"><h3>E-Autos auf der Straße</h3><span class="tag" id="evb-tag"></span></div>
+        <p class="sub">Bestand reiner Elektro-Pkw im Vergleich zum Ziel der Bundesregierung</p>
+        <div class="evb" id="evb"></div>
+      </article>
+      <article class="c glass s6 rv" data-upd="km100">
+        <div class="c-h"><h3>Was 100 km kosten</h3><span class="tag">heute</span></div>
+        <p class="sub">Mit aktuellem Spritpreis und Haushaltsstrompreis gerechnet</p>
+        <div class="km100" id="km100"></div>
+        <p class="note" id="km100-note"></p>
+      </article>
+      <article class="c glass s12 rv" data-upd="lade">
+        <div class="c-h"><h3>Laden</h3><span class="tag" id="lade-tag"></span></div>
+        <div class="minis lade" id="lade"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-gruen" data-upd="gruen">
+        <div class="c-h"><h3>Wie viel Ökostrom im Verkehr steckt</h3><span class="tag">Strom und Ladestrom</span></div>
+        <p class="sub">Anteil erneuerbarer Energie im Strom, den Fahrzeuge laden</p>
+        <div class="gruen" id="gruen"></div>
+        <p class="note" id="gruen-note"></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- EUROPA -->
+  <section class="sec" id="europa" data-temp="europa">
+    <header class="sec-h rv"><span class="no">10</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
+    <div class="grid">
+      <article class="c glass s7 rv globe-c" data-upd="std">
+        <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
+        <div class="globe-wrap"><div class="globe-tip" id="globe-tip" hidden></div></div>
+        <div class="heat-leg"><span>0 %</span><span class="bar"></span><span>100 %</span></div>
+      </article>
+      <article class="c glass s5 rv rank" data-upd="std">
+        <div class="c-h"><h3>Rangliste</h3></div>
+        <div class="f-big" id="eu-rank">–</div>
+        <p id="eu-text">Der Vergleich erscheint nach dem nächsten Update.</p>
+        <div class="eu-tiles" id="c-europa"></div>
+      </article>
+      <article class="c glass s3 k rv" data-tile="welt_ee" data-upd="tile:welt_ee"></article>
+      <article class="c glass s3 k rv" data-tile="welt_solar" data-upd="tile:welt_solar"></article>
+      <article class="c glass s6 rv" data-upd="ember">
+        <div class="c-h"><h3>Wer deckt den neuen Strombedarf?</h3></div>
+        <p class="sub">Anteil am weltweiten Nachfragezuwachs 2025 von <b id="welt-zuwachs">–</b> TWh</p>
+        <div id="c-welt"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- RECHT -->
+  <section class="sec" id="recht" data-temp="recht">
+    <header class="sec-h rv"><span class="no">11</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv" data-upd="recht">
+        <div class="c-h"><h3>Was wann gilt</h3><span class="tag" id="zl-tag">Zeitleiste</span></div>
+        <div class="zl" id="zl"></div>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Gebäudemodernisierungsgesetz</h3><span class="tag lv-bund">Bund</span></div>
+        <div class="law-st"><span class="st st-on">gilt seit 29. Juli 2026</span><span>ersetzt das Gebäudeenergiegesetz, das „Heizungsgesetz“</span></div>
+        <ul class="law-p"><li>Die Pflicht, neue Heizungen zu 65 % mit Erneuerbaren zu betreiben, entfällt. Öl- und Gasheizungen bleiben erlaubt, nichts muss ausgetauscht werden.</li><li>„Bio-Treppe“ für neue Öl- und Gasheizungen: mindestens 10 % Bio-Brennstoff ab 2029, 15 % ab 2030, 30 % ab 2035, 60 % ab 2040, ab 2045 klimaneutral.</li><li>Heizt ein Vermieter fossil, trägt er ab 2028 die Hälfte von CO₂-Preis und Netzentgelten.</li><li>Förderung für den Heizungstausch 30 bis 80 %, höchstens 28.000 € für die erste Wohnung. Die Grenze sinkt ab Februar 2027 halbjährlich.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Wer jetzt eine Gasheizung einbaut, darf das, zahlt aber über die Bio-Quote und den CO₂-Preis mit den Jahren immer mehr. Die Deutsche Umwelthilfe klagt in Karlsruhe.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>EEG 2027</h3><span class="tag lv-bund">Bund</span></div>
+        <div class="law-st"><span class="st st-soon">ab 1. Januar 2027</span><span>Bundestag 10.12., Bundesrat 18.12.2026; Förderung erst nach EU-Genehmigung</span></div>
+        <ul class="law-p"><li>Neue Dach-Solaranlagen bis 20 kW bekommen weiter 20 Jahre feste Vergütung: 7 ct/kWh bei Start 2027 oder 2028, 6,5 ct 2029, 6 ct 2030. Danach nur noch den Marktwert.</li><li>Gebäudeanlagen von 20 bis 100 kW dürfen höchstens 50 % ihrer Leistung einspeisen.</li><li>Größere Anlagen bekommen zweiseitige Differenzverträge: In Hochpreisphasen zahlen sie Mehrerlöse zurück.</li><li>15 % der Wind-Ausschreibungen gehen drei Jahre lang nach Süddeutschland.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Für die eigene Dachanlage ändert sich wenig. Bis die EU zustimmt, dürfen Netzbetreiber neuen Anlagen vorläufig keine Förderung auszahlen.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Netzpaket und neue Leitungen</h3><span class="tag lv-bund">Bund</span></div>
+        <div class="law-st"><span class="st st-soon">ab 1. Januar 2027</span><span>zusammen mit dem EEG beschlossen, dazu der Bundesbedarfsplan</span></div>
+        <ul class="law-p"><li>Ist das Netz voll, sollen Netzbetreiber flexible Anschlussverträge anbieten, statt Anlagen abzulehnen.</li><li>Neue Solarparks dürfen höchstens 70 % ihrer Leistung einspeisen, in Engpassregionen bis zu sieben Jahre lang nur 50 %. Den Rest können sie speichern.</li><li>45 neue Leitungen im Bedarfsplan. Neue Gleichstromtrassen werden als Freileitung statt als Erdkabel gebaut, das ist billiger.</li><li>Digitale Portale für Netzanschlüsse ab 2028.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Laut Bundesregierung steigen die Netzentgelte dadurch um rund 35 € pro Haushalt und Jahr.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Neue Gaskraftwerke</h3><span class="tag lv-bund">Bund</span></div>
+        <div class="law-st"><span class="st st-on">beschlossen Juli 2026</span><span>Strom-Versorgungssicherheits- und Kapazitätengesetz (Kraftwerksstrategie)</span></div>
+        <ul class="law-p"><li>2026 zwei Ausschreibungen über je 4,5 GW flexible Kraftwerke, 2027 weitere 2 GW.</li><li>Die Anlagen sollen bis 2031 bereitstehen, wasserstofffähig sein und spätestens ab 2045 klimaneutral laufen.</li><li>Höchstgebot 244.000 € je Megawatt, über 40 % mehr als im ersten Entwurf.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Die Kraftwerke springen bei Dunkelflaute ein. Bezahlt wird über eine Umlage auf alle Stromkunden.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Entlastungen bei Strom und Gas</h3><span class="tag lv-bund">Bund</span></div>
+        <div class="law-st"><span class="st st-on">gilt seit 1. Januar 2026</span><span>Haushalt 2026</span></div>
+        <ul class="law-p"><li>Der Bund zahlt 6,5 Mrd. € zu den Übertragungsnetzentgelten. Bei 3.500 kWh im Jahr spart ein Haushalt rund 100 €.</li><li>Die Gasspeicherumlage ist abgeschafft.</li><li>Die Stromsteuer für Industrie, Handwerk sowie Land- und Forstwirtschaft ist dauerhaft auf das EU-Minimum gesenkt, für Haushalte nicht.</li><li>Für energieintensive Betriebe sind Industriestrompreis und Strompreiskompensation beschlossen.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Zusammen soll das rund 10 Mrd. € im Jahr entlasten. Die Netzentgelte machen trotzdem weiter einen großen Teil des Strompreises aus.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>CO₂-Preis auf Heizen und Tanken</h3><span class="tag lv-mix">EU + Bund</span></div>
+        <div class="law-st"><span class="st st-soon">gilt, ETS2 ab 2028</span><span>nationales BEHG, danach EU-Emissionshandel 2</span></div>
+        <ul class="law-p"><li>2026 und 2027 kostet eine Tonne CO₂ aus Benzin, Diesel, Heizöl und Erdgas 55 bis 65 €.</li><li>Der europäische Emissionshandel für Gebäude und Verkehr (ETS2) startet ein Jahr später als geplant, erst 2028.</li><li>Dann bildet sich der Preis am Markt. Viele Fachleute erwarten deutlich mehr als heute.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> 60 €/t sind etwa 14 ct je Liter Benzin und 1,2 ct je kWh Erdgas, jeweils ohne Mehrwertsteuer.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>EU-Klimaziel 2040</h3><span class="tag lv-eu">EU</span></div>
+        <div class="law-st"><span class="st st-on">beschlossen 2026</span><span>Änderung des Europäischen Klimagesetzes</span></div>
+        <ul class="law-p"><li>Bis 2040 sollen die Treibhausgase der EU um 90 % gegenüber 1990 sinken, auf dem Weg zur Klimaneutralität 2050.</li><li>Ab 2036 dürfen bis zu 5 Prozentpunkte über internationale Klimaschutz-Zertifikate erbracht werden.</li><li>Die Kommission prüft alle zwei Jahre den Fortschritt, auch mit Blick auf Energiepreise und Wettbewerb, und kann Änderungen vorschlagen.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Das Ziel bestimmt, wie streng Emissionshandel, Flottengrenzwerte und Gebäuderegeln in den 2030ern werden.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Schluss mit russischem Gas</h3><span class="tag lv-eu">EU</span></div>
+        <div class="law-st"><span class="st st-soon">beschlossen 26. Januar 2026</span><span>REPowerEU-Verordnung</span></div>
+        <ul class="law-p"><li>Ein schrittweises Importverbot, laufende Verträge bekommen Übergangsfristen.</li><li>Russisches Flüssiggas (LNG) ist ab Anfang 2027 ganz verboten.</li><li>Russisches Pipelinegas ist ab Herbst 2027 verboten.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Deutschland bezieht seit 2022 kein russisches Pipelinegas mehr. Betroffen sind vor allem andere EU-Länder und LNG-Mengen über Häfen in Europa.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Kyoto-Protokoll</h3><span class="tag lv-int">International</span></div>
+        <div class="law-st"><span class="st">1997 beschlossen, 2005 bis 2020 in Kraft</span><span>erster verbindlicher Klimavertrag</span></div>
+        <ul class="law-p"><li>Nur Industrieländer mussten ihre Emissionen senken: 2008 bis 2012 um 5 % unter 1990, die EU um 8 %.</li><li>Brachte den Handel mit Emissionsrechten in die Welt, das Vorbild für den EU-Emissionshandel.</li><li>Die USA haben nie ratifiziert, China und Indien hatten keine Pflichten.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Deutschland erfüllte sein Ziel (−21 %), auch durch den Zusammenbruch der DDR-Industrie. Seit 2021 gilt das Pariser Abkommen.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Pariser Klimaabkommen</h3><span class="tag lv-int">International</span></div>
+        <div class="law-st"><span class="st st-on">gilt seit 2016</span><span>beschlossen auf der Weltklimakonferenz 2015, fast alle Staaten dabei</span></div>
+        <ul class="law-p"><li>Erderwärmung deutlich unter 2 °C halten, möglichst bei 1,5 °C.</li><li>Jedes Land legt selbst Klimaziele fest (NDC) und muss sie alle fünf Jahre verschärfen, zuletzt bis 2035.</li><li>Es gibt keine Strafen, nur Berichtspflichten und eine globale Bestandsaufnahme.</li><li>Die USA sind seit 27. Januar 2026 zum zweiten Mal ausgetreten.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Das EU-Ziel für 2040 und Deutschlands Klimaneutralität 2045 sind die Beiträge zu diesem Abkommen.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>Weltklimakonferenzen</h3><span class="tag lv-int">International</span></div>
+        <div class="law-st"><span class="st">COP30 Belém 2025, COP31 Antalya 2026</span><span>jährliches Treffen der Vertragsstaaten</span></div>
+        <ul class="law-p"><li>Belém: Gelder für die Anpassung an den Klimawandel sollen sich bis 2035 verdreifachen. Ein Fahrplan weg von Kohle, Öl und Gas kam nicht in den Text.</li><li>Antalya: erstmals ohne Abschlusserklärung. Die EU lehnte einen Entwurf ab, der fossile Brennstoffe nicht einmal erwähnte.</li><li>Rund 30 Staaten wollen nun außerhalb der Konferenz gemeinsam aus Kohle, Öl und Gas aussteigen.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Weltweit kommt der Ausstieg aus fossilen Energien kaum voran. Vorangehen müssen Allianzen einzelner Länder.</p>
+      </article>
+      <article class="c glass s6 rv law">
+        <div class="c-h"><h3>G7 und G20</h3><span class="tag lv-int">International</span></div>
+        <div class="law-st"><span class="st">Évian Juni 2026, Miami Dezember 2026</span><span>Gipfel der großen Wirtschaftsmächte</span></div>
+        <ul class="law-p"><li>G7 in Évian: im Mittelpunkt die Energiekrise durch die Blockade der Straße von Hormus, Klima spielte kaum eine Rolle.</li><li>G20 in Miami: Die Abschlusserklärung erwähnt den Klimawandel erstmals überhaupt nicht.</li><li>Stattdessen betont sie günstige, sichere Energie, das Recht jedes Landes auf seinen eigenen Energiemix und Ölreserven.</li></ul>
+        <p class="law-y"><b>Was es heißt:</b> Bestehende Klimazusagen bleiben, aber auf Gipfelebene hat Energiesicherheit den Klimaschutz klar verdrängt.</p>
+      </article>
+    </div>
+    <p class="note law-src">Quellen: Bundesregierung, Bundesrat, UNFCCC, Carbon Brief, ZDF, Euronews, Bundeswirtschaftsministerium, Europäisches Parlament, Rat der EU, ADAC, ZfK, energiezukunft, IHK. Keine Rechtsberatung.</p>
+  </section>
+
+  <!-- NEWS -->
+  <section class="sec" id="news" data-temp="news">
+    <header class="sec-h rv"><span class="no">12</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
+    <div class="newsbar rv">
+      <div class="filter" role="group" aria-label="Region filtern">
+        <button type="button" data-region="" aria-pressed="true">Alle</button>
+        <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
+        <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
+        <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
+        <button type="button" data-region="Industrie" aria-pressed="false">Industrie</button>
+      </div>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Suchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
+    </div>
+    <ol class="news" id="news-liste"></ol>
+  </section>
+
+  <!-- GLOSSAR -->
+  <section class="sec" id="glossar" data-temp="glossar">
+    <header class="sec-h rv"><span class="no">13</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
+    <div class="gl-grid">
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10 mHz Abweichung greift automatisch Regelleistung, bei ±200 mHz ist sie voll im Einsatz. Unter 49,0 Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung und NRV-Saldo</summary><div class="body"><b>Regelleistung:</b> Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen. <b>NRV-Saldo:</b> Saldo des Netzregelverbunds, also die Summe aller Regelenergie, die die vier deutschen Übertragungsnetzbetreiber gemeinsam gerade abrufen. Positiv heißt: Im Netz fehlt Strom, Regelkraftwerke fahren hoch. Negativ heißt: Es ist zu viel Strom da, Erzeugung wird gedrosselt. Je größer der Ausschlag, desto weiter lagen Prognosen und Fahrpläne daneben. Der Saldo bestimmt auch den Preis für Ausgleichsenergie (reBAP).</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380 kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Inselbetrieb und Schwarzstart</summary><div class="body"><b>Inselbetrieb:</b> Ein Netzteil oder ein einzelnes Kraftwerk läuft getrennt vom großen Verbundnetz weiter. Sinkt die Frequenz unter 47,5 Hz, trennen sich Kraftwerke ab und versorgen nur noch ihren Eigenbedarf (Pumpen, Mühlen, Lüfter), um schnell wieder einsatzbereit zu sein. <b>Schwarzstart:</b> Wiederaufbau des Netzes nach einem großflächigen Stromausfall mit Kraftwerken, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke und inzwischen auch große Batteriespeicher.</div></details></div></article>
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Markt &amp; Preise</h3></div><div class="acc"><details><summary>Day-Ahead-Markt</summary><div class="body">Auktion an der Strombörse für die Lieferung am Folgetag, je Viertelstunde. 100 €/MWh entsprechen 10 ct/kWh. Haushalte zahlen mehr, weil Netzentgelte, Steuern und Abgaben dazukommen.</div></details><details><summary>Intraday-Handel</summary><div class="body">Handel am Liefertag selbst, bis kurz vor der Lieferung. Hier gleichen Händler Prognosefehler aus, etwa wenn mehr oder weniger Wind kommt als erwartet.</div></details><details><summary>Merit-Order</summary><div class="body">Kraftwerke werden nach ihren Grenzkosten geordnet eingesetzt: erst Wind, Sonne und Kernkraft, dann Kohle, zuletzt Gas. Das teuerste noch benötigte Kraftwerk setzt den Preis für alle. Deshalb treibt teures Gas den Strompreis.</div></details><details><summary>Negative Strompreise</summary><div class="body">Bei viel Sonne und Wind und wenig Verbrauch kann der Börsenpreis unter null fallen: Erzeuger zahlen dafür, einspeisen zu dürfen. Speicher und flexible Verbraucher verdienen in diesen Stunden Geld.</div></details><details><summary>Gebotszone DE-LU</summary><div class="body">Deutschland und Luxemburg bilden einen gemeinsamen Strommarkt mit einem einheitlichen Börsenpreis, obwohl das Netz innerhalb der Zone Engpässe hat. Eine Teilung in mehrere Zonen wird in der EU diskutiert.</div></details><details><summary>Terminmarkt</summary><div class="body">Handel mit Strom und Gas für Monate oder Jahre im Voraus, etwa an der EEX in Leipzig. Versorger sichern so ihre Preise ab; deshalb kommen Börsenschwankungen bei Haushaltstarifen verzögert an.</div></details><details><summary>PPA</summary><div class="body">Power Purchase Agreement: ein langfristiger Liefervertrag direkt zwischen Wind- oder Solarpark und einem Abnehmer, oft einem Industriebetrieb. Er sichert beiden Seiten einen planbaren Preis.</div></details><details><summary>Netzentgelte</summary><div class="body">Gebühren für Bau und Betrieb der Stromnetze. Sie machen rund ein Viertel des Haushaltsstrompreises aus und unterscheiden sich stark je nach Region, weil der Netzausbau ungleich verteilt ist.</div></details><details><summary>Großhandel und Endkunde</summary><div class="body">Der Börsenpreis ist nur ein Teil der Rechnung. Beim Haushaltsstrom kommen Netzentgelte, Stromsteuer, Konzessionsabgabe, Umlagen und Mehrwertsteuer dazu, zusammen meist mehr als die Hälfte des Preises.</div></details></div></article>
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Erzeugung &amp; Speicher</h3></div><div class="acc"><details><summary>Leistung und Energie</summary><div class="body">Leistung (kW, MW, GW) ist, wie viel gerade fließt; Energie (kWh, MWh, TWh) ist Leistung mal Zeit. 1 GW über eine Stunde ergibt 1 GWh. Deutschland verbraucht rund 500 TWh Strom im Jahr.</div></details><details><summary>Volllaststunden</summary><div class="body">Wie viele Stunden im Jahr eine Anlage bei voller Leistung laufen müsste, um ihre Jahreserzeugung zu liefern. Solar in Deutschland: knapp 1.000, Wind an Land: rund 2.000, Wind auf See: über 3.000 von 8.760 Stunden.</div></details><details><summary>Abregelung</summary><div class="body">Wenn das Netz den Strom nicht aufnehmen kann, werden Wind- und Solaranlagen gedrosselt. Die Betreiber werden entschädigt; der Strom geht trotzdem verloren.</div></details><details><summary>Kraft-Wärme-Kopplung (KWK)</summary><div class="body">Ein Kraftwerk erzeugt gleichzeitig Strom und nutzbare Wärme, etwa für Fernwärme. So wird der Brennstoff zu 80 bis 90 % genutzt statt zu 40 bis 60 %.</div></details><details><summary>Pumpspeicher</summary><div class="body">Wasser wird mit überschüssigem Strom bergauf gepumpt und bei Bedarf über Turbinen wieder abgelassen. Lange der wichtigste Stromspeicher; in Deutschland sind die Standorte weitgehend ausgeschöpft.</div></details><details><summary>Batteriespeicher</summary><div class="body">Lithium-Ionen-Speicher in Häusern, Gewerbe und als Großanlagen am Netz. Sie verschieben Solarstrom in den Abend, stützen die Frequenz und wachsen derzeit schneller als jede andere Technik im Netz.</div></details><details><summary>Grüner Wasserstoff</summary><div class="body">Wasserstoff aus Elektrolyse mit Ökostrom. Gedacht für Stahl, Chemie, Schiffe, Flugzeuge und als Brennstoff für Kraftwerke in Dunkelflauten. Bei der Umwandlung geht viel Energie verloren, deshalb ist er knapp und teuer.</div></details><details><summary>Kernkraft-Ausstieg</summary><div class="body">Am 15. April 2023 gingen die letzten drei deutschen Kernkraftwerke vom Netz. Seitdem ist Deutschland bilanziell oft Nettoimporteur von Strom, vor allem wenn Importe billiger sind als eigene fossile Erzeugung.</div></details><details><summary>Kohleausstieg</summary><div class="body">Gesetzlich spätestens 2038 soll das letzte Kohlekraftwerk vom Netz gehen. Braun- und Steinkohle liefern weiterhin einen großen Teil des Stroms, besonders in windarmen Wintern.</div></details></div></article>
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Wärme &amp; Gas</h3></div><div class="acc"><details><summary>Wärmepumpe und JAZ</summary><div class="body">Eine Wärmepumpe holt Wärme aus Luft, Erde oder Wasser und hebt sie mit Strom auf Heiztemperatur. Die Jahresarbeitszahl (JAZ) sagt, wie viel Wärme pro Kilowattstunde Strom entsteht; gute Anlagen schaffen 3 bis 4.</div></details><details><summary>Gebäudeenergiegesetz (GEG)</summary><div class="body">Regelt Anforderungen an Gebäude und Heizungen. Neue Heizungen sollen zu 65 % mit erneuerbarer Energie betrieben werden; wann das genau gilt, hängt an der kommunalen Wärmeplanung.</div></details><details><summary>Kommunale Wärmeplanung</summary><div class="body">Städte und Gemeinden legen fest, wo künftig Fernwärme, Wärmenetze oder Einzelheizungen wie Wärmepumpen sinnvoll sind. Große Städte müssen ihre Pläne bis Mitte 2026 vorlegen, kleinere bis Mitte 2028.</div></details><details><summary>Fernwärme</summary><div class="body">Wärme aus zentralen Anlagen (KWK, Müllverbrennung, Großwärmepumpen, Abwärme), die über Rohrnetze in Gebäude kommt. In Deutschland heizt etwa jede siebte Wohnung damit.</div></details><details><summary>LNG</summary><div class="body">Flüssigerdgas, auf −162 °C gekühlt und per Schiff transportiert. Seit 2022 hat Deutschland eigene Terminals an der Küste, um russisches Pipelinegas zu ersetzen.</div></details><details><summary>Gasspeicher</summary><div class="body">Unterirdische Kavernen und Porenspeicher puffern den Winterbedarf. Gesetzliche Füllstandsvorgaben sollen sicherstellen, dass zum Winterbeginn genug Gas eingelagert ist.</div></details><details><summary>TTF</summary><div class="body">Der niederländische Handelspunkt für Erdgas ist der wichtigste Referenzpreis in Europa. Weil Gaskraftwerke oft den Strompreis setzen, bewegt TTF auch den Strommarkt.</div></details><details><summary>Gasmangellage</summary><div class="body">Der Notfallplan Gas kennt drei Stufen: Frühwarnstufe, Alarmstufe und Notfallstufe. Erst in der Notfallstufe verteilt die Bundesnetzagentur Gas hoheitlich; Haushalte, Krankenhäuser und Fernwärme sind dann besonders geschützt.</div></details><details><summary>Biomethan</summary><div class="body">Biogas aus Gülle, Reststoffen oder Energiepflanzen, aufbereitet auf Erdgasqualität. Es kann ins normale Gasnetz eingespeist und wie Erdgas zum Heizen, in Kraftwerken oder als Kraftstoff genutzt werden.</div></details></div></article>
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Klima &amp; Ziele</h3></div><div class="acc"><details><summary>Erneuerbare an der Last</summary><div class="body">Anteil des aktuellen Stromverbrauchs, der aus Wind, Sonne, Biomasse und Wasser kommt. Er schwankt stark mit dem Wetter: in einer Dunkelflaute unter 20 %, an stürmischen Tagen über 80 %.</div></details><details><summary>Bruttostromverbrauch</summary><div class="body">Der gesamte Stromverbrauch eines Landes inklusive Netzverlusten und Eigenverbrauch der Kraftwerke. Auf ihn bezieht sich das Ziel von 80 % Ökostrom bis 2030.</div></details><details><summary>Klimaneutralität 2045</summary><div class="body">Deutschland will bis 2045 nicht mehr Treibhausgase ausstoßen, als gebunden werden. Bis 2030 sollen die Emissionen um 65 % unter dem Stand von 1990 liegen.</div></details><details><summary>Klimaschutzgesetz (KSG)</summary><div class="body">Legt die deutschen Klimaziele fest: minus 65 % Treibhausgase bis 2030 und minus 88 % bis 2040 gegenüber 1990, Klimaneutralität bis 2045. Ein Expertenrat prüft jedes Jahr, ob Deutschland auf Kurs ist.</div></details><details><summary>EU-Emissionshandel (ETS)</summary><div class="body">Kraftwerke und Industrie brauchen für jede Tonne CO₂ ein Zertifikat. Die Menge sinkt jedes Jahr, der Preis bildet sich am Markt. Ein zweiter Handel (ETS 2) für Gebäude und Verkehr ist beschlossen und soll in den nächsten Jahren starten.</div></details><details><summary>Nationaler CO₂-Preis</summary><div class="body">In Deutschland kosten Heizöl, Erdgas, Benzin und Diesel seit 2021 einen CO₂-Aufschlag nach dem Brennstoffemissionshandelsgesetz. 2026 liegt er in einem Korridor von 55 bis 65 € je Tonne.</div></details><details><summary>EEG</summary><div class="body">Das Erneuerbare-Energien-Gesetz regelt die Förderung von Ökostromanlagen, heute meist über die Marktprämie aus Ausschreibungen. Die EEG-Umlage auf der Stromrechnung entfiel 2022; die Förderung kommt seitdem aus dem Bundeshaushalt.</div></details><details><summary>Sektorkopplung</summary><div class="body">Strom aus Wind und Sonne wird auch für Wärme (Wärmepumpen), Verkehr (E-Autos) und Industrie (Wasserstoff) genutzt. So steigt der Stromverbrauch, der Gesamtenergiebedarf sinkt aber, weil elektrische Technik effizienter ist.</div></details><details><summary>CCS (CO₂-Abscheidung)</summary><div class="body">Carbon Capture and Storage: CO₂ wird an Industrieanlagen oder Kraftwerken abgeschieden und tief unter der Erde gespeichert, etwa unter der Nordsee. Gedacht vor allem für Emissionen, die sich kaum vermeiden lassen, zum Beispiel aus Zementwerken.</div></details></div></article>
+      <article class="c glass gl-cat rv"><div class="c-h"><h3>Grundbegriffe &amp; Daten</h3></div><div class="acc"><details><summary>Endenergie und Primärenergie</summary><div class="body">Primärenergie ist der Energiegehalt der Rohstoffe (Öl, Gas, Kohle, Wind …). Endenergie ist das, was beim Verbraucher ankommt, etwa Strom, Heizöl oder Fernwärme. Dazwischen liegen Umwandlungs- und Transportverluste.</div></details><details><summary>CO₂-Äquivalent</summary><div class="body">Einheit, die alle Treibhausgase auf die Wirkung von CO₂ umrechnet. Eine Tonne Methan zählt etwa wie 28 Tonnen CO₂, weil es stärker wärmt.</div></details><details><summary>Eine Kilowattstunde im Alltag</summary><div class="body">Mit 1 kWh läuft ein 2.000-Watt-Föhn eine halbe Stunde, eine 10-Watt-LED 100 Stunden, und ein E-Auto fährt etwa 5 bis 6 Kilometer. Ein Haushalt mit drei Personen braucht rund 3.500 kWh Strom im Jahr, knapp 10 kWh am Tag.</div></details><details><summary>Wirkungsgrad</summary><div class="body">Wie viel der eingesetzten Energie als Nutzenergie ankommt. Ein modernes Gas-und-Dampf-Kraftwerk schafft rund 60 %, ein Kohlekraftwerk um 40 %, ein Elektromotor über 90 %. Wärmepumpen liefern mehr Wärme als sie Strom brauchen, weil sie Umweltwärme nutzen.</div></details><details><summary>Grund-, Mittel- und Spitzenlast</summary><div class="body">Klassische Einteilung des Strombedarfs: Grundlast ist der Sockel, der rund um die Uhr gebraucht wird, Spitzenlast die Bedarfsspitze, etwa am frühen Abend. Mit viel Wind und Sonne zählt heute vor allem, wie flexibel Kraftwerke, Speicher und Verbraucher auf die Residuallast reagieren.</div></details><details><summary>Viertelstundenwerte</summary><div class="body">Der Day-Ahead-Strommarkt handelt seit Oktober 2025 in Viertelstunden statt in Stunden. So passt der Preis besser zu schnellen Wechseln bei Sonne, Wind und Verbrauch, etwa am Morgen und am Abend.</div></details><details><summary>Petajoule (PJ)</summary><div class="body">Einheit für große Energiemengen, üblich in Energiebilanzen. 1 PJ entspricht rund 278 GWh. Der Primärenergieverbrauch Deutschlands liegt bei gut 10.000 PJ im Jahr.</div></details><details><summary>Gastag</summary><div class="body">Im Gashandel beginnt ein Tag um 6 Uhr morgens und endet um 6 Uhr am Folgetag. Auch Speicherstände wie oben bei den Gasspeichern werden je Gastag gemeldet.</div></details><details><summary>Woher die Daten kommen</summary><div class="body">Live: Energy-Charts (Fraunhofer ISE) für Strommix, Preis und Netzfrequenz. Stündlich: Energy-Charts, GIE AGSI+, ICE-Futures, RSS-Feeds. Jahreswerte: UBA, AG Energiebilanzen, BDEW, Destatis, Ember.</div></details></div></article>
+    </div>
+  </section>
+
+<footer class="foot" id="quellen">
+  <div>
+    <h4>Datenstatus</h4>
+    <ul class="srcs" id="srcs"></ul>
+  </div>
+  <div class="prefs">
+    <h4>Anzeige</h4>
+    <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
+    <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
+  </div>
+  <div class="qsl">
+    <h4>Quellen &amp; Lizenzen</h4>
+    <ul class="srcs qs" id="quellen-liste"></ul>
+    <p class="note" data-keep>Alle Zahlen stammen aus den genannten Quellen und sind an jeder Karte verlinkt. Daten unter CC BY 4.0 oder der Datenlizenz Deutschland werden mit Namensnennung verwendet. Eigene Berechnungen (etwa Anteile, Kosten je 100 km oder Wasserstoffkosten) sind als solche beschrieben. Alle Angaben ohne Gewähr, keine Anlage- oder Rechtsberatung.</p>
+  </div>
+  <div class="credit"><span id="build"></span><!--LEGAL--></div>
+  <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
+    <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
+    <div class="crumbs" id="modal-crumbs"></div>
+    <h3 id="modal-title"></h3>
+    <div class="v" id="modal-v"></div>
+    <div id="modal-body"></div>
+    <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
+  </div></dialog>
+</footer>
+</div></main>
+</body>
+</html>
