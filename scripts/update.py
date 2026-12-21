@@ -584,7 +584,7 @@ t1 = int(NOW.timestamp()); t0 = t1 - 900
 freq_ok = False
 for path in (f"/v2/frequency?start={t0}&end={t1}", f"/frequency?region=DE-Freiburg&start={t0}&end={t1}", "/v2/frequency"):
     try:
-        req = urllib.request.Request(EC + path, headers={**UA, "Origin": "https://toms865.github.io"})
+        req = urllib.request.Request(EC + path, headers={**UA, "Origin": "https://energielagebild.github.io"})
         with urllib.request.urlopen(req, timeout=40) as r:
             cors = r.headers.get("Access-Control-Allow-Origin")
             vals = freq_values(json.loads(r.read()))
@@ -609,7 +609,7 @@ try:
         m = re.search(r'name="live-proxy" content="([^"]*)"', f.read())
     proxy = m.group(1).rstrip("/") if m else ""
     if proxy:
-        req = urllib.request.Request(proxy + "/frequenz?s=300", headers={**UA, "Origin": "https://toms865.github.io"})
+        req = urllib.request.Request(proxy + "/frequenz?s=300", headers={**UA, "Origin": "https://energielagebild.github.io"})
         vals, err = [], ""
         for versuch in range(4):  # frisch gestarteter Worker: Quelle kann kurz drosseln
             try:
@@ -752,7 +752,7 @@ def in_de(ll):
 def nominatim_raw(params):
     q = urllib.parse.urlencode({**params, "countrycodes": "de", "format": "json", "limit": 1})
     res = getjson("https://nominatim.openstreetmap.org/search?" + q,
-                  headers={"User-Agent": "energie-lagebild/1.0 (github.com/toms865/energie-lagebild)"})
+                  headers={"User-Agent": "energie-lagebild/1.0 (github.com/energielagebild/energielagebild.github.io)"})
     time.sleep(1.1)  # Nominatim: höchstens eine Anfrage pro Sekunde
     return res[0] if res else None
 
