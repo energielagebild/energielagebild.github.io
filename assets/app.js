@@ -1881,6 +1881,7 @@
     gruen: () => ['Studie 11/2026, Strommix 2025, Netz live', 'Netzanteil stündlich, Rest bei neuen Studien'],
     ember: () => ['Ember Global Electricity Review 2026', 'voraussichtlich April 2027'],
     recht: () => ['20.12.2026', 'bei neuen Beschlüssen'],
+    wea: () => ['Herstellerunterlagen 2019–2024', 'bei neuen Anlagentypen'],
     fakt: () => [null, 'neue Jahreswerte voraussichtlich Frühjahr 2027'],
     'tile:std': () => [null, 'stündlich automatisch'],
     'tile:boerse': () => [null, 'stündlich automatisch'],
@@ -1920,6 +1921,8 @@
     breg: ['Bundesregierung', 'https://www.bundesregierung.de/', 'zitiert'],
     iea: ['IEA', 'https://www.iea.org/', 'zitiert'],
     ember: ['Ember', 'https://ember-energy.org/', 'CC BY 4.0'],
+    nordex: ['Nordex, Genehmigungsunterlagen N163/5.X (Technische Beschreibung, Abmessungen, Fundament, Kennzeichnung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.2_Technische_Beschreibung_N163.pdf', 'Herstellerangaben, öffentlich ausgelegt'],
+    three: ['three.js (3D-Darstellung)', 'https://threejs.org/', 'MIT-Lizenz'],
     bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'zitiert'],
     dpa: ['dpa', 'https://www.dpa.com/', 'zitiert'],
     bgbl: ['Bundesgesetzblatt', 'https://www.recht.bund.de/', 'amtliches Werk'],
@@ -1945,7 +1948,7 @@
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
     h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
-    km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], 'tile:std': ['ec'],
+    km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };
   /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */
   const SRCH = [[/grenze/i, ['ec', 'entsoe']]];
