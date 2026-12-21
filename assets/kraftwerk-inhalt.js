@@ -190,3 +190,253 @@ export function betrieb(v) {
   const pitch = v > 11.3 ? 1.75 * (v - 11.3) : 0;
   return { v, P, pw, cp: P / pw, n, ng: n * iG, pitch, tip: tsr(n) * 3.6, st: P > Pr * 0.985 ? 'Volllast, Blätter regeln ab' : 'Teillast, Blätter im besten Winkel' };
 }
+
+/* ===================== Photovoltaik: Ausschnitt eines Solarparks (ein Wechselrichter-Block) ===================== */
+Object.assign(QUELLEN, {
+  jk: ['JinkoSolar, Datenblatt Tiger Neo JKM560-580N-72HL4-BDV', 'https://jinkosolar.com/uploads/JKM560-580N-72HL4-BDV-F6-EN.pdf'],
+  hw: ['Huawei, Datenblatt SUN2000-330KTL-H1', 'https://solar.huawei.com/de/products/sun2000-330ktl-h1/specs/'],
+  k2: ['K2 Systems, PV-Freilandsystem N-Rack Kit', 'https://catalogue.k2-systems.com/media/c9/d7/7a/PV-Freilandsystem%20-%20K2%20N-Rack%20Kit.pdf'],
+  zsw: ['ZSW, Flächeninanspruchnahme PV-Freiflächenanlagen, Update 2024', 'https://www.zsw-bw.de/fileadmin/user_upload/Flaecheninanspruchnahme_PV-FFA__Update_2024.pdf'],
+  uba: ['UBA, Photovoltaik-Freiflächenanlagen (2026)', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/photovoltaik/photovoltaik-freiflaechenanlagen'],
+  ise: ['Fraunhofer ISE, Aktuelle Fakten zur Photovoltaik in Deutschland (9.12.2026)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/aktuelle-fakten-zur-photovoltaik-in-deutschland.pdf'],
+  catl: ['CATL EnerC+ 306, Containerspeicher (Produktdaten)', 'https://www.evlithium.com/energy-storage-system-solutions/catl-enerc-plus-306-bess-container.html'],
+  kfw: ['KfW Research, Fokus Volkswirtschaft Nr. 555: Batteriespeicher (August 2026)', 'https://www.kfw.de/PDF/Download-Center/Konzernthemen/Research/PDF-Dokumente-Fokus-Volkswirtschaft/Fokus-2026/Fokus-Nr.-555-August-2026-Batteriespeicher.pdf'],
+});
+
+export const PV = {
+  id: 'pv',
+  name: 'Solarpark',
+  modell: 'Ein Wechselrichter-Block · 676 Module',
+  kurz: 'Ein Ausschnitt aus einer Freiflächenanlage: 26 Modultische mit je 26 Modulen, die auf einen Wechselrichter arbeiten. Große Parks bestehen aus Dutzenden solcher Blöcke. Klick auf ein Bauteil oder einen Punkt.',
+  kpi: [['392', 'kWp', 'Modulleistung'], ['300', 'kW', 'Wechselrichter'], ['676', '', 'Module'], ['ca. 0,35', 'ha', 'Fläche']],
+  fakten: [
+    ['Flächenbedarf neuer Parks', '0,88 ha je MW (2024), 2006 noch rund 4 ha'],
+    ['Ertrag neuer Anlagen', 'ca. 900 bis 1.100 kWh je kWp und Jahr'],
+    ['Dieser Block im Jahr', 'ca. 370 MWh, Strom für gut 100 Haushalte (berechnet)'],
+    ['Verhältnis DC zu AC', '1,31: mehr Module als Wechselrichterleistung'],
+    ['Freiflächen-PV in Deutschland', 'knapp 40 GW auf rund 52.000 ha (Ende 2025)'],
+  ],
+  order: ['modul', 'gestell', 'string', 'wechselrichter', 'trafostation', 'wetter', 'zaun', 'netz'],
+  inner: [],
+  teile: {
+    modul: {
+      t: 'Solarmodul', k: 'Wandelt Licht direkt in Gleichstrom, ohne bewegliche Teile.',
+      p: [
+        'In jeder Zelle liegen zwei unterschiedlich dotierte Siliziumschichten aufeinander. An der Grenze entsteht ein elektrisches Feld. Trifft ein Photon mit genug Energie auf das Silizium (ab 1,12 eV Bandlücke), löst es ein Elektron. Das Feld trennt Elektron und Loch, und über die feinen Silberkontakte fließt Strom.',
+        'Das Modul hat 144 halbe Zellen statt 72 ganzer. Halber Strom je Zellstreifen bedeutet ein Viertel der Leitungsverluste, denn die wachsen mit dem Quadrat des Stroms. Die Zellen sind N-Typ mit TOPCon-Rückseite, einer hauchdünnen Oxidschicht, die Ladungen weniger verloren gehen lässt.',
+        'Es ist bifazial: Vorn und hinten sitzt Glas, auch die Rückseite fängt Licht, das vom Boden zurückgeworfen wird. Wärme kostet Leistung: pro Grad über 25 °C knapp 0,3 %. An einem Sommertag mit 60 °C heißen Zellen fehlen so rund 10 %.',
+      ],
+      z: [['Leistung', '580 Wp (Standard-Testbedingungen)'], ['Wirkungsgrad', '22,45 %'], ['Maße', '2.278 × 1.134 × 30 mm'], ['Masse', '32 kg'], ['Zellen', '144 Halbzellen, N-Typ monokristallin'], ['MPP-Spannung / -Strom', '42,59 V / 13,62 A'], ['Leerlaufspannung', '51,47 V'], ['Temperaturkoeffizient Leistung', '−0,29 % je K'], ['Rückseite', '80 ± 5 % der Vorderseite'], ['Glas', 'je 2,0 mm vorn und hinten'], ['Garantie', '30 Jahre, höchstens 0,4 % Verlust pro Jahr']],
+      q: ['jk', 'ise'],
+    },
+    gestell: {
+      t: 'Unterkonstruktion', k: 'Hält die Module im besten Winkel zur Sonne, ganz ohne Beton.',
+      p: [
+        'Zwei Module stehen hochkant übereinander auf einem Tisch, nach Süden geneigt um 20°. Das ist flacher als der Winkel mit dem höchsten Jahresertrag (gut 30°), aber die Reihen werfen kürzere Schatten und dürfen enger stehen. So passt mehr Leistung auf den Hektar.',
+        'Die Pfosten aus verzinktem Stahl werden mit einer Ramme in den Boden getrieben. Nach 30 Jahren zieht man sie wieder heraus, die Fläche bleibt fast unversiegelt.',
+        'Der Reihenabstand ist ein Kompromiss: Im Winter steht die Sonne mittags nur rund 15° hoch, dann schattet jede Reihe die nächste unten etwas ab. Mehr Abstand heißt weniger Verlust, aber mehr Fläche.',
+      ],
+      z: [['Anordnung', '2 Module hochkant übereinander (2P), 13 nebeneinander'], ['Neigung', '20° nach Süden'], ['Tischlänge', 'ca. 15 m'], ['Unterkante', 'ca. 0,8 m über dem Boden (Modell)'], ['Reihenabstand', 'ca. 7 m (Modell)'], ['Pfosten', 'verzinkter Stahl, gerammt, ca. 1,5 bis 2 m tief']],
+      q: ['k2', 'zsw'],
+    },
+    string: {
+      t: 'Strings und Solarkabel', k: '26 Module in Reihe ergeben gut 1.100 Volt Gleichspannung.',
+      p: [
+        'In Reihe addieren sich die Spannungen, der Strom bleibt gleich. Ein String aus 26 Modulen liefert im Bestpunkt rund 1.107 V und 13,6 A, also etwa 15 kW. Mehr Module gehen nicht: An einem kalten, klaren Wintermorgen steigt die Leerlaufspannung, und die 1.500 V, für die Module und Wechselrichter ausgelegt sind, dürfen nie überschritten werden.',
+        'Jedes Modul hat in seiner Anschlussdose Bypass-Dioden. Wird ein Teil verschattet, leiten sie den Strom daran vorbei, statt dass der ganze String einbricht.',
+        'Die Kabel sind doppelt isoliert und UV-fest. Sie laufen in Kabelrinnen unter den Tischen zum Wechselrichter, gesteckt mit wasserdichten Steckverbindern.',
+      ],
+      z: [['Module je String', '26 (ein String je Tisch)'], ['Strings je Wechselrichter', '26'], ['Spannung im Bestpunkt', 'ca. 1.107 V (berechnet)'], ['Leerlauf bei −10 °C', 'ca. 1.455 V, unter der Grenze von 1.500 V (berechnet)'], ['Strom', '13,6 A bei voller Sonne'], ['Kabel', 'Solarkabel 1 × 4 mm² (am Modul), meist 6 mm² weiter']],
+      q: ['jk', 'hw'],
+    },
+    wechselrichter: {
+      t: 'Wechselrichter', k: 'Macht aus Gleichstrom netzfähigen Wechselstrom.',
+      p: [
+        'Schnelle Leistungshalbleiter schalten die Gleichspannung tausende Male pro Sekunde um. Filter glätten daraus eine saubere Sinuskurve mit 50 Hz. Dabei geht nur gut ein Prozent verloren.',
+        'Sechs MPP-Tracker suchen ständig den Punkt, an dem Spannung mal Strom am größten ist. Der verschiebt sich mit Licht und Temperatur. Der Tracker ändert die Spannung ein wenig und schaut, ob die Leistung steigt oder fällt.',
+        'Der Wechselrichter ist bewusst kleiner als die Module. In der Mittagsspitze im Sommer regelt er ab (Clipping), dafür arbeitet er den Rest des Jahres näher an seiner Nennleistung. Er hält außerdem die Netzregeln ein: Er liefert Blindleistung zur Spannungshaltung und bleibt bei kurzen Netzfehlern am Netz.',
+      ],
+      z: [['Leistung', '300 kW, max. 330 kVA'], ['Wirkungsgrad', 'max. 99,0 %, europäisch gewichtet 98,8 %'], ['MPP-Tracker / Eingänge', '6 / 28'], ['DC-Spannung', '500 bis 1.500 V'], ['AC-Spannung', '800 V, dreiphasig'], ['Maße / Masse', '1.048 × 732 × 395 mm / 112 kg'], ['Schutzart / Kühlung', 'IP66 / Lüfter']],
+      q: ['hw'],
+    },
+    trafostation: {
+      t: 'Trafostation', k: 'Hebt 800 V auf Mittelspannung, damit der Strom weit kommt.',
+      p: [
+        'Bei gleicher Leistung sinkt der Strom, wenn die Spannung steigt, und mit ihm die Verluste im Kabel. Die Station setzt deshalb die 800 V der Wechselrichter auf 20 oder 30 kV hoch.',
+        'Sie enthält eine Niederspannungsverteilung, in der die Kabel mehrerer Wechselrichter zusammenkommen, den Transformator und eine Mittelspannungsschaltanlage. Eine Station versorgt meist rund zehn Wechselrichter, im Modell ist es einer.',
+      ],
+      z: [['Spannung', '800 V auf 20 oder 30 kV'], ['Leistung', 'typisch 2,5 bis 3,5 MVA (Annahme)'], ['Bauform', 'Fertigteil aus Beton oder Stahl']],
+      q: ['hw'],
+    },
+    wetter: {
+      t: 'Wetterstation', k: 'Misst, wie viel Sonne ankommt, und prüft so die Anlage.',
+      p: [
+        'Ein Pyranometer in Modulneigung misst die Einstrahlung in W/m², ein Fühler hinten am Modul die Zelltemperatur. Daraus rechnet die Überwachung, was die Anlage liefern müsste.',
+        'Das Verhältnis aus tatsächlichem und theoretischem Ertrag heißt Performance Ratio. Gute Anlagen schaffen im Jahresmittel 80 bis 90 %. Fällt der Wert in einem Block plötzlich ab, ist meist ein String gestört, ein Wechselrichter ausgefallen oder Schmutz und Schnee liegen auf den Modulen.',
+      ],
+      z: [['Messgrößen', 'Einstrahlung, Modul- und Lufttemperatur, Wind'], ['Performance Ratio', '80 bis 90 % im Jahresmittel'], ['Standard-Testbedingungen', '1.000 W/m², 25 °C Zelle']],
+      q: ['ise'],
+    },
+    zaun: {
+      t: 'Fläche und Zaun', k: 'Unter den Modulen wächst Wiese, oft artenreicher als vorher.',
+      p: [
+        'Ein Solarpark braucht heute weniger als einen Hektar je Megawatt, 2006 waren es noch rund vier. Grund sind bessere Module und engere Reihen.',
+        'Zwischen und unter den Reihen wird meist Grünland angelegt und gemäht oder mit Schafen beweidet. Wird ein Acker zur extensiven Wiese, profitieren Insekten und Vögel. Der Zaun schützt vor Diebstahl, Durchlässe lassen Kleintiere passieren.',
+      ],
+      z: [['Flächenbedarf', '0,88 ha je MW (neue Parks 2024)'], ['In Deutschland', 'knapp 40 GW auf rund 52.000 ha, 0,15 % der Landesfläche'], ['Davon auf Acker', 'rund 55 %']],
+      q: ['zsw', 'uba'],
+    },
+    netz: {
+      t: 'Netzanschluss', k: 'Ein Erdkabel bringt den Strom zum Umspannwerk.',
+      p: [
+        'Von der Trafostation läuft ein Mittelspannungskabel zum Übergabepunkt. Große Parks haben ein eigenes Umspannwerk, das auf 110 kV hochtransformiert.',
+        'Der Netzanschluss ist heute oft der Engpass: Viele Parks warten nicht auf Genehmigung oder Module, sondern auf einen freien Anschlusspunkt. Deshalb werden Solarparks immer öfter mit Batteriespeichern kombiniert, die den Mittagsstrom in den Abend verschieben.',
+      ],
+      z: [['Spannung', '20 oder 30 kV, im Umspannwerk 110 kV'], ['Stromgestehungskosten', 'ca. 4 bis 7 ct/kWh (neue Parks)']],
+      q: ['ise'],
+    },
+  },
+};
+
+/* Vereinfachtes Betriebsmodell des PV-Blocks bei 20 °C Luft: Zelltemperatur über NOCT, Temperaturkoeffizient,
+   3 % Verluste im DC-Teil, Wechselrichter 98,8 %, Begrenzung auf 300 kW. Modell, keine Ertragsrechnung. */
+export function pvBetrieb(G) {
+  const Ta = 20, kWp = 676 * 0.58, Tc = Ta + (45 - 20) / 800 * G;
+  const fT = 1 - 0.0029 * (Tc - 25);
+  const dc = G < 8 ? 0 : kWp * G / 1000 * fT * 0.97;
+  const ac0 = dc * 0.988, clip = ac0 > 300, ac = G < 25 ? 0 : Math.min(300, ac0);
+  const Ui = 26 * 42.59 * (1 - 0.0025 * (Tc - 25)), I = 13.62 * G / 1000;
+  return { G, Tc, dc, ac, clip, eta: 22.45 * fT, U: G < 8 ? 0 : Ui, I, hh: ac / 0.4,
+    st: G < 8 ? 'Nacht, Wechselrichter schläft' : G < 25 ? 'Zu wenig Licht, Wechselrichter wartet' : clip ? 'Wechselrichter begrenzt (Clipping)' : 'MPP-Tracking' };
+}
+
+/* ===================== Batteriespeicher: vier 20-Fuß-Container ===================== */
+export const BATT = {
+  id: 'batt',
+  name: 'Batteriespeicher',
+  modell: 'Vier LFP-Container · 8 MW / 16 MWh',
+  kurz: 'Ein Großspeicher, wie er gerade überall in Deutschland entsteht: vier Batterie-Container, zwei Umrichter-Stationen mit Transformator, Leitwarte und Schaltanlage. Klick auf ein Bauteil oder einen Punkt.',
+  kpi: [['8,1', 'MW', 'Leistung'], ['16,3', 'MWh', 'Speicher'], ['2', 'h', 'volle Leistung'], ['4', '', 'Container']],
+  fakten: [
+    ['Wirkungsgrad Laden und Entladen', 'ca. 85 bis 97 %, je nach Systemgrenze'],
+    ['Reaktionszeit', 'Millisekunden bis wenige Sekunden'],
+    ['Batterie-Großspeicher in Deutschland', 'rund 3 GW (Mitte 2026)'],
+    ['Geplant bis Mitte 2030', 'rund 14 GW zusätzlich'],
+    ['Netzanschluss-Anfragen 2024', 'rund 400 GW, davon etwa 25 GW zugesagt'],
+  ],
+  order: ['zelle', 'modul', 'rack', 'container', 'kuehlung', 'brandschutz', 'pcs', 'trafo', 'ems', 'netz'],
+  inner: ['zelle', 'modul', 'rack'],
+  teile: {
+    zelle: {
+      t: 'Batteriezelle', k: 'Speichert Energie, indem Lithium-Ionen zwischen zwei Elektroden wandern.',
+      p: [
+        'Beim Laden zieht der Strom Lithium-Ionen aus dem Kathodenmaterial Lithium-Eisenphosphat (LFP), sie wandern durch den Elektrolyten und lagern sich zwischen die Graphitschichten der Anode ein. Beim Entladen läuft es umgekehrt, und die Elektronen nehmen außen den Weg durchs Netz.',
+        'LFP liefert weniger Energie pro Kilogramm als die Nickel-Zellen in vielen E-Autos, aber das spielt im Container keine Rolle. Dafür ist es billiger, kommt ohne Kobalt und Nickel aus, hält mehr Zyklen und gibt bei Überhitzung kaum Sauerstoff ab, brennt also schwerer.',
+        'Die Spannung bleibt zwischen 10 und 90 % Ladung fast flach bei 3,3 V (Kurve unten). Das ist angenehm für die Technik, macht es aber schwer, den Ladezustand an der Spannung abzulesen. Das Batteriemanagement zählt deshalb jede Amperestunde mit.',
+      ],
+      z: [['Chemie', 'Lithium-Eisenphosphat (LFP) / Graphit'], ['Kapazität', '306 Ah'], ['Spannung', '3,2 V nominal, 2,5 bis 3,65 V'], ['Energie', '979 Wh'], ['Bauform', 'prismatisch, Aluminiumgehäuse']],
+      q: ['catl'],
+    },
+    modul: {
+      t: 'Batteriemodul', k: '104 Zellen in einem Gehäuse, mit Sensoren und Kühlplatte.',
+      p: [
+        'Je zwei Zellen sind parallel geschaltet, 52 solcher Paare in Reihe: 2P52S. So kommt ein Modul auf gut 166 V und rund 100 kWh.',
+        'Jedes Modul misst die Spannung jedes Zellpaars und mehrere Temperaturen. Kleine Widerstände gleichen Zellen an, die voller sind als ihre Nachbarn (Balancing). Unter dem Modul liegt eine Platte, durch die Kühlflüssigkeit strömt.',
+      ],
+      z: [['Verschaltung', '2P52S, 104 Zellen'], ['Spannung', 'ca. 166 V (berechnet)'], ['Energie', 'ca. 102 kWh (berechnet)']],
+      q: ['catl'],
+    },
+    rack: {
+      t: 'Batterieschrank und BMS', k: 'Acht Module in Reihe ergeben 1.331 V.',
+      p: [
+        'Im Schrank sind acht Module in Reihe geschaltet. Oben sitzt die Hochvolt-Box mit Schützen, Sicherung und Strommessung, die den Schrank im Fehlerfall abwirft.',
+        'Das Batteriemanagement (BMS) schätzt Ladezustand und Alterung, begrenzt Ströme bei Kälte oder Hitze und gibt der Leitwarte vor, wie viel Leistung gerade möglich ist. Fünf Schränke stehen in einem Container.',
+      ],
+      z: [['Module je Schrank', '8'], ['Spannung', '1.331 V nominal, 1.040 bis 1.500 V'], ['Schränke je Container', '5']],
+      q: ['catl'],
+    },
+    container: {
+      t: 'Batterie-Container', k: 'Ein 20-Fuß-Container mit gut 4 MWh, fertig verkabelt angeliefert.',
+      p: [
+        'Der Container kommt komplett aus der Fabrik: Batterien, Kühlung, Brandschutz und Steuerung sind eingebaut und geprüft. Auf der Baustelle wird er nur noch abgesetzt und angeschlossen.',
+        'Er ist auf 0,5P ausgelegt: Er gibt seine Energie in zwei Stunden ab. Das ist typisch für neue Großspeicher in Deutschland. Die bisher gebauten schaffen im Mittel eher anderthalb Stunden.',
+      ],
+      z: [['Energie', '4.073 kWh'], ['Leistung', '2.037 kW (0,5P)'], ['Maße', '6.058 × 2.438 × 2.896 mm (20 Fuß)'], ['Masse', 'ca. 35,2 t'], ['Zellen', '4.160 (berechnet)']],
+      q: ['catl', 'kfw'],
+    },
+    kuehlung: {
+      t: 'Flüssigkühlung', k: 'Hält die Zellen bei Hitze und Frost im Wohlfühlbereich.',
+      p: [
+        'Zellen altern schnell, wenn sie heiß werden, und dürfen bei Frost kaum geladen werden. Ein Kältegerät an der Stirnseite kühlt ein Wasser-Glykol-Gemisch, das unter allen Modulen hindurchfließt. Im Winter heizt ein elektrischer Heizer.',
+        'Flüssigkeit transportiert Wärme viel besser als Luft. So bleiben die Temperaturunterschiede zwischen den Zellen klein, und alle altern gleich schnell. Das ist wichtig, denn die schwächste Zelle begrenzt den ganzen Strang.',
+      ],
+      z: [['Kühlmittel', 'Wasser-Glykol'], ['Bauteile', 'Kältegerät, Heizer, Kühlplatten unter den Modulen']],
+      q: ['catl'],
+    },
+    brandschutz: {
+      t: 'Brandschutz', k: 'Vier Stufen gegen das Durchgehen einer Zelle.',
+      p: [
+        'Gefährlich ist der thermische Durchgang: Eine beschädigte Zelle erhitzt sich selbst, gast aus und kann Nachbarn anstecken. Gassensoren erkennen die ersten Ausgasungen, lange bevor Rauch entsteht.',
+        'Dann greifen die Stufen nacheinander: Alarm und Abschalten, Lüften und Absaugen der brennbaren Gase, Löschen mit Aerosol im Frühstadium und zuletzt eine trockene Sprinklerleitung, über die die Feuerwehr den Container fluten kann. Druckentlastungsklappen im Dach verhindern, dass sich Gas explosionsartig entzündet.',
+      ],
+      z: [['Stufe 1', 'Gas- und Rauchmelder, Alarm'], ['Stufe 2', 'Lüftung und Rauchabzug'], ['Stufe 3', 'Aerosol-Löschanlage'], ['Stufe 4', 'trockene Sprinklerleitung zum Fluten']],
+      q: ['catl'],
+    },
+    pcs: {
+      t: 'Umrichter (PCS)', k: 'Lädt und entlädt: Gleichstrom der Batterie, Wechselstrom des Netzes.',
+      p: [
+        'Der Umrichter arbeitet in beide Richtungen. Er kann in Millisekunden von vollem Laden auf volles Entladen springen. Damit eignen sich Batterien besonders für Regelleistung, die die Netzfrequenz bei 50 Hz hält.',
+        'Neuere Umrichter sind netzbildend: Sie folgen nicht nur der Netzspannung, sondern geben selbst Spannung und Frequenz vor, wie es bisher die schweren, drehenden Generatoren der Kraftwerke tun. Fallen diese weg, wird das immer wichtiger.',
+      ],
+      z: [['Richtung', 'bidirektional'], ['DC-Seite', '1.040 bis 1.500 V'], ['Leistung', 'je Station ca. 4 MW für zwei Container (Modell)']],
+      q: ['catl', 'kfw'],
+    },
+    trafo: {
+      t: 'Transformator', k: 'Verbindet die Niederspannung der Umrichter mit dem Mittelspannungsnetz.',
+      p: [
+        'Wie beim Solarpark hebt er die Spannung an, damit die Leitungsverluste klein bleiben. Weil ein Speicher in beide Richtungen fließt, arbeitet auch der Transformator mal hoch-, mal heruntertransformierend.',
+        'Er sitzt mit Umrichter und Schaltanlage auf einem gemeinsamen Stahlrahmen. Diese Einheit kommt ebenfalls fertig aus der Fabrik.',
+      ],
+      z: [['Leistung', 'je Station ca. 4,2 MVA (Modell)'], ['Kühlung', 'Öl oder Ester, Kühlrippen']],
+      q: ['catl'],
+    },
+    ems: {
+      t: 'Leitwarte und Vermarktung', k: 'Entscheidet, wann geladen und wann verkauft wird.',
+      p: [
+        'Das Energiemanagement bekommt Fahrpläne vom Vermarkter. Der kauft Strom, wenn er billig ist, meist mittags bei viel Sonne, und verkauft am Abend. Das heißt Arbeitsgeschäft oder Arbitrage, etwa ein Viertel der Speicher in Deutschland verdient so.',
+        'Ein großer Teil der Leistung steckt in der Regelleistung, für die der Speicher nur bereitstehen muss. Die dafür zugelassene Speicherleistung hat sich von 2024 bis 2026 ungefähr verdoppelt.',
+      ],
+      z: [['Erlöse', 'Day-Ahead, Intraday, Regelleistung'], ['Arbitrage', 'ca. ein Viertel der Speicherkapazität']],
+      q: ['kfw'],
+    },
+    netz: {
+      t: 'Schaltanlage und Netzanschluss', k: 'Ein Netzanschluss ist das knappste Gut.',
+      p: [
+        'Die Mittelspannungsschaltanlage verbindet die Stationen mit dem Kabel zum Umspannwerk und trennt bei Fehlern. Größere Speicher hängen direkt an 110 kV oder höher.',
+        '2024 wurden in Deutschland rund 400 GW Speicher zum Anschluss angefragt, mehr als das Fünffache der Spitzenlast. Zugesagt wurden etwa 25 GW. Viele Projekte stehen deshalb bei Solar- oder Windparks, deren Anschluss sie mitnutzen.',
+      ],
+      z: [['Anfragen 2024', 'ca. 400 GW'], ['Zugesagt', 'ca. 25 GW']],
+      q: ['kfw'],
+    },
+  },
+};
+
+/* LFP-Ruhespannung je Zelle über dem Ladezustand (typischer Verlauf, geglättet) */
+const OCV = [[0, 2.9], [5, 3.15], [10, 3.22], [20, 3.26], [30, 3.285], [40, 3.29], [50, 3.295], [60, 3.3], [70, 3.315], [80, 3.33], [90, 3.34], [95, 3.36], [100, 3.45]];
+export function ocv(s) { for (let i = 1; i < OCV.length; i++) if (s <= OCV[i][0]) { const [a, va] = OCV[i - 1], [b, vb] = OCV[i]; return va + (vb - va) * (s - a) / (b - a); } return 3.45; }
+/* Speicherbetrieb: p = −1 (volles Laden) … +1 (volles Entladen), soc in %. Grenzen bei 5 und 95 %. */
+export function speicher(p, soc) {
+  const Pmax = 8.15, E = 16.3, eta1 = 0.94;
+  let P = p * Pmax; // am Netz, + = Entladen
+  if (P > 0 && soc <= 5) P = 0; if (P < 0 && soc >= 95) P = 0;
+  const dc = P > 0 ? P / eta1 : P * eta1; // Batterieseite
+  const Ucell = ocv(soc) - (dc * 1e6 / (20 * 1331) / 2) * 0.00025 * (P === 0 ? 0 : 1);
+  const Irack = dc * 1e6 / 20 / (416 * Ucell);
+  const st = p === 0 ? 'Bereit, keine Leistung' : P === 0 ? (p > 0 ? 'Leer: Entladen gestoppt' : 'Voll: Laden gestoppt') : P > 0 ? 'Entlädt ins Netz' : 'Lädt aus dem Netz';
+  const rest = P === 0 ? null : P > 0 ? (soc - 5) / 100 * E / (dc) : (95 - soc) / 100 * E / (-dc);
+  return { p, P, dc, soc, E: soc / 100 * E, Ucell, Irack, rest, st };
+}
+
+WIND.order = ['blatt', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'fundament', 'netz'];
+WIND.inner = ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut'];
+WIND.src = ['tb', 'dim']; PV.src = ['jk', 'hw', 'zsw']; BATT.src = ['catl', 'kfw'];
