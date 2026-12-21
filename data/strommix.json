@@ -1,50 +1,50 @@
 {
- "stand": "2026-12-21T01:58:21Z",
- "zeitraum": "heute 00:00–02:00 Uhr · SMARD",
+ "stand": "2026-12-21T05:18:47Z",
+ "zeitraum": "heute 00:00–05:15 Uhr · SMARD",
  "rows": [
   {
    "quelle": "Braunkohle",
-   "gw": 8.94,
+   "gw": 8.99,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Steinkohle",
-   "gw": 5.68,
+   "gw": 5.62,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Erdgas",
-   "gw": 13.86,
+   "gw": 13.89,
    "gruppe": "Fossil"
   },
   {
    "quelle": "Wind an Land",
-   "gw": 5.41,
+   "gw": 5.16,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Wind auf See",
-   "gw": 0.14,
+   "gw": 0.12,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Biomasse",
-   "gw": 4.2,
+   "gw": 4.19,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Laufwasser",
-   "gw": 1.2,
+   "gw": 1.18,
    "gruppe": "Erneuerbar"
   },
   {
    "quelle": "Öl & Sonstige",
-   "gw": 1.75,
+   "gw": 1.67,
    "gruppe": "Sonstige"
   },
   {
    "quelle": "Pumpspeicher",
-   "gw": 0.06,
+   "gw": 0.23,
    "gruppe": "Speicher"
   }
  ],
@@ -75,7 +75,7 @@
    "sk": 5.72,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 46.41
+   "last": 46.42
   },
   {
    "t": "00:30",
@@ -103,7 +103,7 @@
    "sk": 5.7,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 46.37
+   "last": 46.38
   },
   {
    "t": "01:00",
@@ -117,7 +117,7 @@
    "sk": 5.72,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 45.69
+   "last": 45.68
   },
   {
    "t": "01:15",
@@ -159,7 +159,7 @@
    "sk": 5.61,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 44.87
+   "last": 44.86
   },
   {
    "t": "02:00",
@@ -173,7 +173,189 @@
    "sk": 5.53,
    "oel": 0.0,
    "pump": 0.0,
-   "last": 44.59
+   "last": 44.58
+  },
+  {
+   "t": "02:15",
+   "wind": 5.08,
+   "solar": 0.0,
+   "bio": 5.35,
+   "gas": 13.79,
+   "kohle": 14.42,
+   "rest": 1.68,
+   "bk": 8.94,
+   "sk": 5.48,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 44.73
+  },
+  {
+   "t": "02:30",
+   "wind": 5.02,
+   "solar": 0.0,
+   "bio": 5.34,
+   "gas": 13.82,
+   "kohle": 14.37,
+   "rest": 1.67,
+   "bk": 8.93,
+   "sk": 5.44,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.07
+  },
+  {
+   "t": "02:45",
+   "wind": 4.98,
+   "solar": 0.0,
+   "bio": 5.35,
+   "gas": 13.82,
+   "kohle": 14.29,
+   "rest": 1.65,
+   "bk": 8.85,
+   "sk": 5.44,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.39
+  },
+  {
+   "t": "03:00",
+   "wind": 5.02,
+   "solar": 0.0,
+   "bio": 5.34,
+   "gas": 13.83,
+   "kohle": 14.3,
+   "rest": 1.64,
+   "bk": 8.85,
+   "sk": 5.45,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.69
+  },
+  {
+   "t": "03:15",
+   "wind": 5.06,
+   "solar": 0.0,
+   "bio": 5.33,
+   "gas": 13.79,
+   "kohle": 14.31,
+   "rest": 1.92,
+   "bk": 8.85,
+   "sk": 5.46,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.87
+  },
+  {
+   "t": "03:30",
+   "wind": 5.02,
+   "solar": 0.0,
+   "bio": 5.33,
+   "gas": 13.73,
+   "kohle": 14.32,
+   "rest": 1.9,
+   "bk": 8.85,
+   "sk": 5.47,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.9
+  },
+  {
+   "t": "03:45",
+   "wind": 5.05,
+   "solar": 0.0,
+   "bio": 5.34,
+   "gas": 13.76,
+   "kohle": 14.34,
+   "rest": 2.13,
+   "bk": 8.84,
+   "sk": 5.5,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 45.94
+  },
+  {
+   "t": "04:00",
+   "wind": 5.03,
+   "solar": 0.0,
+   "bio": 5.34,
+   "gas": 13.81,
+   "kohle": 14.48,
+   "rest": 2.13,
+   "bk": 8.9,
+   "sk": 5.58,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 46.57
+  },
+  {
+   "t": "04:15",
+   "wind": 5.11,
+   "solar": 0.0,
+   "bio": 5.34,
+   "gas": 13.84,
+   "kohle": 14.65,
+   "rest": 2.14,
+   "bk": 8.96,
+   "sk": 5.69,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 46.54
+  },
+  {
+   "t": "04:30",
+   "wind": 5.19,
+   "solar": 0.0,
+   "bio": 5.35,
+   "gas": 13.97,
+   "kohle": 14.94,
+   "rest": 2.18,
+   "bk": 9.19,
+   "sk": 5.75,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 46.75
+  },
+  {
+   "t": "04:45",
+   "wind": 5.23,
+   "solar": 0.0,
+   "bio": 5.37,
+   "gas": 14.0,
+   "kohle": 15.1,
+   "rest": 2.16,
+   "bk": 9.34,
+   "sk": 5.76,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 46.57
+  },
+  {
+   "t": "05:00",
+   "wind": 5.16,
+   "solar": 0.0,
+   "bio": 5.39,
+   "gas": 14.3,
+   "kohle": 15.21,
+   "rest": 2.17,
+   "bk": 9.42,
+   "sk": 5.78,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 47.96
+  },
+  {
+   "t": "05:15",
+   "wind": 5.19,
+   "solar": 0.0,
+   "bio": 5.42,
+   "gas": 14.38,
+   "kohle": 15.21,
+   "rest": 2.2,
+   "bk": 9.43,
+   "sk": 5.78,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 48.07
   }
  ],
  "quelle": "SMARD (Bundesnetzagentur)"

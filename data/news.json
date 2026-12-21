@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-21T01:58:21Z",
+ "stand": "2026-12-21T05:18:47Z",
  "rows": [
   {
    "datum": "2026-12-21",
@@ -265,6 +265,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T18:05:39+00:00",
+   "titel": "Was geht, RWE?! Folge 07 Saison - 2026/27 mit dem RWE-Vorstand | #immeRWEiter #nurderrwe",
+   "region": "Industrie",
+   "quelle": "Rot-Weiss Essen",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSDVrUHVOeklYNlFVZWNfYWxwVGdxbm80SW94d3FjMGI4XzZGQTZSR3A3SXlucVFsTWFyRkp6VnJDM2hSN1pNV3hRZlFjTV9raDNmc2lzaVp2MDNhZ3Y1UUdLWmQxWTJrNm9Dcm9jekt4ZFNhNU8yUEplci16ekRnUkRiQzNIdXNiQlY2Tw?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T17:56:27+00:00",
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
    "region": "Welt",
@@ -293,15 +302,6 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T09:13:00+00:00",
-   "titel": "Anbieter EnBW gibt Stromsteuersenkung weiter",
-   "region": "Industrie",
-   "quelle": "AUTOBILD.DE",
-   "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPaDJUcjYwOUo1RDhuc2JVVFJBMXB3QTZJOG5aRWI3YVBWQzNzQ0VMRkVNOElSZDMxU21hLWVsci1QbmdzdzNLTDdBdlYwNVVjcjU1aXdvWGF0RElHRWRuZ09zdUtmUnkzbXoyNmJnSkN4U2F0Z1FFNFlzWFhUNHFoa29lMFMyUzFsRHFrU3FuQlg1VXVJUGgtR0VUYw?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-17",
