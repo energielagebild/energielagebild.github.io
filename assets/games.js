@@ -3,8 +3,14 @@
 (() => {
   'use strict';
   const S = window.SPIELE;
-  const btn = document.getElementById('play-btn');
-  if (!S || !btn) return;
+  const navBtn = document.getElementById('play-btn');
+  if (!S || !navBtn) return;
+  /* Spiele als eigene Seite rechts neben dem Lagebild: Knopf am rechten Rand statt in der Leiste */
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'play-btn play-edge gm-slide-el'; btn.setAttribute('aria-controls', 'spiele');
+  btn.innerHTML = navBtn.innerHTML.replace('<span class="pb-t">Spiele</span>', '<span class="pb-t">Spiele</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></svg>');
+  navBtn.remove(); btn.id = 'play-btn';
+  document.body.appendChild(btn);
 
   /* ---------- Helfer ---------- */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,8 +82,8 @@
 
   const dlg = el('div', 'gm');
   dlg.id = 'spiele'; dlg.hidden = true;
-  dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Tagesspiele');
-  dlg.innerHTML = `<div class="gm-bg"></div>
+  dlg.setAttribute('role', 'region'); dlg.setAttribute('aria-label', 'Tagesspiele');
+  dlg.innerHTML = `<button class="gm-home" type="button" aria-label="Zurück zum Lagebild">${icon('arrow-left')}<span>Lagebild</span></button>
     <div class="gm-panel">
       <header class="gm-h">
         <button class="gm-ib gm-back" type="button" aria-label="Zurück zur Übersicht">${icon('arrow-left')}</button>
@@ -105,15 +111,19 @@
     const d = TODAY; setDay(); if (d !== TODAY) updBadge();
     if (dlg.hidden) {
       dlg.hidden = false;
-      document.documentElement.classList.add('gm-lock');
-      requestAnimationFrame(() => dlg.classList.add('on'));
+      void dlg.offsetWidth;
+      document.documentElement.classList.add('gm-lock', 'gm-go');
+      requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('gm-on')));
+      setTimeout(() => dlg.querySelector('.gm-back').focus({ preventScroll: true }), RM ? 0 : 640);
     }
     show(k || 'hub');
   };
   const close = () => {
-    dlg.classList.remove('on'); clearTimers(); keyHandler = null;
-    document.documentElement.classList.remove('gm-lock');
-    setTimeout(() => { dlg.hidden = true; body.innerHTML = ''; }, RM ? 0 : 260);
+    if (dlg.hidden) return;
+    clearTimers(); keyHandler = null;
+    const h = document.documentElement;
+    h.classList.remove('gm-on'); h.classList.add('gm-out');
+    setTimeout(() => { dlg.hidden = true; body.innerHTML = ''; h.classList.remove('gm-lock', 'gm-go', 'gm-out'); }, RM ? 0 : 520);
     btn.focus({ preventScroll: true });
     updBadge();
   };
@@ -122,15 +132,24 @@
     body.classList.remove('in'); void body.offsetWidth;
     body.innerHTML = '';
     dlg.dataset.view = k;
-    backBtn.hidden = k === 'hub';
+    backBtn.setAttribute('aria-label', k === 'hub' ? 'Zurück zum Lagebild' : 'Zurück zur Übersicht');
     if (k === 'hub') hub(); else if (k === 'wort') wort(); else if (k === 'leit') leit(); else if (k === 'schaetz') schaetz();
     body.classList.add('in');
     body.scrollTop = 0;
   };
   btn.addEventListener('click', () => open());
   dlg.querySelector('.gm-x').addEventListener('click', close);
-  dlg.querySelector('.gm-bg').addEventListener('click', close);
-  backBtn.addEventListener('click', () => { show('hub'); updBadge(); });
+  dlg.querySelector('.gm-home').addEventListener('click', close);
+  backBtn.addEventListener('click', () => { if (view === 'hub') close(); else { show('hub'); updBadge(); } });
+  /* Wischen: vom rechten Rand nach links öffnet, auf der Übersicht nach rechts schließt */
+  let sw = null;
+  addEventListener('touchstart', (e) => { const t = e.touches[0]; sw = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, edge: t.clientX > innerWidth - 28 } : null; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y; const s0 = sw; sw = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (dlg.hidden && s0.edge && dx < 0) open();
+    else if (!dlg.hidden && view === 'hub' && dx > 0 && !e.target.closest('input,.l-grid,.w-board')) close();
+  }, { passive: true });
   document.addEventListener('keydown', (e) => {
     if (dlg.hidden) return;
     if (e.key === 'Escape') { e.preventDefault(); if (view === 'hub') close(); else { show('hub'); updBadge(); } return; }
