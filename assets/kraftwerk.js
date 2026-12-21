@@ -203,16 +203,20 @@ function build(T, { card, stage, dots, onPick }) {
   }
   // Gondel- und Spinnerhülle: deckend aus der Ferne, beim Annähern Röntgenglas mit Fresnel-Kanten
   const XR = { value: 0 };
-  function xrayMat(c) {
+  function xrayMat(c, stripe = 0) {
     const m = new T.MeshPhysicalMaterial({ color: c, roughness: 0.35, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.2, transparent: true, side: T.DoubleSide });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uX = XR;
-      sh.fragmentShader = 'uniform float uX;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      sh.vertexShader = 'varying float vLx;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLx = position.x;');
+      sh.fragmentShader = 'uniform float uX; varying float vLx;\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          ${stripe ? `if (abs(vLx) < ${stripe.toFixed(2)}) diffuseColor.rgb = vec3(.58, .006, .03);` : ''}`)
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         float fr = pow(1. - abs(dot(normalize(vViewPosition), normalize(vNormal))), 2.2);
         vec3 glassC = mix(gl_FragColor.rgb * .25, vec3(.75, .87, 1.), fr * .9);
         gl_FragColor = vec4(mix(gl_FragColor.rgb, glassC, uX), mix(gl_FragColor.a, .05 + .6 * fr, uX));`);
     };
-    m.customProgramCacheKey = () => 'xray';
+    m.customProgramCacheKey = () => 'xray' + stripe;
     return m;
   }
   const M = {
@@ -226,7 +230,7 @@ function build(T, { card, stage, dots, onPick }) {
     cab: () => surf(new T.MeshStandardMaterial({ color: 0xc9ccd2, roughness: 0.45, metalness: 0.15 }), { sc: 3, amp: 0.03, rough: 0.1 }),
     red: () => new T.MeshPhysicalMaterial({ color: 0xc8102e, roughness: 0.45, clearcoat: 0.4 }),
     lamp: () => new T.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 0, roughness: 0.3 }),
-    shell: (c = 0xe6e7e3) => xrayMat(c),
+    shell: (c = 0xe6e7e3, stripe = 0) => xrayMat(c, stripe),
   };
   const PARTS = {}; // id -> { meshes:[], mats:[] }
   const pickables = [], shells = [];
@@ -256,30 +260,52 @@ function build(T, { card, stage, dots, onPick }) {
     ground.renderOrder = 2; world.add(ground);
   }
 
+  /* Hilfen für sauberes Anordnen: Quader über ihre Grenzen anlegen (nichts „ineinander geschoben“),
+     abgerundete Quader für Gussteile, Ringe (Kreisringe) über Innen-/Außenradius */
+  const span = (x0, x1, y0, y1, z0, z1, mat, part, parent, r = 0) => {
+    const g = r ? new T.RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 2, r) : box(x1 - x0, y1 - y0, z1 - z0);
+    const m = at(mesh(g, mat, part), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parent.add(m); return m;
+  };
+  const annulus = (ri, ro, y0, y1, seg = 96) => new T.LatheGeometry([[ri, y0], [ro, y0], [ro, y1], [ri, y1], [ri, y0]].map(([r, y]) => new T.Vector2(r, y)), seg);
+  const instRing = (geo, mat, n, place) => {
+    const im = new T.InstancedMesh(geo, mat, n), m4 = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), sc = new T.Vector3(1, 1, 1);
+    for (let k = 0; k < n; k++) { place(k, p, q, sc); im.setMatrixAt(k, m4.compose(p, q, sc)); }
+    return im;
+  };
+  const boltGeo = new T.CylinderGeometry(0.035, 0.035, 1, 6);
+  // Schraubenkranz auf einer Fläche: Achse 'y' (liegend im Ring um y) oder 'x'; Schraubenköpfe stehen h über der Fläche
+  const bolts = (parent, part, n, r, at0, axis = 'y', h = 0.08, d = 1.2) => {
+    const qx = new T.Quaternion().setFromEuler(new T.Euler(0, 0, Math.PI / 2));
+    const im = instRing(boltGeo, M.steel(), n, (k, p, q, sc) => {
+      const a = k / n * Math.PI * 2; sc.set(d, Math.abs(h), d);
+      if (axis === 'y') { p.set(Math.cos(a) * r, at0 + h / 2, Math.sin(a) * r); q.identity(); }
+      else { p.set(at0 + h / 2, Math.cos(a) * r, Math.sin(a) * r); q.copy(qx); }
+    });
+    parent.add(reg(im, part)); return im;
+  };
+
   /* ---------- Fundament (Ø 24 m, 2,8 m hoch, 0,89 m eingebunden) ---------- */
+  const slopeY = (r) => 1.31 - (r - 5.45) * (1.5 / 6.55); // Oberseite des Sporns
   {
     const prof = [[0, -0.89], [12, -0.89], [12, -0.19], [5.45, 1.31], [5.45, 1.91], [0, 1.91]].map(([r, y]) => new T.Vector2(r, y));
-    const g = new T.LatheGeometry(prof, 72); const n = g.attributes.position.count, col = new Float32Array(n * 3);
+    const g = new T.LatheGeometry(prof, 96); const n = g.attributes.position.count, col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) col.set([0.62, 0.6, 0.57], i * 3); g.setAttribute('color', new T.BufferAttribute(col, 3));
-    const f = mesh(g, M.concrete(), 'fundament'); world.add(f);
-    // Bewehrung angedeutet: Ring aus Stäben im Sporn
-    const rb = new T.Mesh(new T.TorusGeometry(10.5, 0.08, 6, 96).rotateX(Math.PI / 2), M.copper()); rb.position.y = -0.5; reg(rb, 'fundament'); world.add(rb);
+    world.add(mesh(g, M.concrete(), 'fundament'));
   }
 
   /* ---------- Turm: Betonteil bis ca. 102 m, darüber zwei Stahlsektionen ---------- */
-  const TT = 161.1; // Turmkopf (Azimutlager), Nabe dann auf 164 m
+  const TT = 161.1; // Turmkopf (Oberkante Flansch), Nabe dann auf 164 m
+  const rAt = (y) => (y <= 102 ? 4.75 + (2.25 - 4.75) * Math.pow((y - 1.91) / (102 - 1.91), 0.85) : 2.2 + (1.78 - 2.2) * (y - 102) / (TT - 102));
   {
-    const rAt = (y) => (y <= 102 ? 4.75 + (2.25 - 4.75) * Math.pow((y - 1.91) / (102 - 1.91), 0.85) : 2.2 + (1.78 - 2.2) * (y - 102) / (TT - 102));
-    const cuts = new Set([1.91, 38.5, 41.5, 102, TT]); for (let y = 1.91 + 3.85; y < 102; y += 3.85) cuts.add(+y.toFixed(2));
-    cuts.add(131.5);
+    const cuts = new Set([1.91, 38.5, 41.5, 102, 131.5, TT]); for (let y = 1.91 + 3.85; y < 102; y += 3.85) cuts.add(+y.toFixed(2));
     const ys = [...cuts].sort((a, b) => a - b);
-    const prof = []; const tag = [];
+    const prof = [], tag = [];
     ys.forEach((y, i) => {
       const r = rAt(y);
       if (i > 0) { prof.push(new T.Vector2(r, y)); tag.push(ys[i - 1]); }
       if (i < ys.length - 1) { prof.push(new T.Vector2(r, y)); tag.push(y); }
     });
-    const g = new T.LatheGeometry(prof, 80);
+    const g = new T.LatheGeometry(prof, 96);
     const n = g.attributes.position.count, col = new Float32Array(n * 3), pc = prof.length;
     for (let i = 0; i < n; i++) {
       const y0 = tag[i % pc]; let c;
@@ -290,142 +316,214 @@ function build(T, { card, stage, dots, onPick }) {
     }
     g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals();
     world.add(mesh(g, M.concrete(), 'turm'));
-    // Flansche am Übergang Beton/Stahl und zwischen den Stahlsektionen
-    for (const y of [102, 131.5]) { const fl = new T.Mesh(new T.TorusGeometry(rAt(y) + 0.02, 0.09, 8, 80).rotateX(Math.PI / 2), M.paint()); fl.position.y = y; reg(fl, 'turm'); world.add(fl); }
-    // Tür und Schaltanlage im Turmfuß, Kabel zum Umspannwerk
-    const door = at(mesh(box(0.25, 2.4, 1.2), M.dark(), 'netz'), -4.55, 3.2, 0); door.rotation.y = 0; world.add(door);
-    const sw = at(mesh(box(1.2, 2.2, 3.2), M.cab(), 'netz'), 0, 3.0, 0); world.add(sw);
-    const cable = new T.CatmullRomCurve3([new T.Vector3(0, 1.0, 0), new T.Vector3(0, -0.6, 2.0), new T.Vector3(3, -1.2, 16), new T.Vector3(12, -1.2, 80), new T.Vector3(20, -1.2, 150)]);
+    // Kopfflansch: schließt den Turm oben ab, darauf sitzt das Azimutlager
+    world.add(at(mesh(annulus(1.45, rAt(TT), -0.06, 0), M.steel(), 'turm'), 0, TT, 0));
+    // Tür (leicht zurückgesetzt), Rahmen, zwei Stufen vom Sockel auf den Sporn
+    const rD = rAt(3.2);
+    span(-rD - 0.02, -rD + 0.2, 1.91, 4.31, -0.6, 0.6, M.dark(), 'netz', world);
+    span(-rD - 0.06, -rD + 0.02, 1.91, 4.43, -0.72, -0.6, M.steel(), 'netz', world);
+    span(-rD - 0.06, -rD + 0.02, 1.91, 4.43, 0.6, 0.72, M.steel(), 'netz', world);
+    span(-rD - 0.06, -rD + 0.02, 4.31, 4.43, -0.6, 0.6, M.steel(), 'netz', world);
+    span(-5.8, -5.45, slopeY(5.8), 1.61, -0.8, 0.8, M.steel(), 'netz', world);
+    span(-6.15, -5.8, slopeY(6.15), 1.31, -0.8, 0.8, M.steel(), 'netz', world);
+    // Mittelspannungsschaltanlage im Turmfuß, Kabel durch das Fundament zum Umspannwerk
+    span(1.0, 2.2, 1.91, 4.11, -1.6, 1.6, M.cab(), 'netz', world);
+    const cable = new T.CatmullRomCurve3([new T.Vector3(1.6, 1.91, 0), new T.Vector3(1.6, -0.2, 0.6), new T.Vector3(3, -1.2, 16), new T.Vector3(12, -1.2, 80), new T.Vector3(20, -1.2, 150)]);
     world.add(mesh(new T.TubeGeometry(cable, 80, 0.18, 8), M.copper(), 'netz'));
-    // Turmbefeuerung: 6 rote Dauerlichter auf ca. 102 m
+    // Turmbefeuerung: 6 rote Dauerlichter auf ca. 102 m, je an einem kurzen Ausleger
     for (let k = 0; k < 6; k++) {
-      const a = k / 6 * Math.PI * 2, r = rAt(102.6) + 0.15;
-      const l = at(mesh(new T.SphereGeometry(0.22, 12, 8), M.lamp(), 'befeuerung'), Math.cos(a) * r, 102.6, Math.sin(a) * r); l.userData.lamp = 'turm'; world.add(l);
+      const a = k / 6 * Math.PI * 2, r0 = rAt(102.6), g = new T.Group(); g.position.set(0, 102.6, 0); g.rotation.y = -a; world.add(g);
+      span(r0 - 0.05, r0 + 0.3, -0.04, 0.04, -0.04, 0.04, M.steel(), 'befeuerung', g);
+      const l = at(mesh(new T.SphereGeometry(0.14, 14, 10), M.lamp(), 'befeuerung'), r0 + 0.42, 0, 0); l.userData.lamp = 'turm'; g.add(l);
     }
   }
 
-  /* ---------- Gondel ---------- */
+  /* ---------- Gondel ----------
+     Koordinaten der Gondel: Ursprung = Turmachse auf Flanschoberkante, x zeigt mit dem Wind nach hinten.
+     Aufbau von unten: Azimutlager 0–0,25 m, Maschinenträger ab 0,25 m, Rahmen und Boden hinten, alles stößt nur aneinander. */
   const yaw = new T.Group(); yaw.position.y = TT; world.add(yaw);
   const NL = -4.6, NR = 8.2, NH = 4.0, NW = 4.3; // Maschinenhaus 12,8 × 4,3 × 4,0 m
+  const TH = -5 * D, cT = Math.cos(TH), sT = Math.sin(TH);
+  const T2Y = (x, y) => [0.5 + x * cT - y * sT, 2.2 + x * sT + y * cT]; // Triebstrang-Koordinaten → Gondel
+  const SHAFT_FRONT = T2Y(-5.1, 0); // wo die Welle die Gondelfront durchstößt
   {
-    // Hülle (beim Annähern durchsichtig)
-    const hull = new T.Group(); yaw.add(hull);
-    const hg = new T.RoundedBoxGeometry(NR - NL, NH, NW, 3, 0.5);
-    const hm = M.shell(); const h = at(mesh(hg, hm, 'gondel', { shell: true }), (NL + NR) / 2, NH / 2, 0); hull.add(h);
+    // Hülle: Boden offen (Turmdurchgang), Front mit Öffnung für die Rotorwelle, roter Streifen per Shader
+    const hb = new T.RoundedBoxGeometry(NR - NL, NH, NW, 4, 0.5).toNonIndexed();
+    const P = hb.attributes.position, keep = [], hx = (NR - NL) / 2, hy = NH / 2;
+    for (let i = 0; i < P.count; i += 3) {
+      let floor = true, front = true;
+      for (let j = 0; j < 3; j++) { if (Math.abs(P.getY(i + j) + hy) > 1e-3) floor = false; if (Math.abs(P.getX(i + j) + hx) > 1e-3) front = false; }
+      if (!floor && !front) keep.push(i);
+    }
+    const cut = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) {
+      const a = hb.attributes[k], arr = new Float32Array(keep.length * 3 * a.itemSize);
+      keep.forEach((i, n) => { for (let j = 0; j < 3 * a.itemSize; j++) arr[n * 3 * a.itemSize + j] = a.array[i * a.itemSize + j]; });
+      cut.setAttribute(k, new T.BufferAttribute(arr, a.itemSize));
+    }
+    const fs = new T.Shape(); fs.moveTo(-NW / 2 + 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, hy - 0.5); fs.lineTo(-NW / 2 + 0.5, hy - 0.5);
+    const hole = new T.Path(); hole.absarc(0, SHAFT_FRONT[1] - hy, 0.85, 0, Math.PI * 2, true); fs.holes.push(hole);
+    const fg = new T.ShapeGeometry(fs, 24).rotateY(-Math.PI / 2).toNonIndexed(); fg.translate(-hx, 0, 0);
+    const hg = T.mergeGeometries([cut, fg]);
+    const h = at(mesh(hg, M.shell(0xe6e7e3, 1.0), 'gondel', { shell: true }), (NL + NR) / 2, NH / 2, 0); yaw.add(h);
     const ed = new T.LineSegments(new T.EdgesGeometry(hg, 25), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); h.add(ed); h.userData.edges = ed;
-    // roter Streifen (mind. 2 m) in der Mitte der Gondel
-    const sg = new T.RoundedBoxGeometry(2.0, NH + 0.04, NW + 0.04, 3, 0.52);
-    const st = at(mesh(sg, M.shell(0xc8102e), 'befeuerung', { shell: true }), (NL + NR) / 2, NH / 2, 0); hull.add(st);
-    // Maschinenträger (Guss) und Generatorrahmen
-    yaw.add(at(mesh(box(6.2, 1.3, 3.0), M.cast(), 'gondel'), -1.4, 0.65, 0));
-    yaw.add(at(mesh(box(2.0, 1.2, 2.2), M.cast(), 'gondel'), -3.6, 1.6, 0));
-    for (const z of [-1.55, 1.55]) yaw.add(at(mesh(box(6.6, 0.35, 0.3), M.cast(), 'gondel'), 4.9, 0.6, z));
-    yaw.add(at(mesh(box(0.3, 0.35, 3.4), M.cast(), 'gondel'), 8.0, 0.6, 0));
-    // Kranbahn mit Laufkatze
-    yaw.add(at(mesh(box(10.5, 0.18, 0.3), M.dark(), 'gondel'), 2.6, NH - 0.35, 0));
-    yaw.add(at(mesh(box(0.7, 0.45, 0.6), M.red(), 'gondel'), 3.6, NH - 0.7, 0));
-    // Azimut: Drehlager, Zahnkranz und sechs Antriebe
-    yaw.add(at(mesh(new T.TorusGeometry(1.78, 0.16, 10, 80).rotateX(Math.PI / 2), M.steel(), 'azimut'), 0, 0.05, 0));
-    yaw.add(at(mesh(new T.CylinderGeometry(1.62, 1.62, 0.22, 80, 1, true), M.dark(), 'azimut'), 0, -0.05, 0));
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * Math.PI * 2 + Math.PI / 6, r = 1.38;
-      const g = new T.Group(); g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); yaw.add(g);
-      g.add(at(mesh(new T.CylinderGeometry(0.2, 0.2, 1.4, 16), M.steel(), 'azimut'), 0, 0.6, 0));
-      g.add(at(mesh(new T.CylinderGeometry(0.26, 0.26, 0.55, 16), M.dark(), 'azimut'), 0, 1.55, 0));
-    }
-    // Umrichter-Schränke neben dem Generator
-    for (let k = 0; k < 3; k++) yaw.add(at(mesh(box(0.78, 2.2, 0.7), M.cab(), 'umrichter'), 3.3 + k * 0.82, 1.9, 1.62));
-    // Transformator am Heck
-    {
-      const tr = new T.Group(); tr.position.set(7.0, 0.8, 0); yaw.add(tr);
-      tr.add(at(mesh(box(1.6, 1.9, 2.3), M.dark(), 'trafo'), 0, 0.95, 0));
-      for (let k = 0; k < 9; k++) tr.add(at(mesh(box(1.5, 1.6, 0.04), M.dark(), 'trafo'), 0, 0.95, -1.0 + k * 0.25)); // Rippen
-      for (let k = 0; k < 3; k++) tr.add(at(mesh(new T.CylinderGeometry(0.09, 0.13, 0.55, 12), M.cab(), 'trafo'), -0.3, 2.1, -0.6 + k * 0.6)); // Durchführungen
-    }
-    // Rückkühler auf dem Dach (passiv)
+
+    // Azimut: Drehlager (Ring 1,45–1,95 m) auf dem Turmflansch, innen verzahnt, sechs Antriebe hinten am Träger
+    yaw.add(mesh(annulus(1.45, 1.95, 0, 0.25), M.steel(), 'azimut'));
+    yaw.add(reg(instRing(new T.BoxGeometry(0.08, 0.2, 0.055), M.steel(), 140, (k, p, q) => { const a = k / 140 * Math.PI * 2; p.set(Math.cos(a) * 1.41, 0.125, Math.sin(a) * 1.41); q.setFromEuler(new T.Euler(0, -a, 0)); }), 'azimut'));
+    bolts(yaw, 'azimut', 72, 1.85, 0.25, 'y', 0.07, 1.3);
+    [-70, -42, -14, 14, 42, 70].forEach((deg) => {
+      const a = deg * D, g = new T.Group(); g.position.set(Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25); yaw.add(g);
+      g.add(at(mesh(new T.CylinderGeometry(0.13, 0.13, 0.2, 18), M.steel(), 'azimut'), 0, 0.13, 0)); // Ritzel im Zahnkranz
+      g.add(at(mesh(new T.CylinderGeometry(0.2, 0.2, 0.43, 20), M.steel(), 'azimut'), 0, 0.65 + 0.215, 0)); // Planetengetriebe
+      g.add(at(mesh(new T.CylinderGeometry(0.22, 0.22, 0.28, 20), M.dark(), 'azimut'), 0, 1.08 + 0.14, 0)); // Motor mit Bremse
+    });
+
+    // Maschinenträger (Guss): Grundplatte, Lagerbock vorn, Seitenwangen für die Getriebestützen
+    span(-4.5, 1.4, 0.25, 0.65, -1.9, 1.9, M.cast(), 'gondel', yaw, 0.08);
+    const brg = T2Y(-4.4, -1.1); // Unterkante Hauptlagergehäuse
+    span(-4.45, -3.45, 0.65, brg[1] + 0.12, -0.95, 0.95, M.cast(), 'gondel', yaw, 0.08);
+    for (const z of [-1, 1]) span(-3.45, 1.4, 0.65, 1.7, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, M.cast(), 'gondel', yaw, 0.06);
+    // hinterer Rahmen: Längsträger, Querträger, Gitterrost als Boden
+    for (const z of [-1, 1]) span(1.4, 8.0, 0.35, 0.65, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, M.cast(), 'gondel', yaw);
+    for (const x of [4.0, 7.8]) span(x, x + 0.2, 0.35, 0.65, -1.55, 1.55, M.cast(), 'gondel', yaw);
+    span(1.4, 8.0, 0.65, 0.69, -1.55, 1.55, M.dark(), 'gondel', yaw);
+    // Kranbahn über den Schränken mit Laufkatze über dem Trafo
+    span(1.6, 7.9, 3.8, 3.9, 1.05, 1.15, M.dark(), 'gondel', yaw);
+    span(6.75, 7.25, 3.45, 3.8, 0.9, 1.3, M.red(), 'gondel', yaw);
+    // Umrichter-Schränke auf dem Boden neben dem Generator
+    for (let k = 0; k < 3; k++) span(3.3 + k * 0.8, 3.3 + k * 0.8 + 0.78, 0.69, 2.89, 1.25, 1.95, M.cab(), 'umrichter', yaw);
+    // Transformator am Heck: Kessel, Kühlrippen an beiden Seiten, Durchführungen oben
+    span(6.3, 7.9, 0.69, 2.59, -1.15, 1.15, M.dark(), 'trafo', yaw);
+    for (let k = 0; k < 7; k++) for (const z of [-1, 1]) span(6.45 + k * 0.2, 6.49 + k * 0.2, 0.9, 2.4, z < 0 ? -1.4 : 1.15, z < 0 ? -1.15 : 1.4, M.dark(), 'trafo', yaw);
+    for (const z of [-0.6, 0, 0.6]) yaw.add(at(mesh(new T.CylinderGeometry(0.08, 0.12, 0.5, 14), M.cab(), 'trafo'), 6.65, 2.84, z));
+    // Rückkühler auf dem Dach (passiv): Grundrahmen, Seitenwände, Lamellen, Deckel
     {
       const c = new T.Group(); c.position.set(6.6, NH, 0); yaw.add(c);
-      for (const z of [-2.05, 2.05]) c.add(at(mesh(box(2.6, 2.7, 0.12), M.paint(), 'kuehlung'), 0, 1.35, z));
-      for (let k = 0; k < 22; k++) c.add(at(mesh(box(2.4, 2.4, 0.03), M.steel(), 'kuehlung'), 0, 1.3, -1.9 + k * (3.8 / 21)));
-      c.add(at(mesh(box(2.6, 0.1, 4.2), M.paint(), 'kuehlung'), 0, 2.72, 0));
-      // Leitungen vom Kühler in die Gondel
-      for (const z of [-0.6, 0.6]) c.add(at(mesh(new T.CylinderGeometry(0.09, 0.09, 1.6, 10), M.steel(), 'kuehlung'), -1.5, 0.2, z));
+      for (const z of [-1.6, 1.5]) span(-1.3, 1.3, 0, 0.12, z, z + 0.1, M.steel(), 'kuehlung', c);
+      for (const z of [-1.6, 1.5]) span(-1.3, 1.3, 0.12, 2.67, z, z + 0.1, M.paint(), 'kuehlung', c);
+      for (const x of [-1, 1]) for (const y of [[0.12, 0.2], [2.59, 2.67]]) span(x < 0 ? -1.3 : 1.2, x < 0 ? -1.2 : 1.3, y[0], y[1], -1.5, 1.5, M.steel(), 'kuehlung', c);
+      for (let k = 0; k < 16; k++) { const z = -1.4 + k * (2.8 / 15); span(-1.2, 1.2, 0.15, 2.64, z - 0.015, z + 0.015, M.steel(), 'kuehlung', c); }
+      span(-1.3, 1.3, 2.67, 2.77, -1.6, 1.6, M.paint(), 'kuehlung', c);
+      for (const z of [-0.6, 0.6]) yaw.add(at(mesh(new T.CylinderGeometry(0.08, 0.08, 0.5, 12), M.steel(), 'kuehlung'), 5.6, NH - 0.1, z)); // Leitungen durchs Dach
     }
-    // Windmessung: zwei Masten, einer mit Schalenkreuz, einer mit Ultraschallsensor
+    // Dachluke und Geländer
+    span(0.6, 1.6, NH, NH + 0.12, -0.45, 0.45, M.paint(), 'gondel', yaw);
+    for (const z of [-1.55, 1.55]) {
+      span(0.2, 4.2, NH + 1.0, NH + 1.04, z - 0.02, z + 0.02, M.steel(), 'gondel', yaw);
+      for (let k = 0; k < 5; k++) yaw.add(at(mesh(new T.CylinderGeometry(0.02, 0.02, 1.0, 6), M.steel(), 'gondel'), 0.22 + k * 0.99, NH + 0.5, z));
+    }
+    // Windmessung über dem Kühler: Mast mit Schalenkreuz und Windfahne, Mast mit Ultraschallsensor
     const cups = new T.Group();
-    {
-      for (const [z, kind] of [[-1.5, 'cup'], [1.5, 'us']]) {
-        const g = new T.Group(); g.position.set(4.4, NH, z); yaw.add(g);
-        g.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 2.8, 10), M.paint(), 'messung'), 0, 1.4, 0));
-        if (kind === 'cup') {
-          cups.position.y = 2.95; g.add(cups);
-          for (let k = 0; k < 3; k++) {
-            const a = k / 3 * Math.PI * 2, arm = at(mesh(box(0.32, 0.02, 0.02), M.paint(), 'messung'), Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16); arm.rotation.y = -a; cups.add(arm);
-            cups.add(at(mesh(new T.SphereGeometry(0.07, 12, 8, 0, Math.PI), M.paint(), 'messung'), Math.cos(a) * 0.33, 0, Math.sin(a) * 0.33));
-          }
-          const vane = at(mesh(box(0.5, 0.22, 0.02), M.paint(), 'messung'), 0.25, 2.65, 0); g.add(vane);
-        } else {
-          g.add(at(mesh(new T.CylinderGeometry(0.12, 0.12, 0.08, 16), M.paint(), 'messung'), 0, 2.85, 0));
-          for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; const p = at(mesh(new T.CylinderGeometry(0.015, 0.015, 0.35, 6), M.dark(), 'messung'), Math.cos(a) * 0.1, 3.03, Math.sin(a) * 0.1); g.add(p); }
-          g.add(at(mesh(new T.CylinderGeometry(0.12, 0.12, 0.06, 16), M.paint(), 'messung'), 0, 3.22, 0));
+    for (const [z, kind] of [[-1.2, 'cup'], [1.2, 'us']]) {
+      const g = new T.Group(); g.position.set(4.6, NH, z); yaw.add(g);
+      g.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 3.0, 10), M.paint(), 'messung'), 0, 1.5, 0));
+      if (kind === 'cup') {
+        g.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 0.12, 8), M.steel(), 'messung'), 0, 3.06, 0));
+        cups.position.y = 3.14; g.add(cups);
+        for (let k = 0; k < 3; k++) {
+          const a = k / 3 * Math.PI * 2, arm = at(mesh(box(0.3, 0.02, 0.02), M.paint(), 'messung'), Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16); arm.rotation.y = -a; cups.add(arm);
+          const cup = at(mesh(new T.SphereGeometry(0.07, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.paint(), 'messung'), Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36); cup.rotation.set(0, -a, Math.PI / 2); cups.add(cup);
         }
+        // Windfahne an einem Querarm unterhalb des Schalenkreuzes
+        span(-0.02, 0.5, 2.7, 2.73, -0.015, 0.015, M.steel(), 'messung', g);
+        span(0.5, 0.52, 2.62, 2.9, -0.015, 0.015, M.steel(), 'messung', g);
+        span(0.52, 0.9, 2.66, 2.86, -0.008, 0.008, M.paint(), 'messung', g);
+      } else {
+        g.add(at(mesh(new T.CylinderGeometry(0.12, 0.12, 0.08, 16), M.paint(), 'messung'), 0, 3.04, 0));
+        for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; g.add(at(mesh(new T.CylinderGeometry(0.015, 0.015, 0.3, 6), M.dark(), 'messung'), Math.cos(a) * 0.09, 3.23, Math.sin(a) * 0.09)); }
+        g.add(at(mesh(new T.CylinderGeometry(0.12, 0.12, 0.06, 16), M.paint(), 'messung'), 0, 3.41, 0));
       }
-      // Gefahrenfeuer „W, rot“ auf Haltern am Heck
-      for (const z of [-1.9, 1.9]) {
-        yaw.add(at(mesh(new T.CylinderGeometry(0.04, 0.05, 1.3, 8), M.paint(), 'befeuerung'), 8.0, NH + 0.65, z));
-        const l = at(mesh(new T.SphereGeometry(0.17, 14, 10), M.lamp(), 'befeuerung'), 8.0, NH + 1.38, z); l.userData.lamp = 'dach'; yaw.add(l);
-      }
+    }
+    // Gefahrenfeuer „W, rot“ als höchster Punkt auf dem Kühlerdeckel
+    for (const z of [-1.3, 1.3]) {
+      yaw.add(at(mesh(new T.CylinderGeometry(0.04, 0.05, 0.55, 8), M.paint(), 'befeuerung'), 7.6, NH + 2.77 + 0.275, z));
+      const l = at(mesh(new T.SphereGeometry(0.15, 14, 10), M.lamp(), 'befeuerung'), 7.6, NH + 2.77 + 0.55 + 0.13, z); l.userData.lamp = 'dach'; yaw.add(l);
     }
     yaw.userData.cups = cups;
   }
 
-  /* ---------- Triebstrang (um 5° geneigt) und Rotor ---------- */
-  const tilt = new T.Group(); tilt.position.set(0.5, 2.2, 0); tilt.rotation.z = -5 * D; yaw.add(tilt);
+  /* ---------- Triebstrang (um 5° geneigt) ----------
+     Achse = x. Dreipunktlagerung: Hauptlager vorn auf dem Lagerbock, Getriebe hinten über zwei Stützen auf den Seitenwangen. */
+  const tilt = new T.Group(); tilt.position.set(0.5, 2.2, 0); tilt.rotation.z = TH; yaw.add(tilt);
   const HX = -8.1; // Nabenmitte auf der Wellenachse
-  const fast = new T.Group(); // schnelle Welle (Bremsscheibe, Kupplung, Generatorläufer)
+  const fast = new T.Group(); // schnelle Welle (Bremsscheibe, Kupplung)
   {
-    tilt.add(at(mesh(cylX(0.62, 0.5, 4.6), M.steel(), 'welle'), -4.2, 0, 0)); // Hauptwelle
-    tilt.add(at(mesh(cylX(1.15, 1.15, 1.3), M.cast(), 'welle'), -4.4, 0, 0)); // Lagergehäuse
-    tilt.add(at(mesh(box(1.3, 1.3, 2.6), M.cast(), 'welle'), -4.4, -0.75, 0));
-    // Getriebe: zwei Planetenstufen, Stirnradstufe, Drehmomentstützen
-    tilt.add(at(mesh(cylX(1.45, 1.45, 1.2), M.steel(), 'getriebe'), -1.6, 0, 0));
-    tilt.add(at(mesh(cylX(1.25, 1.25, 1.0), M.steel(), 'getriebe'), -0.5, 0, 0));
-    tilt.add(at(mesh(box(1.1, 2.0, 2.0), M.steel(), 'getriebe'), 0.5, 0.35, 0));
-    for (const x of [-2.15, -1.05, 0.0]) tilt.add(at(mesh(new T.TorusGeometry(x < -2 ? 1.46 : 1.26, 0.06, 8, 64).rotateY(Math.PI / 2), M.dark(), 'getriebe'), x, 0, 0));
-    for (const z of [-1, 1]) tilt.add(at(mesh(box(0.7, 0.5, 1.0), M.cast(), 'getriebe'), -1.6, -0.6, z * 1.85));
-    // schnelle Welle
+    tilt.add(at(mesh(cylX(0.62, 0.5, 3.45, 48), M.steel(), 'welle'), (-5.7 - 2.25) / 2, 0, 0)); // Hauptwelle: Nabenflansch bis Getriebe
+    tilt.add(at(mesh(cylX(1.1, 1.1, 1.2, 64), M.cast(), 'welle'), -4.4, 0, 0)); // Hauptlagergehäuse
+    bolts(tilt, 'welle', 36, 0.9, -3.8, 'x', 0.08, 1.4);
+    // Getriebe: zwei Planetenstufen, Stirnradstufe mit versetzter schneller Welle
+    tilt.add(at(mesh(cylX(1.45, 1.45, 1.25, 72), M.steel(), 'getriebe'), -1.625, 0, 0));
+    tilt.add(at(mesh(cylX(1.2, 1.2, 0.95, 64), M.steel(), 'getriebe'), -0.525, 0, 0));
+    span(-0.05, 1.05, -0.55, 1.35, -0.95, 0.95, M.steel(), 'getriebe', tilt, 0.12);
+    bolts(tilt, 'getriebe', 44, 1.3, -2.25, 'x', -0.08, 1.3);
+    tilt.add(at(mesh(new T.TorusGeometry(1.45, 0.05, 8, 72).rotateY(Math.PI / 2), M.dark(), 'getriebe'), -1.0, 0, 0));
+    // Drehmomentstützen: Gussarme seitlich, ruhen über Elastomerlager auf den Seitenwangen (Oberkante 1,70 m)
+    const armY = (1.76 - 2.2 - (-1.625) * sT) / cT; // Unterkante so, dass sie in der Gondel auf 1,76 m liegt
+    for (const z of [-1, 1]) {
+      span(-2.0, -1.25, armY, armY + 0.48, z < 0 ? -1.85 : 1.38, z < 0 ? -1.38 : 1.85, M.cast(), 'getriebe', tilt, 0.05);
+      const [px, py] = T2Y(-1.625, armY); span(px - 0.32, px + 0.32, 1.7, py, z < 0 ? -1.85 : 1.55, z < 0 ? -1.55 : 1.85, M.dark(), 'getriebe', yaw);
+    }
+    // schnelle Welle mit Bremsscheibe und Kupplung
     fast.position.set(1.05, 0.9, 0); tilt.add(fast);
-    fast.add(at(mesh(cylX(0.11, 0.11, 2.2), M.steel(), 'bremse'), 1.0, 0, 0));
-    fast.add(at(mesh(cylX(0.6, 0.6, 0.07, 48), M.steel(), 'bremse'), 0.35, 0, 0));
-    fast.add(at(mesh(cylX(0.24, 0.24, 0.35), M.dark(), 'bremse'), 1.4, 0, 0));
-    tilt.add(at(mesh(box(0.25, 0.45, 0.35), M.red(), 'bremse'), 1.4, 1.5, 0)); // Bremssattel
-    // Generator mit Kühlrippen und Schleifringgehäuse
-    const gen = new T.Group(); gen.position.set(4.1, 0.9, 0); tilt.add(gen);
-    gen.add(mesh(cylX(0.95, 0.95, 2.4, 48), M.dark(), 'generator'));
-    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const r = at(mesh(box(2.2, 0.05, 0.16), M.dark(), 'generator'), 0, Math.cos(a) * 0.98, Math.sin(a) * 0.98); r.rotation.x = a; gen.add(r); }
-    gen.add(at(mesh(cylX(0.98, 0.98, 0.12, 48), M.copper(), 'generator'), -1.26, 0, 0));
-    gen.add(at(mesh(cylX(0.98, 0.98, 0.12, 48), M.copper(), 'generator'), 1.26, 0, 0));
-    gen.add(at(mesh(box(0.7, 0.9, 0.9), M.cab(), 'generator'), 1.7, 0, 0));
-    gen.add(at(mesh(box(2.2, 0.5, 1.6), M.cast(), 'generator'), 0, -1.05, 0));
+    fast.add(at(mesh(cylX(0.11, 0.11, 2.0), M.steel(), 'bremse'), 1.0, 0, 0));
+    fast.add(at(mesh(cylX(0.6, 0.6, 0.07, 56), M.steel(), 'bremse'), 0.35, 0, 0));
+    fast.add(at(mesh(cylX(0.24, 0.24, 0.35, 32), M.dark(), 'bremse'), 1.125, 0, 0));
+    // Bremssattel greift über den Scheibenrand, gehalten von einer Konsole am Getriebe
+    span(1.27, 1.53, 1.36, 1.62, -0.18, 0.18, M.red(), 'bremse', tilt);
+    span(1.05, 1.27, 1.45, 1.6, -0.12, 0.12, M.steel(), 'bremse', tilt);
+    // Generator: Ständer, radiale Kühlrippen, Lagerschilde, Schleifringgehäuse, Fußplatte
+    const gen = new T.Group(); gen.position.set(3.7, 0.9, 0); tilt.add(gen);
+    gen.add(mesh(cylX(0.95, 0.95, 2.4, 64), M.dark(), 'generator'));
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; const r = at(mesh(box(2.1, 0.12, 0.04), M.dark(), 'generator'), 0, Math.cos(a) * 1.01, Math.sin(a) * 1.01); r.rotation.x = a; gen.add(r); }
+    for (const x of [-1.14, 1.14]) gen.add(at(mesh(cylX(1.0, 1.0, 0.12, 64), M.copper(), 'generator'), x, 0, 0));
+    span(1.2, 1.85, -0.4, 0.4, -0.4, 0.4, M.cab(), 'generator', gen, 0.05);
+    span(-1.0, 1.0, -1.35, -0.93, -0.8, 0.8, M.cast(), 'generator', gen, 0.04); // Fußplatte unter dem Ständer
+    // Generatorböcke mit Gummilagern vom Gitterrost bis unter die Fußplatte
+    for (const lx of [-0.65, 0.65]) {
+      const [px, py] = T2Y(3.7 + lx, 0.9 - 1.35);
+      span(px - 0.2, px + 0.2, 0.69, py - 0.06, -0.7, 0.7, M.cast(), 'generator', yaw);
+      span(px - 0.2, px + 0.2, py - 0.06, py + 0.01, -0.7, 0.7, M.dark(), 'generator', yaw);
+    }
   }
   const rotor = new T.Group(); rotor.position.set(HX, 0, 0); tilt.add(rotor);
   const blades = [], pitchG = [];
   {
-    // Spinner (Hülle) und Nabe
-    const sp = [[0, -3.05], [1.1, -2.85], [1.9, -2.3], [2.5, -1.4], [2.8, -0.3], [2.85, 0.8], [2.85, 2.42]].map(([r, x]) => new T.Vector2(r, x));
-    const sg = new T.LatheGeometry(sp, 64).rotateZ(-Math.PI / 2); // Achse entlang x, Spitze zeigt gegen den Wind (−x)
+    // Blattachsen: je Arm um 120° versetzt, 4° Konus gegen den Wind
+    const axes = [0, 1, 2].map((k) => new T.Vector3(-Math.sin(4 * D), Math.cos(4 * D), 0).applyAxisAngle(new T.Vector3(1, 0, 0), -k * 2 * Math.PI / 3));
+    // Spinner (Hülle) mit Durchbrüchen für die Blätter
+    const sp = []; for (let i = 0; i <= 28; i++) { const t = i / 28, x = -3.05 + t * 5.47; const r = x < 0.8 ? 2.85 * Math.sqrt(Math.max(0, 1 - ((x - 0.8) / 3.85) ** 2)) : 2.85; sp.push(new T.Vector2(Math.max(r, 0.001), x)); }
+    const sgi = new T.LatheGeometry(sp, 128).rotateZ(-Math.PI / 2).toNonIndexed(); // Achse entlang x, Spitze gegen den Wind (−x)
+    const SP = sgi.attributes.position, keep = [], c = new T.Vector3(), v = new T.Vector3();
+    for (let i = 0; i < SP.count; i += 3) {
+      c.set(0, 0, 0); for (let j = 0; j < 3; j++) c.add(v.fromBufferAttribute(SP, i + j)); c.multiplyScalar(1 / 3);
+      if (!axes.some((d) => { const t = c.dot(d); return t > 0 && c.clone().addScaledVector(d, -t).length() < 1.62; })) keep.push(i);
+    }
+    const sg = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) {
+      const a = sgi.attributes[k], arr = new Float32Array(keep.length * 3 * a.itemSize);
+      keep.forEach((i, n) => { for (let j = 0; j < 3 * a.itemSize; j++) arr[n * 3 * a.itemSize + j] = a.array[i * a.itemSize + j]; });
+      sg.setAttribute(k, new T.BufferAttribute(arr, a.itemSize));
+    }
     const spin = mesh(sg, M.shell(), 'nabe', { shell: true }); rotor.add(spin);
     const ed = new T.LineSegments(new T.EdgesGeometry(sg, 30), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); spin.add(ed); spin.userData.edges = ed;
-    rotor.add(mesh(new T.SphereGeometry(1.75, 32, 20), M.cast(), 'nabe'));
-    rotor.add(at(mesh(cylX(1.2, 1.2, 1.6), M.cast(), 'nabe'), 1.6, 0, 0)); // Flansch zur Welle
+    // Nabe als ein Gussteil: Kugelkörper, Flansch zur Welle, drei Hälse für die Pitchlager
+    const hubMat = M.cast();
+    rotor.add(mesh(new T.SphereGeometry(1.8, 48, 32), hubMat, 'nabe'));
+    rotor.add(at(mesh(cylX(1.25, 1.25, 1.2, 64), hubMat, 'nabe'), 1.8, 0, 0));
+    bolts(rotor, 'nabe', 48, 1.1, 2.4, 'x', 0.08, 1.4);
+    // Pitchschränke mit Batterien vorn an der Nabe, je auf einer Konsole
+    for (let k = 0; k < 3; k++) {
+      const a = k * 2 * Math.PI / 3 + Math.PI / 3, g = new T.Group(); g.rotation.x = a; rotor.add(g);
+      span(-2.37, -1.93, 0.62, 1.18, -0.24, 0.24, M.cab(), 'nabe', g, 0.03);
+      g.add(at(mesh(cylX(0.06, 0.06, 0.4, 10), M.steel(), 'nabe'), -1.73, 0.9, 0));
+    }
     for (let k = 0; k < 3; k++) {
       const arm = new T.Group(); arm.rotation.x = -k * 2 * Math.PI / 3; rotor.add(arm);
-      arm.add(at(mesh(new T.CylinderGeometry(1.55, 1.55, 0.35, 48), M.steel(), 'nabe'), 0, 1.95, 0)); // Pitchlager
-      arm.add(at(mesh(new T.CylinderGeometry(0.16, 0.16, 0.8, 12), M.dark(), 'nabe'), 0.9, 1.3, 0.6)); // Pitchmotor
-      arm.add(at(mesh(box(0.5, 0.35, 0.35), M.cab(), 'nabe'), -0.7, 1.15, -0.7)); // Batterie
-      const cone = new T.Group(); cone.rotation.z = 4 * D; arm.add(cone); // Konus 4°
+      const cone = new T.Group(); cone.rotation.z = 4 * D; arm.add(cone); // Konus 4°: Lager und Blatt gemeinsam
+      cone.add(at(mesh(new T.CylinderGeometry(1.52, 1.52, 0.95, 64), hubMat, 'nabe'), 0, 1.275, 0)); // Hals (Teil des Gussteils)
+      cone.add(at(mesh(new T.CylinderGeometry(1.6, 1.6, 0.35, 64), M.steel(), 'nabe'), 0, 1.75 + 0.175, 0)); // Pitchlager
       const pg = new T.Group(); pg.position.y = 2.1; cone.add(pg); pitchG.push(pg);
       const b = mesh(bladeGeo(T), M.blade(), 'blatt'); pg.add(b); blades.push(b);
+      bolts(pg, 'blatt', 54, 1.38, 0, 'y', 0.06, 1.2); // Blattbolzen innen an der Wurzel
     }
   }
 
@@ -446,42 +544,10 @@ function build(T, { card, stage, dots, onPick }) {
   const writeSeg = (i, len) => { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; seg.set([x, y, z, x - len, y, z], i * 6); };
   for (let i = 0; i < NP; i++) writeSeg(i, 4);
 
-  /* ---------- Details: Schraubenkränze, Zahnkranz, Turmtür mit Treppe, Dachluke ---------- */
+  /* ---------- Ölleitung vom Getriebe zum Kühler (an der freien Seite entlang) ---------- */
   {
-    const bolt = new T.CylinderGeometry(0.035, 0.035, 0.09, 6);
-    const ring = (parent, part, mat, n, r, y, axis = 'y', h = 0.09, size = 1) => {
-      const im = new T.InstancedMesh(bolt, mat, n), m4 = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(size, h / 0.09, size), p = new T.Vector3();
-      if (axis === 'x') q.setFromEuler(new T.Euler(0, 0, Math.PI / 2));
-      for (let k = 0; k < n; k++) {
-        const a = k / n * Math.PI * 2;
-        if (axis === 'y') p.set(Math.cos(a) * r, y, Math.sin(a) * r); else p.set(y, Math.cos(a) * r, Math.sin(a) * r);
-        im.setMatrixAt(k, m4.compose(p, q, sc));
-      }
-      parent.add(reg(im, part)); return im;
-    };
-    // Azimut: Zahnkranz mit 140 Zähnen und Schrauben am Drehlager
-    {
-      const tooth = new T.BoxGeometry(0.07, 0.2, 0.06), n = 140, im = new T.InstancedMesh(tooth, M.steel(), n), m4 = new T.Matrix4(), q = new T.Quaternion();
-      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; q.setFromEuler(new T.Euler(0, -a, 0)); im.setMatrixAt(k, m4.compose(new T.Vector3(Math.cos(a) * 1.55, -0.05, Math.sin(a) * 1.55), q, new T.Vector3(1, 1, 1))); }
-      yaw.add(reg(im, 'azimut'));
-      ring(yaw, 'azimut', M.steel(), 72, 1.95, 0.16, 'y', 0.1, 1.2);
-    }
-    // Rotorflansch und Pitchlager: Schraubenkränze
-    ring(rotor, 'nabe', M.steel(), 48, 1.05, 2.42, 'x', 0.1, 1.4);
-    rotor.children.filter((c) => c.isGroup).forEach((arm) => { const g = new T.Group(); g.position.y = 2.14; arm.add(g); ring(g, 'nabe', M.steel(), 64, 1.4, 0, 'y', 0.08, 1.2); });
-    // Hauptlager und Getriebeflansch
-    ring(tilt, 'welle', M.steel(), 36, 1.05, -3.75, 'x', 0.12, 1.5);
-    ring(tilt, 'getriebe', M.steel(), 40, 1.38, -2.2, 'x', 0.1, 1.3);
-    // Ölleitungen vom Getriebe zum Kühler
-    const oil = new T.CatmullRomCurve3([new T.Vector3(-0.6, 2.4, -1.5), new T.Vector3(0.6, 3.5, -1.75), new T.Vector3(4.5, 3.7, -1.8), new T.Vector3(6.0, 4.05, -1.3)]);
-    yaw.add(reg(new T.Mesh(new T.TubeGeometry(oil, 40, 0.06, 8), M.dark()), 'kuehlung'));
-    // Dachluke und Geländer auf der Gondel
-    yaw.add(reg(at(new T.Mesh(new T.BoxGeometry(1.1, 0.12, 0.9), M.paint()), 1.0, NH + 0.06, 0), 'gondel'));
-    for (const z of [-1.95, 1.95]) yaw.add(reg(at(new T.Mesh(new T.BoxGeometry(5.5, 0.04, 0.04), M.steel()), 2.8, NH + 1.0, z), 'gondel'));
-    for (let k = 0; k < 6; k++) for (const z of [-1.95, 1.95]) yaw.add(reg(at(new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 1.0, 6), M.steel()), 0.2 + k * 1.05, NH + 0.5, z), 'gondel'));
-    // Turmtür mit Rahmen und Treppe
-    const fr = new T.Mesh(new T.BoxGeometry(0.2, 2.7, 1.45), M.steel()); at(fr, -4.62, 3.25, 0); world.add(reg(fr, 'netz'));
-    for (let k = 0; k < 4; k++) world.add(reg(at(new T.Mesh(new T.BoxGeometry(0.4, 0.2, 1.6), M.steel()), -5.0 - k * 0.4, 1.8 - k * 0.32, 0), 'netz'));
+    const oil = new T.CatmullRomCurve3([[0.0, 2.24, -1.2], [0.4, 2.9, -1.62], [2.5, 3.55, -1.75], [5.2, 3.6, -1.7], [5.6, 3.65, -0.6]].map((q) => new T.Vector3(...q)));
+    yaw.add(reg(new T.Mesh(new T.TubeGeometry(oil, 48, 0.06, 8), M.dark()), 'kuehlung'));
   }
 
   /* ---------- Schatten ---------- */
@@ -522,7 +588,7 @@ function build(T, { card, stage, dots, onPick }) {
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
   const VIEW = {
     blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 250 },
-    nabe: { dir: [-1, 0.35, -0.55], d: 19 },
+    nabe: { dir: [-1, 0.3, -0.3], d: 24 },
     welle: { dir: [-0.35, 0.5, -1], d: 14 },
     getriebe: { dir: [-0.3, 0.5, -1], d: 15 },
     bremse: { dir: [0.15, 0.15, -1], d: 8 },
@@ -532,8 +598,8 @@ function build(T, { card, stage, dots, onPick }) {
     kuehlung: { dir: [0.6, 0.6, -1], d: 17 },
     messung: { dir: [0.2, 0.45, -1], d: 13 },
     befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 290 },
-    azimut: { dir: [-0.25, 0.3, -1], d: 11 },
-    gondel: { c: () => yaw.localToWorld(V3(-0.5, 2, 0)), dir: [-0.7, 0.45, -1], d: 32 },
+    azimut: { dir: [-0.35, -0.5, -1], d: 13 },
+    gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
     turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 360 },
     fundament: { c: () => V3(0, 0, 0), dir: [0.55, 0.6, 0.8], d: 50 },
     netz: { c: () => V3(-2, 0, 10), dir: [-0.7, 0.55, 0.8], d: 42 },
@@ -631,11 +697,11 @@ function build(T, { card, stage, dots, onPick }) {
     nNow += (wind.n - nNow) * Math.min(1, dt * 0.6); pitchNow += Math.sign(wind.pitch - pitchNow) * Math.min(Math.abs(wind.pitch - pitchNow), dt * 7);
     vNow += (wind.v - vNow) * Math.min(1, dt * 1.5);
     if (MOTION) {
-      ang -= nNow * 2 * Math.PI / 60 * dt; rotor.rotation.x = ang;
-      angFast -= nNow * 121.5 * 2 * Math.PI / 60 * dt; fast.rotation.x = angFast % (Math.PI * 2);
+      ang += nNow * 2 * Math.PI / 60 * dt; rotor.rotation.x = ang; // im Uhrzeigersinn, von vorn gesehen
+      angFast += nNow * 121.5 * 2 * Math.PI / 60 * dt; fast.rotation.x = angFast % (Math.PI * 2);
       yaw.userData.cups.rotation.y -= vNow * 1.6 * dt;
     }
-    pitchG.forEach((p) => { p.rotation.y = pitchNow * D; });
+    pitchG.forEach((p) => { p.rotation.y = -pitchNow * D; }); // Vorderkante dreht in den Wind
     // Lampen: „Feuer W, rot“ 1 s an, 0,5 s aus, 1 s an, 1,5 s aus
     const ph = (now / 1000) % 4, on = ph < 1 || (ph >= 1.5 && ph < 2.5);
     for (const m of PARTS.befeuerung.meshes) if (m.userData.lamp) m.material.emissiveIntensity = m.userData.lamp === 'turm' ? 1.2 : (on ? 1.6 : 0.05);
@@ -727,24 +793,24 @@ function bladeGeo(T) {
       const ph = k / N * Math.PI * 2, u = (1 - Math.cos(ph)) / 2, up = ph <= Math.PI ? 1 : -1;
       const yt = 5 * t * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4);
       const camber = 0.022 * 4 * u * (1 - u) * (1 - cb);
-      let zA = (u - ax) * c, xA = (up * yt + camber) * c; // Profil: z entlang Sehne (Vorderkante −z), x Dicke (Druckseite −x)
+      let zA = (u - ax) * c, xA = (up * yt + camber) * c; // Profil: z entlang Sehne (Vorderkante −z, danach gespiegelt), x Dicke (Druckseite −x)
       const zC = -Math.cos(ph) * c / 2, xC = up * Math.sin(Math.abs(ph <= Math.PI ? ph : 2 * Math.PI - ph)) * c / 2;
       let z = zA + (zC - zA) * cb, x = xA + (xC - xA) * cb;
       // Verwindung um die Blattachse (y)
       const x2 = x * cs + z * sn, z2 = -x * sn + z * cs;
-      pos.push(x2 - bend, R0 + r, z2); col.push(...co);
+      pos.push(x2 - bend, R0 + r, -z2); col.push(...co); // gespiegelt: Vorderkante +z (Drehung im Uhrzeigersinn)
     }
   });
   const rings = rs.length;
   for (let i = 0; i < rings - 1; i++) for (let k = 0; k < N; k++) {
     const a = i * N + k, b = i * N + (k + 1) % N, c2 = (i + 1) * N + k, d = (i + 1) * N + (k + 1) % N;
-    idx.push(a, c2, b, b, c2, d);
+    idx.push(a, b, c2, b, d, c2);
   }
   // Spitze schließen
   const tipC = pos.length / 3; const lastR = (rings - 1) * N; let cx = 0, cz = 0;
   for (let k = 0; k < N; k++) { cx += pos[(lastR + k) * 3]; cz += pos[(lastR + k) * 3 + 2]; }
   pos.push(cx / N, L + 0.02, cz / N); col.push(...red);
-  for (let k = 0; k < N; k++) idx.push(lastR + k, tipC, lastR + (k + 1) % N);
+  for (let k = 0; k < N; k++) idx.push(lastR + k, lastR + (k + 1) % N, tipC);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals();
