@@ -1221,3 +1221,9 @@ html{scroll-padding-top:76px}
   .nbar .prog{top:-1px;bottom:auto}
   .main{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 }
+
+/* Handy (Toms Wunsch 21.12.): Wärmebild auch unter der Notch/Statusleiste und unter der Browserleiste.
+   Feste Ebenen enden dort sonst, die Leinwand ragt deshalb symmetrisch hinaus (bg.js gleicht mit uK aus). */
+@media(max-width:720px){
+  #bg,.bg-fallback{top:-140px;bottom:auto;height:calc(100% + 280px)}
+}

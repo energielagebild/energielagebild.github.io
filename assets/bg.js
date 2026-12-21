@@ -13,7 +13,7 @@ if (gl) {
   const fs = `precision mediump float;
 #define VK 1.65
 #define VP .82
-uniform vec2 uR;uniform float uT,uTemp,uS,uA,uTm,uX;uniform vec2 uM;uniform vec3 uP[6];
+uniform vec2 uR;uniform float uK,uT,uTemp,uS,uA,uTm,uX;uniform vec2 uM;uniform vec3 uP[6];
 vec3 pal(float t){
   t=clamp(t,0.,1.);
   vec3 c0=vec3(.02,.01,.06),c1=vec3(.08,.04,.24),c2=vec3(.18,.14,.66),c3=vec3(.12,.49,.94),
@@ -33,7 +33,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p=p*2.03+vec2(1
 float blob(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
 /* Die Wärmebild-Szene an einer Bildschirmstelle fc (Pixel) */
 vec3 scene(vec2 fc){
-  float a=uR.x/uR.y;vec2 p=(fc-.5*uR)/uR.y;
+  float vy=uR.y*uK;float a=uR.x/vy;vec2 p=(fc-.5*uR)/vy;
   p/=mix(.7,1.,clamp(a,0.,1.)); /* Hochformat: Flecken etwas kleiner */
   float t=uT;
   /* Konvektion: warme Luft steigt, das ganze Feld treibt langsam nach oben; beim Scrollen läuft es mit */
@@ -71,7 +71,7 @@ vec3 scene(vec2 fc){
   return col;
 }
 void main(){
-  vec2 fc=gl_FragCoord.xy;vec2 uv=fc/uR;
+  vec2 fc=gl_FragCoord.xy;vec2 uv=.5+(fc-.5*uR)/(uR*vec2(1.,uK));
   vec3 col=scene(fc);
   /* Vignette */
   float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
@@ -91,13 +91,16 @@ void main(){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uA', 'uTm', 'uX'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uK', 'uT', 'uTemp', 'uS', 'uM', 'uP', 'uA', 'uTm', 'uX'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Das Feld ist weich, daher reicht eine niedrige Renderauflösung (CSS skaliert glatt hoch).
        Die Auflösung passt sich an: bleibt die Bildrate unter der Bildwiederholrate des Monitors,
        wird sie gesenkt, ist Luft, wird sie wieder erhöht. So läuft es mit 120/144 Hz. */
     let Q = 0.85;
-    const size = () => { const w = Math.max(2, Math.round(innerWidth * Q)), hh = Math.max(2, Math.round(innerHeight * Q)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
+    /* Auf dem Handy ragt die Leinwand über den sichtbaren Bereich hinaus (unter Notch und Browserleiste);
+       uK hält Maßstab und Mitte am sichtbaren Bereich, damit das Bild gleich bleibt. */
+    let K = 1;
+    const size = () => { const ch = cv.clientHeight || innerHeight; K = Math.min(1, innerHeight / ch); const w = Math.max(2, Math.round(innerWidth * Q)), hh = Math.max(2, Math.round(ch * Q)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
     size(); addEventListener('resize', size);
     const perf = { n: 0, sum: 0, best: 1e9 };
     const adapt = (ms) => {
@@ -152,7 +155,7 @@ void main(){
         energy += ((hasP ? Math.min(1, .25 + sp * .45) : 0) - energy) * (1 - Math.exp(-dt * (sp > .05 ? 10 : 2.5)));
         for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.42 - i * .055); }
         gl.uniform3fv(U.uP, P);
-        gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
+        gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uK, K); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform1f(U.uTemp, temp);
         { const k = Math.min(1, (performance.now() - camT0) / camMs); cam = camFrom + (camTo - camFrom) * (reduce ? 1 : eio(k)); }
         gl.uniform1f(U.uX, cam);
         gl.uniform1f(U.uS, sc); gl.uniform1f(U.uA, act); gl.uniform1f(U.uTm, tm); gl.uniform2f(U.uM, mx, my);
