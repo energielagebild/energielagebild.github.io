@@ -275,10 +275,12 @@ export function modelPV(c) {
     FM.wrDc = strom(DCi, 0.007, 0xffb52e, 0.22, g);
     [0xff5a4a, 0xf2c230, 0x4aa8ff].forEach((f, k) => { const y = 0.83 + k * 0.145; FM['wr' + k] = strom([[0.17, y, -0.03], [0.37, y, 0.02], [0.465, y, 0.03], [0.465, 0.76, 0.03], [0.38 + (k - 1) * 0.03, 0.74, 0.04], [0.38 + (k - 1) * 0.03, 0.4, 0.075]], 0.008, f, 0.22, g); });
     label(p, 'MPP-Tracker', -0.32, 1.135, 0.09, g, 0.045); label(p, 'Zwischenkreis', -0.02, 0.785, 0.06, g, 0.045); label(p, 'Halbleiter-Brücke', 0.16, 1.215, 0.06, g, 0.045); label(p, 'Filter', 0.4, 0.785, 0.1, g, 0.045);
-    // Anzeige über dem Gerät: Gleichspannung, getaktete Spannung, Sinus
-    const cv = document.createElement('canvas'); cv.width = 768; cv.height = 200; const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
-    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, opacity: 0, toneMapped: false })); s.scale.set(1.2, 0.3125, 1); s.position.set(0, 2.2, 0.1); s.renderOrder = 12; s.visible = false; g.add(s); (LBL[p] ||= []).push(s);
-    wellen = (ph) => { const q = cv.getContext('2d'); q.clearRect(0, 0, 768, 200); q.fillStyle = 'rgba(12,14,20,.78)'; q.beginPath(); q.roundRect(0, 0, 768, 200, 26); q.fill(); q.font = '600 26px system-ui, "Segoe UI", sans-serif'; q.fillStyle = '#fff'; q.textAlign = 'center'; ['Gleichspannung', 'getaktet', 'Wechselspannung'].forEach((w, i) => q.fillText(w, 128 + i * 256, 34));
+    // Anzeige über dem Gerät: Gleichspannung, getaktete Spannung einer Phase, Drehstrom (drei Sinuskurven, je 120° versetzt)
+    const cv = document.createElement('canvas'); cv.width = 768; cv.height = 216; const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
+    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, opacity: 0, toneMapped: false })); s.scale.set(1.2, 0.3375, 1); s.position.set(0, 2.2, 0.1); s.renderOrder = 12; s.visible = false; g.add(s); (LBL[p] ||= []).push(s);
+    wellen = (ph) => { const q = cv.getContext('2d'); q.clearRect(0, 0, 768, 216); q.fillStyle = 'rgba(12,14,20,.78)'; q.beginPath(); q.roundRect(0, 0, 768, 216, 26); q.fill(); q.font = '600 26px system-ui, "Segoe UI", sans-serif'; q.fillStyle = '#fff'; q.textAlign = 'center'; ['Gleichstrom', 'Getaktet', 'Drehstrom'].forEach((w, i) => q.fillText(w, 128 + i * 256, 34));
+      q.font = '500 18px system-ui, "Segoe UI", sans-serif'; q.fillStyle = '#c9ccd6'; q.fillText('von den Modulen', 128, 196); q.fillText('hier eine Phase', 384, 196); q.textAlign = 'left'; q.fillText('je 120° versetzt', 604, 196);
+      ['#ff5a4a', '#f2c230', '#4aa8ff'].forEach((f, k) => { q.fillStyle = f; q.fillText('L' + (k + 1), 528 + k * 25, 196); });
       q.lineWidth = 4; q.strokeStyle = '#ffb52e'; q.beginPath(); q.moveTo(24, 76); q.lineTo(232, 76); q.stroke(); q.strokeStyle = 'rgba(255,255,255,.25)'; q.lineWidth = 1; q.beginPath(); q.moveTo(24, 118); q.lineTo(744, 118); q.stroke();
       const f = (x) => Math.sin((x / 104 - ph) * Math.PI); q.lineWidth = 2.5; q.strokeStyle = '#fff'; q.beginPath(); for (let x = 0; x <= 208; x++) { const tr = Math.abs(((x / 11) % 1) * 2 - 1), v = f(x), y = 118 - (Math.abs(v) > tr ? Math.sign(v) * 42 : 0); x ? q.lineTo(280 + x, y) : q.moveTo(280, y); } q.stroke();
       ['#ff5a4a', '#f2c230', '#4aa8ff'].forEach((c0, k) => { q.lineWidth = 4; q.strokeStyle = c0; q.beginPath(); for (let x = 0; x <= 208; x += 3) { const y = 118 - 42 * Math.sin((x / 104 - ph) * Math.PI - k * TAU / 3); x ? q.lineTo(536 + x, y) : q.moveTo(536, y); } q.stroke(); }); t.needsUpdate = true; };
@@ -442,12 +444,12 @@ export function modelPV(c) {
     DOTR,
     set(b) { st = b; },
     night(n) { const um = (n > 0.5) !== (nacht > 0.5); nacht = n; lampen.emissiveIntensity = 3 * n; led.emissiveIntensity = 0.6 + 2 * n;
-      if (um) { PV.ctl.nacht = n > 0.5; const r = document.getElementById('pp-ws-pv'); if (r) r.dispatchEvent(new Event('input')); } }, // nachts liefert der Park nichts, die Anzeige folgt
+      if (um) { PV.ctl.nacht = n > 0.5; const r = document.getElementById('pp-ws-pv'); if (r) r.dispatchEvent(new Event('pp-neu')); } }, // nachts liefert der Park nichts, die Anzeige folgt
     trueb: () => (1 - Math.min(1, klar / 0.65)) + (klar < 0.12 ? 1 - klar / 0.12 : 0) * 0.8,
     xray(camera, s) { sel = s; DOTR.string = INNEN.has(s) ? 0 : 90; DOTR.gestell = INNEN.has(s) ? 0 : 45; DOTR.wechselrichter = INNEN.has(s) ? 0 : 1e9; const p = camera.position; return s ? (offen.has(s) ? 1 : 0) : nah(p, ST.x, ST.z, 7.5) || nah(p, UE.x, UE.z, 6) || nah(p, HW.x, HW.z, 2.6) ? 1 : 0; },
     tick(dt) {
       const an = st.dc / (PV.kWp || 1); k += (Math.min(1, an) - k) * Math.min(1, dt * 3); klar += ((nacht > 0.5 ? 0.7 : st.G / 1000) - klar) * Math.min(1, dt * 4); if (MOTION) ph += dt;
-      const hl = Math.min(1.05, klar); sun.intensity = (0.85 + 1.85 * hl) * Math.min(1, 0.12 + klar / 0.12) * (1 - 0.97 * nacht); scene.environmentIntensity = (0.38 + 0.42 * hl) * Math.min(1, 0.25 + klar / 0.12) * (1 - 0.93 * nacht);
+      const hl = Math.min(1.05, klar); sun.intensity = (0.85 + 1.85 * hl) * Math.min(1, 0.12 + klar / 0.12) * (1 - 0.93 * nacht); scene.environmentIntensity = (0.38 + 0.42 * hl) * Math.min(1, 0.25 + klar / 0.12) * (1 - 0.85 * nacht);
       // Schaumodul
       const h = zug('hoch', sel === 'modul' ? 0.55 : sel === 'dose' ? 1.75 : 0, dt), a = zug('auf', sel === 'modul' ? 1 : 0, dt), d = zug('dreh', sel === 'dose' ? 1 : 0, dt, 2.4), l = zug('lupe', sel === 'zelle' ? 1 : 0, dt), gl = zug('glas', sel === 'gestell' || sel === 'string' ? 1 : 0, dt, 5);
       P.position.y = MT / 2 + h * Math.cos(TILT); P.position.z = mz(1) + h * Math.sin(TILT) * -1 + 0; P.rotation.x = -2.6 * d;
