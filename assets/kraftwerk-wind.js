@@ -50,6 +50,7 @@ export function modelWind(c) {
     beton: std(0xbdb8ad, 0.92, 0), innen: std(0xb3aea4, 0.95, 0, { side: T.DoubleSide }), innenStahl: std(0xd5d7d4, 0.7, 0.1, { side: T.DoubleSide }), seil: std(0x30363d, 0.45, 0.5), rost: std(0x5d666f, 0.6, 0.5, { side: T.DoubleSide }),
     messing: std(0xc9993c, 0.35, 0.75), rolle: std(0xdfe4ea, 0.16, 0.9), ringrot: std(0xc7664a, 0.65, 0, { side: T.DoubleSide }),
     stab: std(0x8a5a3c, 0.75, 0.4), erde: std(0x6b5138, 1, 0, { side: T.DoubleSide }), harz: std(0xc9a26a, 0.6), warm: std(0xc25a3a, 0.45, 0.2), kalt: std(0x3f7fc4, 0.45, 0.2), oel: std(0x6b4a22, 0.45, 0.3), gruen: std(0x3f6b4c, 0.6), glas: std(0x16202a, 0.15, 0.4),
+    mantel: std(0x20252c, 0.55, 0.05), schelle: std(0x8d959e, 0.5, 0.25),
     ph0: std(0xc4483a, 0.5), ph1: std(0xc9a23a, 0.5), ph2: std(0x3f78bd, 0.5), carbon: std(0x23272c, 0.45, 0.2, { side: T.DoubleSide }), steg: std(0xf0ede0, 0.7, 0, { side: T.DoubleSide }), gfk: std(0xb9c4a0, 0.7, 0, { side: T.DoubleSide }), balsa: std(0xd2a96c, 0.85, 0, { side: T.DoubleSide }), weiss: std(0xe9eae6, 0.45),
   };
   const PHC = [0xff6a5a, 0xffe08a, 0x8ac6ff]; // Leuchtfarben der drei Phasen
@@ -166,7 +167,7 @@ export function modelWind(c) {
     for (const y of [26, 51, 76, 99.6, 130.2, 156]) {
       const r = y < 102 ? Math.min(rAt(y) - 0.42, 4.02 - 2.34 * (y + 0.4) / 101.6 - 0.12) : rAt(y) - 0.15, s = new T.Shape(); s.absarc(0, 0, r, 0, TAU);
       const h = new T.Path(); h.moveTo(-1.02, 0.28); h.lineTo(-1.02, 1.2); h.lineTo(0.86, 1.2); h.lineTo(0.86, 0.28); h.closePath(); s.holes.push(h); // Form liegt in x/−z
-      const h1 = new T.Path(); if (y > 150) h1.absarc(0, 0, 0.2, 0, TAU, true); else { h1.moveTo(1.06, -0.42); h1.lineTo(1.24, -0.42); h1.lineTo(1.24, 0.2); h1.lineTo(1.06, 0.2); h1.closePath(); } s.holes.push(h1); // Kabel: oben frei in der Mitte, darunter an der Trasse
+      const h1 = new T.Path(); if (y > 150) h1.absarc(0, 0, 0.24, 0, TAU, true); else { h1.moveTo(1.06, -0.42); h1.lineTo(1.24, -0.42); h1.lineTo(1.24, 0.2); h1.lineTo(1.06, 0.2); h1.closePath(); } s.holes.push(h1); // Kabel: oben frei in der Mitte, darunter an der Trasse
       add(world, new T.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false, curveSegments: 40 }).rotateX(-Math.PI / 2), 'rost', 'turminnen', 0, y, 0);
       for (const h2 of [0.55, 1.1]) stange(world, [-1.06, y + h2, -0.24], [0.9, y + h2, -0.24], 0.02, 'gelb', 'turminnen'); for (const x of [-1.06, -0.08, 0.9]) stange(world, [x, y, -0.24], [x, y + 1.1, -0.24], 0.02, 'gelb', 'turminnen');
     }
@@ -174,8 +175,6 @@ export function modelWind(c) {
     for (const x of [-0.95, -0.55]) stange(world, [x, 1.95, -0.98], [x, 158.5, -0.98], 0.025, 'gelb', 'turminnen', 5);
     { const n = 500, im = new T.InstancedMesh(new T.CylinderGeometry(0.014, 0.014, 0.4, 5).rotateZ(Math.PI / 2), stoff('gelb', 'turminnen'), n), m4 = new T.Matrix4(); for (let k = 0; k < n; k++) im.setMatrixAt(k, m4.makeTranslation(-0.75, 2.2 + k * 0.312, -0.98)); reg(im, 'turminnen'); world.add(im); }
     for (const x of [-0.08, 0.78]) stange(world, [x, 1.95, -0.72], [x, 155.8, -0.72], 0.012, 'steel', 'turminnen', 5);
-    // Kabeltrasse
-    quader(world, 1.16, 1.2, 4.8, 148, -0.12, 0.32, 'steel', 'turminnen');
     // Turmfuß: Schaltanlage (3 Felder), Steuerschrank
     for (let k = 0; k < 3; k++) { const x = -1.2 + k * 0.8; quader(world, x, x + 0.78, 1.93, 4.1, -3.2, -2.35, 'cab', 'netz'); quader(world, x + 0.08, x + 0.7, 2.9, 3.95, -2.35, -2.33, 'dark', 'netz'); quader(world, x + 0.08, x + 0.7, 2.05, 2.8, -2.35, -2.335, 'weiss', 'netz'); add(world, new T.CylinderGeometry(0.07, 0.07, 0.05, 14).rotateX(Math.PI / 2), k ? 'gelb' : 'red', 'netz', x + 0.39, 3.45, -2.31); quader(world, x + 0.3, x + 0.48, 3.7, 3.82, -2.33, -2.32, 'ph2', 'netz'); }
     quader(world, 1.85, 2.75, 1.93, 3.95, -2.6, -1.95, 'cab', 'netz'); quader(world, 1.95, 2.65, 3.2, 3.6, -1.95, -1.935, 'glas', 'netz');
@@ -449,7 +448,45 @@ export function modelWind(c) {
      Stromweg: Ständer direkt zum Trafo, Läufer über den Umrichter, dann mit Mittelspannung durch den Turm
      ===================================================================== */
   const strom = { netz: [], laeufer: [], ms: [], erde: [] };
-  const kabel = (p, pts, r, k, part, ziel, L = 0.9, tief) => { const w = Array.isArray(pts) ? rohr(p, pts, r, 'seil', part, 7) : (add(p, new T.TubeGeometry(pts, 60, r, 7), 'seil', part), pts); const u = flow(w, r * 1.25, PHC[k], p, Math.max(1, w.getLength() / L), { deck: true, amp: 0.95 }); u.off = k / 3; ziel.push(u); if (tief) { const m = p.children[p.children.length - 1]; m.material.depthTest = false; m.renderOrder = 8; m.visible = false; return m; } };
+  const streifen = (p, g, k, ziel, L) => { /* Fließstreifen in Phasenfarbe, dicht auf dem Kabel */ const u = flow(g, 1, PHC[k], p, 1 / L, { deck: true, soft: true, amp: 0.95 }); u.off = k / 3; ziel.push(u); Object.assign(p.children[p.children.length - 1].material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); };
+  /* Kabelweg mit echten Bögen. Punkte [x, y, z, { R Biegeradius, w Richtung der Kabelreihe, q Abstand der Phasen, f 0 nebeneinander … 1 im Dreieck }].
+     Die Reihe wandert ohne Verdrehen durch jeden Bogen, dadurch bleiben alle Phasen gleich weit auseinander und kreuzen sich nie. w, q und f ändern sich nur auf der Geraden vor dem Punkt. */
+  function strang(wp, w0, q = 0.1, f = 0) {
+    const P = wp.map((v) => V3(v[0], v[1], v[2])), S = [], W = V3(...w0).normalize(), bogen = []; let a = P[0].clone(), l = 0, d = P[1].clone().sub(P[0]).normalize();
+    const setz = (p, t) => S.push({ p: p.clone(), T: t.clone(), W: W.clone(), N: t.clone().cross(W), l, q, f }); setz(a, d);
+    for (let i = 1; i < P.length; i++) {
+      const o = wp[i][3] || {}, d2 = i < P.length - 1 ? P[i + 1].clone().sub(P[i]).normalize() : null, phi = d2 ? d.angleTo(d2) : 0, R = o.R || 0.3, e = P[i].clone().addScaledVector(d, -R * Math.tan(phi / 2)), len = e.clone().sub(a).dot(d);
+      let dw = 0; if (o.w) { const z = V3(...o.w); z.addScaledVector(d, -z.dot(d)).normalize(); dw = Math.atan2(W.clone().cross(z).dot(d), W.dot(z)); }
+      if (len > 1e-4) { const neu = o.w || o.q || o.f !== undefined, n = neu ? Math.ceil(len / 0.12) : 1, W0 = W.clone(), q0 = q, f0 = f, l0 = l, s0 = a.clone(); for (let j = 1; j <= n; j++) { const t = j / n, g = t * t * (3 - 2 * t); W.copy(W0).applyAxisAngle(d, dw * g); q = q0 + ((o.q ?? q0) - q0) * g; f = f0 + ((o.f ?? f0) - f0) * g; l = l0 + len * t; setz(s0.clone().addScaledVector(d, len * t), d); } }
+      if (d2 && phi > 1e-3) { const ax = d.clone().cross(d2).normalize(), n = Math.max(3, Math.ceil(phi / (7 * D))), v = d.clone().cross(ax).multiplyScalar(R), c = e.clone().sub(v), W0 = W.clone(), l0 = l; for (let j = 1; j <= n; j++) { const w = phi * j / n; W.copy(W0).applyAxisAngle(ax, w); l = l0 + R * w; setz(c.clone().add(v.clone().applyAxisAngle(ax, w)), d.clone().applyAxisAngle(ax, w)); } bogen.push([l0, l]); a = S[S.length - 1].p.clone(); } else a = e;
+      if (d2) d = d2;
+    }
+    return { S, L: l, bogen };
+  }
+  const bei = ({ S }, l) => { let i = 1; while (i < S.length - 1 && S[i].l < l) i++; const a = S[i - 1], b = S[i], t = Math.min(1, Math.max(0, (l - a.l) / (b.l - a.l || 1))), v = (n) => a[n].clone().lerp(b[n], t); return { p: v('p'), T: v('T').normalize(), W: v('W').normalize(), N: v('N').normalize(), l, q: a.q + (b.q - a.q) * t, f: a.f + (b.f - a.f) * t }; };
+  const teil = (w, l0, l1) => [bei(w, l0), ...w.S.filter((m) => m.l > l0 + 1e-3 && m.l < l1 - 1e-3), bei(w, l1)];
+  const DREI = [[-0.866, -0.5], [0, 1], [0.866, -0.5]].map((v) => v.map((x) => x * 0.056)), phase = (k) => (m) => [(k - 1) * m.q * (1 - m.f) + DREI[k][0] * m.f, DREI[k][1] * m.f];
+  // Schlauch um den Weg, um (a, b) aus der Mitte versetzt. uv.x = Meter ab Anfang der Leitung
+  const schlauch = (S, ab, r, seg, l0 = 0) => { const pos = [], nor = [], uv = [], idx = []; S.forEach((m, i) => { const [a, b] = ab(m), c = m.p.clone().addScaledVector(m.W, a).addScaledVector(m.N, b); for (let j = 0; j <= seg; j++) { const w = j / seg * TAU, n = m.W.clone().multiplyScalar(Math.cos(w)).addScaledVector(m.N, Math.sin(w)); pos.push(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); nor.push(n.x, n.y, n.z); uv.push(m.l + l0, j / seg); if (i && j) { const q = i * (seg + 1) + j, u = q - seg - 1; idx.push(u - 1, u, q - 1, u, q, q - 1); } } });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g; };
+  // Rechteckprofil entlang des Wegs, Querschnitt a0..a1 (in der Reihe) mal b0..b1 (quer dazu)
+  const profil = (p, S, a0, a1, b0, b1, k, part) => { const pos = [], idx = [], E = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]; S.forEach((m, i) => { const e = E.map(([a, b]) => m.p.clone().addScaledVector(m.W, a).addScaledVector(m.N, b)); for (let j = 0; j < 4; j++) pos.push(...e[j].toArray(), ...e[(j + 1) % 4].toArray()); if (i) for (let j = 0; j < 4; j++) { const q = i * 8 + j * 2, u = q - 8; idx.push(u, u + 1, q, u + 1, q + 1, q); } });
+    for (const [o, w] of [[0, 1], [(S.length - 1) * 8, 0]]) { const n = pos.length / 3; for (let j = 0; j < 4; j++) pos.push(...pos.slice((o + j * 2) * 3, (o + j * 2) * 3 + 3)); idx.push(...(w ? [n, n + 2, n + 1, n, n + 3, n + 2] : [n, n + 1, n + 2, n, n + 2, n + 3])); }
+    let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals(); add(p, g, k, part); };
+  // Quader oder anderes Teil quer auf den Weg gesetzt (x = Reihe, y = quer, z = Laufrichtung)
+  const setzen = (p, w, l, g, k, part) => { const m = bei(w, l); g.applyMatrix4(new T.Matrix4().makeBasis(m.W, m.N, m.T).setPosition(m.p)); add(p, g, k, part); }, klotz = (p, w, l, a0, a1, b0, b1, t, k, part) => setzen(p, w, l, new T.BoxGeometry(a1 - a0, b1 - b0, t).translate((a0 + a1) / 2, (b0 + b1) / 2, 0), k, part);
+  const LAGE1 = [[0, 0]], LAGE2 = [[-0.021, 0], [0.021, 0]], LAGE6 = [-0.046, 0, 0.046].flatMap((a) => [[a, -0.022], [a, 0.022]]); // parallele Kabel je Phase
+  const leitung = (p, w, k, r, dl, part, ziel, { L = 0.6, l0 = 0, ph = phase(k), band = [] } = {}) => { const g = dl.map(([a, b]) => (m) => { const o = ph(m); return [o[0] + a, o[1] + b]; });
+    for (const q of g) { add(p, schlauch(w.S, q, r, 9), 'mantel', part); for (const l of band) add(p, schlauch([bei(w, l - 0.035), bei(w, l + 0.035)], q, r + 0.003, 12), 'ph' + k, part); } // Farbmanschette der Phase
+    streifen(p, T.mergeGeometries(g.map((q) => schlauch(w.S, q, r + 0.003, 9, l0))), k, ziel, L); };
+  // Kabelleiter: zwei Holme und Sprossen auf der Seite s der Kabel, h = Abstand der Sprossen von der Kabelmitte
+  const leiter = (p, w, l0, l1, b, h, s, part, stufe = 0.25) => { const S = teil(w, l0, l1), o = (x) => s * x; for (const e of [-1, 1]) profil(p, S, Math.min(e * b, e * (b - 0.012)), Math.max(e * b, e * (b - 0.012)), Math.min(o(h - 0.035), o(h + 0.035)), Math.max(o(h - 0.035), o(h + 0.035)), 'steel', part);
+    const n = Math.max(1, Math.round((l1 - l0) / stufe)); for (let i = 0; i < n; i++) klotz(p, w, l0 + (i + 0.5) / n * (l1 - l0), -b + 0.006, b - 0.006, Math.min(o(h), o(h + 0.018)), Math.max(o(h), o(h + 0.018)), 0.03, 'steel', part); };
+  // Schelle über alle Kabel, mit zwei Schrauben. Unterteil auf der Seite s
+  const schelle = (p, w, l, b, r, s, part) => { klotz(p, w, l, -b, b, -r - 0.012, r + 0.012, 0.05, 'schelle', part); for (const e of [-1, 1]) setzen(p, w, l, new T.CylinderGeometry(0.009, 0.009, 0.016, 6).translate(e * (b - 0.016), -s * (r + 0.018), 0), 'dark', part); };
+  // Abstandhalter der frei hängenden Kabel: Scheibe mit drei Durchlässen
+  const stern = (p, w, l, r, part) => { const s = new T.Shape(); s.absarc(0, 0, 0.118, 0, TAU); for (const [a, b] of DREI) { const h = new T.Path(); h.absarc(a, b, r + 0.001, 0, TAU, true); s.holes.push(h); } setzen(p, w, l, new T.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, -0.025), 'schelle', part); };
+  const kabel = (p, pts, r, k, part, ziel, L, tief) => { const w = weg(pts, Math.max(0.12, r * 3)); add(p, new T.TubeGeometry(w, pts.length * 14, r, 7), 'seil', part); const u = flow(w, r * 1.25, PHC[k], p, Math.max(1, w.getLength() / L), { deck: true, amp: 0.95 }); u.off = k / 3; ziel.push(u); const m = p.children[p.children.length - 1]; m.material.depthTest = false; m.renderOrder = 8; m.visible = false; return m; }; // Erdkabel, scheinen durch den Boden
   /* Leitungsschilder wie in der Anlage: Medium und Pfeil in Fließrichtung (beide: Doppelpfeil, Richtung wechselt), von beiden Seiten lesbar.
      o = Mitte, d = Fließrichtung, n = Blickseite, b = Breite in Metern */
   const TAFEL = { warm: '#a3352a', kalt: '#1f5796', oel: '#6b4a22', strom: '#17191d', fett: '#2f6b45' };
@@ -469,22 +506,64 @@ export function modelWind(c) {
     tafel(kw, K, 'vom Generator', [4.7, 3.0, -1.375], [0, 1, 0], V, 'warm', 0.42); tafel(kw, K, 'zum Generator', [3.7, 3.0, -1.625], [0, -1, 0], V, 'kalt', 0.42);
     tafel(kw, K, 'Öl heiß', [1.3, 1.64, -1.34], [1, 0, 0], [0, 0.8, -0.6], 'oel', 0.36); tafel(kw, K, 'Öl gekühlt', [1.02, 1.36, -1.36], [-1, 0, 0], [0, 0.7, -0.7], 'oel', 0.4);
     tafel(wange, 'welle', 'Schmierfett', [-3.55, 1.8, -1.765], [-1, 0, 0], [0, 0.7, -0.7], 'fett', 0.3);
-    tafel(yaw, 'generator', 'Drehstrom 750 V', [5.9, 3.79, -0.565], [1, 0, 0], V, 'strom', 0.5); tafel(yaw, 'umrichter', 'Läuferstrom', [5.78, 3.34, 1.2], [0, 0, 1], [0, 0.8, 0.6], 'strom', 0.42, true);
-    tafel(yaw, 'umrichter', 'Umrichter / Trafo', [6.3, 3.22, 1.79], [1, 0, 0], [0, 0, 1], 'strom', 0.62, true); tafel(yaw, 'trafo', 'Mittelspannung', [5.5, 0.87, 0.76], [-1, 0, 0], V, 'strom', 0.62); tafel(yaw, 'trafo', 'Mittelspannung', [2.2, 0.86, -0.13], [-1, 0, 0], V, 'strom', 0.5);
-    for (const y of [13, 34, 60, 110, 140]) tafel(world, 'turminnen', 'Mittelspannung', [1.0, y, 0.23], [0, -1, 0], [-0.7, 0, 0.7], 'strom', 0.62);
+    tafel(yaw, 'generator', 'Drehstrom 750 V', [5.75, 3.74, -0.612], [1, 0, 0], V, 'strom', 0.5); tafel(yaw, 'umrichter', 'Läuferstrom', [5.05, 3.2, 1.362], [-1, 0, 0], [0, 0.3, -1], 'strom', 0.42, true);
+    tafel(yaw, 'umrichter', 'Umrichter / Trafo', [6.1, 3.2, 1.95], [1, 0, 0], [0, 0, 1], 'strom', 0.62, true); tafel(yaw, 'trafo', 'Mittelspannung', [4.2, 0.85, 0.705], [-1, 0, 0], V, 'strom', 0.62); tafel(yaw, 'trafo', 'Mittelspannung', [1.45, 0.86, -0.148], [-1, 0, 0], V, 'strom', 0.5);
+    for (const y of [13, 34, 60, 110, 140]) tafel(world, 'turminnen', 'Mittelspannung', [1.08, y, 0.1], [0, -1, 0], [-1, 0, 0], 'strom', 0.62);
   }
-  const erdkabel = [];
-  for (let k = 0; k < 3; k++) {
-    const d = k - 1;
-    kabel(yaw, [[5.2, 3.79, d * 0.5], [6.55, 3.79, d * 0.5], [6.55, 2.95, d * 0.5]], 0.045, k, 'generator', strom.netz);
-    { const x = 5.62 + k * 0.15, y = 3.02 + k * 0.1, t = 5.58 - k * 0.15; kabel(yaw, [[x, 2.7, 0.42], [x, 2.7, 1.05], [x, y, 1.05], [x, y, 1.35], ...(k ? [[t, y, 1.35]] : []), [k ? t : x, 2.89, 1.35]], 0.03, k, 'umrichter', strom.laeufer, 0.5); }
-    kabel(yaw, [[5.35 - k * 0.15, 2.89, 1.72], [5.35 - k * 0.15, 3.1 + k * 0.12, 1.72], [7.0 + k * 0.2, 3.1 + k * 0.12, 1.72], [7.0 + k * 0.2, 3.1 + k * 0.12, 0.78], [7.0 + k * 0.2, 2.59, 0.78]], 0.03, k, 'umrichter', strom.laeufer, 0.5);
-    // Mittelspannung: am Boden nach vorn, durch die Turmachse nach unten, Schlaufe zum Verdrehen, dann an der Trasse
-    kabel(yaw, [[6.3, 0.85, 0.82 + k * 0.1], [2.95 - k * 0.1, 0.85, 0.82 + k * 0.1], [2.95 - k * 0.1, 0.85, d * 0.07], [0, 0.85, d * 0.07], [0, -7, d * 0.07]], 0.03, k, 'trafo', strom.ms);
-    const z = k * 0.12 - 0.02; kabel(world, new T.CatmullRomCurve3([V3(0, TT - 7, d * 0.07), V3(0, TT - 11, d * 0.07), V3(0.1, TT - 14.2, d * 0.09), V3(0.62, TT - 15.2, z), V3(1.08, TT - 14, z), V3(1.13, TT - 14.8, z), V3(1.13, TT - 18, z)]), 0.03, k, 'turminnen', strom.ms, 1.2);
-    kabel(world, [[1.13, TT - 18, z], [1.13, 9, z]], 0.03, k, 'turminnen', strom.ms, 1.2);
-    kabel(world, [[1.13, 9, z], [1.13, 4.75 - k * 0.1, z], [1.13, 4.75 - k * 0.1, -2.75], [-0.81 + k * 0.8, 4.75 - k * 0.1, -2.75], [-0.81 + k * 0.8, 4.1, -2.75]], 0.03, k, 'turminnen', strom.ms, 1.2);
-    // Erdkabel zur Übergabestation und weiter zum Umspannwerk, nur bei Auswahl durch den Boden sichtbar
+  const erdkabel = [], RL = 0.019, RM = 0.026; // Halbmesser der 750-V- und der Mittelspannungskabel
+  { // Ständer → Trafo, 750 V: sechs Kabel je Phase vom Klemmenkasten auf die Durchführungen
+    const U = 'generator'; for (let k = 0; k < 3; k++) {
+      const z = (k - 1) * 0.5, w = strang([[5.2, 3.74, z], [6.55, 3.74, z, { R: 0.38 }], [6.55, 3.03, z]], [0, 0, 1]);
+      leitung(yaw, w, k, RL, LAGE6, U, strom.netz, { ph: () => [0, 0], band: [0.14, w.L - 0.14] });
+      leiter(yaw, w, 0.0, w.bogen[0][0] - 0.02, 0.1, 0.062, -1, U, 0.2); schelle(yaw, w, 0.3, 0.085, 0.042, -1, U); schelle(yaw, w, w.bogen[0][0] - 0.12, 0.085, 0.042, -1, U); schelle(yaw, w, w.bogen[0][1] + 0.1, 0.085, 0.042, -1, U);
+      stange(yaw, [5.2, 3.5, z - 0.09], [5.85, 3.66, z - 0.09], 0.012, 'steel', U); stange(yaw, [5.2, 3.5, z + 0.09], [5.85, 3.66, z + 0.09], 0.012, 'steel', U); quader(yaw, 5.18, 5.2, 3.45, 3.64, z - 0.11, z + 0.11, 'steel', U);
+      for (const [a, b] of LAGE6) { setzen(yaw, w, 0.03, new T.CylinderGeometry(0.0225, 0.0225, 0.06, 6).rotateX(Math.PI / 2).translate(a, b, 0), 'messing', U); setzen(yaw, w, w.L + 0.01, new T.CylinderGeometry(0.014, 0.014, 0.08, 10).rotateX(Math.PI / 2).translate(a, b, 0), 'zahn', U); } // Verschraubungen und Kabelschuhe
+      quader(yaw, 6.49, 6.61, 2.95, 2.985, z - 0.075, z + 0.075, 'copper', 'trafo'); // Anschlussfahne
+    }
+  }
+  { // Läufer → Umrichter → Trafo, zwei Kabel je Phase
+    const U = 'umrichter', G = 'generator', kr = (y0, z) => [5.79, y0, z];
+    quader(yaw, 5.5, 6.08, 2.08, 2.42, 0.37, 0.66, 'cab', G, 0.015); quader(yaw, 5.56, 6.02, 2.13, 2.37, 0.66, 0.668, 'weiss', G); quader(yaw, 5.73, 5.85, 0.69, 2.08, 0.46, 0.56, 'steel', G); quader(yaw, 5.66, 5.92, 0.69, 0.71, 0.4, 0.62, 'steel', G); // Klemmenkasten der Schleifringe auf eigenem Ständer
+    for (let k = 0; k < 3; k++) { const x = 1.38 + k * 0.15, q = []; for (let i = 0; i <= 8; i++) { const a = (6 + i / 8 * 129) * D; q.push(V3(...T2Y(3.7 + x, 0.9 + Math.cos(a) * 0.325), Math.sin(a) * 0.325)); } q.push(V3(...T2Y(3.7 + x, 0.9 - 0.33), 0.39)); add(yaw, new T.TubeGeometry(new T.CatmullRomCurve3(q), 40, 0.014, 8), 'ph' + k, G); } // von den Bürsten zum Klemmenkasten
+    const w1 = strang([[...kr(2.25, 0.668)], [...kr(2.25, 0.97), { R: 0.22 }], [...kr(3.2, 0.97), { R: 0.22 }], [...kr(3.2, 1.5), { R: 0.3 }], [4.5, 3.2, 1.5, { R: 0.22 }], [4.5, 2.89, 1.5]], [1, 0, 0], 0.085);
+    const w2 = strang([[3.7, 2.89, 1.8], [3.7, 3.2, 1.8, { R: 0.22 }], [7.2, 3.2, 1.8, { R: 0.3 }], [7.2, 3.2, 1.22], [7.2, 3.2, 0.7, { R: 0.22, q: 0.16 }], [7.2, 2.84, 0.7]], [0, 0, 1], 0.085);
+    for (let k = 0; k < 3; k++) { leitung(yaw, w1, k, RL, LAGE2, U, strom.laeufer, { L: 0.5, band: [0.12, w1.L - 0.1] }); leitung(yaw, w2, k, RL, LAGE2, U, strom.laeufer, { L: 0.5, l0: 0.1, band: [0.1, w2.L - 0.1] }); }
+    for (const [w, s, l0, l1, sch] of [[w1, 1, w1.bogen[2][1], w1.bogen[3][0], [0.5, 1.05, w1.bogen[1][1] + 0.02, w1.bogen[2][1] + 0.25, w1.bogen[3][0] - 0.12]], [w2, 1, w2.bogen[0][1], w2.bogen[1][1] + 0.26, [w2.bogen[0][1] + 0.12, 1.4, 2.1, 2.8, w2.bogen[1][0] - 0.08, w2.bogen[1][1] + 0.1, w2.bogen[2][0] - 0.05]]]) { const y = Math.sign(bei(w, l0 + 0.1).N.y); leiter(yaw, w, l0 + 0.02, l1 - 0.02, 0.145, RL + 0.012, -y * s, U); for (const l of sch) schelle(yaw, w, l, l > w2.bogen[1][1] + 0.4 && w === w2 ? 0.2 : 0.142, RL, -y * s, U); }
+    for (const [x, z] of [[5.3, 1.5], [4.85, 1.5], [4.1, 1.8], [4.7, 1.8], [5.4, 1.8]]) for (const e of [-0.127, 0.127]) quader(yaw, x - 0.02, x + 0.02, 2.89, 3.15, z + e - 0.01, z + e + 0.01, 'steel', U); // Füße der Kabelleitern auf den Schränken
+    for (const x of [6.45, 7.1]) { quader(yaw, x - 0.02, x + 0.02, 0.69, 3.13, 1.9, 1.94, 'steel', U); quader(yaw, x - 0.02, x + 0.02, 3.1, 3.13, 1.64, 1.94, 'steel', U); }
+    for (const [w, l] of [[w1, 0.02], [w1, w1.L - 0.02], [w2, 0.02]]) for (let k = 0; k < 3; k++) for (const [a] of LAGE2) setzen(yaw, w, l, new T.CylinderGeometry(0.0225, 0.0225, 0.05, 6).rotateX(Math.PI / 2).translate((k - 1) * bei(w, l).q + a, 0, 0), 'messing', U);
+    for (let k = 0; k < 3; k++) { const x = 7.2 + (bei(w2, w2.L).W.x) * (k - 1) * 0.16; zyl(yaw, 0.032, 2.59, 2.78, x, 0.7, 'cab', 'trafo', 14); for (const y of [2.63, 2.7]) zyl(yaw, 0.055, y, y + 0.02, x, 0.7, 'cab', 'trafo', 18); quader(yaw, x - 0.045, x + 0.045, 2.78, 2.8, 0.66, 0.74, 'copper', 'trafo'); for (const [a] of LAGE2) zyl(yaw, 0.013, 2.8, 2.86, x + a, 0.7, 'zahn', 'trafo', 10); }
+  }
+  /* Mittelspannung: Winkelstecker am Trafo, Kabelleiter am Boden, über einen Umlenkbogen mit 60 cm Radius genau in die Drehachse der Gondel.
+     Im Turm hängen die drei Kabel frei im Dreieck und können sich verdrehen, bilden eine Schlaufe und laufen dann an der Kabelleiter nach unten. */
+  const HK = -8.2, W1 = V3(Math.cos(118 * D), 0, Math.sin(118 * D)).toArray();
+  {
+    const U = 'trafo', z0 = 0.85, w = strang([[6.12, 1.3, z0], [6.12, 0.85, z0, { R: 0.27, q: 0.085 }], [2.6, 0.85, z0, { R: 0.425 }], [2.6, 0.85, 0, { R: 0.425 }], [0, 0.85, 0, { R: 0.6 }], [0, -1.7, 0, { f: 1 }], [0, HK, 0, { w: W1 }]], [0, 0, 1], 0.12), [b1, b2, b3, b4] = w.bogen;
+    for (let k = 0; k < 3; k++) { leitung(yaw, w, k, RM, LAGE1, U, strom.ms, { L: 1.1, band: [0.12, b1[1] + 0.3, b4[0] - 0.62] });
+      const z = z0 + (k - 1) * 0.12; walze(yaw, 0.034, 6.12, 6.3, 1.4, z, 'cab', U, 16); walze(yaw, 0.05, 6.2, 6.3, 1.4, z, 'cab', U, 16); walze(yaw, 0.04, 6.04, 6.2, 1.4, z, 'blech', U, 16); zyl(yaw, 0.03, 1.22, 1.4, 6.12, z, 'blech', U, 16, 0.042); walze(yaw, 0.026, 6.02, 6.04, 1.4, z, 'gelb', U, 12); } // Winkelstecker
+    leiter(yaw, w, b1[1] + 0.02, b4[0] - 0.02, 0.135, RM + 0.004, -1, U); for (let l = b1[1] + 0.1; l < b4[0] - 0.05; l += 0.52) if (![b2, b3].some(([a, b]) => l > a - 0.02 && l < b + 0.02)) schelle(yaw, w, l, 0.12, RM, -1, U); for (const b of [b2, b3]) schelle(yaw, w, (b[0] + b[1]) / 2, 0.12, RM, -1, U);
+    for (const l of [b1[1] + 0.2, b2[0] - 0.9, b2[0] - 0.05, b3[1] + 0.15]) { const m = bei(w, l); for (const e of [-0.128, 0.128]) { const o = m.p.clone().addScaledVector(m.W, e); quader(yaw, o.x - 0.015, o.x + 0.015, 0.69, 0.79, o.z - 0.006, o.z + 0.006, 'steel', U); } } for (const e of [-0.128, 0.128]) quader(yaw, 0.95, 0.98, 0.65, 0.79, e - 0.006, e + 0.006, 'steel', U);
+    // Umlenkbogen: gebogenes Blech mit Rändern, darüber drei Schellen, auf dem Maschinenträger verschraubt
+    const B = teil(w, b4[0], b4[1] + 0.12); profil(yaw, B, -0.14, 0.14, -RM - 0.02, -RM - 0.003, 'steel', U); for (const e of [-1, 1]) profil(yaw, B, e > 0 ? 0.14 : -0.155, e > 0 ? 0.155 : -0.14, -0.1, -0.012, 'gelb', U);
+    for (const t of [0.12, 0.5, 0.88]) schelle(yaw, w, b4[0] + (b4[1] - b4[0]) * t, 0.13, RM, -1, U);
+    for (const e of [-1, 1]) { quader(yaw, 0.56, 1.2, 0.65, 0.68, e * 0.19 - 0.04, e * 0.19 + 0.04, 'gelb', U); quader(yaw, 0.56, 0.68, 0.66, 0.82, e * 0.162 - 0.007, e * 0.162 + 0.007, 'gelb', U); for (const x of [1.0, 1.12]) zyl(yaw, 0.02, 0.68, 0.7, x, e * 0.19, 'dark', U, 6); }
+    // Zugentlastung unter dem Bogen trägt das Gewicht der hängenden Kabel
+    { const l = b4[1] + 0.28; klotz(yaw, w, l, -0.155, 0.155, -0.055, 0.055, 0.12, 'schelle', U); for (const e of [-1, 1]) { stange(yaw, [0.03, 0.2, e * 0.147], [0.03, -0.12, e * 0.147], 0.01, 'steel', U, 8); for (const x of [-0.06, 0.06]) setzen(yaw, w, l, new T.CylinderGeometry(0.01, 0.01, 0.13, 6).translate(e * 0.043, 0, x * 0.6), 'dark', U); } }
+    for (let l = b4[1] + 2.1; l < w.L - 0.3; l += 1.25) if (Math.abs(bei(w, l).p.y + 5.07) > 0.25) stern(yaw, w, l, RM, U);
+    // Im Turm: Schlaufe, zurück nach oben, über den zweiten Bogen auf die Kabelleiter
+    const X = 1.13, Z = 0.1, PX = 0.75, PZ = 1.1, Q = Math.hypot(PX, PZ), R1 = Q / 2, dx = X - PX, dz = Z - PZ, R2 = Math.hypot(dx, dz) / 2, n1 = [-PZ / Q, 0, PX / Q], u2 = [-dx / R2 / 2, 0, -dz / R2 / 2], V = 'turminnen', yb = TT - 16.6;
+    const t1 = strang([[0, TT + HK, 0], [0, yb, 0, { R: R1, w: n1 }], [PX, yb, PZ, { R: R1 }], [PX, yb + R1 + 1.3, PZ, { w: n1, f: 0, q: 0.085 }], [PX, TT - 11.3, PZ, { R: R2 - 1e-4, w: u2 }], [X, TT - 11.3, Z, { R: R2 - 1e-4 }], [X, TT - 13.4, Z, { w: [0, 0, -1] }], [X, 4.75, Z, { R: 0.45 }], [X, 4.75, -1.5, { R: 0.5 }], [0.79, 4.75, -2.12, { R: 0.5 }], [0.79, 4.75, -2.78, { R: 0.35 }], [0.79, 4.1, -2.78]], W1, 0.085, 1), E = t1.bogen;
+    for (let k = 0; k < 3; k++) leitung(world, t1, k, RM, LAGE1, V, strom.ms, { L: 1.1, l0: w.L, band: [E[1][1] + 2.4, E[3][1] + 2.8, t1.L - 0.2] });
+    for (let l = 0.7; l < E[1][1] + 0.4; l += 1.1) stern(world, t1, l, RM, V);
+    const lo = E[3][1] + 0.35, lu0 = E[4][1], lm = E[5][0]; leiter(world, t1, lo, E[4][0], 0.135, RM + 0.004, 1, V, 0.33); leiter(world, t1, E[4][0], lm - 0.05, 0.135, RM + 0.004, 1, V, 0.2);
+    for (const l of [E[1][1] + 1.5, E[2][0] - 0.12, E[2][1], E[3][1] - 0.1]) schelle(world, t1, l, 0.12, RM, 1, V); for (let l = lo + 0.2; l < E[4][0]; l += 1.32) schelle(world, t1, l, 0.12, RM, 1, V); for (const l of [(E[4][0] + E[4][1]) / 2, lu0 + 0.3, lm - 0.12, E[7][0] - 0.1, E[7][1] + 0.1]) schelle(world, t1, l, 0.12, RM, 1, V);
+    // Halterungen: Ausleger der Schlaufe an der Turmwand, Stützen am Turmfuß, Verschraubungen am Schaltfeld
+    for (const l of [E[1][1] + 1.5, E[2][0] - 0.12]) { const m = bei(t1, l), r = (rAt(m.p.y) - 0.06) / Q; stange(world, [PX * 1.03, m.p.y, PZ * 1.03], [PX * r, m.p.y, PZ * r], 0.022, 'steel', V, 8); stange(world, [PX * 1.03, m.p.y - 0.02, PZ * 1.03], [PX * r, m.p.y - 0.3, PZ * r], 0.014, 'steel', V, 8); }
+    for (const z of [-0.65, -1.2]) { quader(world, 1.19, 1.23, 1.93, 4.88, z - 0.02, z + 0.02, 'steel', V); quader(world, 1.13, 1.29, 1.92, 1.94, z - 0.08, z + 0.08, 'steel', V); }
+    for (let k = 0; k < 3; k++) { const m = bei(t1, t1.L), o = m.p.clone().addScaledVector(m.W, (k - 1) * m.q); zyl(world, 0.034, 4.1, 4.15, o.x, o.z, 'messing', V, 6); }
+  }
+  // Erdkabel zur Übergabestation und weiter zum Umspannwerk, nur bei Auswahl durch den Boden sichtbar
+  for (let k = 0; k < 3; k++) { const d = k - 1;
     erdkabel.push(kabel(world, [[-0.3 + k * 0.3, 1.9, -2.9], [-0.3 + k * 0.3, -1.2, -2.9], [-0.3 + k * 0.3, -1.2, -24 + d * 0.3], [58.5, -1.2, -24 + d * 0.3]], 0.09, k, 'netz', strom.erde, 4, true), kabel(world, [[61.5, -1.2, -24 + d * 0.3], [82 - k * 0.3, -1.2, -24 + d * 0.3], [82 - k * 0.3, -1.2, 5 + d * 0.3], [420, -1.2, 5 + d * 0.3]], 0.09, k, 'netz', strom.erde, 4, true));
   }
   fertig();
@@ -495,22 +574,26 @@ export function modelWind(c) {
      Strahltheorie (der Rotor bremst, der Schlauch weitet sich), Jensen-Nachlauf (weiter hinten mischt sich schnelle Luft von außen ein)
      und Höhenprofil (am Boden weht es schwächer, Potenzgesetz mit 0,2).
      Gezeichnet werden Fäden, die Wirbelzöpfe der drei Blattspitzen und die Wirbel, in die sie zerfallen.
+     In der Innenansicht wird die Strömung längs durchgeschnitten: Dann zeigt eine Fläche durch die Turmachse das ganze Geschwindigkeitsfeld.
      ===================================================================== */
-  const lu = { uA: { value: 0.27 }, uS: { value: 0 }, uO: { value: 0 }, uN: { value: 0 }, uH: { value: V3(HX, 164, 0) }, uW: { value: 0 }, uTip: { value: 0 }, uOm: { value: 0.1 }, uZopf: { value: 0 } };
+  let profilNetz = null;
+  const lu = { uA: { value: 0.27 }, uS: { value: 0 }, uO: { value: 0 }, uN: { value: 0 }, uH: { value: V3(HX, 164, 0) }, uW: { value: 0 }, uTip: { value: 0 }, uOm: { value: 0.1 }, uZopf: { value: 0 }, uSchnitt: { value: 0 } };
   {
-    const LUFT = `uniform float uA, uS, uW, uTip, uOm; uniform vec3 uH; varying float vT, vU, vE; const float R = 81.5, D = 163.;
+    const RECHNUNG = `uniform float uA, uS, uW, uTip, uOm; uniform vec3 uH; const float R = 81.5, D = 163.;
       float bremse(float s){ return uA * (1. + tanh(s / 38.)); } // Anteil, um den die Luft im Schlauch langsamer ist
       float weite(float s){ return sqrt((1. - uA) / (1. - bremse(s))) + .00035 * max(0., s); } // Aufweitung des Schlauchs
       float weg(float s){ float c = 1. - uA, y = min(s / 38., 20.); return 38. * (c * y + uA * log(max(1e-4, c * cosh(y) - uA * sinh(y)))) / (1. - 2. * uA) + (s / 38. - y) * 38. / (1. - 2. * uA); } // Laufzeit ab Rotor mal Windgeschwindigkeit
       vec3 wirbel(vec3 p){ p.x -= uS * .7; return vec3(sin(p.y * .043 + p.x * .031 + 1.3) + .6 * sin(p.x * .083 - p.z * .07) + .3 * sin(p.x * .19 + p.y * .13),
         sin(p.x * .052 + p.z * .037) + .6 * sin(p.x * .11 + p.y * .06 + 2.) + .3 * sin(p.x * .21 - p.z * .12), sin(p.x * .047 - p.y * .041 + 4.) + .6 * sin(p.x * .097 + p.z * .05 + .7) + .3 * sin(p.x * .17 + p.y * .16)) / 1.6; }
       float unruhe(float s, float q){ return smoothstep(90., 420., s) * (1. - smoothstep(1., 1.6, q)) * min(1., uA * 5.); } // Stärke der Turbulenz, q = Abstand von der Achse
-      float tempo(vec3 p){ float s = p.x - uH.x, q = length(p.yz - uH.yz) / (R * weite(s)), m = smoothstep(0., 480., s);
+      float mittel(vec3 p){ float s = p.x - uH.x, q = length(p.yz - uH.yz) / (R * weite(s)), m = smoothstep(0., 480., s);
         float k = (1. - smoothstep(mix(.98, .45, m), mix(1.04, 1.5, m), q)) * pow(D / (D + .15 * max(0., s - 120.)), 2.);
-        return pow(clamp(p.y, 8., 400.) / 164., .2) * (1. - bremse(s) * k) + .15 * unruhe(s, q) * wirbel(p * 1.3 + 40.).x; }
+        return pow(clamp(p.y, 3., 400.) / 164., .2) * (1. - bremse(s) * k); } // zeitlicher Mittelwert
+      float tempo(vec3 p){ float s = p.x - uH.x; return mittel(p) + .15 * unruhe(s, length(p.yz - uH.yz) / (R * weite(s))) * wirbel(p * 1.3 + 40.).x; }`;
+    const LUFT = 'varying float vT, vU, vE;' + RECHNUNG + `
       vec4 band(vec3 p, vec3 d, float seite, float b){ vec3 s = normalize(cross(d, cameraPosition - p)); return projectionMatrix * viewMatrix * vec4(p + s * seite * max(b, length(cameraPosition - p) * b * .0065), 1.); }`;
-    const FARBE = `uniform float uO, uN; varying float vT, vU, vE;
-      vec3 farbe(float u){ float t = clamp((u - ${U0.toFixed(2)}) / ${(U1 - U0).toFixed(2)}, 0., 1.) * 5.; vec3 a = mix(vec3(.12, .36, .94), vec3(.10, .74, .86), clamp(t, 0., 1.)); a = mix(a, vec3(.34, .84, .42), clamp(t - 1., 0., 1.)); a = mix(a, vec3(.96, .86, .16), clamp(t - 2., 0., 1.)); a = mix(a, vec3(1., .45, .08), clamp(t - 3., 0., 1.)); return mix(a, vec3(.92, .10, .14), clamp(t - 4., 0., 1.)); }`;
+    const SKALA = `uniform float uO, uN;
+      vec3 farbe(float u){ float t = clamp((u - ${U0.toFixed(2)}) / ${(U1 - U0).toFixed(2)}, 0., 1.) * 5.; vec3 a = mix(vec3(.12, .36, .94), vec3(.10, .74, .86), clamp(t, 0., 1.)); a = mix(a, vec3(.34, .84, .42), clamp(t - 1., 0., 1.)); a = mix(a, vec3(.96, .86, .16), clamp(t - 2., 0., 1.)); a = mix(a, vec3(1., .45, .08), clamp(t - 3., 0., 1.)); return mix(a, vec3(.92, .10, .14), clamp(t - 4., 0., 1.)); }`, FARBE = 'varying float vT, vU, vE;' + SKALA;
     const fx = (g, vs, fs) => { const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: lu, vertexShader: LUFT + vs, fragmentShader: FARBE + fs })); m.frustumCulled = false; m.renderOrder = 6; m.userData.fx = true; world.add(m); return m; };
     // Bänder: je Linie S+1 Stützstellen, a = (Lage 0..1, Seite), b = Kennwerte der Linie
     const linien = (l, S) => { const pos = [], a = [], idx = []; for (const w of l) for (let j = 0; j <= S; j++) for (const s of [-1, 1]) { pos.push(...w); a.push(j / S, s); if (j && s > 0) { const q = a.length / 2 - 1; idx.push(q - 3, q - 2, q - 1, q - 2, q, q - 1); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('a', new T.Float32BufferAttribute(a, 2)); g.setIndex(idx); return g; };
@@ -539,6 +622,34 @@ export function modelWind(c) {
         vec3 p = ort(a.x, m, e1, e2, r, h * dreh), p2 = ort(a.x + .02, m, e1, e2, r, h * dreh); vec3 d = normalize(p2 - p);
         vU = tempo(p) - .2 * d.x; vT = a.x; vE = smoothstep(0., .14, u) * (1. - smoothstep(.55, 1., u)) * smoothstep(.04, .2, uA); gl_Position = band(p, d, a.y, .26); }`,
     'void main(){ gl_FragColor = vec4(farbe(vU), smoothstep(1., .55, vT) * smoothstep(0., .08, vT) * .9 * vE * uO); }');
+    /* Längsschnitt: senkrechte Fläche durch die Turmachse, in Windrichtung. Jeder Bildpunkt trägt die Farbe der Windgeschwindigkeit an dieser Stelle.
+       Die Schlieren folgen den Stromlinien und treiben mit der örtlichen Geschwindigkeit. Am Rand des Nachlaufs schneidet die Fläche die Wirbelschraube, dort sitzen die Wirbelkerne.
+       Darüber liegen vier Windprofile: Pfeillänge = mittlere Geschwindigkeit in dieser Höhe. */
+    const g = new T.PlaneGeometry(950, 344).translate(245, 172.3, 0), m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: lu, vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 vP; uniform float uSchnitt;' + SKALA + RECHNUNG + `
+      float wurf(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13 + p.y * 3.7); }
+      float rausch(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(wurf(i), wurf(i + vec2(1., 0.)), f.x), mix(wurf(i + vec2(0., 1.)), wurf(i + 1.), f.x), f.y); }
+      float strom(vec2 p){ return 34. * rausch(p / 74.) + 13. * rausch(p / 33. + 4.3) + 2.5 * rausch(p / 15. + 8.1); } // Stromfunktion der Turbulenz: ihre Ableitungen ergeben Wirbel
+      vec2 wandern(vec2 p){ p.x -= uS * .75; float a = strom(p); return vec2(strom(p + vec2(0., 1.5)) - a, a - strom(p + vec2(1.5, 0.))) * 17.; }
+      float strich(float d, float b, float w){ return 1. - smoothstep(w, w + 1., abs(d) / max(1e-5, b)); }
+      void main(){
+        vec3 p = vP; if (p.y < 161.2 ? abs(p.x) < (p.y < 102. ? 4.75 - 2.5 * pow(max(0., p.y - 1.91) / 100.09, .85) : 2.2 - .42 * (p.y - 102.) / 59.1) : p.y < 168.2 && p.x > -10.6 && p.x < 8.3) discard; // Anlage selbst
+        float s = p.x - uH.x, dy = p.y - uH.y, w = weite(s), v = mittel(p);
+        // Wirbelkerne der Blattspitzen: drei Zöpfe, je Umdrehung also drei Kerne oben und drei unten
+        float da = max(1e-4, uOm * 3. / 6.2832 / (1. - bremse(s))), a = (fract((uW - uOm * weg(s) - (dy > 0. ? 0. : 3.14159)) * 3. / 6.2832 + .5) - .5) / da, e = abs(dy) - R * w, rc = min(3.6 + max(0., s) * .014, .19 / da);
+        float kern = smoothstep(-1., 6., s) * (1. - smoothstep(110., 300., s)) * smoothstep(.04, .2, uA) * exp(-(a * a + e * e) / (2. * rc * rc)); v += .5 * kern * e / rc;
+        float dw = kern * 2.6, c = cos(dw), sn = sin(dw); vec2 z = vec2(a * c - e * sn - a, a * sn + e * c - e); p.x += z.x; p.y += z.y * sign(dy);
+        p.xy += wandern(p.xy) * unruhe(s, abs(dy) / (R * w)); v += mittel(p) - mittel(vP); s = p.x - uH.x; dy = p.y - uH.y; w = weite(s);
+        float q = abs(dy) / R, r = q < w ? q / w : sqrt(max(1., q * q - w * w + 1.)), h = pow(clamp(p.y, 3., 400.) / 164., .2), t = (r < 1. ? weg(s) : s) / h - uS, l = sign(dy) * r * R;
+        float n = .6 * rausch(vec2(l / 5.2, t / 46.)) + .4 * rausch(vec2(l / 2.3 + 9., t / 27.));
+        vec3 f = farbe(v); f = mix(vec3(dot(f, vec3(.3, .59, .11))), f, .88) * (.64 + .56 * n) + .12 * smoothstep(.62, .82, n);
+        f = mix(f, vec3(1.), .55 * smoothstep(.72, 1., kern));
+        // Windprofile
+        float hell = 0., y = vP.y, bx = fwidth(vP.x), by = fwidth(vP.y); for (int i = 0; i < 4; i++) { float x0 = uH.x + (i == 0 ? -170. : i == 1 ? 163. : i == 2 ? 326. : 489.), x = vP.x - x0; if (y > 306. || x < -6. || x > 96.) continue;
+          float u = 72. * mittel(vec3(x0, y, 0.)), d = x - u, bd = length(vec2(bx, by * (72. * mittel(vec3(x0, y + 1., 0.)) - u))), yk = (floor(y / 21.) + .5) * 21., uk = 72. * mittel(vec3(x0, yk, 0.)), k = uk - x, dk = y - yk;
+          hell = max(hell, max(strich(d, bd, .9), .7 * strich(x, bx, .4))); if (x > 0. && x < u) hell = max(hell, .13); if (x > 0. && k > 0.) hell = max(hell, max(.8 * strich(dk, by, .3), k < 9. ? .95 * smoothstep(0., .6, k * .36 - abs(dk)) : 0.)); }
+        f = mix(f, vec3(1.), hell); f *= mix(1., .82, uN);
+        gl_FragColor = vec4(f, uSchnitt * .95 * smoothstep(-230., -200., vP.x) * (1. - smoothstep(660., 720., vP.x)) * (1. - smoothstep(312., 344., vP.y))); }` }));
+    m.renderOrder = 5; m.userData.fx = true; m.visible = false; world.add(m); profilNetz = m;
   }
 
   /* ---------- Windpark, rote Lichter, Flugzeug für die bedarfsgesteuerte Befeuerung ---------- */
@@ -555,7 +666,7 @@ export function modelWind(c) {
   /* =====================================================================
      Betrieb
      ===================================================================== */
-  let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, vNow = wind.v, aInd = 0.25, biegt = 0, biegZ = 0, wahl = null, nah = 0, lupe = 1, nacht = 0, tFlug = 0, schwenk = 0, tSch = 0, tLift = 0, tuer = 0, innen = 0, luft = false;
+  let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, vNow = wind.v, aInd = 0.25, biegt = 0, biegZ = 0, wahl = null, nah = 0, lupe = 1, nacht = 0, tFlug = 0, schwenk = 0, tSch = 0, tLift = 0, tuer = 0, innen = 0, luft = false, laengs = false;
   const arbeit = new T.PointLight(0xfff1dc, 0, 40, 1); yaw.add(arbeit); // Arbeitslicht: beleuchtet nachts das offene Maschinenhaus
   const blick = V3(); let seite = -1; // Seite der Gondel, auf der die Kamera steht
   let SX = 0, SY = 0; for (let i = 0; i < blattB.length; i += 3) if (blattB[i + 1] > SY) { SX = blattB[i]; SY = blattB[i + 1]; }
@@ -568,26 +679,30 @@ export function modelWind(c) {
   const naheTeile = {}; ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut'].forEach((id) => { naheTeile[id] = 70; });
   /* ---------- Schilder an den Komponenten: [Bauteil, Name, Aufgabe, Ort, auch ohne Auswahl bis zu diesem Abstand] ---------- */
   const ort = (g, x, y, z) => (v) => g.localToWorld(v.set(x, y, z)), Y = (...a) => ort(yaw, ...a), YS = (s, ...a) => { const o = Y(...a); return (v) => (o(v), s === seite); }, /* nur von dieser Seite aus */ S = (...a) => ort(tilt, ...a), blS = (u, e, r, druck) => { const q = blattPunkt(r, druck ? TAU - Math.acos(1 - 2 * u) : Math.acos(1 - 2 * u), e); return ort(bl, ...q); };
+  const PS = (s, y) => (v) => { if (lu.uSchnitt.value < 0.6 || (s > 0 && lu.uA.value < 0.08)) return false; /* bei Sturm gibt es kaum Nachlauf, dann auch keine Schilder dazu */ v.set(hubW.x + s, y, 0); }; // Punkte im Längsschnitt der Strömung
   const SCHILDER = [
+    ['nachlauf', 'Vor dem Rotor', 'oben weht es stärker als am Boden', PS(-125, 309), 4000], ['nachlauf', '1 Rotordurchmesser dahinter', 'innen ist die Luft gebremst', PS(200, 309), 4000], ['nachlauf', '2 Rotordurchmesser', 'die Ränder mischen sich', PS(366, 309), 4000], ['nachlauf', '3 Rotordurchmesser', 'der Wind erholt sich', PS(525, 309), 4000],
+    ['nachlauf', 'Blattspitzenwirbel', 'je Blatt ein Kern, hier durchgeschnitten', PS(48, 76), 4000],
     ['welle', 'Tonnenrollen', 'zwei Reihen, tragen Gewicht und Schub', S(-4.55, 0.3, -0.76), 0, [205, -10]], ['welle', 'Außenring', 'fest im Gehäuse', S(-4.4, 0.95, -0.05), 0, [70, -40]], ['welle', 'Käfig', 'hält die Rollen auf Abstand', S(-4.11, 0.42, -0.68), 0, [-150, -60]],
     ['welle', 'Lagergehäuse', 'mit dem Maschinenträger verschraubt', S(-4.72, -0.82, -0.74), 0, [200, 0]], ['welle', 'Wellenmutter', 'hält den Innenring fest', S(-3.82, -0.1, -0.7), 0, [-170, 0]],
     ['welle', 'Wellenflansch', 'hier sitzt die Nabe', S(-5.6, 1.24, 0)], ['welle', 'Schmierleitung', 'drückt Fett ins Lager', ort(wange, -3.6, 1.76, -1.75), 0, [-170, 10]],
     ['getriebe', '1. Planetenstufe', '1 : 5,4', S(-1.75, 1.36, -0.1)], ['getriebe', '2. Planetenstufe', '1 : 6', S(-0.6, 1.1, -0.1)], ['getriebe', 'Stirnradstufe', '1 : 3,75', S(0.47, 0.4, -0.65)], ['getriebe', 'Rotorwelle', 'langsam, 6 bis 10 U/min', S(-3.0, 0.55, -0.2)], ['getriebe', 'Schnelle Welle', '121,5-mal so schnell', S(1.15, 1.02, -0.05)], ['getriebe', 'Drehmomentstütze', 'fängt das Gegendrehmoment ab', S(-1.62, -0.1, -1.7)], ['getriebe', 'Ölleitungen', 'zum Kühler und zurück', Y(1.3, 1.6, -1.3)],
     ['bremse', 'Bremsscheibe', '', S(1.4, 1.5, -0.05)], ['bremse', 'Bremssattel', 'drückt Beläge an die Scheibe', S(1.4, 1.62, 0.1)], ['bremse', 'Kupplung', 'gleicht Versatz aus', S(2.0, 1.16, -0.1)], ['bremse', 'Schnelle Welle', 'vom Getriebe zum Generator', S(2.35, 1.0, 0)],
     ['generator', 'Ständerwicklung', 'liefert Drehstrom mit 750 V und 50 Hz', S(3.7, 1.55, -0.2)], ['generator', 'Läufer', 'dreht mit 650 bis 1.500 U/min', S(3.6, 1.05, -0.5)], ['generator', 'Schleifringe', 'verbinden Läufer und Umrichter', S(5.2, 1.12, -0.05)], ['generator', 'Ständerkabel', 'Drehstrom, 750 V, zum Trafo', Y(5.9, 3.82, -0.5), 20], ['generator', 'Kühlwasser', 'nimmt die Wärme mit', Y(4.7, 3.3, -1.32)],
-    ['umrichter', 'Läuferkabel', 'zwischen Schleifringen und Umrichter', YS(1, 5.75, 3.3, 1.2), 20], ['umrichter', 'Netzseite', 'zwischen Umrichter und Trafo', YS(1, 6.6, 3.36, 1.72), 20, [60, -40]], ['umrichter', 'Leistungsteil', 'Halbleiter schalten den Strom', Y(3.7, 2.3, 1.7)], ['umrichter', 'Steuerung', '', Y(5.3, 2.6, 1.98)], ['umrichter', 'Transformator', '', Y(7.1, 2.6, 0.9)],
-    ['trafo', 'Durchführungen', 'Anschluss der Ständerkabel', Y(6.55, 2.95, -0.5)], ['trafo', 'Wicklungen', 'innen 750 V, außen Mittelspannung', Y(7.1, 1.6, -0.6), 0, [-150, 20]], ['trafo', 'Mittelspannungskabel', 'Drehstrom, 20 bis 34 kV', YS(-1, 5.3, 0.92, 0.8), 20, [165, 8]], ['trafo', 'Kabel zum Umrichter', '750 V', Y(7.2, 3.1, 0.85)], ['trafo', 'Ständerkabel', '750 V vom Generator', Y(5.9, 3.82, -0.5)],
+    ['umrichter', 'Läuferkabel', 'zwischen Schleifringen und Umrichter', YS(1, 5.2, 3.24, 1.4), 20], ['umrichter', 'Netzseite', 'zwischen Umrichter und Trafo', YS(1, 6.6, 3.24, 1.86), 20, [60, -40]], ['umrichter', 'Leistungsteil', 'Halbleiter schalten den Strom', Y(3.7, 2.3, 1.7)], ['umrichter', 'Steuerung', '', Y(5.3, 2.6, 1.98)], ['umrichter', 'Transformator', '', Y(7.1, 2.6, 0.9)],
+    ['trafo', 'Durchführungen', 'Anschluss der Ständerkabel', Y(6.55, 2.85, -0.55)], ['trafo', 'Winkelstecker', 'hier beginnt die Mittelspannung', YS(1, 6.12, 1.45, 0.9)], ['trafo', 'Wicklungen', 'innen 750 V, außen Mittelspannung', Y(7.1, 1.6, -0.6), 0, [-150, 20]], ['trafo', 'Mittelspannungskabel', 'Drehstrom, 20 bis 34 kV', YS(-1, 5.3, 0.92, 0.8), 20, [165, 8]], ['trafo', 'Kabel zum Umrichter', '750 V', Y(7.2, 3.24, 1.2)], ['trafo', 'Ständerkabel', '750 V vom Generator', Y(5.9, 3.82, -0.5)],
     ['kuehlung', 'Rückkühler', 'der Wind kühlt das Wasser', Y(6.6, NH + 2.77, -0.6)], ['kuehlung', 'Warmes Kühlwasser', 'zum Rückkühler', Y(5.08, NH + 1.0, -1.35), 20], ['kuehlung', 'Kaltes Kühlwasser', 'zurück zu den Bauteilen', YS(-1, 3.3, 3.42, -1.58), 20, [90, -40]], ['kuehlung', 'Ölkühler', 'Getriebeöl gibt Wärme ab', Y(2.05, 1.7, -1.4)], ['kuehlung', 'Ölleitungen', 'vom Getriebe und zurück', YS(-1, 1.2, 1.58, -1.3), 20], ['kuehlung', 'Anschluss Generator', '', Y(4.7, 2.8, -1.32)],
     ['messung', 'Schalensternanemometer', 'misst das Windtempo', Y(4.6, NH + 3.25, -1.2)], ['messung', 'Ultraschall-Anemometer', 'zweites, unabhängiges System', Y(4.6, NH + 3.44, 1.2)], ['messung', 'Windfahne', 'misst die Richtung', Y(5.1, NH + 2.9, -1.2), 0, [-170, 0]],
-    ['azimut', 'Azimutmotoren', 'sechs Antriebe drehen die Gondel', Y(1.17, 1.17, -1.22)], ['azimut', 'Zahnkranz', 'fest mit dem Turm verbunden', ort(world, -0.6, TT + 0.22, -1.42)], ['azimut', 'Mittelspannungskabel', 'hängen frei und verdrehen sich', Y(0, 0.9, 0)],
+    ['azimut', 'Azimutmotoren', 'sechs Antriebe drehen die Gondel', Y(1.17, 1.17, -1.22)], ['azimut', 'Zahnkranz', 'fest mit dem Turm verbunden', ort(world, -0.6, TT + 0.22, -1.42)], ['azimut', 'Umlenkbogen', 'führt die drei Kabel in die Drehachse', Y(0.2, 0.75, -0.15), 0, [150, -30]], ['azimut', 'Mittelspannungskabel', 'hängen frei und verdrehen sich', Y(0, -0.25, 0), 0, [-190, 40]],
     ['nabe', 'Pitchmotor', 'dreht das Blatt', (v) => pitchR[0].localToWorld(v.set(0, 1.5, 0))], ['nabe', 'Blattlager', '', (v) => pitchG[1].localToWorld(v.set(0, -0.1, 0))], ['nabe', 'Batterieschrank', 'Notstrom für die Blattverstellung', (v) => rotor.localToWorld(v.set(-2.37, 0.9 * Math.cos(Math.PI / 3), 0.9 * Math.sin(Math.PI / 3))), 0, [170, 70]],
     ['blattbau', 'Gurt', 'Kohlefaser, trägt die Biegung', blS(0.31, 0, 17, 1)], ['blattbau', 'Stege', 'halten die Gurte auf Abstand', (v) => { const a = blattPunkt(22, Math.acos(1 - 2 * 0.38), 0.45); return bl.localToWorld(v.set(...a)); }], ['blattbau', 'Schale', 'Glasfaser mit leichtem Kern', blS(0.75, 0.02, 22, 1)], ['blattbau', 'Blitzableiter', 'Kupferseil', blS(0.44, 0.13, 22.3)],
-    ['turminnen', 'Mittelspannungskabel', 'Strom von der Gondel nach unten', [1.13, 14.5, 0.1], 20], ['turminnen', 'Spannglieder', 'Stahlseile drücken den Beton zusammen', [-2.98, 11, -2.29]], ['turminnen', 'Aufzug', '', (v) => lift.localToWorld(v.set(0.35, 2.16, -0.4))], ['turminnen', 'Leiter', 'mit Fallschutz', [-0.75, 7, -0.98]], ['turminnen', 'Schaltanlage', 'trennt die Anlage vom Netz', [-0.4, 4.1, -2.4]],
+    ['turminnen', 'Mittelspannungskabel', 'Strom von der Gondel nach unten', [1.13, 14.5, 0.1], 20], ['turminnen', 'Kabelschlaufe', 'Reserve zum Verdrehen', [0.4, TT - 16.5, 0.6], 25], ['turminnen', 'Spannglieder', 'Stahlseile drücken den Beton zusammen', [-2.98, 11, -2.29]], ['turminnen', 'Aufzug', '', (v) => lift.localToWorld(v.set(0.35, 2.16, -0.4))], ['turminnen', 'Leiter', 'mit Fallschutz', [-0.75, 7, -0.98]], ['turminnen', 'Schaltanlage', 'trennt die Anlage vom Netz', [-0.4, 4.1, -2.4]],
     ['fundament', 'Bewehrung', 'Stahlstäbe nehmen den Zug auf', [-6, 0.9, 6]], ['fundament', 'Sockel', 'hier steht der Turm', [-3.85, 1.92, 3.85]],
     ['netz', 'Schaltanlage', 'im Turmfuß', [-0.4, 4.1, -2.4]], ['netz', 'Erdkabel zur Übergabestation', '20 bis 34 kV', [26, 0, -24]], ['netz', 'Erdkabel zum Umspannwerk', '', [81.7, 0, -10]], ['netz', 'Übergabestation', 'misst und schaltet', [60, 2.9, -24]], ['netz', 'Mittelspannungskabel', 'aus der Gondel', [1.13, 12, 0.1]],
   ];
+  const hoch = () => window.innerWidth < window.innerHeight;
   return {
-    schilder: SCHILDER, innenblick: { ab: 90, c: () => yaw.localToWorld(V3(1.2, 2.6, 0)), dir: [0.16, 0.42, -1], d: 20 },
+    schilder: SCHILDER, innenblick: { ab: 90, c: () => V3(hoch() ? 110 : 225, 150, 0), dir: [-0.2, 0.05, 1], get d() { return hoch() ? 1150 : 860; } }, // von der Seite auf den Längsschnitt der Strömung
     HOME: { t: V3(34, 114, 0), p: V3(-262, 134, 420) }, maxDist: 1500, shadowMax: 210, near: 0.6, keepColors: true,
     umgebung: { feld: FELD, seed: 53, mond: [0.52, 0.16, -0.84], platten: [platte], loch: [-13, 0, 0, 13], einzel: 26, windpark: park,
       wege: [{ b: 4.5, kies: true, p: [[85, 10], [190, 10], [330, 60], [480, 196]] }, { b: 6, p: [[-2600, 330], [-900, 300], [-200, 236], [480, 200], [1200, 120], [2700, 260]] }, { b: 4.5, kies: true, p: [[480, 204], [700, 60], [860, -250]] }],
@@ -625,7 +740,7 @@ export function modelWind(c) {
     xray(camera, sel, INNER, alles) {
       wahl = sel; yaw.localToWorld(nacC.set(1.8, 2, 0)); nah = camera.position.distanceTo(nacC);
       const an = alles || nah < 75 || (sel && INNER.has(sel)) ? 1 : 0; innen = an;
-      uTrieb.ziel = uGen.ziel = an; uTurm.ziel = alles || TURMAUF.has(sel) ? 1 : 0; uFund.ziel = alles || sel === 'fundament' ? 1 : 0; return an;
+      uTrieb.ziel = uGen.ziel = an; uTurm.ziel = alles || TURMAUF.has(sel) ? 1 : 0; uFund.ziel = alles || sel === 'fundament' ? 1 : 0; laengs = alles && nah > 110 && (!sel || ['nachlauf', 'blatt', 'turm'].includes(sel)); return an; // laengs: Strömung im Längsschnitt
     },
     night(n) { nacht = n; lu.uN.value = n; },
     tick(dt, now) {
@@ -661,7 +776,8 @@ export function modelWind(c) {
       rotor.getWorldPosition(hubW); lu.uH.value.copy(hubW); lu.uA.value += (aInd - lu.uA.value) * Math.min(1, dt * 1.5); if (MOTION) lu.uS.value += vNow * dt;
       lu.uW.value = ang; lu.uOm.value = nNow * TAU / 60 / Math.max(2, vNow); lu.uTip.value = biegt + SX - 81.5 * Math.sin(4 * D); // Blattspitze gegen die Nabe: Vorbiegung, Konus, Durchbiegung
       lu.uZopf.value += ((wahl === 'nachlauf' ? 1 : 0) - lu.uZopf.value) * Math.min(1, dt * 1.5);
-      luft = !(wind.v < 0.5 || innen || uTurm.ziel || uFund.ziel || ['kranplatz', 'blattbau'].includes(wahl)); const zo = luft ? Math.min(0.95, 0.5 + vNow / 18) : 0; lu.uO.value += (zo - lu.uO.value) * Math.min(1, dt * 4);
+      luft = wind.v >= 0.5 && (laengs || !(innen || uTurm.ziel || uFund.ziel || ['kranplatz', 'blattbau'].includes(wahl))); const zo = luft && !laengs ? Math.min(0.95, 0.5 + vNow / 18) : 0; lu.uO.value += (zo - lu.uO.value) * Math.min(1, dt * 4);
+      lu.uSchnitt.value += ((luft && laengs ? 1 : 0) - lu.uSchnitt.value) * Math.min(1, dt * 3); profilNetz.visible = lu.uSchnitt.value > 0.01;
     },
   };
 }
