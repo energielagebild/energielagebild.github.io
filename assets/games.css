@@ -36,8 +36,7 @@
 html{--gm-ez:cubic-bezier(.55,0,.25,1);scrollbar-gutter:stable}
 html.gm-lock,html.gm-lock body{overflow:hidden}
 /* Vorbereitung: teures Glas und Animationen der Hauptseite ruhen, eigene Ebenen für die Fahrt */
-html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot,html.gm-prep .board,html.gm-prep .lit{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.gm-prep .board,html.gm-prep .lit{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(12,12,18,.66)!important}
+html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.gm-prep main *,html.gm-prep main *::before,html.gm-prep main *::after{animation-play-state:paused!important}
 html.gm-prep body>:not(#bg):not(.gm){will-change:translate}
 .gm{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:center;padding:clamp(14px,3vh,32px) clamp(0px,3vw,36px);
