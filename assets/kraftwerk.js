@@ -5,7 +5,7 @@ import { WIND, GAS, GAS_PN, QUELLEN, betrieb, gasBetrieb } from './kraftwerk-inh
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
 import { modelWind } from './kraftwerk-wind.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
-import { PV, PV_QUELLEN, pvBetrieb, modelPV } from './kraftwerk-solar.js';
+import { PV, PV_QUELLEN, pvBetrieb, pvSchatten, modelPV } from './kraftwerk-solar.js';
 import { umgebung } from './kraftwerk-umgebung.js';
 import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
 Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN);
@@ -57,20 +57,22 @@ PV.ctl = {
   label: 'Sonneneinstrahlung auf die Module', min: 0, max: 1100, step: 10, value: 800,
   nacht: false, // Nachtansicht: kein Licht, egal wo der Regler steht
   luft: 20, // Lufttemperatur in °C, mit Wetterdaten die aktuelle in Aachen
+  eigen: ', gerechnet ohne Schatten zwischen den Reihen',
   sonne: true, // die Nachtansicht ändert den Betrieb
   async jetzt() {
     const w = await aachen(); PV.ctl.luft = w.t;
-    const P = w.heute.map((x) => pvBetrieb(x.gti, x.t).ac / 1000), E = P.reduce((a, p) => a + p * 0.25, 0), i = P.indexOf(Math.max(...P));
-    return { v: w.gti, dunkel: w.dunkel, stand: w.stand,
-      text: w.dunkel ? `${fmt(w.t, 1)} °C, es ist dunkel` : `${fmt(w.t, 1)} °C, ${fmt(w.gti, 0)} W/m² auf die Module`,
+    const P = w.heute.map((x) => pvBetrieb(x.gti, x.t, pvSchatten(x)).ac / 1000), E = P.reduce((a, p) => a + p * 0.25, 0), i = P.indexOf(Math.max(...P));
+    const sch = pvSchatten(w);
+    return { v: w.gti, sch, dunkel: w.dunkel, stand: w.stand,
+      text: w.dunkel ? `${fmt(w.t, 1)} °C, es ist dunkel` : `${fmt(w.t, 1)} °C, ${fmt(w.gti, 0)} W/m² auf die Module${sch.u * sch.i < 0.97 ? `, durch den Schatten der Vorderreihen nur zu ${fmt(sch.u * sch.i * 100, 0)} % nutzbar` : ''}`,
       mehr: P[i] < 0.01 ? 'Heute liefert der Park dort praktisch keinen Strom.' : `So würde dieser Park heute dort laufen: rund ${fmt(E, 1)} MWh, höchstens ${fmt(P[i], 2)} MW gegen ${uhrzeit(w.heute[i].zeit)} Uhr.` };
   },
   out: (v) => (PV.ctl.nacht ? 'Nacht' : fmt(v, 0) + ' W/m²'),
-  state: (g) => pvBetrieb(PV.ctl.nacht ? 0 : g, PV.ctl.luft),
+  state: (g, jetzt) => pvBetrieb(PV.ctl.nacht ? 0 : g, PV.ctl.luft, jetzt && jetzt.sch), // jetzt: aktuelle Lage in Aachen, solange der Regler ihr folgt
   curve: { x: [0, 1100], y: [0, 3.2], xt: [0, 200, 400, 600, 800, 1000], yt: [[3, '3 MW']], f: (g) => pvBetrieb(g, PV.ctl.luft).ac / 1000, mark: (b) => [b.G, b.ac / 1000], aria: 'Leistung des Parks in MW über der Einstrahlung in W/m²' },
   read: (b) => ({ rows: [
     row('Leistung (AC)', fmt(b.ac / 1000, 2), 'MW'), row('Module (DC)', fmt(b.dc / 1000, 2), 'MW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
-    row('Wirkungsgrad', b.G < 8 ? '–' : fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
+    row('Wirkungsgrad', b.eta ? fmt(b.eta, 1) : '–', '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
     row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
 };
 GAS.ctl = {
@@ -177,7 +179,7 @@ function mountPlant(A, host) {
     else if (!view) return;
     else if (a === 'home') { select(null, false); view.home(); }
     else if (a === 'xr') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Hülle zeigen' : 'Innenleben zeigen'); view.setXray(on); }
-    else if (a === 'night') { const on = !istNacht; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
+    else if (a === 'night') { const on = !istNacht; if (C.sonne && !on && zurueck) { setzeJetzt(); return; } zurueck = on && folgt && !nun.dunkel; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
 
@@ -271,15 +273,15 @@ function mountPlant(A, host) {
     if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
     if (view) view.set(b);
   }
-  let nun = null, folgt = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“
+  let nun = null, folgt = false, zurueck = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
   const wert = () => (folgt && nun ? Math.min(C.max, Math.max(C.min, nun.v)) : +ws.value);
   function onInput() {
     const v = wert();
     wv.textContent = C.out(v);
     ws.style.setProperty('--p', ((v - C.min) / (C.max - C.min) * 100).toFixed(1) + '%');
-    show(C.state(v));
+    show(C.state(v, folgt ? nun : null));
   }
-  ws.addEventListener('input', () => { if (folgt) { folgt = false; if (C.sonne && nun.dunkel) nachts(false); zeigeJetzt(); } onInput(); }); onInput();
+  ws.addEventListener('input', () => { zurueck = false; if (folgt) { folgt = false; if (C.sonne && nun.dunkel) nachts(false); zeigeJetzt(); } onInput(); }); onInput();
   ws.addEventListener('pp-neu', onInput); // das Modell hat den Betrieb geändert, der Regler nicht
 
   /* ---------- Start mit dem aktuellen Wetter in Aachen (C.jetzt) ---------- */
@@ -293,7 +295,7 @@ function mountPlant(A, host) {
     if (!nun) { jz.innerHTML = `<p>Aktuelle Wetterdaten aus Aachen fehlen gerade. Gezeigt ist ein Beispiel, keine aktuelle Lage.</p>`; return; }
     jz.innerHTML = folgt
       ? `<p class="pp-live"><i></i><b>Jetzt in Aachen:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p>${nun.dunkel && C.sonne ? knopf('tag', 'Bei Tag ansehen') : ''}`
-      : `<p>Eigene Einstellung. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
+      : `<p>Eigene Einstellung${C.eigen || ''}. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
     jz.innerHTML += `<small>Berechnet mit dem Wettermodell des ${['icon', 'om'].map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${i === 'icon' ? 'DWD (ICON)' : 'Open-Meteo'}</a>`).join(' über ')}, Stand ${uhrzeit(Date.parse(nun.stand) / 1000)} Uhr. Keine Messwerte.</small>`;
   }
   function setzeJetzt(licht = true) { // licht: Tag oder Nacht mit umschalten
@@ -323,7 +325,7 @@ function mountPlant(A, host) {
   /* ---------- 3D laden ---------- */
   import('./vendor/three.min.js').then((T) => {
     view = build(T, { card, stage, dots, onPick: (id) => select(id), A });
-    view.set(C.state(wert())); view.highlight(sel);
+    view.set(C.state(wert(), folgt ? nun : null)); view.highlight(sel);
     view.setFull(card.classList.contains('pp-max'));
     if (view.hasXray) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="xr" aria-label="Innenleben zeigen" aria-pressed="false">${svg('xr')}</button>`);
     if (view.hasNight) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="night" aria-label="Nachtansicht" aria-pressed="false">${svg('moon')}</button>`);

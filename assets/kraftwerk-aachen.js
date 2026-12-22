@@ -22,13 +22,20 @@ function windIn(w, h) {
   return v0 * Math.pow(h / h0, Math.log(v1 / v0) / Math.log(h1 / h0));
 }
 
+/* Sonnenstand über Aachen (Näherung nach dem Astronomical Almanac, auf etwa 0,1° genau): Höhe und Azimut in rad, Azimut 0 = Süden, positiv = Westen */
+function sonne(t, [lon, lat]) {
+  const r = Math.PI / 180, n = t / 86400 - 10957.5, L = 280.46 + 0.9856474 * n, a = (357.528 + 0.9856003 * n) * r, l = (L + 1.915 * Math.sin(a) + 0.02 * Math.sin(2 * a)) * r, e = 23.439 * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dek = Math.asin(Math.sin(e) * Math.sin(l)), H = (280.46062 + 360.98564737 * n + lon) * r - ra, b = lat * r;
+  return { hoehe: Math.asin(Math.sin(b) * Math.sin(dek) + Math.cos(b) * Math.cos(dek) * Math.cos(H)), azimut: Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(b) - Math.tan(dek) * Math.cos(b)) };
+}
+
 /* Wetter zum Zeitpunkt t (Unix-Sekunden): Temperatur t in °C, g = Einstrahlung waagerecht und gti = auf 20° nach Süden geneigte Module in W/m²,
-   p = Luftdruck in hPa, rho = Luftdichte in kg/m³, d = Windrichtung in Grad, wind(h) = Wind in m/s in der Höhe h, dunkel = Sonne unter dem Horizont */
+   dni = direkte Strahlung senkrecht zur Sonne in W/m², sonne = { hoehe, azimut } in rad, p = Luftdruck in hPa, rho = Luftdichte in kg/m³, d = Windrichtung in Grad, wind(h) = Wind in m/s in der Höhe h, dunkel = Sonne unter dem Horizont */
 function wetter(D, t) {
   const x = (t - D.t0) / 3600, i = Math.min(D.n - 2, Math.floor(x)), f = Math.min(1, x - i), w = { zeit: t, stand: D.stand, ort: D.ort };
-  for (const k of ['t', 'g', 'gti', 'p', 'w10', 'w120', 'w180']) w[k] = D[k][i] + (D[k][i + 1] - D[k][i]) * f;
+  for (const k of ['t', 'g', 'gti', 'dni', 'p', 'w10', 'w120', 'w180']) if (D[k]) w[k] = D[k][i] + (D[k][i + 1] - D[k][i]) * f;
   w.d = (D.d[i] + ((D.d[i + 1] - D.d[i] + 540) % 360 - 180) * f + 360) % 360;
-  w.rho = w.p * 100 / (287.05 * (w.t + 273.15)); w.wind = (h) => windIn(w, h); w.dunkel = w.g < 2;
+  w.rho = w.p * 100 / (287.05 * (w.t + 273.15)); w.wind = (h) => windIn(w, h); w.dunkel = w.g < 2; w.sonne = sonne(t, D.ll);
   return w;
 }
 
