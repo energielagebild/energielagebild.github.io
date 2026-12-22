@@ -284,8 +284,8 @@ export function modelPV(c) {
       q.font = '500 18px system-ui, "Segoe UI", sans-serif'; q.fillStyle = '#c9ccd6'; q.fillText('von den Modulen', 128, 196); q.fillText('hier eine Phase', 384, 196); q.textAlign = 'left'; q.fillText('je 120° versetzt', 604, 196);
       ['#ff5a4a', '#f2c230', '#4aa8ff'].forEach((f, k) => { q.fillStyle = f; q.fillText('L' + (k + 1), 528 + k * 25, 196); });
       q.lineWidth = 4; q.strokeStyle = '#ffb52e'; q.beginPath(); q.moveTo(24, 76); q.lineTo(232, 76); q.stroke(); q.strokeStyle = 'rgba(255,255,255,.25)'; q.lineWidth = 1; q.beginPath(); q.moveTo(24, 118); q.lineTo(744, 118); q.stroke();
-      const f = (x) => Math.sin((x / 104 - ph) * Math.PI); q.lineWidth = 2.5; q.strokeStyle = '#fff'; q.beginPath(); for (let x = 0; x <= 208; x++) { const tr = Math.abs(((x / 11) % 1) * 2 - 1), v = f(x), y = 118 - (Math.abs(v) > tr ? Math.sign(v) * 42 : 0); x ? q.lineTo(280 + x, y) : q.moveTo(280, y); } q.stroke();
-      ['#ff5a4a', '#f2c230', '#4aa8ff'].forEach((c0, k) => { q.lineWidth = 4; q.strokeStyle = c0; q.beginPath(); for (let x = 0; x <= 208; x += 3) { const y = 118 - 42 * Math.sin((x / 104 - ph) * Math.PI - k * TAU / 3); x ? q.lineTo(536 + x, y) : q.moveTo(536, y); } q.stroke(); }); t.needsUpdate = true; };
+      const f = (x) => Math.sin((x / 104 + ph) * Math.PI); q.lineWidth = 2.5; q.strokeStyle = '#fff'; q.beginPath(); for (let x = 0; x <= 208; x++) { const tr = Math.abs(((x / 11) % 1) * 2 - 1), v = f(x), y = 118 - (Math.abs(v) > tr ? Math.sign(v) * 42 : 0); x ? q.lineTo(280 + x, y) : q.moveTo(280, y); } q.stroke();
+      ['#ff5a4a', '#f2c230', '#4aa8ff'].forEach((c0, k) => { q.lineWidth = 4; q.strokeStyle = c0; q.beginPath(); for (let x = 0; x <= 208; x += 3) { const y = 118 - 42 * Math.sin((x / 104 + ph) * Math.PI - k * TAU / 3); x ? q.lineTo(536 + x, y) : q.moveTo(536, y); } q.stroke(); }); t.needsUpdate = true; };
     wellen(0);
   }
 

@@ -71,7 +71,7 @@ export const PV = {
       p: [
         'Von unten nach oben: Eine Ramme treibt verzinkte Stahlpfosten in den Boden. Darauf liegen schräge Sparren, abgestützt durch Streben, darauf quer die Pfetten. Auf ihnen halten Klemmen die Module am Rahmen fest. Am Ende der Laufzeit zieht man die Pfosten wieder heraus.',
         'Zwei Module stehen hochkant übereinander, um 20° nach Süden geneigt. Der höchste Jahresertrag läge bei gut 30°. Flachere Reihen werfen aber kürzere Schatten und dürfen enger stehen, so passt mehr Leistung auf den Hektar.',
-        'Der Abstand ist ein Kompromiss. Ab etwa 30° Sonnenhöhe ist hier jede Reihe mittags schattenfrei. Kurz vor Weihnachten steht die Sonne in Deutschland mittags nur rund 15° hoch, dann liegt mittags fast das untere Drittel jeder Reihe im Schatten der Reihe davor. Weil die Module eines Tisches in Reihe hängen, bricht der Ertrag aus direktem Licht dabei auf etwa die Hälfte ein. Die Rechnung für Aachen berücksichtigt das.',
+        'Der Abstand ist ein Kompromiss. Ab etwa 30° Sonnenhöhe ist hier jede Reihe mittags schattenfrei. Kurz vor Weihnachten steht die Sonne in Deutschland mittags nur rund 15° hoch, dann liegt fast das untere Drittel jeder Reihe im Schatten der Reihe davor. Weil die Module eines Tisches in Reihe hängen, bricht der Ertrag aus direktem Licht dabei auf etwa die Hälfte ein. Die Rechnung für Aachen berücksichtigt das.',
       ],
       z: [['Tisch', '2 Module übereinander, 13 nebeneinander, ca. 15 m lang'], ['Neigung', '20° nach Süden'], ['Rammtiefe', 'meist 1 bis 2 m'], ['Unterkante', '0,8 m, damit Schafe darunter passen'], ['Reihenabstand', '7 m von Reihe zu Reihe (Modell)'], ['Freie Gasse', '2,7 m (berechnet)'], ['Material', 'verzinkter Stahl, Klemmen aus Aluminium']],
       q: ['car', 'lfl', 'zsw'],
@@ -161,7 +161,7 @@ export const PV = {
 /* Schatten der Vorderreihe: w = Wetter aus kraftwerk-aachen.js. Maße wie im Modell: Schräge 4,576 m, 20° nach Süden, 7 m Reihenabstand.
    Je Tisch liegen vier Modulhälften übereinander. Ist eine Hälfte ganz im Schatten, bekommt sie nur noch diffuses Licht. Alle Module eines Tisches
    liegen in Reihe: Entweder gibt das schwächste Modul den Strom vor, oder die Bypass-Dioden überbrücken die untere Modulreihe. Es zählt, was mehr bringt.
-   Ergebnis: u und i = Anteil von Spannung und Strom des Strings, z = beschattete Höhe entlang der Schräge in m. Die vorderste Reihe steht immer frei. */
+   Ergebnis: u und i = Anteil von Spannung und Strom des Strings, z = beschattete Höhe entlang der Schräge in m. Vereinfacht gilt das für alle Reihen; nur die vorderste von 26 steht in Wirklichkeit frei. */
 export function pvSchatten(w) {
   const frei = { u: 1, i: 1, z: 0 }, b = 20 * Math.PI / 180, SL = 4.576, ab = 7, { hoehe: h, azimut: a } = w.sonne;
   if (w.dni === undefined || h <= 0.01 || w.gti < 8) return frei;

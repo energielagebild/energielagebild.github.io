@@ -60,7 +60,7 @@ PV.ctl = {
   state: (g, jetzt) => pvBetrieb(PV.ctl.nacht ? 0 : g, PV.ctl.luft, jetzt && jetzt.sch), // jetzt: aktuelle Lage in Aachen, solange der Regler ihr folgt
   curve: { x: [0, 1100], y: [0, 3.2], xt: [0, 200, 400, 600, 800, 1000], yt: [[3, '3 MW']], f: (g) => pvBetrieb(g, PV.ctl.luft).ac / 1000, mark: (b) => [b.G, b.ac / 1000], aria: 'Leistung des Parks in MW über der Einstrahlung in W/m²' },
   read: (b) => ({ rows: [
-    row('Leistung (AC)', fmt(b.ac / 1000, 2), 'MW'), row('Leistung (DC)', fmt(b.dc / 1000, 2), 'MW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
+    row('Leistung (AC)', fmt(b.ac / 1000, 2), 'MW'), row('Module (DC)', fmt(b.dc / 1000, 2), 'MW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
     row('Wirkungsgrad', b.eta ? fmt(b.eta, 1) : '–', '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
     row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
 };
