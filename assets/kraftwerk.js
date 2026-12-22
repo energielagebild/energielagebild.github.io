@@ -1333,21 +1333,24 @@ function modelGas(c) {
     R(-87, -14, -47, 14, C); R(-49, -20, 17, 28, C); R(12, -23, 53, 17, C); R(48, -22, 77, 22, C); R(-3, -29, 13, -17, C);
     g.fillStyle = C; g.beginPath(); g.arc(X(TX0), Z(TZ0), 17 * PX, 0, Math.PI * 2); g.fill();
     // Straßen mit Mittellinie
-    const road = (x0, z0, x1, z1) => { R(x0, z0, x1, z1, '#2f3134'); g.strokeStyle = 'rgba(235,235,225,.75)'; g.lineWidth = 2.2; g.setLineDash([3 * PX, 3 * PX]); g.beginPath();
-      if (x1 - x0 > z1 - z0) { g.moveTo(X(x0), Z((z0 + z1) / 2)); g.lineTo(X(x1), Z((z0 + z1) / 2)); } else { g.moveTo(X((x0 + x1) / 2), Z(z0)); g.lineTo(X((x0 + x1) / 2), Z(z1)); } g.stroke(); g.setLineDash([]); };
-    road(-150, 40, 140, 47.5); road(-112, -70, -104.5, 47.5); road(104, -110, 111.5, 47.5); road(-112, -70, 111.5, -62.5);
+    const road = (b, linie) => { const p = new Path2D(); linie(p); g.strokeStyle = '#2f3134'; g.lineWidth = b * PX; g.stroke(p); g.strokeStyle = 'rgba(235,235,225,.75)'; g.lineWidth = 2.2; g.setLineDash([3 * PX, 3 * PX]); g.stroke(p); g.setLineDash([]); };
+    const ecke = (x, z, a, c) => { g.fillStyle = '#2f3134'; g.beginPath(); g.moveTo(X(x), Z(z)); g.lineTo(X(x + a), Z(z)); g.quadraticCurveTo(X(x), Z(z), X(x), Z(z + c)); g.closePath(); g.fill(); }; // ausgerundete Einmündung
+    road(7.5, (p) => { p.moveTo(X(-108.25), Z(40)); p.lineTo(X(-108.25), Z(-57)); p.quadraticCurveTo(X(-108.25), Z(-66.25), X(-99), Z(-66.25)); p.lineTo(X(104), Z(-66.25)); });
+    road(7.5, (p) => { p.moveTo(X(107.75), Z(40)); p.lineTo(X(107.75), Z(-110)); });
+    road(7.5, (p) => { p.moveTo(X(-150), Z(43.75)); p.lineTo(X(140), Z(43.75)); });
+    ecke(-112, 40, -5, -5); ecke(-104.5, 40, 2, -2); ecke(104, 40, -2, -2); ecke(111.5, 40, 5, -5); ecke(104, -62.5, -2, 2); ecke(104, -70, -5, -5);
     // Parkplatz mit Stellplätzen
     R(116, -30, 140, 30, '#35373a'); g.strokeStyle = 'rgba(230,230,220,.7)'; g.lineWidth = 1.5;
     for (let z = -28; z < 28; z += 2.6) { g.beginPath(); g.moveTo(X(116), Z(z)); g.lineTo(X(121), Z(z)); g.moveTo(X(135), Z(z)); g.lineTo(X(140), Z(z)); g.stroke(); }
     // Gleise der alten Kohlebahn im Norden
-    g.strokeStyle = '#4b4741'; g.lineWidth = 2.4 * PX; g.beginPath(); g.moveTo(X(-150), Z(-80)); g.lineTo(X(140), Z(-74)); g.stroke();
+    g.lineWidth = 2.4 * PX; for (const [f, d] of [['#6b645a', []], ['#4b4741', [0.28 * PX, 0.32 * PX]]]) { g.strokeStyle = f; g.setLineDash(d); g.beginPath(); g.moveTo(X(-150), Z(-80)); g.lineTo(X(140), Z(-74)); g.stroke(); } g.setLineDash([]);
     g.strokeStyle = '#8b8f94'; g.lineWidth = 1.4; for (const o of [-0.72, 0.72]) { g.beginPath(); g.moveTo(X(-150), Z(-80 + o)); g.lineTo(X(140), Z(-74 + o)); g.stroke(); }
     const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     const gm = new T.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0, alphaTest: 0.5 });
     const gp = new T.Mesh(new T.PlaneGeometry(SW, SD).rotateX(-Math.PI / 2), gm); gp.position.set(SX0 + SW / 2, 0.05, SZ0 + SD / 2); gp.userData.noShadow = true; world.add(gp); platte = gp;
     // Bäume im Süden und Westen (instanziert)
     const tg = new T.IcosahedronGeometry(1, 1), trunkG = new T.CylinderGeometry(0.18, 0.25, 1, 6);
-    const tr = []; for (let i = 0; i < 70; i++) { const w = i < 46; tr.push(w ? [-145 + i * 6.2 + rnd() * 3, 56 + rnd() * 50] : [-148 + rnd() * 30, -112 + (i - 46) * 3.3 + rnd() * 3]); }
+    const tr = []; for (let i = 0; i < 70; i++) { const w = i < 46; tr.push(w ? [-145 + i * 6.2 + rnd() * 3, 56 + rnd() * 50] : [-148 + rnd() * 30, -112 + (i - 46) * 3.3 + rnd() * 3]); if (!w && Math.abs(tr[tr.length - 1][1] + 80) < 6) tr.pop(); } // Gleis bleibt frei
     const crown = new T.InstancedMesh(tg, new T.MeshStandardMaterial({ color: 0x3f5f34, roughness: 0.9, flatShading: true }), tr.length), trunk = new T.InstancedMesh(trunkG, new T.MeshStandardMaterial({ color: 0x4a3b2e, roughness: 1 }), tr.length);
     const mm = new T.Matrix4(), q = new T.Quaternion();
     tr.forEach(([x, z], i) => { const h = 6 + rnd() * 6, r = 2.4 + rnd() * 2; mm.compose(V3(x, 2 + h * 0.55, z), q, V3(r, r * 1.25, r)); crown.setMatrixAt(i, mm); mm.compose(V3(x, h * 0.3, z), q, V3(1, h * 0.6, 1)); trunk.setMatrixAt(i, mm); });

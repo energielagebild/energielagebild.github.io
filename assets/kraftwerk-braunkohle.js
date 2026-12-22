@@ -159,6 +159,8 @@ export function modelKohle(c) {
   let platte;
   {
     const X0 = -380, Z0 = -365, SW = 570, SD = 570, PX = 3072 / SW; // quadratisches Werksgelände
+    const BOGEN = [[-118, 150], [-185, 150], [-175, 58], [-242, 58]], bogen = (t) => [0, 1].map((k) => { const u = 1 - t, [a, b, c, d] = BOGEN.map((q) => q[k]); return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }); // Straße schwingt zum Kohlebunker hinüber
+    const amBogen = (x, z) => { for (let t = 0; t <= 1; t += 0.05) { const [a, b] = bogen(t); if (Math.hypot(x - a, z - b) < 13) return true; } return false; };
     const t = canvasTex(3072, 3072, (g, w, h) => {
       const X = (x) => (x - X0) * PX, Z = (z) => (z - Z0) * PX; let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       const R = (x0, z0, x1, z1, q) => { g.fillStyle = q; g.fillRect(X(x0), Z(z0), (x1 - x0) * PX, (z1 - z0) * PX); };
@@ -169,9 +171,13 @@ export function modelKohle(c) {
       R(-314, -178, -243, 54, '#5b5a56'); speck(-314, -178, -243, 54, 9000, ['#64635e', '#52514d']); R(-309, -164, -261, 44, C); R(-296, 40, -286, 205, '#6b645a'); R(-274, -246, -230, -206, '#5b5a56'); R(-232, -232, -112, -222, '#5b5a56'); // Bunker, Gleis, Band
       for (const q of [[-60, -48, 60, 98], [-60, -92, 73, -48], [-48, -121, 69, -91], [-14, -201, 70, -120], [-76, 32, -44, 120], [-84, -100, -58, -70], [-10, 118, 70, 142], [-68, -240, -44, -214]]) R(...q, C);
       g.fillStyle = C; g.beginPath(); g.arc(X(TX), Z(TZ), 83 * PX, 0, TAU); g.fill();
-      const road = (x0, z0, x1, z1) => { R(x0, z0, x1, z1, '#2f3134'); g.strokeStyle = 'rgba(235,235,225,.7)'; g.lineWidth = 2; g.setLineDash([3 * PX, 3 * PX]); g.beginPath(); const ho = x1 - x0 > z1 - z0;
-        if (ho) { g.moveTo(X(x0), Z((z0 + z1) / 2)); g.lineTo(X(x1), Z((z0 + z1) / 2)); } else { g.moveTo(X((x0 + x1) / 2), Z(z0)); g.lineTo(X((x0 + x1) / 2), Z(z1)); } g.stroke(); g.setLineDash([]); };
-      road(-236, 146, 190, 154); road(-380, 54, -228, 62); road(-236, 62, -228, 146); road(-100, -365, -92, 146); road(92, -200, 100, 146); road(92, -200, 190, -192);
+      // Straßen als durchgehende Linien, damit Belag und Mittelstreifen auch in Kurven stimmen
+      const road = (b, linie) => { const p = new Path2D(); linie(p); g.strokeStyle = '#2f3134'; g.lineWidth = b * PX; g.stroke(p); g.strokeStyle = 'rgba(235,235,225,.7)'; g.lineWidth = 2; g.setLineDash([3 * PX, 3 * PX]); g.stroke(p); g.setLineDash([]); };
+      const ecke = (x, z, a, c) => { g.fillStyle = '#2f3134'; g.beginPath(); g.moveTo(X(x), Z(z)); g.lineTo(X(x + a), Z(z)); g.quadraticCurveTo(X(x), Z(z), X(x), Z(z + c)); g.closePath(); g.fill(); }; // ausgerundete Einmündung
+      road(8, (p) => { p.moveTo(X(-96), Z(146)); p.lineTo(X(-96), Z(Z0)); });
+      road(8, (p) => { p.moveTo(X(96), Z(146)); p.lineTo(X(96), Z(-168)); p.quadraticCurveTo(X(96), Z(-196), X(124), Z(-196)); p.lineTo(X(X0 + SW), Z(-196)); });
+      road(8, (p) => { p.moveTo(X(X0 + SW), Z(150)); p.lineTo(X(BOGEN[0][0]), Z(BOGEN[0][1])); p.bezierCurveTo(...BOGEN.slice(1).flatMap(([x, z]) => [X(x), Z(z)])); p.lineTo(X(X0), Z(58)); });
+      for (const x of [-96, 96]) { ecke(x - 4, 146, -7, -7); ecke(x + 4, 146, 7, -7); }
       R(-150, 40, -108, 130, '#393b3e'); g.strokeStyle = 'rgba(230,230,220,.65)'; g.lineWidth = 1.5; // Parkplatz
       for (let z = 42; z < 130; z += 2.6) for (const x of [-150, -134, -124, -113]) { g.beginPath(); g.moveTo(X(x), Z(z)); g.lineTo(X(x + 5), Z(z)); g.stroke(); }
       R(72.6, -226, 84.4, 88, '#1b1d20'); R(56, 58, 78.5, 63, '#1b1d20'); R(56, 83, 84.4, 88, '#1b1d20'); // Kühlwasserkanal
@@ -185,8 +191,8 @@ export function modelKohle(c) {
       zaun(a, d, -101, d); zaun(-91, d, b, d); zaun(a, d, a, 53); zaun(a, 63, a, e); zaun(a, e, -297, e); zaun(-285, e, b, e); zaun(b, d, b, -201); zaun(b, -191, b, 145); zaun(b, 155, b, e); bars(l, steel, null, 5); }
     // Bäume
     let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, tr = [];
-    while (tr.length < 190) { const x = -372 + rnd() * 554, z = -357 + rnd() * 554; if ((x > -114 && x < 106 && z > -214 && z < 156) || Math.hypot(x - TX, z - TZ) < 90 || (x > -155 && x < -104 && z > 36 && z < 158) || (x < -40 && x > -240 && Math.abs(z + 227) < 9) || (z > 142 && z < 158 && x > -240) || (z > 150 && x > 0 && x < 70)
-      || (x > -320 && x < -238 && z > -184 && z < 66) || (x > -278 && x < -226 && z > -250 && z < -200) || (x > -240 && x < -224 && z > 50 && z < 150) || Math.abs(x + 291) < 11 || (x < -230 && Math.abs(z - 58) < 10) || (z < -200 && Math.abs(x + 96) < 10) || (x > 88 && Math.abs(z + 196) < 10)) continue; tr.push([x, z]); }
+    while (tr.length < 190) { const x = -372 + rnd() * 554, z = -357 + rnd() * 554; if ((x > -114 && x < 106 && z > -214 && z < 156) || Math.hypot(x - TX, z - TZ) < 90 || (x > -155 && x < -104 && z > 36 && z < 158) || (x < -40 && x > -240 && Math.abs(z + 227) < 9) || (z > 140 && z < 160 && x > -118) || amBogen(x, z) || (z > 150 && x > 0 && x < 70)
+      || (x > -320 && x < -238 && z > -184 && z < 66) || (x > -278 && x < -226 && z > -250 && z < -200) || Math.abs(x + 291) < 11 || (x < -240 && Math.abs(z - 58) < 10) || (z < -200 && Math.abs(x + 96) < 10) || (x > 88 && Math.abs(z + 196) < 10)) continue; tr.push([x, z]); }
     const crown = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: 0x3f5f34, roughness: 0.9, flatShading: true }), tr.length), m4 = new T.Matrix4(), q = new T.Quaternion(), tk = [];
     tr.forEach(([x, z], i) => { const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; crown.setMatrixAt(i, m4.compose(V3(x, 1 + h * 0.6, z), q, V3(r, r * 1.3, r))); tk.push([[x, 0, z], [x, h * 0.5, z], 0.25]); });
     crown.computeBoundingSphere(); G.add(crown);
