@@ -1,10 +1,11 @@
 /* „Kraftwerke von innen“: eigene Seite links neben dem Lagebild (wie die Spiele rechts),
    darauf ein Raster der Anlagen. Jede Anlage ist ein interaktives 3D-Modell (three.js, erst beim Öffnen geladen).
    Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
-import { WIND, PV, BATT, GAS, QUELLEN, betrieb, pvBetrieb, speicher, ocv, gasBetrieb } from './kraftwerk-inhalt.js';
+import { WIND, PV, GAS, QUELLEN, betrieb, pvBetrieb, gasBetrieb } from './kraftwerk-inhalt.js';
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
+import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
 import { umgebung } from './kraftwerk-umgebung.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN);
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -47,18 +48,6 @@ PV.ctl = {
     row('Leistung (AC)', fmt(b.ac, 0), 'kW'), row('Module (DC)', fmt(b.dc, 0), 'kW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
     row('Wirkungsgrad', fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
     row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
-};
-BATT.ctl = {
-  label: 'Fahrplan: laden oder entladen', min: -100, max: 100, step: 5, value: 60, out: (v) => (v === 0 ? 'Pause' : (v < 0 ? 'Laden ' : 'Entladen ') + fmt(Math.abs(v), 0) + ' %'),
-  live: true, soc: 70,
-  state(v) { return speicher(v / 100, this.soc); },
-  // Zeitraffer: 1 s auf der Seite sind 1 min im Speicher
-  step(v, dt) { const s = speicher(v / 100, this.soc); this.soc = Math.max(0, Math.min(100, this.soc - s.dc * dt * 60 / 3600 / 16.3 * 100)); return s; },
-  curve: { x: [0, 100], y: [2.9, 3.5], xt: [0, 20, 40, 60, 80, 100], yt: [[3.3, '3,3 V']], f: (s) => ocv(s), mark: (b) => [b.soc, ocv(b.soc)], aria: 'Ruhespannung einer LFP-Zelle über dem Ladezustand in Prozent' },
-  read: (b) => ({ rows: [
-    row('Leistung', (b.P > 0 ? '+' : '') + fmt(b.P, 1), 'MW'), row('Ladezustand', fmt(b.soc, 0), '%'), row('Im Speicher', fmt(b.E, 1), 'MWh'),
-    row(b.P > 0 ? 'Leer in' : 'Voll in', b.rest == null ? '–' : b.rest >= 1 ? fmt(b.rest, 1) : fmt(b.rest * 60, 0), b.rest == null ? '' : b.rest >= 1 ? 'h' : 'min'),
-    row('Zellspannung', fmt(b.Ucell, 3), 'V'), row('Je Schrank', fmt(Math.abs(b.Irack), 0), 'A'), row('C-Rate', fmt(Math.abs(b.dc) / 16.3, 2), 'C')], st: b.st + ' · Zeitraffer: 1 s = 1 min' }),
 };
 GAS.ctl = {
   label: 'Last des Blocks', min: 0, max: 100, step: 1, value: 85, out: (v) => fmt(v, 0) + ' %',
@@ -490,6 +479,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   const HOME = mdl.HOME;
   if (mdl.maxDist) controls.maxDistance = mdl.maxDist;
   if (mdl.shadowMax) { shMax = mdl.shadowMax; shD = 900; }
+  if (mdl.minDist) controls.minDistance = mdl.minDist;
   if (mdl.near) { camera.near = mdl.near; camera.updateProjectionMatrix(); }
   camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
   let fly = null;
@@ -528,7 +518,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables, false);
-    for (const h of hits) { if (h.object.userData.shell && xray > 0.5) continue; if (!h.object.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
+    for (const h of hits) { if (h.object.userData.shell && (xray > 0.5 || mdl.eigenesGlas)) continue; if (!h.object.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
     return null;
   }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
@@ -606,7 +596,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const W = stage.clientWidth, H = stage.clientHeight;
     for (const id of ORDER) {
       const el = dotEls[id]; const p = dyn[id] ? dyn[id](tmpV) : anchor[id]; if (!p || !el) continue;
-      const show = id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9);
+      const show = !(mdl.solo && mdl.solo()) && (id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9));
       tmpV.copy(p).project(camera);
       const vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
       el.classList.toggle('vis', vis);
@@ -1135,193 +1125,6 @@ function modelPV(c) {
       const k = st.dc / 392; pNow += (k - pNow) * Math.min(1, dt * 3);
       sun.intensity = 0.25 + 2.5 * Math.min(1, st.G / 1000); scene.environmentIntensity = 0.25 + 0.55 * Math.min(1, st.G / 1000);
       flows.forEach((u, n) => { if (MOTION) u.uPh.value += dt * (0.4 + 1.2 * pNow) * (n < 2 ? 1 : 0.8); u.uA.value = Math.min(1, pNow * 1.4); });
-    },
-  };
-}
-
-/* =====================================================================
-   Batteriespeicher: 4 × 20-Fuß-LFP-Container, 2 Umrichter-Stationen, Leitwarte, Schaltanlage.
-   ===================================================================== */
-function modelBatt(c) {
-  const { T, D, M, world, mesh, reg, span, at, flow, PARTS, V3, MOTION } = c;
-  const CL = 6.058, CW = 2.438, CH = 2.896, CX = [-13.5, -4.5, 4.5, 13.5], FY = 0.3; // Containerlänge x, Tiefe z, Höhe
-  const steel = M.steel();
-  /* Schotterfläche und Streifenfundamente */
-  {
-    const m = M.cab(); m.color.set(0x5b5a57); m.roughness = 1;
-    const p = at(new T.Mesh(new T.BoxGeometry(46, 0.1, 34), m), 0, 0.05, 1); p.userData.noShadow = true; world.add(p);
-  }
-  const con = M.concrete(); con.vertexColors = false; con.color.set(0xa9a59d);
-  /* Container-Hülle (Röntgenglas) mit Türen, Kältegerät, Brandschutz */
-  const racksAll = [], doors = [], fans = [];
-  const modTex = (() => { // Frontseite eines Batteriemoduls: Griffe, Lüftungsschlitze, Etikett
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
-    g.fillStyle = '#d9dce0'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#9aa1aa'; for (let k = 0; k < 18; k++) g.fillRect(60 + k * 7, 18, 3, 28);
-    g.fillStyle = '#2a2f36'; g.fillRect(8, 22, 30, 20); g.fillRect(218, 22, 30, 20); g.fillStyle = '#ff7a1a'; g.fillRect(196, 8, 14, 8);
-    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
-  })();
-  const modMat = new T.MeshStandardMaterial({ color: 0xffffff, map: modTex, roughness: 0.5, metalness: 0.2 });
-  const modSide = M.cab(); modSide.color.set(0xd9dce0);
-  CX.forEach((x0, ci) => {
-    const g = new T.Group(); g.position.set(x0, 0, 0); world.add(g);
-    for (const x of [-CL / 2 + 0.3, CL / 2 - 0.3]) span(x - 0.3, x + 0.3, 0, FY, -CW / 2 - 0.1, CW / 2 + 0.1, con, 'container', g);
-    // Hülle
-    const hb = at(mesh(new T.BoxGeometry(CL, CH, CW), M.shell(0xe4e6e8), 'container', { shell: true }), 0, FY + CH / 2, 0); g.add(hb);
-    const ed = new T.LineSegments(new T.EdgesGeometry(hb.geometry), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); hb.add(ed); hb.userData.edges = ed;
-    // Eckbeschläge und Sicken außen (berühren die Hülle nur)
-    for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) span(sx * CL / 2 - (sx > 0 ? 0.18 : 0), sx * CL / 2 + (sx < 0 ? 0.18 : 0), FY + sy * (CH - 0.12), FY + sy * (CH - 0.12) + 0.12, sz * CW / 2 - (sz > 0 ? 0.16 : 0), sz * CW / 2 + (sz < 0 ? 0.16 : 0), M.dark(), 'container', g);
-    // Schranktüren auf der Längsseite (+z): 5 Doppeltüren
-    for (let k = 0; k < 5; k++) {
-      const xm = -CL / 2 + 0.55 + k * 1.1;
-      for (const s of [-1, 1]) {
-        const hinge = new T.Group(); hinge.position.set(xm + s * 0.5, FY + 0.15, CW / 2 + 0.005); g.add(hinge);
-        hinge.add(at(mesh(new T.BoxGeometry(0.48, CH - 0.3, 0.03), M.shell(0xdfe1e4), 'container', { shell: true }), s > 0 ? -0.25 : 0.25, (CH - 0.3) / 2, 0.015));
-        span(s > 0 ? -0.08 : 0.04, s > 0 ? -0.04 : 0.08, 1.1, 1.5, 0.03, 0.06, M.dark(), 'container', hinge);
-        if (ci === 1 && k === 2) doors.push([hinge, s]);
-      }
-    }
-    // Racks innen: 5 Schränke à 8 Module, Hochvolt-Box oben
-    for (let k = 0; k < 5; k++) {
-      const xm = -CL / 2 + 0.55 + k * 1.1, r = new T.Group(); r.position.set(xm, FY + 0.12, CW / 2 - 0.1); g.add(r);
-      for (const sx of [-1, 1]) for (const sz of [0, -2.01]) span(sx * 0.47 - 0.02, sx * 0.47 + 0.02, 0, 2.5, sz - 0.04, sz, steel, 'rack', r);
-      span(-0.49, 0.49, 2.5, 2.54, -2.05, 0, steel, 'rack', r);
-      span(-0.44, 0.44, 2.18, 2.48, -2.0, -0.06, M.dark(), 'rack', r); // Hochvolt-Box mit Schützen und Sicherung
-      for (let m = 0; m < 8; m++) {
-        if (ci === 1 && k === 2 && m === 3) continue; // dieses Modul steht zur Wartung draußen
-        const y0 = 0.06 + m * 0.265;
-        const mm = mesh(new T.BoxGeometry(0.86, 0.24, 1.95), [modSide, modSide, modSide, modSide, modMat, modSide], 'modul'); at(mm, 0, y0 + 0.12, -1.02); r.add(mm);
-      }
-      racksAll.push(r);
-    }
-    // Kältegerät an der Stirnseite (+x), mit Lüfter oben
-    const ch = new T.Group(); ch.position.set(CL / 2, FY, 0); g.add(ch);
-    span(0, 0.9, 0.2, 2.3, -0.9, 0.9, M.cab(), 'kuehlung', ch, 0.04);
-    for (const z of [-0.45, 0.45]) {
-      ch.add(at(mesh(new T.CylinderGeometry(0.36, 0.36, 0.04, 28), M.dark(), 'kuehlung'), 0.45, 2.32, z));
-      const f = new T.Group(); f.position.set(0.45, 2.33, z); ch.add(f); fans.push(f);
-      for (let b = 0; b < 5; b++) { const bl = at(mesh(new T.BoxGeometry(0.3, 0.01, 0.08), steel, 'kuehlung'), 0.16, 0, 0); const h = new T.Group(); h.rotation.y = b / 5 * Math.PI * 2; h.add(bl); f.add(h); bl.rotation.x = 0.4; }
-    }
-    for (let k = 0; k < 8; k++) span(0.9, 0.93, 0.5 + k * 0.2, 0.56 + k * 0.2, -0.75, 0.75, M.dark(), 'kuehlung', ch); // Lamellen
-    // Brandschutz: Druckentlastung im Dach, trockene Löschleitung mit Kupplung an der Stirnseite (−x), Aerosol und Melder innen
-    for (const x of [-1.6, 1.6]) span(x - 0.4, x + 0.4, FY + CH, FY + CH + 0.04, -0.4, 0.4, M.red(), 'brandschutz', g);
-    const pipe = new T.CatmullRomCurve3([V3(-CL / 2 - 0.05, FY + 0.5, -0.6), V3(-CL / 2 - 0.12, FY + 0.6, -0.6), V3(-CL / 2 - 0.12, FY + CH - 0.3, -0.6), V3(-CL / 2 - 0.05, FY + CH - 0.2, -0.6)], false, 'catmullrom', 0.1);
-    g.add(mesh(new T.TubeGeometry(pipe, 24, 0.045, 8), M.red(), 'brandschutz'));
-    g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.12, 12).rotateZ(Math.PI / 2), steel, 'brandschutz'), -CL / 2 - 0.2, FY + 0.5, -0.6));
-    for (let k = 0; k < 3; k++) g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.18, 12), M.red(), 'brandschutz'), -1.65 + k * 1.65, FY + CH - 0.11, -0.75));
-    span(-0.12, 0.12, FY + CH - 0.1, FY + CH - 0.02, 0.2, 0.44, M.cab(), 'brandschutz', g); // Gasmelder
-    // DC-Kabel im Boden zur Umrichter-Station
-  });
-  /* Wartung: ein Modul steht auf einem Rollwagen vor dem offenen Schrank, Deckel ab, Zellen sichtbar */
-  const cart = new T.Group(); cart.position.set(CX[1] - CL / 2 + 0.55 + 2 * 1.1, 0.1, CW / 2 + 1.75); world.add(cart);
-  {
-    span(-0.55, 0.55, 0.62, 0.66, -1.05, 1.05, steel, 'modul', cart);
-    for (const x of [-0.5, 0.5]) for (const z of [-1.0, 1.0]) { span(x - 0.02, x + 0.02, 0.12, 0.62, z - 0.02, z + 0.02, steel, 'modul', cart); cart.add(at(mesh(new T.CylinderGeometry(0.06, 0.06, 0.04, 12).rotateZ(Math.PI / 2), M.dark(), 'modul'), x, 0.06, z)); }
-    // Modulwanne ohne Deckel: innen 0,80 × 1,90 m
-    const tray = M.cab(); tray.color.set(0xd9dce0);
-    span(-0.43, 0.43, 0.66, 0.69, -0.975, 0.975, tray, 'modul', cart);
-    for (const z of [-0.975, 0.95]) span(-0.43, 0.43, 0.69, 0.9, z, z + 0.025, tray, 'modul', cart);
-    for (const x of [-0.43, 0.405]) span(x, x + 0.025, 0.69, 0.9, -0.95, 0.95, tray, 'modul', cart);
-    // 104 prismatische Zellen (173,7 × 207,2 × 71,7 mm), 4 nebeneinander, 26 hintereinander
-    const cg = new T.BoxGeometry(0.1737 * 0.99, 0.2072, 0.0717 * 0.985), cm = new T.MeshStandardMaterial({ color: 0x5d6fa0, roughness: 0.35, metalness: 0.6 });
-    const cells = new T.InstancedMesh(cg, cm, 104), m4 = new T.Matrix4(), q = new T.Quaternion(), s1 = new T.Vector3(1, 1, 1);
-    let n = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 26; j++) cells.setMatrixAt(n++, m4.compose(V3(-0.3474 + 0.08685 + i * 0.1737, 0.69 + 0.1036, -0.9321 + 0.03585 + j * 0.0717), q, s1));
-    cart.add(reg(cells, 'zelle'));
-    // Zellverbinder über den Polen
-    for (let i = 0; i < 4; i++) for (const o of [-0.05, 0.05]) span(-0.3474 + 0.08685 + i * 0.1737 + o - 0.012, -0.3474 + 0.08685 + i * 0.1737 + o + 0.012, 0.8972, 0.9012, -0.92, 0.92, steel, 'zelle', cart);
-  }
-  /* Umrichter-Stationen: Stahlrahmen mit Umrichter, Transformator, Ringkabelschalter */
-  const PS = [-9, 9], PZ = 9.5;
-  PS.forEach((x0) => {
-    const g = new T.Group(); g.position.set(x0, 0, PZ); world.add(g);
-    span(-3.1, 3.1, 0, 0.25, -1.3, 1.3, con, 'pcs', g);
-    span(-3.0, 3.0, 0.25, 0.4, -1.2, 1.2, M.dark(), 'pcs', g);
-    // Umrichterschränke
-    span(-2.9, -0.7, 0.4, 2.7, -1.1, 0.2, M.cab(), 'pcs', g, 0.03);
-    for (let k = 0; k < 3; k++) span(-2.8 + k * 0.72, -2.14 + k * 0.72, 0.6, 2.5, 0.2, 0.23, M.paint(), 'pcs', g);
-    span(-2.9, -0.7, 2.7, 2.9, -1.1, 0.2, M.dark(), 'pcs', g); // Lüfteraufsatz
-    // Transformator mit Kühlrippen und Durchführungen
-    span(-0.3, 1.7, 0.4, 2.2, -0.8, 0.8, M.dark(), 'trafo', g);
-    for (let k = 0; k < 8; k++) for (const z of [-1, 1]) span(-0.15 + k * 0.24, -0.11 + k * 0.24, 0.6, 2.0, z < 0 ? -1.15 : 0.8, z < 0 ? -0.8 : 1.15, M.dark(), 'trafo', g);
-    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.06, 0.09, 0.45, 12), M.cab(), 'trafo'), 0.3, 2.425, z));
-    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 0.3, 12), M.cab(), 'trafo'), 1.2, 2.35, z));
-    // Ringkabelschalter
-    span(2.0, 2.95, 0.4, 2.0, -0.6, 0.6, M.cab(), 'netz', g, 0.03);
-  });
-  /* Leitwarte (EMS) und Schaltanlage */
-  {
-    const g = new T.Group(); g.position.set(-18, 0, -10); world.add(g);
-    span(-1.6, 1.6, 0, 0.2, -1.3, 1.3, con, 'ems', g);
-    span(-1.5, 1.5, 0.2, 2.8, -1.2, 1.2, M.cab(), 'ems', g, 0.04);
-    span(-0.5, 0.5, 0.25, 2.3, 1.2, 1.24, M.paint(), 'ems', g);
-    span(0.9, 1.3, 1.6, 2.2, 1.2, 1.23, new T.MeshPhysicalMaterial({ color: 0x1b2230, roughness: 0.05, metalness: 0.2 }), 'ems', g);
-    g.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 3.0, 8), steel, 'ems'), 1.2, 4.3, -0.9));
-    g.add(at(mesh(new T.CylinderGeometry(0.25, 0.25, 0.06, 20).rotateX(Math.PI / 2.3), M.paint(), 'ems'), 1.2, 4.9, -0.75));
-    const h = new T.Group(); h.position.set(18, 0, -10); world.add(h);
-    span(-2.2, 2.2, 0, 0.2, -1.4, 1.4, con, 'netz', h);
-    span(-2.1, 2.1, 0.2, 3.0, -1.3, 1.3, con, 'netz', h, 0.04);
-    for (const x of [-1.2, 0, 1.2]) span(x - 0.45, x + 0.45, 0.3, 2.4, 1.3, 1.34, M.paint(), 'netz', h);
-  }
-  /* Kabel und Fließstreifen: Container → Station (DC), Station → Schaltanlage → Netz (AC) */
-  const dcF = [], acF = [];
-  const cabM = M.dark(); cabM.color.set(0x15161a);
-  CX.forEach((x0, ci) => {
-    const xs = PS[ci < 2 ? 0 : 1], pts = [[x0 - CL / 2 + 0.4, 0.12, CW / 2 + 0.3], [x0 - CL / 2 + 0.4, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 1.35]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.05, 6), cabM, 'pcs'));
-    dcF.push(flow(pts, 0.075, 0x5ee6b0, world, 6));
-  });
-  PS.forEach((xs) => {
-    const k = xs < 0 ? 0 : 1, zr = PZ + 1.9 + 0.3 * k, xr = 21 + 0.3 * k;
-    const pts = [[xs + 2.5, 0.12, PZ + 0.6], [xs + 2.5, 0.12, zr], [xr, 0.12, zr], [xr, 0.12, -9 + 0.3 * k], [20.25, 0.12, -9 + 0.3 * k]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.06, 6), cabM, 'netz'));
-    acF.push(flow(pts, 0.085, 0xffffff, world, 6));
-  });
-  { const pts = [[20.3, 0.12, -10], [24, 0.12, -10], [60, -0.5, -12], [150, -0.5, -14]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q))), 40, 0.09, 8), M.copper(), 'netz'));
-    acF.push(flow([[20.3, 0.14, -10], [24, 0.14, -10], [60, 0.05, -12], [150, 0.05, -14]], 0.12, 0xffffff, world, 10)); }
-  /* Zaun */
-  {
-    const st2 = M.steel(); const X0 = -23, X1 = 23, Z0 = -16, Z1 = 18;
-    const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3); for (let k = 0; k <= n; k++) { const f = k / n; world.add(at(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.4, 6), st2), x0 + (x1 - x0) * f, 1.2, z0 + (z1 - z0) * f)); }
-      for (const y of [0.3, 1.3, 2.35]) { const b = new T.Mesh(new T.BoxGeometry(L, 0.02, 0.02), st2); b.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); world.add(b); } };
-    fence(X0, Z0, X1, Z0); fence(X1, Z0, X1, Z1); fence(X1, Z1, X0, Z1); fence(X0, Z1, X0, Z0);
-  }
-  let st = speicher(0.6, 70), pNow = 0, doorA = 0; const tmpC = V3(0, 0, 0);
-  return {
-    HOME: { t: V3(0, 1.5, 2), p: V3(-34, 26, 44) }, maxDist: 300,
-    VIEW: {
-      zelle: { c: () => cart.localToWorld(V3(0, 0.85, 0.3)), dir: [0.6, 1, 0.5], d: 3.2 },
-      modul: { c: () => cart.localToWorld(V3(0, 0.9, -0.6)), dir: [0.6, 0.55, 1], d: 5.5 },
-      rack: { c: () => V3(CX[1], 1.6, 0.3), dir: [0.25, 0.25, 1], d: 6 },
-      container: { c: () => V3(CX[1], 1.6, 0), dir: [-0.5, 0.35, 1], d: 13 },
-      kuehlung: { c: () => V3(CX[1] + CL / 2 + 0.4, 1.5, 0), dir: [0.6, 0.5, 1], d: 6.5 },
-      brandschutz: { c: () => V3(CX[0] - CL / 2, 2, -0.3), dir: [-1, 0.6, 0.4], d: 9 },
-      pcs: { c: () => V3(PS[0] - 1.8, 1.5, PZ), dir: [-0.3, 0.45, 1], d: 9 },
-      trafo: { c: () => V3(PS[1] + 0.7, 1.4, PZ), dir: [0.3, 0.5, 1], d: 7.5 },
-      ems: { c: () => V3(-18, 2, -10), dir: [-0.6, 0.45, 1], d: 11 },
-      netz: { c: () => V3(18, 1.5, -7), dir: [0.8, 0.6, 0.9], d: 16 },
-    },
-    anchor: {
-      zelle: cart.localToWorld(V3(0.1, 0.95, 0.4)), modul: cart.localToWorld(V3(-0.43, 0.8, -0.7)), rack: V3(CX[2], FY + 1.6, CW / 2 - 0.2),
-      container: V3(CX[0], FY + CH + 0.3, 0), kuehlung: V3(CX[3] + CL / 2 + 0.45, FY + 2.4, 0), brandschutz: V3(CX[0] - CL / 2 - 0.15, FY + 1.6, -0.6),
-      pcs: V3(PS[0] - 1.8, 2.9, PZ), trafo: V3(PS[1] + 0.7, 2.5, PZ), ems: V3(-18, 3.1, -10), netz: V3(18, 3.2, -10),
-    },
-    DOTR: { zelle: 40, modul: 40, rack: 60 },
-    set(b) { st = b; },
-    xray(camera, sel, INNER) {
-      if (sel && (INNER.has(sel) || sel === 'container' || sel === 'brandschutz')) return 1;
-      let d = 1e9; for (const x of CX) d = Math.min(d, camera.position.distanceTo(tmpC.set(x, 1.6, 0)));
-      return d < 9 ? 1 : 0;
-    },
-    tick(dt) {
-      const k = st.P / 8.15; pNow += (k - pNow) * Math.min(1, dt * 3);
-      if (MOTION) {
-        dcF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
-        acF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
-        fans.forEach((f) => { f.rotation.y += dt * (2 + 14 * Math.abs(pNow)); });
-      }
-      dcF.concat(acF).forEach((u) => { u.uA.value = Math.min(1, Math.abs(pNow) * 1.4); });
-      doorA += (1 - doorA) * Math.min(1, dt * 2);
-      doors.forEach(([h, s]) => { h.rotation.y = s * doorA * 1.75; });
     },
   };
 }
@@ -2306,7 +2109,7 @@ const CHEV_R = '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,
 const TILES = [
   { A: WIND, ic: 'wind', col: '#3a6fd8', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
   { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['676', 'Module'], ['300', 'kW']], sub: 'Vom Modul über Strings und Wechselrichter bis ins Netz.' },
-  { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['16', 'MWh'], ['2', 'h']], sub: 'LFP-Zellen, Container, Umrichter, Brandschutz.' },
+  { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
   { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['604', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#a9713f', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
 ];
