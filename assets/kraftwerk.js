@@ -1523,12 +1523,12 @@ function modelGas(c) {
     const sf = M.cab(); sf.color.set(0xb4bac1); sf.metalness = 0.5; sf.roughness = 0.5;
     const zi = MH.z - 0.7, ht = MH.h - 0.4;
     for (let x = MH.x0 + 1; x <= MH.x1 - 0.5; x += 6.3) {
-      for (const s of [-1, 1]) span(x - 0.25, x + 0.25, 0.1, ht, s * zi - 0.25, s * zi + 0.25, sf, 'halle', world);
+      span(x - 0.25, x + 0.25, 0.1, ht, -zi - 0.25, -zi + 0.25, sf, 'halle', world); // Stützen an der Rückwand (vorn frei für den Blick hinein)
       span(x - 0.15, x + 0.15, ht - 0.25, ht, -zi, zi, sf, 'halle', world);          // Obergurt
       span(x - 0.15, x + 0.15, ht - 2.6, ht - 2.35, -zi, zi, sf, 'halle', world);    // Untergurt
       for (let z = -zi; z < zi - 0.1; z += zi / 4) cylAB([x, ht - 2.45, z], [x, ht - 0.15, z + zi / 4], 0.06, 0.06, sf, 'halle', 4);
     }
-    for (const s of [-1, 1]) for (const y of [6, 12.5, 26]) span(MH.x0 + 0.8, MH.x1 - 0.3, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
+    for (const s of [-1]) for (const y of [6, 12.5, 26]) span(MH.x0 + 0.8, MH.x1 - 0.3, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
     for (const s of [-1]) for (let x = MH.x0 + 1; x < MH.x1 - 6; x += 12.6) { cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
   }
   /* ---------- Generator SGen5-3000W ---------- */
