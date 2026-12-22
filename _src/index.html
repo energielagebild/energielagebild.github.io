@@ -90,6 +90,28 @@
         <div class="chart" id="c-stack" role="img" aria-label="Gestapeltes Flächendiagramm: Stromerzeugung heute nach Quelle mit Lastkurve"></div>
         <div class="legend" id="stack-legend"></div>
       </article>
+      <article class="c glass s12 rv" id="card-wx" data-upd="wx">
+        <div class="c-h"><h3>Wind und Sonne gerade</h3><span class="tag" id="wx-zeit"></span></div>
+        <p class="sub">Deutschland von oben: wo der Wind weht, wo die Sonne scheint und wie warm es ist</p>
+        <div class="minis">
+          <div><span>Stärkster Wind</span><b id="wx-m-w">–</b></div>
+          <div><span>Meiste Sonne</span><b id="wx-m-r">–</b></div>
+          <div><span>Sonne scheint in</span><b id="wx-m-s">–</b></div>
+          <div><span>Temperatur</span><b id="wx-m-t">–</b></div>
+        </div>
+        <div class="c-ctl"><div class="seg" id="wx-seg" role="tablist" aria-label="Karte wählen"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="w">Wind</button><button type="button" role="tab" aria-selected="false" data-v="r">Sonne</button><button type="button" role="tab" aria-selected="false" data-v="t">Temperatur</button></div></div>
+        <div class="wx">
+          <div class="wx-l">
+            <div class="chart" id="c-wx" role="img" aria-label="Deutschlandkarte mit Wind, Sonneneinstrahlung oder Temperatur; alle Werte stehen auch in der Tabelle"></div>
+            <div class="wx-leg" id="wx-leg"></div>
+            <div class="wx-time"><button type="button" id="wx-play" aria-label="Die nächsten Stunden abspielen"></button><input type="range" id="wx-t" min="0" max="24" step="0.25" value="0" aria-label="Uhrzeit, bis 24 Stunden voraus"><span>+24 h</span></div>
+          </div>
+          <div class="wx-s">
+            <table class="wx-tab"><thead><tr><th scope="col">Ort</th><th scope="col" data-wc="w">Wind<small>m/s</small></th><th scope="col" data-wc="r">Sonne<small>W/m²</small></th><th scope="col" data-wc="t">Temp.<small>°C</small></th></tr></thead><tbody id="wx-orte"></tbody></table>
+            <p class="note" id="wx-note"></p>
+          </div>
+        </div>
+      </article>
       <article class="c glass s12 rv" data-upd="std">
         <div class="c-h"><h3>Strommix im Vergleich</h3></div>
         <p class="sub">Heute neben den letzten Tagen und früheren Jahren, Anteile an der Nettostromerzeugung</p>

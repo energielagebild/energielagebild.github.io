@@ -494,13 +494,13 @@ export const GAS = {
         'Unter dem Dach läuft ein Brückenkran. Bei einer Revision hebt er Gehäusehälften und Läufer heraus, die einzelnen Teile wiegen bis zu einigen hundert Tonnen.',
         'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
       ],
-      z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t'], ['Halle (Modell, nach Lageplan)', 'ca. 60 × 34 m, 29 m hoch']],
+      z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t'], ['Halle (Modell)', 'ca. 64 × 34 m, 33 m hoch']],
       q: ['kwa', 'ing', 'sie', 'pm'],
     },
     ansaug: {
       t: 'Ansaughaus', k: 'Hier atmet die Gasturbine: rund 850 kg Luft pro Sekunde.',
       p: [
-        'Die Turbine saugt etwa dreimal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Rückseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
+        'Die Turbine saugt etwa zweieinhalbmal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Rückseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
         'Mehrere Filterstufen holen Staub, Pollen und Salz aus der Luft. Schon eine dünne Schmutzschicht auf den Verdichterschaufeln kostet messbar Leistung. Schalldämpfer-Kulissen im Kanal fangen das Fauchen des Verdichters ab.',
         'Kalte Luft ist dichter: An einem Wintertag schafft die Turbine einige Prozent mehr Leistung als im Hochsommer.',
       ],
@@ -534,7 +534,7 @@ export const GAS = {
         'Jede Stufe hat einen feststehenden Leitschaufelkranz, der das Gas beschleunigt und umlenkt, und einen Laufschaufelkranz, der die Kraft auf die Welle überträgt. Außen am Gehäuse laufen dicke Kühlluftleitungen vom Verdichter zur Turbine.',
         'Das Gas entspannt sich über vier Turbinenstufen und gibt dabei Energie an die Welle ab: genug für den Verdichter und netto rund 385 MW für den Generator. Es verlässt die Turbine mit etwa 627 °C.',
         'Allein, ohne Dampfteil, käme die Maschine auf rund 40 % Wirkungsgrad. Die übrigen 60 % stecken großteils im heißen Abgas, und genau das nutzt der Kessel dahinter.',
-        'Die ganze Maschine wiegt rund 445 Tonnen, ist knapp 13 Meter lang und 5 Meter dick. Sie läuft synchron mit dem Netz, also genau 3.000 Umdrehungen pro Minute.',
+        'Die ganze Maschine wiegt rund 457 Tonnen, ist knapp 13 Meter lang und 5 Meter dick. Sie läuft synchron mit dem Netz, also genau 3.000 Umdrehungen pro Minute.',
       ],
       z: [['Leistung', 'ca. 385 MW brutto'], ['Turbinenstufen', '4, luftgekühlt'], ['Abgas', '869 kg/s mit ca. 627 °C'], ['Wirkungsgrad allein', 'ca. 40 %'], ['Masse', 'ca. 457 t (Faltblatt SWD)']],
       q: ['swd', 'sgt'],
@@ -564,9 +564,9 @@ export const GAS = {
     kondensator: {
       t: 'Kondensator', k: 'Macht aus Abdampf wieder Wasser und erzeugt so den Sog hinter der Turbine.',
       p: [
-        'Der Abdampf strömt über Tausende Rohre, in denen kaltes Kühlwasser fließt. Er kondensiert, und weil Wasser bei diesem Druck fast 30.000-mal weniger Platz braucht als der Dampf, entsteht ein starkes Vakuum. Je tiefer der Druck hier, desto mehr Arbeit holt die Turbine aus dem Dampf.',
+        'Der Abdampf strömt über Tausende Rohre, in denen kaltes Kühlwasser fließt. Er kondensiert, und weil Wasser bei diesem Druck mehr als 30.000-mal weniger Platz braucht als der Dampf, entsteht ein starkes Vakuum. Je tiefer der Druck hier, desto mehr Arbeit holt die Turbine aus dem Dampf.',
         'Das Kühlwasser kommt in Düsseldorf aus dem Rhein, etwa 11 Kubikmeter pro Sekunde. Im Winter geht ein großer Teil der Wärme stattdessen über Heizkondensatoren ins Fernwärmenetz.',
-        'Das Kühlwasser kommt und geht durch zwei sehr dicke Leitungen, jede fast drei Meter im Durchmesser. Sie laufen unter der Maschinenhalle und weiter unter dem Gelände bis zum Rhein. Innen liegen zwei Rohrbündel, unten sammelt sich das Kondensat im Hotwell.',
+        'Das Kühlwasser kommt und geht durch zwei sehr dicke Leitungen, jede fast drei Meter im Durchmesser. Sie enden an der blauen Wasserkammer am Kopf des Kondensators. Außerhalb der Halle laufen sie in Wirklichkeit unter dem Gelände bis zum Rhein, im Modell liegen sie zum Teil frei, ihr Verlauf ist angenommen. Innen liegen zwei Rohrbündel, unten sammelt sich das Kondensat im Hotwell.',
         'Das Kondensat pumpt die Anlage zurück in den Kessel. Der Wasser-Dampf-Kreislauf ist geschlossen.',
       ],
       z: [['Kühlwasser', 'ca. 11 m³/s (Rhein)'], ['Druck', '0,034 bar, rund 26 °C Kondensationstemperatur'], ['Heizkondensatoren', '9.200 m², 112 km Rohre']],
