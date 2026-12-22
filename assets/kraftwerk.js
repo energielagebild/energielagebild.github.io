@@ -181,7 +181,21 @@ function mountPlant(A, host) {
       return vs.sort((a, b) => score(b) - score(a))[0] || null;
     };
     if (SS) SS.addEventListener?.('voiceschanged', () => {});
+    // Aufgenommene Sprecherstimme (scripts/stimme.py): eine MP3 je Halt, Zeitmarken je Satz. Fehlt sie, spricht der Browser.
+    const TON = 'assets/technik/ton/', au = new Audio(); au.preload = 'auto';
+    let ton = null, tonIdx = -1; // tonIdx: Halt, dessen Aufnahme gerade geladen ist
+    const tonUrl = (i) => `${TON}${A.id}-${i}.mp3?v=${ton.v}`;
+    const hush = () => { SS && SS.cancel(); au.pause(); };
+    function sayTon(text, parts, done) {
+      const my = ++token, M = ton.marken[idx], fail = () => { if (my === token) { ton = null; say(text, done); } };
+      const cue = () => { if (my !== token) return; let k = 0; while (k + 1 < M.length && au.currentTime >= M[k + 1] - 0.1) k++; if (capP.textContent !== parts[k]) capP.textContent = parts[k]; };
+      if (tonIdx !== idx) { tonIdx = idx; au.src = tonUrl(idx); }
+      au.muted = false; au.ontimeupdate = cue; au.onerror = fail;
+      au.onended = () => { if (my === token && run && !paused) { tonIdx = -1; timer = setTimeout(done, 900); } };
+      cue(); au.play().then(() => { if (idx + 1 < TOUR.length) fetch(tonUrl(idx + 1)).catch(() => {}); }, fail); // nächsten Halt vorladen
+    }
     function say(text, done) {
+      if (ton && ton.marken[idx]) { const p = text.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„])/); if (p.length === ton.marken[idx].length) return sayTon(text, p, done); }
       const my = ++token;
       const parts = text.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„])/); // nur an Satzenden trennen, nie in Zahlen wie 105.000
       const spoken = (t) => t.replace(/(\d)\.(?=\d{3}\b)/g, '$1');
@@ -200,22 +214,25 @@ function mountPlant(A, host) {
       cap.hidden = false; capT.textContent = st.t; capN.textContent = `${i + 1} / ${TOUR.length}`; capP.textContent = '';
       capBar.style.width = ((i + 1) / TOUR.length * 100).toFixed(1) + '%';
       if (st.p) select(st.p); else { select(null, false); view && view.home(); }
-      clearTimeout(timer); const my = ++token;
+      clearTimeout(timer); hush(); tonIdx = -1; const my = ++token;
       timer = setTimeout(() => { if (my === token && run && !paused) say(st.s, next); }, 1300); // erst fliegen, dann sprechen
     }
     function next() { if (!run) return; if (idx + 1 >= TOUR.length) stop(); else show(idx + 1); }
-    function start() { run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Führung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
-    function stop() { run = false; paused = false; token++; clearTimeout(timer); SS && SS.cancel(); cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Führung starten'); }
+    function start() {
+      if (!ton) fetch(`${TON}${A.id}.json`).then((r) => r.ok ? r.json() : null).then((j) => { ton = j; }).catch(() => {});
+      au.src = `${TON}${A.id}-0.mp3`; au.muted = true; au.play().then(() => { if (au.muted) au.pause(); }, () => {}); // Ton noch im Klick freischalten (iOS)
+      run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Führung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
+    function stop() { run = false; paused = false; token++; clearTimeout(timer); hush(); tonIdx = -1; cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Führung starten'); }
     function togglePause() {
       if (!run) return;
-      paused = !paused; token++; clearTimeout(timer); SS && SS.cancel();
+      paused = !paused; token++; clearTimeout(timer); hush();
       btnP.innerHTML = svg(paused ? 'play' : 'pause'); btnP.setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
       btnT.innerHTML = svg(paused ? 'play' : 'pause');
-      if (!paused) say(TOUR[idx].s, next); // Halt von vorn erzählen
+      if (!paused) say(TOUR[idx].s, next); // Aufnahme läuft weiter, die Browserstimme beginnt den Halt von vorn
     }
     btnT.addEventListener('click', (e) => { e.stopPropagation(); if (!run) start(); else togglePause(); });
     cap.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t;
-      if (t === 'p') togglePause(); else if (t === 'x') stop(); else if (t === 'n') { paused = false; btnP.innerHTML = svg('pause'); token++; SS && SS.cancel(); next(); } });
+      if (t === 'p') togglePause(); else if (t === 'x') stop(); else if (t === 'n') { paused = false; btnP.innerHTML = svg('pause'); token++; hush(); next(); } });
     card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && run) { stop(); e.stopPropagation(); } }, true);
     new IntersectionObserver((es) => { if (!es[0].isIntersecting && run) stop(); }).observe(card);
     window.addEventListener('pagehide', stop);
