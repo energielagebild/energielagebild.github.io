@@ -45,7 +45,7 @@ export const WIND = {
       p: [
         'Jedes Blatt arbeitet wie ein Flugzeugflügel. Am Profil entsteht Auftrieb, der das Blatt in Drehrichtung zieht. Angeströmt wird es nicht nur vom Wind, sondern auch vom Fahrtwind der eigenen Drehung. Außen ist der viel größer, deshalb ist das Blatt verwunden: an der Wurzel steil angestellt, an der Spitze fast flach.',
         'Die Blätter sind um knapp 4 m vorgebogen und um 4° nach vorn geneigt (Konus). Unter Last biegen sie sich zum Turm hin, und so bleibt genug Abstand. Im Modell ist die Durchbiegung geschätzt.',
-        'Die rot-grau-roten Felder an den Spitzen (je 6 m) sind vorgeschrieben, weil die Anlage höher als 150 m ist.',
+        'Die rot-grau-roten Felder an den Spitzen (je 6 m) sind die vorgeschriebene Tageskennzeichnung für Flugzeuge.',
       ],
       z: [['Länge', '79,7 m'], ['Material', 'Glas- und kohlefaserverstärkter Kunststoff'], ['Masse', 'bis 26,9 t je Blatt'], ['Größte Blatttiefe', 'ca. 4,15 m (bei 10,3 m Radius)'], ['Blatttiefe bei 90 % Radius', '1,11 m'], ['Vorbiegung', 'ca. 3,95 m'], ['Spitzengeschwindigkeit', 'ca. 320 km/h bei 10,4 U/min (berechnet)'], ['Option', 'Hinterkantenkämme 0,3 bis 0,5 m gegen Schall']],
       q: ['tb', 'dim', 'tr', 'avv'],
@@ -78,7 +78,7 @@ export const WIND = {
         'Unterhalb des Nennwinds stehen die Blätter im Winkel mit dem besten Wirkungsgrad. Darüber drehen sie aus dem Wind und begrenzen die Leistung auf 5,7 MW. Zum Anhalten fahren sie auf 90° in die Fahnenstellung. Das ist die eigentliche Bremse der Anlage. Weil jedes Blatt einen eigenen Antrieb hat, ist sie dreifach vorhanden. Fällt der Strom aus, liefern Batterien in der Nabe die Energie. Stell den Wind auf über 12 m/s, dann siehst du, wie sich die Blätter drehen.',
         'Die Rotorachse ist um 5° nach oben geneigt, damit die Blätter auch beim Durchbiegen am Turm vorbeikommen.',
       ],
-      z: [['Pitchlager', 'zweireihiges Vierpunktlager je Blatt'], ['Pitchantrieb', 'Elektromotor, Federdruckbremse, Planetengetriebe'], ['Notversorgung', 'Batterien'], ['Nabe ohne Spinner', 'max. 57 t, 5,25 × 4,64 × 4,0 m'], ['Spinner', 'ca. 5,7 m breit'], ['Achsneigung / Konus', '5° / 4°']],
+      z: [['Pitchlager', 'zweireihiges Vierpunktlager je Blatt, Verzahnung außen angenommen'], ['Pitchantrieb', 'Elektromotor, Federdruckbremse, Planetengetriebe'], ['Notversorgung', 'Batterien'], ['Nabe ohne Spinner', 'max. 57 t, 5,25 × 4,64 × 4,0 m'], ['Spinner', 'ca. 5,7 m breit'], ['Achsneigung / Konus', '5° / 4°']],
       q: ['tb', 'tr'],
     },
     welle: {
@@ -93,11 +93,11 @@ export const WIND = {
       q: ['tb', 'tr', 'nsk'],
     },
     getriebe: {
-      t: 'Getriebe', k: 'Macht aus etwa 10 Umdrehungen pro Minute rund 1.250.',
+      t: 'Getriebe', k: 'Macht aus 10 Umdrehungen pro Minute 1.215.',
       p: [
-        'Ein Generator für 50 Hz braucht hohe Drehzahlen, der Rotor dreht aber langsam. Das Getriebe übersetzt deshalb um den Faktor 121,5: zwei Planetenstufen, in denen sich Planetenräder um ein Sonnenrad drehen, und am Ende eine Stirnradstufe. Das Drehmoment sinkt dabei im selben Verhältnis.',
+        'Ein kleiner, leichter Generator braucht hohe Drehzahlen, der Rotor dreht aber langsam. Das Getriebe übersetzt deshalb um den Faktor 121,5: zwei Planetenstufen, in denen sich Planetenräder um ein Sonnenrad drehen, und am Ende eine Stirnradstufe. Das Drehmoment sinkt dabei im selben Verhältnis.',
         'So läuft es: Die Rotorwelle dreht den blauen Träger mit den Planetenrädern. Die rollen im feststehenden Hohlrad ab und treiben das Sonnenrad in der Mitte schneller an. Das ist zugleich der Antrieb der zweiten Stufe. Das große Stirnrad am Ende treibt dann das kleine Ritzel auf der schnellen Welle. Aus der Nähe läuft das Modell in zehnfacher Zeitlupe, sonst würde man die Zähne nicht erkennen.',
-        'Das Getriebe ist das schwerste und wartungsintensivste Teil im Triebstrang. Bis zu 650 Liter Öl schmieren und kühlen es, und drei Filterstufen bis unter 5 µm halten Abrieb fern. Manche Hersteller, etwa Enercon, verzichten ganz darauf und bauen einen großen, langsam drehenden Ringgenerator ein.',
+        'Das Getriebe gehört zu den schwersten und wartungsintensivsten Teilen im Triebstrang. Bis zu 650 Liter Öl schmieren und kühlen es, und drei Filterstufen bis unter 5 µm halten Abrieb fern. Manche Hersteller, etwa Enercon, verzichten ganz darauf und bauen einen großen, langsam drehenden Ringgenerator ein.',
       ],
       z: [['Bauart', 'zwei Planetenstufen plus Stirnradstufe'], ['Übersetzung', '1 : 121,5 (50-Hz-Netz)'], ['Stufen im Modell', '5,4 × 6 × 3,75 (Zähnezahlen angenommen)'], ['Öl', 'VG 320, max. 650 l mit Kühlkreis'], ['Filter', '50 µm, 10 µm, unter 5 µm'], ['Öltemperatur', 'max. ca. 77 °C']],
       q: ['tb', 'wl'],
@@ -112,11 +112,12 @@ export const WIND = {
       q: ['tb'],
     },
     generator: {
-      t: 'Generator', k: 'Wandelt die Drehung in Strom mit 750 V.',
+      t: 'Generator', k: 'Wandelt die Drehung in Drehstrom mit 750 V.',
       p: [
-        'Es ist ein doppelt gespeister Asynchrongenerator mit sechs Polen. Der Stator hängt direkt am Netz. Der Läufer bekommt über Schleifringe einen Strom mit einstellbarer Frequenz aus dem Umrichter. So liefert der Generator immer 50 Hz, obwohl er zwischen 650 und 1.500 U/min dreht, also bis zu 35 % langsamer oder 50 % schneller als die synchronen 1.000 U/min.',
-        'Der Vorteil: Nur der Schlupfanteil der Leistung, grob ein Drittel, läuft über den Umrichter. Der kann deshalb kleiner und billiger sein als bei einem Vollumrichter.',
+        'Es ist ein doppelt gespeister Asynchrongenerator mit sechs Polen. Der Ständer hängt ohne Umrichter am Transformator und damit am Netz. Der Läufer ist über Schleifringe mit dem Umrichter verbunden, der ihm Drehstrom mit einstellbarer Frequenz einprägt. So liefert der Ständer immer 50 Hz, obwohl er zwischen 650 und 1.500 U/min dreht, also bis zu 35 % langsamer oder 50 % schneller als die synchronen 1.000 U/min.',
+        'Der Vorteil: Nur der Schlupfanteil der Leistung läuft über den Umrichter, höchstens etwa ein Drittel. Der kann deshalb kleiner und billiger sein als bei einem Vollumrichter.',
         'Im Schnitt siehst du außen den Ständer mit Blechpaket und Kupferwicklung, innen den Läufer und ganz hinten die drei Schleifringe mit den Bürsten.',
+        'Es ist Drehstrom: drei Wechselströme, die zeitlich um ein Drittel versetzt schwingen. Deshalb laufen immer drei Kabel nebeneinander, im Modell rot, gelb und blau. Die Streifen zeigen, wohin die Energie fließt. Der Strom selbst schwingt 50-mal pro Sekunde hin und her.',
       ],
       z: [['Typ', 'doppelt gespeiste Asynchronmaschine, 6-polig, Schleifringe'], ['Spannung', '750 V'], ['Drehzahl', '650 bis 1.500 U/min'], ['Masse', 'ca. 10,6 t'], ['Schutzart', 'IP54'], ['Kühlung', 'Wasser/Luft']],
       q: ['tb'],
@@ -125,28 +126,28 @@ export const WIND = {
       t: 'Umrichter', k: 'Leistungselektronik, die Drehzahl und Netzverhalten regelt.',
       p: [
         'Der Umrichter speist den Läufer des Generators und steuert damit Drehzahl, Wirkleistung und Blindleistung. So kann die Anlage dem Netz Spannung stützen: Der Leistungsfaktor lässt sich zwischen 0,90 untererregt und 0,90 übererregt einstellen.',
-        'Achte auf die Streifen an den Läuferkabeln: Unter 1.000 U/min fließt Leistung aus dem Netz in den Läufer hinein, darüber liefert auch der Läufer Strom. Im Modell kippt die Richtung bei gut 8 m/s Wind.',
+        'Achte auf die Streifen an den Läuferkabeln: Unter 1.000 U/min fließt Leistung aus dem Netz in den Läufer hinein, darüber liefert auch der Läufer Leistung ins Netz. Deshalb tragen die Schilder dort einen Doppelpfeil. Im Modell kippt die Richtung bei gut 8 m/s Wind.',
         'Bei Netzfehlern muss die Anlage am Netz bleiben und Blindstrom liefern, statt abzuschalten. Das verlangen die Netzanschlussregeln.',
       ],
-      z: [['Anordnung', 'rotorseitig, zum Mittelspannungstrafo verbunden'], ['Kühlung', 'Wasser'], ['Leistungsfaktor', '0,90 untererregt bis 0,90 übererregt'], ['Nennstrom bei voller Blindleistung', '4.876 A bei 750 V']],
+      z: [['Anordnung', 'rotorseitig, zum Mittelspannungstrafo verbunden'], ['Kühlung', 'Wasser'], ['Leistungsfaktor', '0,90 untererregt bis 0,90 übererregt'], ['Nennstrom der Anlage bei voller Blindleistung', '4.876 A bei 750 V']],
       q: ['tb'],
     },
     trafo: {
       t: 'Transformator', k: 'Hebt 750 V auf 20 bis 34 kV, schon oben in der Gondel.',
       p: [
-        'Bei 750 V fließen fast 5.000 A. Dafür bräuchte man dicke Kupferkabel durch den ganzen Turm. Deshalb sitzt der Trafo in der Gondel und schickt den Strom mit 20, 30 oder 34 kV hinunter, bei einem Vierzigstel des Stroms.',
-        'Statt Mineralöl ist er mit Ester gefüllt. Das ist biologisch abbaubar und brennt schwerer. Im Kessel stecken ein Eisenkern und drei Wicklungen, für jede Phase eine. Die Wärme gibt er über einen Ester/Wasser-Tauscher an den Kühler auf dem Dach ab.',
+        'Bei 750 V fließen fast 5.000 A. Dafür bräuchte man dicke Kupferkabel durch den ganzen Turm. Deshalb sitzt der Trafo in der Gondel und schickt die Leistung mit 20, 30 oder 34 kV hinunter. Bei 30 kV fließt nur noch ein Vierzigstel des Stroms.',
+        'Statt Mineralöl ist er mit Ester gefüllt. Das ist biologisch abbaubar und brennt schwerer. Im Kessel steckt ein Eisenkern mit drei Schenkeln, einer je Phase. Auf jedem sitzen zwei Wicklungen: innen die für 750 V, außen die für die Mittelspannung (Anordnung üblich, hier vereinfacht). Die Wärme gibt er über einen Ester/Wasser-Tauscher an den Kühler auf dem Dach ab.',
       ],
-      z: [['Bemessungsleistung', '6.350 kVA'], ['Spannung', '750 V auf 20, 30 oder 34 kV'], ['Schaltgruppe', 'Dy5'], ['Wirkungsgrad', 'mind. 99,571 %'], ['Verluste', '3 kW Leerlauf, 70 kW Kurzschluss'], ['Masse', 'ca. 9 t']],
+      z: [['Bemessungsleistung', '6.350 kVA'], ['Spannung', '750 V auf 20, 30 oder 34 kV'], ['Schaltgruppe', 'Dy5'], ['Höchster Wirkungsgrad', 'mind. 99,571 % (bei Teillast)'], ['Verluste', '3 kW Leerlauf, 70 kW Kurzschluss'], ['Masse', 'ca. 9 t']],
       q: ['tb'],
     },
     kuehlung: {
       t: 'Kühlung', k: 'Führt die Abwärme von Getriebe, Generator, Umrichter und Trafo ab.',
       p: [
-        'Auch bei hohem Wirkungsgrad gehen einige Prozent der Leistung als Wärme verloren, bei Volllast also Hunderte Kilowatt. Ein Glykol-Wasser-Kreislauf sammelt sie ein und gibt sie über einen passiven Kühler auf dem Dach an den Wind ab, ohne eigene Lüfter. Die roten Leitungen sind warm, die blauen kommen gekühlt zurück.',
+        'Auch bei hohem Wirkungsgrad gehen einige Prozent der Leistung als Wärme verloren, bei Volllast also Hunderte Kilowatt. Glykol-Wasser-Kreisläufe sammeln sie ein und geben sie über einen passiven Kühler auf dem Dach an den Wind ab, ohne eigene Lüfter. Die roten Leitungen sind warm, die blauen kommen gekühlt zurück. Gezeigt sind die Leitungen zu Getriebe und Generator, zusammengefasst zu einem Kreislauf. In echt sind es zwei: einer für das Getriebe, einer für Generator, Umrichter und Trafo.',
         'Im Winter heizt das System: Getriebeöl, Generator und Schaltschränke werden vor dem Start gewärmt. Betrieb ist zwischen −20 °C und +40 °C möglich.',
       ],
-      z: [['Kühlmittel', 'Glykol-Wasser'], ['Rückkühler', 'passiv, Wasser/Luft, auf dem Dach'], ['Getriebe', 'Öl/Wasser-Tauscher mit Bypass'], ['Betriebstemperatur', '−20 bis +40 °C'], ['Eigenverbrauch', 'ca. 15 kW im Mittel']],
+      z: [['Kühlmittel', 'Glykol-Wasser'], ['Rückkühler', 'passiv, Wasser/Luft, auf dem Dach'], ['Getriebe', 'Öl/Wasser-Tauscher mit Bypass'], ['Betriebstemperatur', '−20 bis +40 °C'], ['Eigenbedarf der Anlage', 'ca. 15 kW im Mittel']],
       q: ['tb'],
     },
     messung: {
@@ -155,13 +156,13 @@ export const WIND = {
         'Die Anlage misst Windgeschwindigkeit und -richtung selbst. Ein System regelt, das zweite überwacht das erste. Daraus entscheidet die Steuerung, wann sie anläuft (ab 3 m/s), wohin sie die Gondel dreht und wann sie bei Sturm abschaltet (ab 26 m/s, wieder an bei 25,5 m/s).',
         'Weil der Rotor davor die Strömung verwirbelt, ist die Messung auf der Gondel ungenau. Die Leistung wird deshalb vor allem über Drehzahl und Pitch geregelt. Die Messung ist zum Ausrichten und Schützen da.',
       ],
-      z: [['Systeme', '2, unabhängig'], ['Einschaltwind', '3 m/s'], ['Abschaltwind', '26 m/s'], ['Wiedereinschalten', '25,5 m/s']],
+      z: [['Systeme', '2, unabhängig'], ['Einschaltwind', '3 m/s'], ['Abschaltwind', '26 m/s'], ['Wiedereinschalten', '25,5 m/s'], ['Bauart der Sensoren im Modell', 'Schalenstern mit Windfahne und Ultraschall (Annahme)']],
       q: ['tb'],
     },
     befeuerung: {
       t: 'Kennzeichnung und Befeuerung', k: 'Macht die Anlage für Flugzeuge sichtbar, bei Tag und bei Nacht.',
       p: [
-        'Über 150 m Gesamthöhe schreibt die AVV Kennzeichnung vor: rot-grau-rote Blattspitzen, einen 3 m breiten roten Ring am Turm bei etwa 40 m und einen mindestens 2 m hohen roten Streifen um die Gondel.',
+        'Für so hohe Anlagen schreibt die AVV Kennzeichnung am Tag vor: rot-grau-rote Blattspitzen. Über 150 m Gesamthöhe kommen ein 3 m breiter roter Ring am Turm bei etwa 40 m und ein mindestens 2 m hoher roter Streifen um die Gondel dazu.',
         'Nachts blinkt auf dem Dach das „Feuer W, rot“ (2 × 170 cd), und am Turm leuchten auf etwa 102 m sechs rote Dauerlichter. Seit 1. Januar 2025 ist die bedarfsgesteuerte Nachtkennzeichnung Pflicht: Die Lichter gehen nur an, wenn ein Flugzeug in 4 km Umkreis und bis 600 m darüber ist. Das spart bis zu 95 % der Blinkzeit. In der Nachtansicht fliegt deshalb alle halbe Minute ein Flugzeug vorbei und schaltet die Lichter ein, viel schneller als in echt.',
       ],
       z: [['Blattspitzen', '3 Felder à 6 m, rot-grau-rot'], ['Turm', 'roter Ring, 3 m, in 40 ± 5 m'], ['Gondel', 'roter Streifen, mind. 2 m'], ['Nachts Dach', '2 × 170 cd „Feuer W, rot“, 16 h USV'], ['Nachts Turm', '6 × 10 cd rot auf ca. 102 m'], ['BNK', 'Pflicht seit 1.1.2025 (§ 9 Abs. 8 EEG)']],
@@ -170,10 +171,10 @@ export const WIND = {
     azimut: {
       t: 'Azimutsystem', k: 'Dreht die ganze Gondel in den Wind.',
       p: [
-        'Zwischen Turm und Gondel sitzt ein großes Drehlager mit Zahnkranz. Sechs Elektromotoren mit Planetengetrieben greifen darin ein und drehen die Gondel mit etwa 0,4° pro Sekunde. Eine halbe Umdrehung dauert also gut sieben Minuten. Hier schwenkt die Gondel zur Ansicht deutlich schneller hin und her.',
+        'Zwischen Turm und Gondel sitzt ein großes Drehlager mit Zähnen an der Außenseite. Der Zahnkranz steht fest auf dem Turm. Sechs Elektromotoren mit Planetengetrieben greifen von außen hinein und drehen die Gondel mit etwa 0,4° pro Sekunde. Eine halbe Umdrehung dauert also gut sieben Minuten. Hier schwenkt die Gondel zur Ansicht deutlich schneller hin und her.',
         'Weil die Kabel durch den Turm laufen, darf sich die Gondel nicht beliebig oft in eine Richtung drehen. Sie hängen oben frei und bilden eine Schlaufe, damit sie sich verdrehen können. Nach einigen Umdrehungen dreht die Steuerung bei wenig Wind zurück und entdrillt die Kabel.',
       ],
-      z: [['Antriebe', '6, je Motor mit Federdruckbremse und 4-stufigem Planetengetriebe'], ['Lager', 'zweireihiges Vierpunktlager'], ['Geschwindigkeit', 'ca. 0,4 °/s']],
+      z: [['Antriebe', '6, je Motor mit Federdruckbremse und 4-stufigem Planetengetriebe'], ['Lager', 'zweireihiges Vierpunktlager, außen verzahnt'], ['Lage der Antriebe', 'Annahme'], ['Geschwindigkeit', 'ca. 0,4 °/s']],
       q: ['tb'],
     },
     gondel: {
@@ -218,9 +219,9 @@ export const WIND = {
       t: 'Netzanschluss', k: 'Im Turmfuß wird geschaltet, im Boden geht es zum Umspannwerk.',
       p: [
         'Im Turmfuß steht eine Mittelspannungsschaltanlage mit Vakuum-Leistungsschalter. Sie trennt die Anlage bei Fehlern vom Netz. Von dort läuft ein Erdkabel, hier über eine kleine Übergabestation, zum Umspannwerk des Windparks, wo der Strom meist auf 110 kV hochtransformiert wird.',
-        'Die Anlage braucht auch selbst Strom für Steuerung, Heizung, Pitch und Azimut: im Mittel rund 15 kW, an einem Standort mit 6,5 m/s mittlerem Wind etwa 10 MWh im Jahr.',
+        'Die Anlage braucht auch selbst Strom für Steuerung, Heizung, Pitch und Azimut. Speist sie ein, sind das im Mittel rund 15 kW, die sie selbst erzeugt. Steht sie still, holt sie den Strom aus dem Netz: an einem Standort mit 6,5 m/s mittlerem Wind etwa 10 MWh im Jahr.',
       ],
-      z: [['Schaltanlage', '24, 36 oder 40,5 kV, 630 A, SF₆-isoliert'], ['Leistungsschalter', 'Vakuum'], ['Eigenverbrauch', 'ca. 15 kW, ca. 10 MWh/Jahr']],
+      z: [['Schaltanlage', '24, 36 oder 40,5 kV, 630 A, SF₆-isoliert'], ['Leistungsschalter', 'Vakuum'], ['Eigenbedarf im Betrieb', 'ca. 15 kW'], ['Bezug aus dem Netz', 'ca. 10 MWh/Jahr']],
       q: ['tb'],
     },
     kranplatz: {

@@ -38,13 +38,13 @@ WIND.ctl = {
   label: 'Windgeschwindigkeit auf Nabenhöhe', min: 0, max: 30, step: 0.5, value: 9, out: (v) => fmt(v, 1) + ' m/s',
   rho: 1.225, // Luftdichte auf Nabenhöhe in kg/m³, mit Wetterdaten die aktuelle in Aachen
   async jetzt() {
-    const w = await aachen(), H = 164, dichte = (x) => x.rho * 0.985; // auf Nabenhöhe ist die Luft gut 1 % dünner als am Boden
+    const w = await aachen(), H = 164, dichte = (x) => x.rho * 0.985; // auf Nabenhöhe ist die Luft etwa 1,5 % dünner als am Boden
     WIND.ctl.rho = dichte(w);
     const v = w.wind(H), jetzt = betrieb(v, dichte(w)), P = w.heute.map((x) => betrieb(x.wind(H), dichte(x)).P), E = P.reduce((a, p) => a + p * 0.25, 0), i = P.indexOf(Math.max(...P));
     const aus = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'][Math.round(w.d / 45) % 8];
     return { v, dunkel: w.dunkel, stand: w.stand,
       text: `${fmt(v, 1)} m/s Wind aus ${aus} in ${H} m Höhe, ${fmt(w.t, 1)} °C. Das ergibt ${fmt(jetzt.P, 2)} MW, ${fmt(jetzt.P / 5.7 * 100, 0)} % der Nennleistung`,
-      mehr: P[i] < 0.01 ? 'Heute reicht der Wind dort nicht, um diese Anlage zu drehen.' : `So würde diese Anlage heute dort laufen: rund ${fmt(E, 0)} MWh, höchstens ${fmt(P[i], 1)} MW gegen ${uhrzeit(w.heute[i].zeit)} Uhr.` };
+      mehr: P[i] < 0.01 ? 'Heute würde diese Anlage dort praktisch keinen Strom liefern.' : `So würde diese Anlage heute dort laufen: rund ${fmt(E, 0)} MWh, höchstens ${fmt(P[i], 1)} MW gegen ${uhrzeit(w.heute[i].zeit)} Uhr.` };
   },
   state: (v) => betrieb(v, WIND.ctl.rho),
   curve: { x: [0, 30], y: [0, 6], xt: [0, 5, 10, 15, 20, 25, 30], yt: [[5.7, '5,7']], f: (v) => betrieb(v, WIND.ctl.rho).P, mark: (b) => [b.v, b.P], aria: 'Leistungskurve: Leistung in MW über Windgeschwindigkeit in m/s' },
