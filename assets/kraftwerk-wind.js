@@ -48,6 +48,7 @@ export function modelWind(c) {
   const F = { // eigene Farben neben den gemeinsamen Materialien M
     zahn: std(0xb9c0c8, 0.3, 0.8), zahn2: std(0x97a1ad, 0.32, 0.8), traeger: std(0x3f7fb8, 0.5, 0.3), schnitt: std(0x9c3b30, 0.7, 0, { side: T.DoubleSide }), gelb: std(0xd9b021, 0.5), blech: std(0x24303a, 0.55, 0.4),
     beton: std(0xbdb8ad, 0.92, 0), innen: std(0xb3aea4, 0.95, 0, { side: T.DoubleSide }), innenStahl: std(0xd5d7d4, 0.7, 0.1, { side: T.DoubleSide }), seil: std(0x30363d, 0.45, 0.5), rost: std(0x5d666f, 0.6, 0.5, { side: T.DoubleSide }),
+    messing: std(0xc9993c, 0.35, 0.75), rolle: std(0xdfe4ea, 0.16, 0.9), ringrot: std(0xc7664a, 0.65, 0, { side: T.DoubleSide }),
     stab: std(0x8a5a3c, 0.75, 0.4), erde: std(0x6b5138, 1, 0, { side: T.DoubleSide }), harz: std(0xc9a26a, 0.6), warm: std(0xc25a3a, 0.45, 0.2), kalt: std(0x3f7fc4, 0.45, 0.2), oel: std(0x6b4a22, 0.45, 0.3), gruen: std(0x3f6b4c, 0.6), glas: std(0x16202a, 0.15, 0.4),
     ph0: std(0xc4483a, 0.5), ph1: std(0xc9a23a, 0.5), ph2: std(0x3f78bd, 0.5), carbon: std(0x23272c, 0.45, 0.2, { side: T.DoubleSide }), steg: std(0xf0ede0, 0.7, 0, { side: T.DoubleSide }), gfk: std(0xb9c4a0, 0.7, 0, { side: T.DoubleSide }), balsa: std(0xd2a96c, 0.85, 0, { side: T.DoubleSide }), weiss: std(0xe9eae6, 0.45),
   };
@@ -195,6 +196,19 @@ export function modelWind(c) {
      ===================================================================== */
   const yaw = new T.Group(); yaw.position.y = TT; world.add(yaw);
   const NL = -4.6, NR = 8.2, NH = 4.0, NW = 4.3; // Maschinenhaus 12,8 × 4,3 × 4,0 m
+  /* Innenansicht: Die Hälfte der Hülle, die zur Kamera zeigt, verschwindet ganz (von oben nach unten), die andere bleibt als feste Wand stehen.
+     uAuf.x = Seite −z, uAuf.y = Seite +z, jeweils 0 zu bis 1 offen. Gerechnet in Gondelkoordinaten, damit es auch für die drehende Nabenhaube gilt. */
+  const uAuf = { value: new T.Vector2() }, uGon = { value: new T.Matrix4() }, halb = [new T.Group(), new T.Group()]; yaw.add(...halb); // halb: Anbauten je Seite, verschwinden mit ihrer Dachhälfte
+  const huelle = (color, streifen, loch) => { const m = new T.MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2, side: T.DoubleSide });
+    m.onBeforeCompile = (sh) => { sh.uniforms.uAuf = uAuf; sh.uniforms.uGon = uGon;
+      sh.vertexShader = 'varying vec3 vG, vL; varying float vLx; uniform mat4 uGon;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vG = (uGon * modelMatrix * vec4(position, 1.)).xyz; vL = position; vLx = position.x;');
+      sh.fragmentShader = 'varying vec3 vG, vL; varying float vLx; uniform vec2 uAuf;\n' + sh.fragmentShader.replace('#include <color_fragment>', `{ float o = vG.z < 0. ? uAuf.x : uAuf.y; if (o > .001 && vG.y > 5.7 - 7. * o) discard; }
+        ${loch ? `for (int k = 0; k < 3; k++) { float w = float(k) * -2.0943951; vec3 d = vec3(${(-Math.sin(4 * D)).toFixed(5)}, ${Math.cos(4 * D).toFixed(5)} * cos(w), ${Math.cos(4 * D).toFixed(5)} * sin(w)); float t = dot(vL, d); if (t > 0. && length(vL - d * t) < ${loch.toFixed(2)}) discard; } // Durchlässe der drei Blätter` : ''}
+        #include <color_fragment>
+        ${streifen ? `if (abs(vLx) < ${streifen.toFixed(2)}) diffuseColor.rgb = vec3(.58, .006, .03);` : ''}
+        if (!gl_FrontFacing) diffuseColor.rgb = vec3(.40, .42, .43);`); };
+    m.customProgramCacheKey = () => 'huelle' + (streifen || 0) + '|' + (loch || 0); return m; };
+  const rand = new T.Group();
   const TH = -5 * D, cT = Math.cos(TH), sT = Math.sin(TH), T2Y = (x, y) => [0.5 + x * cT - y * sT, 2.2 + x * sT + y * cT]; // Triebstrang → Gondel
   {
     // Hülle: Boden offen (Turmdurchgang), Front mit Öffnung für die Rotorwelle, roter Streifen per Shader
@@ -203,13 +217,18 @@ export function modelWind(c) {
     const cut = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = hn.attributes[k], q = 3 * a.itemSize, arr = new Float32Array(keep.length * q); keep.forEach((i, n) => arr.set(a.array.subarray(i * a.itemSize, i * a.itemSize + q), n * q)); cut.setAttribute(k, new T.BufferAttribute(arr, a.itemSize)); }
     const fs = new T.Shape(); fs.moveTo(-NW / 2 + 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, hy - 0.5); fs.lineTo(-NW / 2 + 0.5, hy - 0.5);
     const loch = new T.Path(); loch.absarc(0, T2Y(-5.1, 0)[1] - hy, 0.85, 0, TAU, true); fs.holes.push(loch); const fg = new T.ShapeGeometry(fs, 24).rotateY(-Math.PI / 2).toNonIndexed(); fg.translate(-hx, 0, 0);
-    const hg = T.mergeGeometries([cut, fg]), h = reg(new T.Mesh(hg, M.shell(0xe6e7e3, 1.0)), 'gondel', { shell: true }); h.position.set((NL + NR) / 2, hy, 0); yaw.add(h);
-    const kante = new T.LineSegments(new T.EdgesGeometry(hg, 25), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); h.add(kante); h.userData.edges = kante;
+    const hg = T.mergeGeometries([cut, fg]), h = reg(new T.Mesh(hg, huelle(0xe6e7e3, 1.0)), 'gondel', { shell: true }); h.userData.schnitt = true; h.position.set((NL + NR) / 2, hy, 0); yaw.add(h);
+{ // Schnittkante der Hülle in der Mitte: Dach, Rückwand und das Stück über der Rotorwelle
+      const w = 0.07, bogen = (x, y, r, a0, a1, l) => { for (let i = 0; i <= 8; i++) { const a = a0 + (a1 - a0) * i / 8; l.push(new T.Vector2(x + Math.cos(a) * r, y + Math.sin(a) * r)); } return l; }, l = [new T.Vector2(NL, 3.46)];
+      bogen(NL + 0.5, NH - 0.5, 0.5, Math.PI, Math.PI / 2, l); bogen(NR - 0.5, NH - 0.5, 0.5, Math.PI / 2, 0, l); l.push(new T.Vector2(NR, 0.42), new T.Vector2(NR - w, 0.42)); bogen(NR - 0.5, NH - 0.5, 0.5 - w, 0, Math.PI / 2, l); bogen(NL + 0.5, NH - 0.5, 0.5 - w, Math.PI / 2, Math.PI, l); l.push(new T.Vector2(NL + w, 3.46));
+      rand.add(reg(new T.Mesh(new T.ExtrudeGeometry(new T.Shape(l), { depth: 0.02, bevelEnabled: false }).translate(0, 0, -0.01), stoff('schnitt', 'gondel')), 'gondel')); rand.visible = false; yaw.add(rand); }
     // Plattenstöße, Lüftungslamellen und Heckluke auf der Hülle, werden mit ihr durchsichtig
     const fug = [], hb2 = (x0, x1, y0, y1, z0, z1) => fug.push(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
     for (const x of [-1.6, 5.0]) { for (const s of [-1, 1]) hb2(x, x + 0.03, 0.5, NH - 0.5, s * 2.15 - 0.012, s * 2.15 + 0.012); hb2(x, x + 0.03, NH - 0.012, NH + 0.012, -1.65, 1.65); }
     for (const s of [-1, 1]) for (let k = 0; k < 9; k++) hb2(5.6, 7.4, 1.0 + k * 0.17, 1.07 + k * 0.17, s * 2.165 - 0.02, s * 2.165 + 0.02); for (let k = 0; k < 7; k++) hb2(8.18, 8.225, 2.0 + k * 0.17, 2.07 + k * 0.17, -1.2, 1.2);
-    const fm = reg(new T.Mesh(T.mergeGeometries(fug), M.shell(0x59616a)), 'gondel', { shell: true }); yaw.add(fm);
+    hb2(0.6, 1.6, NH, NH + 0.12, -0.45, 0.45); hb2(1.7, 5.0, NH, NH + 0.02, -0.5, 0.5); // Dachluke und Trittfläche
+    const span = []; for (const x of [-3.2, -1.2, 0.3, 2.45, 7.75]) { for (const s of [-1, 1]) span.push(new T.BoxGeometry(0.07, 2.9, 0.07).translate(x, 2.0, s * 2.1)); span.push(new T.BoxGeometry(0.07, 0.06, 3.2).translate(x, NH - 0.045, 0)); } // Spanten innen
+    for (const [g, c] of [[fug, 0x59616a], [span, 0x8d969e]]) { const m = reg(new T.Mesh(T.mergeGeometries(g), huelle(c)), 'gondel', { shell: true }); m.userData.schnitt = true; yaw.add(m); }
 
     // Azimut: Drehlager auf dem Turmflansch, Zahnkranz fest am Turm, sechs Antriebe drehen mit der Gondel
     add(world, annulus(1.45, 1.95, 0.0, 0.25), 'steel', 'azimut', 0, TT, 0);
@@ -225,14 +244,14 @@ export function modelWind(c) {
       for (const w of [15, 45, 75]) { const q = new T.Path(); q.absarc(Math.cos(w * D) * 1.23, -h * Math.sin(w * D) * 1.23, 0.1, 0, TAU, true); if (Math.hypot(Math.cos(w * D) * 1.23 + 0.05, Math.sin(w * D) * 1.23) > 1.06) s.holes.push(q); }
       add(p, new T.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2), 'cast', 'gondel', 0, 0.25, 0);
       for (let k = 0; k < 30; k++) { const a = (k + 0.5) / 30 * Math.PI, x = Math.cos(a) * 1.78, z = h * Math.sin(a) * 1.78; if (x < 1.3 && Math.abs(z) < 1.5) zyl(p, 0.045, 0.65, 0.71, x, z, 'steel', 'azimut', 6); } }
-    const [, bu] = T2Y(-4.4, -1.1); quader(yaw, -4.45, -3.45, 0.65, bu + 0.12, -0.95, 0.95, 'cast', 'gondel', 0.08);
+    quader(yaw, -4.42, -3.45, 0.65, 1.12, -1.4, 1.4, 'cast', 'gondel', 0.03);
     for (const z of [-1, 1]) { quader(z < 0 ? wange : yaw, -3.45, 1.4, 0.65, 1.7, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, 'cast', 'gondel', 0.06); quader(yaw, 1.4, 8.0, 0.35, 0.65, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, 'cast', 'gondel'); }
     for (const x of [4.0, 7.8]) quader(yaw, x, x + 0.2, 0.35, 0.65, -1.55, 1.55, 'cast', 'gondel'); quader(yaw, 1.4, 8.0, 0.65, 0.69, -1.55, 1.55, 'rost', 'gondel');
     // Brückentraverse mit Laufkatze und Kettenzug
     for (const z of [-1.62, 1.12]) quader(yaw, 1.6, 7.9, 3.8, 3.9, z - 0.05, z + 0.05, 'gelb', 'gondel'); quader(yaw, 7.45, 7.6, 3.68, 3.8, -1.7, 1.2, 'gelb', 'gondel'); quader(yaw, 7.38, 7.67, 3.42, 3.66, -1.55, -1.2, 'red', 'gondel'); stange(yaw, [7.52, 3.42, -1.38], [7.52, 2.9, -1.38], 0.015, 'steel', 'gondel');
-    // Dach: Luke, gelbes Geländer mit Knieleiste, Trittfläche
-    quader(yaw, 0.6, 1.6, NH, NH + 0.12, -0.45, 0.45, 'paint', 'gondel'); quader(yaw, 1.7, 5.0, NH, NH + 0.02, -0.5, 0.5, 'rost', 'gondel');
-    for (const z of [-1.55, 1.55]) { for (const y of [0.55, 1.02]) stange(yaw, [0.2, NH + y, z], [4.2, NH + y, z], 0.022, 'gelb', 'gondel'); for (let k = 0; k < 5; k++) stange(yaw, [0.2 + k, NH, z], [0.2 + k, NH + 1.02, z], 0.022, 'gelb', 'gondel'); } for (const y of [0.55, 1.02]) stange(yaw, [0.2, NH + y, -1.55], [0.2, NH + y, 1.55], 0.022, 'gelb', 'gondel');
+    // Dach: gelbes Geländer mit Knieleiste
+    
+    for (const z of [-1.55, 1.55]) { const g = halb[z < 0 ? 0 : 1]; for (const y of [0.55, 1.02]) { stange(g, [0.2, NH + y, z], [4.2, NH + y, z], 0.022, 'gelb', 'gondel'); stange(g, [0.2, NH + y, z], [0.2, NH + y, 0], 0.022, 'gelb', 'gondel'); } for (let k = 0; k < 5; k++) stange(g, [0.2 + k, NH, z], [0.2 + k, NH + 1.02, z], 0.022, 'gelb', 'gondel'); }
   }
 
   /* ---------- Umrichter: drei Schränke, der mittlere und vordere mit offenen Türen ---------- */
@@ -259,6 +278,7 @@ export function modelWind(c) {
     const U = 'kuehlung', k0 = new T.Group(); k0.position.set(6.6, NH, 0); yaw.add(k0);
     for (const z of [-1.6, 1.5]) { quader(k0, -1.3, 1.3, 0, 0.12, z, z + 0.1, 'steel', U); for (const x of [-1.3, 1.2]) quader(k0, x, x + 0.1, 0.12, 2.67, z, z + 0.1, 'paint', U); for (const s of [-1, 1]) stange(k0, [-1.22, s > 0 ? 0.2 : 2.6, z + 0.05], [1.22, s > 0 ? 2.6 : 0.2, z + 0.05], 0.025, 'steel', U); } quader(k0, -1.3, 1.3, 2.67, 2.77, -1.6, 1.6, 'paint', U);
     for (const x of [-0.55, 0.55]) { quader(k0, x - 0.12, x + 0.12, 0.2, 0.36, -1.45, 1.45, 'kalt', U); quader(k0, x - 0.12, x + 0.12, 2.42, 2.58, -1.45, 1.45, 'warm', U); for (let i = 0; i < 24; i++) quader(k0, x - 0.09, x + 0.09, 0.36, 2.42, -1.42 + i * 0.1225, -1.4 + i * 0.1225, 'steel', U); }
+    for (const x of [-1.3, 1.2]) quader(k0, x, x + 0.1, 0, 0.12, -1.5, 1.5, 'steel', U); quader(yaw, 4.53, 4.67, NH + 0.02, NH + 0.1, -1.28, 1.28, 'steel', 'messung'); // Querträger im Dach, tragen Kühler und Messmasten
     // Wärmetauscher Getriebeöl/Wasser und Pumpe
     quader(yaw, 1.75, 2.35, 0.78, 1.7, -1.5, -1.12, 'steel', U); for (let i = 0; i < 9; i++) quader(yaw, 1.8 + i * 0.06, 1.82 + i * 0.06, 0.85, 1.63, -1.52, -1.1, 'dark', U); quader(yaw, 1.68, 1.75, 0.69, 1.78, -1.54, -1.08, 'kalt', U); quader(yaw, 2.35, 2.42, 0.69, 1.78, -1.54, -1.08, 'kalt', U);
     const warm = [[2.55, 1.5, -1.3], [2.75, 1.5, -1.3], [2.75, 3.6, -1.3], [5.08, 3.6, -1.3], [5.08, NH + 2.5, -1.3], [6.0, NH + 2.5, -1.3]], kalt = [[6.0, NH + 0.28, -1.0], [5.08, NH + 0.28, -1.0], [5.08, 3.4, -1.0], [5.08, 3.4, -1.55], [2.95, 3.4, -1.55], [2.95, 1.0, -1.55], [2.95, 1.0, -1.3], [2.42, 1.0, -1.3]];
@@ -289,17 +309,43 @@ export function modelWind(c) {
   }
   const tilt = new T.Group(); tilt.position.set(0.5, 2.2, 0); tilt.rotation.z = TH; yaw.add(tilt);
   const HX = -8.1, dreher = (y = 0) => { const g = new T.Group(); g.position.y = y; tilt.add(g); return g; }; // Nabenmitte auf der Wellenachse
+  const FETT = [[-3.35, 1.74, -1.725], [-3.72, 1.74, -1.725], [-3.72, 1.74, -0.9]]; // Schmierleitung zum Hauptlager
   const langsam = dreher(), kaefig = dreher(), sonne1 = dreher(), sonne2 = dreher(), schnell = dreher(0.9), planeten = [];
   // Getriebestufen: Zähnezahlen selbst gewählt, sodass genau 1 : 121,5 herauskommt: (1 + 88/20) · (1 + 90/18) · 90/24
   const ST = [{ zs: 20, zp: 34, zr: 88, n: 4, m: 0.0268, x: -1.98, b: 0.5, auf: 1.36 }, { zs: 18, zp: 36, zr: 90, n: 3, m: 0.0216, x: -0.78, b: 0.36, auf: 1.1 }];
   const I1 = 5.4, I2 = 32.4, IG = 121.5;
   {
-    const U = 'welle'; walze(langsam, 0.62, -5.7, -5.4, 0, 0, 'steel', U, 48); walze(langsam, 1.24, -5.7, -5.5, 0, 0, 'steel', U, 64); walze(langsam, 0.6, -5.4, -2.6, 0, 0, 'steel', U, 48, 0.5); walze(langsam, 0.72, -2.75, -2.42, 0, 0, 'steel', U, 48); // Hohlwelle mit Flanschen, Schrumpfscheibe
+    const U = 'welle'; walze(langsam, 0.62, -5.7, -5.4, 0, 0, 'steel', U, 48); walze(langsam, 1.24, -5.7, -5.5, 0, 0, 'steel', U, 64); walze(langsam, 0.6, -5.4, -4.9, 0, 0, 'steel', U, 64); walze(langsam, 0.583, -4.9, -3.76, 0, 0, 'steel', U, 64); walze(langsam, 0.583, -3.76, -2.6, 0, 0, 'steel', U, 64, 0.5); walze(langsam, 0.72, -2.75, -2.42, 0, 0, 'steel', U, 48); // Hohlwelle mit Flanschen, Schrumpfscheibe
     langsam.add(reg(instRing(new T.CylinderGeometry(0.04, 0.04, 0.1, 6).rotateZ(Math.PI / 2), stoff('dark', U), 40, (k, p) => { const a = k / 40 * TAU; p.set(-5.46, Math.cos(a) * 1.12, Math.sin(a) * 1.12); }), U)); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; walze(langsam, 0.05, -2.42, -2.36, Math.cos(a) * 0.62, Math.sin(a) * 0.62, 'dark', U, 6); }
-    // Hauptlager: Gehäuse im Schnitt, zweireihiges Pendelrollenlager
-    dreh(tilt, [[0.94, -4.95], [1.1, -4.95], [1.1, -3.85], [0.94, -3.85]], uTrieb, 'cast', U, 72); for (const [a, b] of [[-5.0, -4.9], [-3.9, -3.8]]) dreh(tilt, [[0.64, a], [1.1, a], [1.1, b], [0.64, b]], uTrieb, 'cast', U, 72);
-    dreh(tilt, [[0.88, -4.72], [0.94, -4.72], [0.94, -4.08], [0.88, -4.08]], uTrieb, 'steel', U, 72); walze(langsam, 0.66, -4.72, -4.08, 0, 0, 'zahn', U, 56);
-    const rollen = instRing(new T.CapsuleGeometry(0.095, 0.1, 4, 14).rotateZ(Math.PI / 2), stoff('zahn', U), 44, (k, p, q) => { const a = (k + (k > 21 ? 0.5 : 0)) / 22 * TAU, s = k > 21 ? 1 : -1; p.set(-4.4 + s * 0.16, Math.cos(a) * 0.775, Math.sin(a) * 0.775); q.setFromEuler(new T.Euler(a, 0, 0)); }); kaefig.add(reg(rollen, U));
+    /* Hauptlager: zweireihiges Pendelrollenlager. Querschnitt um die Lagermitte C: Der Außenring hat eine kugelige Laufbahn (Radius RK um C),
+       darin wälzen zwei Reihen tonnenförmiger Rollen, schräg um AL angestellt. Jeder Punkt der Bahn: n = Richtung zur Rolle, t = entlang der Rolle. */
+    const C = -4.4, RK = 0.905, AL = 10.5 * D, RA = 0.815, RR = 0.0875, HL = 0.117, NRO = 26, ca = Math.cos(AL), sa = Math.sin(AL);
+    const bahn = (d, t, s) => [d * ca - t * sa, C + s * (d * sa + t * ca)], kontur = (t) => Math.sqrt(RK * RK - t * t) - (RK - RR); // Halbmesser der Rolle
+    // Welle: Bund vor dem Lager, Sitz, Wellenmutter mit Nuten dahinter
+    walze(langsam, 0.65, C - 0.5, C - 0.305, 0, 0, 'steel', U, 64); walze(langsam, 0.65, C + 0.305, C + 0.52, 0, 0, 'steel', U, 64); walze(langsam, 0.7, C + 0.52, C + 0.64, 0, 0, 'zahn2', U, 48); for (let k = 0; k < 8; k++) add(langsam, new T.BoxGeometry(0.125, 0.05, 0.11).translate(C + 0.58, 0.69, 0).rotateX(k / 8 * TAU), 'dark', U);
+    for (const x of [C - 0.56, C + 0.5]) walze(langsam, 0.665, x, x + 0.045, 0, 0, 'dark', U, 64); // Dichtlippen laufen mit
+    // Innenring mit zwei Laufbahnen und Mittelbord
+    { const q = []; for (const s of [-1, 1]) { const l = []; for (let i = 0; i <= 8; i++) { const t = -0.121 + i / 8 * 0.242; l.push(bahn(RA - kontur(t), t, s)); } q.push(...(s < 0 ? l.reverse() : l)); if (s < 0) q.push([0.757, C - 0.011], [0.757, C + 0.011]); }
+      const pr = [[0.585, C - 0.3], [0.716, C - 0.3], [0.716, C - 0.262], ...q, [0.716, C + 0.262], [0.716, C + 0.3], [0.585, C + 0.3]]; add(langsam, new T.LatheGeometry(pr.map(([a, b]) => new T.Vector2(a, b)), 96).rotateZ(-Math.PI / 2), 'zahn2', U); }
+    // Außenring: kugelige Bahn, Schmiernut außen
+    { const q = []; for (let i = 0; i <= 14; i++) { const x = 0.3 - i / 14 * 0.6; q.push([Math.sqrt(RK * RK - x * x), C + x]); } dreh(tilt, [[1.0, C - 0.3], [1.0, C - 0.03], [0.982, C - 0.03], [0.982, C + 0.03], [1.0, C + 0.03], [1.0, C + 0.3], ...q], uTrieb, 'zahn2', U, 96, 'ringrot'); }
+    // Tonnenrollen und Messingkäfig
+    { const pr = [[0, -HL], [0.03, -HL], [0.034, -HL + 0.006], [0.062, -HL + 0.006], [0.074, -HL + 0.004]]; for (let i = 0; i <= 10; i++) { const t = (HL - 0.007) * (i / 5 - 1); pr.push([kontur(t), t]); } pr.push([0.074, HL - 0.004], [0.062, HL - 0.006], [0.034, HL - 0.006], [0.03, HL], [0, HL]);
+      const lage = (d, versatz) => (k, p, q) => { const s = k < NRO ? -1 : 1, a = (k + versatz + (s > 0 ? 0.5 : 0)) / NRO * TAU, ra = d * ca; p.set(C + s * d * sa, Math.cos(a) * ra, Math.sin(a) * ra); q.setFromEuler(new T.Euler(a, 0, -s * AL)); };
+      kaefig.add(reg(instRing(new T.LatheGeometry(pr.map(([a, b]) => new T.Vector2(a, b)), 28).rotateZ(-Math.PI / 2), stoff('rolle', U), NRO * 2, lage(RA, 0)), U));
+      kaefig.add(reg(instRing(new T.BoxGeometry(0.262, 0.052, 0.012), stoff('messing', U), NRO * 2, lage(RA + 0.018, 0.5)), U));
+      for (const [x, b, r0, r1] of [[0, 0.024, 0.775, 0.852], [-0.289, 0.014, 0.762, 0.83], [0.289, 0.014, 0.762, 0.83]]) add(kaefig, new T.LatheGeometry([[r0, -b / 2], [r1, -b / 2], [r1, b / 2], [r0, b / 2], [r0, -b / 2]].map((v) => new T.Vector2(...v)), 96).rotateZ(-Math.PI / 2), 'messing', U, C + x, 0, 0); }
+    // Gehäuse: Gussring mit Füßen, auf beiden Seiten ein verschraubter Deckel mit Labyrinth
+    dreh(tilt, [[1.0, C - 0.33], [1.16, C - 0.33], [1.16, C + 0.33], [1.0, C + 0.33]], uTrieb, 'cast', U, 96);
+    for (const s of [-1, 1]) { const q = [[0.672, 0.49], [0.76, 0.49], [0.76, 0.42], [1.13, 0.42], [1.13, 0.332], [0.99, 0.332], [0.99, 0.302], [0.93, 0.302], [0.93, 0.36], [0.672, 0.36]].map(([a, b]) => [a, C + s * b]); dreh(tilt, s < 0 ? q : q.reverse(), uTrieb, 'traeger', U, 96);
+      for (let k = 0; k < 28; k++) { const a = (k + 0.5) / 28 * TAU; add(tilt, new T.CylinderGeometry(0.026, 0.026, 0.04, 6).rotateZ(Math.PI / 2), 'dark', U, C + s * 0.44, Math.cos(a) * 1.06, Math.sin(a) * 1.06, uTrieb); } }
+    quader(tilt, C - 0.45, C + 0.45, -1.55, -1.27, -1.4, 1.4, 'cast', U, 0.03); for (const z of [-1, 1]) { quader(tilt, C - 0.32, C + 0.32, -1.27, -0.98, z < 0 ? -1.36 : 0.62, z < 0 ? -0.62 : 1.36, 'cast', U, 0.03); for (const x of [-0.19, 0.19]) { zyl(tilt, 0.075, -0.98, -0.96, C + x, z * 1.2, 'steel', U, 20); zyl(tilt, 0.055, -0.96, -0.89, C + x, z * 1.2, 'dark', U, 6); } }
+    // Arretierung: zwei Bolzen im vorderen Deckel, davor die Löcher im Wellenflansch
+    for (let k = 0; k < 12; k++) { const a = (k + 0.5) / 12 * TAU; walze(langsam, 0.062, -5.503, -5.497, Math.cos(a) * 0.9, Math.sin(a) * 0.9, 'dark', U, 20); }
+    for (const w of [-140, 160]) { const y = Math.cos(w * D) * 0.9, z = Math.sin(w * D) * 0.9; walze(tilt, 0.085, C - 0.66, C - 0.42, y, z, 'gelb', U, 24); walze(tilt, 0.052, C - 0.86, C - 0.66, y, z, 'steel', U, 20); }
+    // Fettschmierung: Pumpe auf dem Maschinenträger, Leitung zum Gehäuse
+    quader(wange, -3.35, -3.05, 1.7, 1.78, -1.85, -1.6, 'dark', U); zyl(wange, 0.1, 1.78, 2.12, -3.2, -1.725, 'glas', U, 20); zyl(wange, 0.11, 2.12, 2.17, -3.2, -1.725, 'gelb', U, 20);
+    rohr(wange, FETT, 0.022, 'gruen', U);
   }
   {
     const U = 'getriebe';
@@ -344,9 +390,9 @@ export function modelWind(c) {
     const U = 'nabe', axes = [0, 1, 2].map((k) => V3(-Math.sin(4 * D), Math.cos(4 * D), 0).applyAxisAngle(V3(1, 0, 0), -k * TAU / 3)); // 4° Konus gegen den Wind
     const sp = []; for (let i = 0; i <= 28; i++) { const x = -3.05 + i / 28 * 5.47, r = x < 0.8 ? 2.85 * Math.sqrt(Math.max(0, 1 - ((x - 0.8) / 3.85) ** 2)) : 2.85; sp.push(new T.Vector2(Math.max(r, 0.001), x)); }
     const sg0 = new T.LatheGeometry(sp, 128).rotateZ(-Math.PI / 2).toNonIndexed(), P = sg0.attributes.position, keep = [], m = V3(), v = V3();
-    for (let i = 0; i < P.count; i += 3) { m.set(0, 0, 0); for (let j = 0; j < 3; j++) m.add(v.fromBufferAttribute(P, i + j)); m.multiplyScalar(1 / 3); if (!axes.some((d) => { const t = m.dot(d); return t > 0 && m.clone().addScaledVector(d, -t).length() < 1.68; })) keep.push(i); }
+    for (let i = 0; i < P.count; i += 3) { m.set(0, 0, 0); for (let j = 0; j < 3; j++) m.add(v.fromBufferAttribute(P, i + j)); m.multiplyScalar(1 / 3); if (!axes.some((d) => { const t = m.dot(d); return t > 0 && m.clone().addScaledVector(d, -t).length() < 1.55; })) keep.push(i); }
     const sg = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = sg0.attributes[k], q = 3 * a.itemSize, arr = new Float32Array(keep.length * q); keep.forEach((i, n) => arr.set(a.array.subarray(i * a.itemSize, i * a.itemSize + q), n * q)); sg.setAttribute(k, new T.BufferAttribute(arr, a.itemSize)); }
-    const spin = reg(new T.Mesh(sg, M.shell()), U, { shell: true }); rotor.add(spin); const ed = new T.LineSegments(new T.EdgesGeometry(sg, 30), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); spin.add(ed); spin.userData.edges = ed;
+    const spin = reg(new T.Mesh(sg, huelle(0xe6e7e3, 0, 1.68)), U, { shell: true }); spin.userData.schnitt = true; rotor.add(spin);
     add(rotor, new T.SphereGeometry(1.8, 48, 32), 'cast', U); walze(rotor, 1.25, 1.2, 2.4, 0, 0, 'cast', U, 64);
     for (let k = 0; k < 3; k++) {
       const a = k * TAU / 3 + Math.PI / 3, g = new T.Group(); g.rotation.x = a; rotor.add(g); quader(g, -2.37, -1.93, 0.62, 1.18, -0.24, 0.24, 'cab', U, 0.03); walze(g, 0.06, -1.93, -1.53, 0.9, 0, 'steel', U, 10); // Pitchschrank mit Batterien
@@ -403,6 +449,29 @@ export function modelWind(c) {
      ===================================================================== */
   const strom = { netz: [], laeufer: [], ms: [], erde: [] };
   const kabel = (p, pts, r, k, part, ziel, L = 0.9, tief) => { const w = Array.isArray(pts) ? rohr(p, pts, r, 'seil', part, 7) : (add(p, new T.TubeGeometry(pts, 60, r, 7), 'seil', part), pts); const u = flow(w, r * 1.25, PHC[k], p, Math.max(1, w.getLength() / L), { deck: true, amp: 0.95 }); u.off = k / 3; ziel.push(u); if (tief) { const m = p.children[p.children.length - 1]; m.material.depthTest = false; m.renderOrder = 8; m.visible = false; return m; } };
+  /* Leitungsschilder wie in der Anlage: Medium und Pfeil in Fließrichtung, von beiden Seiten lesbar.
+     o = Mitte, d = Fließrichtung, n = Blickseite, b = Breite in Metern */
+  const TAFEL = { warm: '#a3352a', kalt: '#1f5796', oel: '#6b4a22', strom: '#17191d', fett: '#2f6b45' };
+  const tafel = (p, part, text, o, d, n, farbe, b = 0.62) => {
+    const F = '600 60px Geist, system-ui, sans-serif', h = 104, N = V3(...n).normalize();
+    const seite = (vorn) => { const q = document.createElement('canvas'); q.width = 512; q.height = h; const g = q.getContext('2d'), nn = N.clone().multiplyScalar(vorn), X = UP.clone().cross(nn).normalize(), Y = nn.clone().cross(X), dv = V3(...d), dx = dv.dot(X), dy = dv.dot(Y);
+      g.fillStyle = TAFEL[farbe]; g.fillRect(0, 0, 512, h); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.strokeRect(5, 5, 502, h - 10); g.fillStyle = '#fff'; g.font = F; g.textBaseline = 'middle'; g.textAlign = 'center';
+      const links = Math.abs(dx) > Math.abs(dy) && dx < 0, ax = links ? 52 : 460; g.fillText(text, links ? 290 : 222, h / 2 + 3, 380);
+      g.save(); g.translate(ax, h / 2); g.rotate(Math.atan2(-dy, dx)); g.fillRect(-30, -7, 34, 14); g.beginPath(); g.moveTo(0, -24); g.lineTo(32, 0); g.lineTo(0, 24); g.fill(); g.restore();
+      const t = new T.CanvasTexture(q); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = reg(new T.Mesh(new T.PlaneGeometry(b, b * h / 512), new T.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 })), part);
+      m.material.userData.lampMat = true; m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, nn)); m.position.set(...o).addScaledVector(nn, 0.004); m.userData.noShadow = true; p.add(m); };
+    seite(1); seite(-1);
+  };
+  { const K = 'kuehlung', V = [0, 0, -1];
+    tafel(yaw, K, 'Kühlwasser warm', [3.92, 3.6, -1.385], [1, 0, 0], V, 'warm'); tafel(yaw, K, 'Kühlwasser warm', [5.08, NH + 1.52, -1.385], [0, 1, 0], V, 'warm');
+    tafel(yaw, K, 'Kühlwasser kalt', [4.05, 3.4, -1.635], [-1, 0, 0], V, 'kalt'); tafel(yaw, K, 'Kühlwasser kalt', [2.95, 2.35, -1.635], [0, -1, 0], V, 'kalt', 0.5);
+    tafel(yaw, K, 'vom Generator', [4.7, 3.0, -1.375], [0, 1, 0], V, 'warm', 0.42); tafel(yaw, K, 'zum Generator', [3.7, 3.0, -1.625], [0, -1, 0], V, 'kalt', 0.42);
+    tafel(yaw, K, 'Öl heiß', [1.3, 1.64, -1.34], [1, 0, 0], [0, 0.8, -0.6], 'oel', 0.36); tafel(yaw, K, 'Öl gekühlt', [1.2, 1.03, -1.36], [-1, 0, 0], [0, 0.7, -0.7], 'oel', 0.4);
+    tafel(wange, 'welle', 'Schmierfett', [-3.55, 1.8, -1.765], [-1, 0, 0], [0, 0.7, -0.7], 'fett', 0.3);
+    tafel(yaw, 'generator', 'Ständer 750 V', [5.9, 3.79, -0.565], [1, 0, 0], V, 'strom', 0.5); tafel(yaw, 'umrichter', 'Läuferstrom', [5.78, 3.34, 1.2], [0, 0, 1], [0, 0.8, 0.6], 'strom', 0.42);
+    tafel(yaw, 'umrichter', 'Umrichter zum Trafo', [6.3, 3.22, 1.79], [1, 0, 0], [0, 0, 1], 'strom', 0.62); tafel(yaw, 'trafo', 'Mittelspannung', [5.5, 0.87, 0.76], [-1, 0, 0], V, 'strom', 0.62); tafel(yaw, 'trafo', 'Mittelspannung', [2.2, 0.86, -0.13], [-1, 0, 0], V, 'strom', 0.5);
+    for (const y of [13, 34, 60, 110, 140]) tafel(world, 'turminnen', 'Mittelspannung', [1.0, y, 0.23], [0, -1, 0], [-0.7, 0, 0.7], 'strom', 0.62);
+  }
   const erdkabel = [];
   for (let k = 0; k < 3; k++) {
     const d = k - 1;
@@ -486,14 +555,37 @@ export function modelWind(c) {
      Betrieb
      ===================================================================== */
   let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, vNow = wind.v, aInd = 0.25, biegt = 0, biegZ = 0, wahl = null, nah = 0, lupe = 1, nacht = 0, tFlug = 0, schwenk = 0, tSch = 0, tLift = 0, tuer = 0, innen = 0, luft = false;
+  const blick = V3(); let seite = -1; // Seite der Gondel, auf der die Kamera steht
   let SX = 0, SY = 0; for (let i = 0; i < blattB.length; i += 3) if (blattB[i + 1] > SY) { SX = blattB[i]; SY = blattB[i + 1]; }
   const hubW = V3(), nacC = V3(), LUPE = new Set(['nabe', 'welle', 'getriebe', 'bremse', 'generator']), TURMAUF = new Set(['turminnen', 'netz']);
   const biegen = (b) => { const p = blattG.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) a[i] = blattB[i] + b * Math.max(0, blattB[i + 1] / BL) ** 2.3; p.needsUpdate = true; }; // Schub biegt die Blätter zum Turm
   // Punkte der Bauteile in der Gondel wandern mit, wenn sie sich dreht
   const mit = {}; world.updateMatrixWorld(true); for (const id of ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut']) { const b = new T.Box3(); for (const m of c.PARTS[id].meshes) if (m.visible) b.expandByObject(m); const q = yaw.worldToLocal(b.getCenter(V3())); mit[id] = (v) => yaw.localToWorld(v.copy(q)); }
+  mit.welle = (v) => tilt.localToWorld(v.set(-5.3, -0.1, -0.65)); // neben dem Lager, damit der Name die Rollen nicht verdeckt
   mit.trafo = (v) => yaw.localToWorld(v.set(6.6, 1.9, 0)); // die Kabel des Trafos reichen bis in den Turm
   const naheTeile = {}; ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut'].forEach((id) => { naheTeile[id] = 70; });
+  /* ---------- Schilder an den Komponenten: [Bauteil, Name, Aufgabe, Ort, auch ohne Auswahl bis zu diesem Abstand] ---------- */
+  const ort = (g, x, y, z) => (v) => g.localToWorld(v.set(x, y, z)), Y = (...a) => ort(yaw, ...a), YS = (s, ...a) => { const o = Y(...a); return (v) => (o(v), s === seite); }, /* nur von dieser Seite aus */ S = (...a) => ort(tilt, ...a), blS = (u, e, r, druck) => { const q = blattPunkt(r, druck ? TAU - Math.acos(1 - 2 * u) : Math.acos(1 - 2 * u), e); return ort(bl, ...q); };
+  const SCHILDER = [
+    ['welle', 'Tonnenrollen', 'zwei Reihen, tragen Gewicht und Schub', S(-4.55, 0.3, -0.76), 0, [205, -10]], ['welle', 'Außenring', 'fest im Gehäuse', S(-4.4, 0.95, -0.05), 0, [70, -40]], ['welle', 'Käfig', 'hält die Rollen auf Abstand', S(-4.11, 0.42, -0.68), 0, [-150, -60]],
+    ['welle', 'Lagergehäuse', 'mit dem Maschinenträger verschraubt', S(-4.72, -0.82, -0.74), 0, [200, 0]], ['welle', 'Wellenmutter', 'hält den Innenring fest', S(-3.82, -0.1, -0.7), 0, [-170, 0]],
+    ['welle', 'Wellenflansch', 'hier sitzt die Nabe', S(-5.6, 1.24, 0)], ['welle', 'Schmierleitung', 'drückt Fett ins Lager', ort(wange, -3.6, 1.76, -1.75), 0, [-170, 10]],
+    ['getriebe', '1. Planetenstufe', '1 : 5,4', S(-1.75, 1.36, -0.1)], ['getriebe', '2. Planetenstufe', '1 : 6', S(-0.6, 1.1, -0.1)], ['getriebe', 'Stirnradstufe', '1 : 3,75', S(0.47, 0.4, -0.65)], ['getriebe', 'Rotorwelle', 'langsam, ca. 10 U/min', S(-3.0, 0.55, -0.2)], ['getriebe', 'Schnelle Welle', 'ca. 1.250 U/min', S(1.15, 1.02, -0.05)], ['getriebe', 'Drehmomentstütze', 'fängt das Gegendrehmoment ab', S(-1.62, -0.1, -1.7)], ['getriebe', 'Ölleitungen', 'zum Kühler und zurück', Y(1.3, 1.6, -1.3)],
+    ['bremse', 'Bremsscheibe', '', S(1.4, 1.5, -0.05)], ['bremse', 'Bremssattel', 'drückt Beläge an die Scheibe', S(1.4, 1.62, 0.1)], ['bremse', 'Kupplung', 'gleicht Versatz aus', S(2.0, 1.16, -0.1)], ['bremse', 'Schnelle Welle', 'vom Getriebe zum Generator', S(2.35, 1.0, 0)],
+    ['generator', 'Ständerwicklung', 'liefert 750 V direkt an den Trafo', S(3.7, 1.55, -0.2)], ['generator', 'Läufer', 'dreht mit 650 bis 1.500 U/min', S(3.6, 1.05, -0.5)], ['generator', 'Schleifringe', 'bringen Strom in den Läufer', S(5.2, 1.12, -0.05)], ['generator', 'Ständerkabel', '750 V zum Trafo', Y(5.9, 3.82, -0.5), 20], ['generator', 'Kühlwasser', 'nimmt die Wärme mit', Y(4.7, 3.3, -1.32)],
+    ['umrichter', 'Läuferkabel', 'vom Schleifring zum Umrichter', YS(1, 5.75, 3.3, 1.2), 20], ['umrichter', 'Kabel zum Trafo', '750 V', YS(1, 6.6, 3.36, 1.72), 20, [60, -40]], ['umrichter', 'Leistungsteil', 'Halbleiter schalten den Strom', Y(3.7, 2.3, 1.7)], ['umrichter', 'Steuerung', '', Y(5.3, 2.6, 1.98)], ['umrichter', 'Transformator', '', Y(7.1, 2.6, 0.9)],
+    ['trafo', 'Durchführungen', 'Anschluss der Ständerkabel', Y(6.55, 2.95, -0.5)], ['trafo', 'Wicklungen', 'eine je Phase', Y(7.1, 1.6, -0.6), 0, [-150, 20]], ['trafo', 'Mittelspannungskabel', '20 bis 34 kV, zum Turm', YS(-1, 5.3, 0.92, 0.8), 20, [165, 8]], ['trafo', 'Kabel vom Umrichter', '750 V', Y(7.2, 3.1, 0.85)], ['trafo', 'Ständerkabel', '750 V vom Generator', Y(5.9, 3.82, -0.5)],
+    ['kuehlung', 'Rückkühler', 'der Wind kühlt das Wasser', Y(6.6, NH + 2.77, -0.6)], ['kuehlung', 'Warmes Kühlwasser', 'zum Rückkühler', Y(5.08, NH + 1.0, -1.35), 20], ['kuehlung', 'Kaltes Kühlwasser', 'zurück zu den Bauteilen', YS(-1, 3.3, 3.42, -1.58), 20, [90, -40]], ['kuehlung', 'Ölkühler', 'Getriebeöl gibt Wärme ab', Y(2.05, 1.7, -1.4)], ['kuehlung', 'Ölleitungen', 'vom Getriebe und zurück', YS(-1, 1.2, 1.58, -1.3), 20], ['kuehlung', 'Anschluss Generator', '', Y(4.7, 2.8, -1.32)],
+    ['messung', 'Schalensternanemometer', 'misst das Windtempo', Y(4.6, NH + 3.25, -1.2)], ['messung', 'Ultraschall-Anemometer', 'zweites, unabhängiges System', Y(4.6, NH + 3.44, 1.2)], ['messung', 'Windfahne', 'misst die Richtung', Y(5.1, NH + 2.9, -1.2), 0, [-170, 0]],
+    ['azimut', 'Azimutmotoren', 'sechs Antriebe drehen die Gondel', Y(1.19, 1.44, -0.32)], ['azimut', 'Zahnkranz', 'fest mit dem Turm verbunden', ort(world, -0.9, TT + 0.25, -1.1)], ['azimut', 'Mittelspannungskabel', 'hängen frei und verdrehen sich', Y(0, 0.9, 0)],
+    ['nabe', 'Pitchmotor', 'dreht das Blatt', (v) => pitchR[0].localToWorld(v.set(0, 1.5, 0))], ['nabe', 'Blattlager', '', (v) => pitchG[1].localToWorld(v.set(0, -0.1, 0))], ['nabe', 'Batterieschrank', 'Notstrom für die Blattverstellung', (v) => rotor.localToWorld(v.set(-2.37, 0.9 * Math.cos(Math.PI / 3), 0.9 * Math.sin(Math.PI / 3))), 0, [170, 70]],
+    ['blattbau', 'Gurt', 'Kohlefaser, trägt die Biegung', blS(0.31, 0, 17, 1)], ['blattbau', 'Stege', 'halten die Gurte auf Abstand', (v) => { const a = blattPunkt(22, Math.acos(1 - 2 * 0.38), 0.45); return bl.localToWorld(v.set(...a)); }], ['blattbau', 'Schale', 'Glasfaser mit leichtem Kern', blS(0.75, 0.02, 22, 1)], ['blattbau', 'Blitzableiter', 'Kupferseil', blS(0.44, 0.13, 22.3)],
+    ['turminnen', 'Mittelspannungskabel', 'Strom von der Gondel nach unten', [1.13, 14.5, 0.1], 20], ['turminnen', 'Spannglieder', 'Stahlseile drücken den Beton zusammen', [-2.98, 11, -2.29]], ['turminnen', 'Aufzug', '', (v) => lift.localToWorld(v.set(0.35, 2.16, -0.4))], ['turminnen', 'Leiter', 'mit Fallschutz', [-0.75, 7, -0.98]], ['turminnen', 'Schaltanlage', 'trennt die Anlage vom Netz', [-0.4, 4.1, -2.4]],
+    ['fundament', 'Bewehrung', 'Stahlstäbe nehmen den Zug auf', [-6, 0.9, 6]], ['fundament', 'Sockel', 'hier steht der Turm', [-3.85, 1.92, 3.85]],
+    ['netz', 'Schaltanlage', 'im Turmfuß', [-0.4, 4.1, -2.4]], ['netz', 'Erdkabel zur Übergabestation', '20 bis 34 kV', [26, 0, -24]], ['netz', 'Erdkabel zum Umspannwerk', '', [81.7, 0, -10]], ['netz', 'Übergabestation', 'misst und schaltet', [60, 2.9, -24]], ['netz', 'Mittelspannungskabel', 'aus der Gondel', [1.13, 12, 0.1]],
+  ];
   return {
+    schilder: SCHILDER, innenblick: { ab: 90, c: () => yaw.localToWorld(V3(1.2, 2.6, 0)), dir: [0.16, 0.42, -1], d: 20 },
     HOME: { t: V3(34, 114, 0), p: V3(-262, 134, 420) }, maxDist: 1500, shadowMax: 210, near: 0.6, keepColors: true,
     umgebung: { feld: FELD, seed: 53, mond: [0.52, 0.16, -0.84], platten: [platte], loch: [-13, 0, 0, 13], einzel: 26, windpark: park,
       wege: [{ b: 4.5, kies: true, p: [[85, 10], [190, 10], [330, 60], [480, 196]] }, { b: 6, p: [[-2600, 330], [-900, 300], [-200, 236], [480, 200], [1200, 120], [2700, 260]] }, { b: 4.5, kies: true, p: [[480, 204], [700, 60], [860, -250]] }],
@@ -504,7 +596,7 @@ export function modelWind(c) {
     VIEW: {
       nachlauf: { c: () => V3(170, 140, 0), dir: [-0.42, 0.2, 1], d: 560 },
       blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 290 }, blattbau: { c: () => V3(-17.1, 2.75, 36.0), dir: [0.98, 0.56, 0.3], d: 7.4 },
-      nabe: { dir: [-1, 0.3, -0.3], d: 24 }, welle: { c: () => yaw.localToWorld(V3(-3.4, 2.5, 0)), dir: [0.22, 0.4, -1], d: 9 }, getriebe: { c: () => yaw.localToWorld(V3(-0.35, 2.4, 0)), dir: [-0.12, 0.34, -1], d: 9.5 }, bremse: { dir: [0.15, 0.25, -1], d: 7 }, generator: { c: () => yaw.localToWorld(V3(4.4, 2.7, 0)), dir: [0.12, 0.3, -1], d: 9 },
+      nabe: { dir: [-1, 0.3, -0.3], d: 24 }, welle: { c: () => yaw.localToWorld(V3(-4.0, 2.4, 0)), dir: [0.2, 0.36, -1], d: 7.6 }, getriebe: { c: () => yaw.localToWorld(V3(-0.35, 2.4, 0)), dir: [-0.12, 0.34, -1], d: 9.5 }, bremse: { dir: [0.15, 0.25, -1], d: 7 }, generator: { c: () => yaw.localToWorld(V3(4.4, 2.7, 0)), dir: [0.12, 0.3, -1], d: 9 },
       umrichter: { dir: [0.18, 0.3, 1], d: 10 }, trafo: { c: () => yaw.localToWorld(V3(6.9, 1.9, 0)), dir: [0.35, 0.28, -1], d: 9.5 }, kuehlung: { c: () => yaw.localToWorld(V3(4.6, 3.6, -0.6)), dir: [-0.25, 0.42, -1], d: 16 }, messung: { c: () => yaw.localToWorld(V3(4.7, NH + 2.7, -0.2)), dir: [-1, 0.22, -0.75], d: 6.5 },
       befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 320 }, azimut: { c: () => V3(0.4, TT + 0.6, 0), dir: [0.2, 0.42, -1], d: 9 }, gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
       turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 380 }, turminnen: { c: () => V3(0, 9, 0), dir: [-1, 0.16, 1], d: 34 }, fundament: { c: () => V3(-3, 0.4, 3), dir: [-0.8, 0.75, 1], d: 40 }, netz: { c: () => V3(22, 0, -8), dir: [-0.75, 0.8, 0.7], d: 82 }, kranplatz: { c: () => V3(38, 0, -2), dir: [-0.55, 0.75, 1], d: 105 },
@@ -515,7 +607,14 @@ export function modelWind(c) {
     // Punkte im weggeschnittenen Sektor zählen beim Anklicken nicht
     hidden(p) {
       if (inSek(uFund, p.x, p.z) && p.y < 1.92 && p.y > -0.9 && Math.hypot(p.x, p.z) < 18.5) return true; if (p.y > 1.92 && p.y < TT && inSek(uTurm, p.x, p.z) && Math.hypot(p.x, p.z) > rAt(p.y) - wand(p.y) - 0.02) return true;
-      if (p.y > TT) { const q = tilt.worldToLocal(p.clone()); if (q.x > -5.05 && q.x < 1.06 && inSek(uTrieb, q.y, q.z)) return Math.hypot(q.y, q.z) > 1.08; q.y -= 0.9; if (q.x > 2.4 && q.x < 5.6 && inSek(uGen, q.y, q.z)) return Math.hypot(q.y, q.z) > 0.56; } return false;
+      if (p.y > TT) { const q = tilt.worldToLocal(p.clone()); if (q.x > -5.05 && q.x < 1.06 && inSek(uTrieb, q.y, q.z)) { const l = Math.abs(q.x + 4.4); return Math.hypot(q.y, q.z) > (l < 0.33 ? 0.912 : l < 0.51 ? 0.67 : 1.08); } q.y -= 0.9; if (q.x > 2.4 && q.x < 5.6 && inSek(uGen, q.y, q.z)) return Math.hypot(q.y, q.z) > 0.56; } return false;
+    },
+    wand: (p) => { const q = yaw.worldToLocal(p.clone()); return (q.z < 0 ? uAuf.value.x : uAuf.value.y) < 0.5; }, // stehende Hälfte bleibt anklickbar
+    schnitt(x, camera, dt) {
+      yaw.updateWorldMatrix(true, false); uGon.value.copy(yaw.matrixWorld).invert(); const z = blick.copy(camera.position).applyMatrix4(uGon.value).z; if (Math.abs(z) > 0.8) seite = Math.sign(z);
+      const a = uAuf.value, k = Math.min(1, dt * 5); a.x += ((seite < 0 ? x : 0) - a.x) * k; a.y += ((seite > 0 ? x : 0) - a.y) * k; if (a.x < 0.002) a.x = 0; if (a.y < 0.002) a.y = 0;
+      halb[0].visible = a.x < 0.2; halb[1].visible = a.y < 0.2; rand.visible = Math.max(a.x, a.y) > 0.25;
+      for (const U of [uTrieb, uGen]) { const w = seite * 63 * D; if (Math.abs(w - U.dir) > 1e-3) { U.dir += (w - U.dir) * k; U.uD.value = U.dir; U.neu = true; } } // Schnitt durch Getriebe, Lager und Generator folgt dem Blick
     },
     set(b) {
       wind = b; const cp = Math.min(0.5926, b.cp / 0.82); // Axialer Induktionsfaktor aus cP = 4a(1−a)² (Strahltheorie), kleine Lösung. 0,82: Verluste an Blättern, Getriebe und Generator (Annahme)
@@ -542,8 +641,8 @@ export function modelWind(c) {
       // Zur Ansicht des Azimutsystems schwenkt die Gondel langsam hin und her
       if (wahl === 'azimut') tSch += dt; else if (Math.abs(schwenk) < 0.003) tSch = 0; const sz = wahl === 'azimut' ? Math.sin(tSch * 0.22) * 14 * D : 0; schwenk += (sz - schwenk) * Math.min(1, dt * 1.2); yaw.rotation.y = schwenk; ritzel.forEach((r) => { r.rotation.y = -schwenk * 140 / 12; });
       // Schnitte öffnen und schließen
-      for (const U of Object.values(SEK)) { if (Math.abs(U.ziel * U.halb - U.v) < 1e-3) { if (U.v === U.ziel * U.halb) continue; U.v = U.ziel * U.halb; } else U.v += (U.ziel * U.halb - U.v) * Math.min(1, dt * 4.5); U.uO.value = U.v; for (const m of U.netze) m.castShadow = U.v < 0.05; for (const [m, s] of U.flaechen) { m.visible = U.v > 0.02; m.castShadow = false; if (U.achse === 'x') m.rotation.x = U.dir + s * U.v; else m.rotation.y = -(U.dir + s * U.v); } }
-      const tz = wahl === 'umrichter' ? 1 : 0; tuer += (tz - tuer) * Math.min(1, dt * 3); tueren[0].rotation.y = -tuer * 1.9; tueren[1].visible = tuer < 0.5; deckel.visible = !innen; wange.visible = wahl !== 'azimut'; const da = innen || nah < 130; for (const g of [kaefig, sonne1, sonne2, schnell, gen]) g.visible = da; // hinter der geschlossenen Hülle nichts zeichnen
+      for (const U of Object.values(SEK)) { if (Math.abs(U.ziel * U.halb - U.v) < 1e-3) { if (U.v === U.ziel * U.halb && !U.neu) continue; U.v = U.ziel * U.halb; U.neu = false; } else U.v += (U.ziel * U.halb - U.v) * Math.min(1, dt * 4.5); U.uO.value = U.v; for (const m of U.netze) m.castShadow = U.v < 0.05; for (const [m, s] of U.flaechen) { m.visible = U.v > 0.02; m.castShadow = false; if (U.achse === 'x') m.rotation.x = U.dir + s * U.v; else m.rotation.y = -(U.dir + s * U.v); } }
+      const tz = wahl === 'umrichter' && seite > 0 ? 1 : 0; tuer += (tz - tuer) * Math.min(1, dt * 3); tueren[0].rotation.y = -tuer * 1.9; tueren[1].visible = tuer < 0.5; deckel.visible = !innen; wange.visible = wahl !== 'azimut'; const da = innen || nah < 130; for (const g of [kaefig, sonne1, sonne2, schnell, gen]) g.visible = da; // hinter der geschlossenen Hülle nichts zeichnen
       { const z = wahl === 'blattbau' ? 16 : 0; blVorn.position.x += (z - blVorn.position.x) * Math.min(1, dt * 2.5); }
       // Aufzug fährt nur, wenn man in den Turm sieht
       if (uTurm.v > 0.02) tLift += dt; lift.position.y = 2.0 + 21 * (1 - Math.cos(tLift * 0.17));

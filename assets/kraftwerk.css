@@ -222,5 +222,5 @@ html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html
 .pp-tag.vis{opacity:1}
 .pp-tag b{display:block;font-weight:600;font-size:12px;white-space:nowrap}
 .pp-tag span{color:var(--mute)}
-.pp-tag::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:rgba(255,255,255,.65)}
+.pp-tag::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:var(--l,14px);background:rgba(255,255,255,.65);transform-origin:50% 0;transform:rotate(var(--w,0))}
 @media(max-width:720px){.pp-tag span{display:none}.pp-tag b{font-size:11px}.pp-tag{padding:2px 7px}}
