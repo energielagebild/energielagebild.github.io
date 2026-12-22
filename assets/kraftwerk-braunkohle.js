@@ -233,7 +233,6 @@ export function modelKohle(c) {
   }
 
   /* ---------- Schwerbau, Maschinenhalle, Block mit der Leitwarte ---------- */
-  const tr0 = paint(0x3a4650, { metalness: 0.4 });
   // Baukörper mit viertelrunder Dachkante an der Südseite
   const roundHull = (x0, x1, z0, z1, h, r, hex, part) => {
     const s = new T.Shape(); s.moveTo(-z0, 0.2); s.lineTo(-z0, h); s.lineTo(-(z1 - r), h); s.absarc(-(z1 - r), h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-z1, 0.2); s.closePath();
@@ -270,10 +269,6 @@ export function modelKohle(c) {
     hull(-68, -46, 0.2, 4.58, 90.1, 101, '#c9c5bb', 'haus');
     const l = []; for (const z of [92.5, 98.5, 104]) for (const x of [-69, -45]) l.push([[x, 0.1, z], [x, 4.58, z], 0.45]);
     for (let q = 0.35; q < 3; q += 0.49) l.push([[-57 + Math.cos(q) * 11.6, 0.1, 105 + Math.sin(q) * 11.6], [-57 + Math.cos(q) * 11.6, 4.58, 105 + Math.sin(q) * 11.6], 0.45]); bars(l, con, 'haus', 16);
-    // Silberne Fußgängerbrücke zu den älteren Blöcken im Westen
-    { const br = M.shell(0xffffff); br.map = canvasTex(256, 32, (g) => { g.fillStyle = '#c9ced2'; g.fillRect(0, 0, 256, 32); g.fillStyle = 'rgba(0,0,0,.16)'; for (let x = 0; x < 256; x += 32) g.fillRect(x, 0, 2, 32); g.fillStyle = '#7f8a92'; g.fillRect(96, 6, 40, 12); }, 1, 4); br.metalness = 0.5; br.roughness = 0.35;
-      add(edges(mesh(new T.CylinderGeometry(2.5, 2.5, 48, 8, 1).rotateY(Math.PI / 8).rotateZ(Math.PI / 2), br, 'haus', { shell: true })), -94.1, 9.4, 86);
-      hull(-124, -118.2, 0.2, 13, 82.6, 89.4, '#b9ad97', 'haus'); const q = []; for (const x of [-80, -88.5, -103.5, -112]) for (const z of [84.4, 87.6]) q.push([[x, 0.1, z], [x, 7.2, z], 0.3]); bars(q, tr0, 'haus', 12); }
     for (let k = 0; k < 7; k++) { const q = Math.PI * (k + 0.5) / 7; glow(5.7, 19, winTex(5, 4, 0.9, 0.42, 7 + k), -57 + Math.cos(q) * 13.05, 14.3, 105 + Math.sin(q) * 13.05, Math.PI / 2 - q, 0xffffff, 0.9); }
     glow(14, 19, winTex(9, 4, 0.9, 0.42, 7), -70.15, 14.3, 97.5, -Math.PI / 2, 0xffffff, 0.9);
     // Schaltanlagengebäude 2 neben der Rauchgasreinigung
