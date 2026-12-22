@@ -161,7 +161,7 @@
           /* Abstand merken, den die Quelle bis zum nächsten Paket braucht: daraus ergibt sich der Wiedergabe-Versatz */
           if (!first && oldLast && newLast > oldLast) { fc.gaps.push(now - oldLast); if (fc.gaps.length > 4) fc.gaps.shift(); }
           if (first) fc.gaps = [now - newLast + 75];
-          drawFreq(true); return;
+          drawFreq(true); melde('frequenz', S.freq.rows); return;
         }
       } catch (e) { /* unten */ }
     } else {
@@ -179,8 +179,8 @@
   }
   function startFreq() {
     const loop = async () => {
-      if (!document.hidden) await pollFreq();
-      const wait = LIVE ? (freqFails > 10 ? 30000 : freqFails ? 5000 : 2000) : (freqFails > 2 ? 600000 : 5000);
+      if (!document.hidden || (LIVE && melder && melder.imHintergrund())) await pollFreq();
+      const wait = LIVE && document.hidden ? 60000 : LIVE ? (freqFails > 10 ? 30000 : freqFails ? 5000 : 2000) : (freqFails > 2 ? 600000 : 5000);
       freqTimer = setTimeout(loop, wait);
     };
     loop();
@@ -2268,7 +2268,11 @@
     let rw, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rw); rw = setTimeout(drawAll, 160); });
   }
 
-  async function refresh() { await loadLocal(); drawAll(); await loadLive(); drawAll(); }
+  /* Benachrichtigungen (melder.js): fällt das Modul aus, läuft die Seite ohne sie weiter */
+  let melder = null;
+  const melde = (f, x) => { if (melder) try { melder[f](x); } catch (e) { console.error('Meldungen', e); } };
+  const melderDa = import('./melder.js').then((m) => { melder = m; melde('start'); }).catch((e) => console.info('Meldungen nicht verfügbar.', e));
+  async function refresh() { await loadLocal(); drawAll(); await loadLive(); drawAll(); await melderDa; melde('daten', S); }
   interactions();
   refresh().then(startFreq);
   setInterval(refresh, 15 * 60 * 1000);
