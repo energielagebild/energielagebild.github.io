@@ -30,7 +30,7 @@ export const WIND = {
   id: 'wind',
   name: 'Windenergieanlage an Land',
   modell: 'Nordex N163/5.X · Hybridturm 164 m',
-  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Farbe der Streifen zeigt, wie schnell der Wind gerade ist: rot schnell, blau langsam. Klick auf ein Bauteil oder einen Punkt.',
+  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Farbe der Streifen zeigt, wie schnell der Wind gerade ist: rot schnell, blau langsam. Wind und Leistung starten mit der aktuellen Lage in Aachen, berechnet aus Wetterdaten. Klick auf ein Bauteil oder einen Punkt.',
   kpi: [['5,7', 'MW', 'Nennleistung'], ['163', 'm', 'Rotordurchmesser'], ['164', 'm', 'Nabenhöhe'], ['245,5', 'm', 'Gesamthöhe']],
   fakten: [
     ['Überstrichene Fläche', '20.867 m² (fast drei Fußballfelder)'],
@@ -237,8 +237,8 @@ export const WIND = {
 
 /* Vereinfachte Betriebskurve der N163/5.X: Leistungsbeiwert bis ~0,47, weiche Begrenzung auf Nennleistung,
    Drehzahl 6 bis 10,4 U/min bei Schnelllaufzahl 8,5, Pitch über Nennwind. Modell, keine Herstellerkurve. */
-export function betrieb(v) {
-  const R = 81.5, A = 20867, rho = 1.225, Pr = 5.7, iG = 121.5;
+export function betrieb(v, rho = 1.225) { // v = Wind auf Nabenhöhe in m/s, rho = Luftdichte in kg/m³
+  const R = 81.5, A = 20867, Pr = 5.7, iG = 121.5;
   const pw = 0.5 * rho * A * v ** 3 / 1e6; // Leistung im Wind, MW
   const tsr = (n) => n * 2 * Math.PI / 60 * R;
   if (v < 3 || v >= 26) {
