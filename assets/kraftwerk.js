@@ -1745,7 +1745,7 @@ function modelGas(c) {
     shellBox(GX0, GX1, GH, -19, GZ0, 'kamin', { base: '#cfd3d8', slot: false });
     // Südseite: dünne geschlossene Wand, so dick wie die Nordwand
     shellBox(GX0, GX1, GH, GC, GZ1, 'kamin', { base: '#cfd3d8', slot: false });
-    shellBox(GX1, GX1 + 7, 32, -14.7, 13.2, 'kamin', { base: '#cfd3d8', slot: false });
+    shellBox(GX1, GX1 + 5.5, 32, -11.5, 9.5, 'kamin', { base: '#cfd3d8', slot: false });
     const gl = new T.MeshPhysicalMaterial({ color: 0x8fb6d0, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide });
     const gt = at(new T.Mesh(new T.BoxGeometry(GX1 - GX0, GH, GC - GZ0), gl), (GX0 + GX1) / 2, GH / 2 + 0.1, (GZ0 + GC) / 2); gt.userData.noShadow = true; gt.renderOrder = 5; world.add(gt);
     const v = [], Ln = (a, b) => v.push(...a, ...b);
