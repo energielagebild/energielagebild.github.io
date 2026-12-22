@@ -1510,10 +1510,13 @@ function modelGas(c) {
     for (const x of [0.1, 0.23, 0.38, 0.56, 0.74, 0.88]) { g.beginPath(); g.arc(w * x, h * 0.6, h * 0.07, 0, Math.PI * 2); g.stroke(); }
     if (txt) { g.fillStyle = '#f2f5fb'; g.font = `600 ${Math.round(h * 0.11)}px sans-serif`; g.fillText(txt, w * 0.05, h * 0.18); }
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    const mk = (map) => { const m = M.shell(map ? 0xffffff : 0x1f3f9c); if (map) m.map = map; return m; };
+    const mk = (map) => new T.MeshStandardMaterial({ map, color: 0xffffff, roughness: 0.5, metalness: 0.1, transparent: true, opacity: 0.24, depthWrite: false }); // halb durchsichtig, damit die Maschine sichtbar bleibt
     const plain = document.createElement('canvas'); plain.width = 64; plain.height = 64; const pg = plain.getContext('2d'); pg.fillStyle = '#1f3f9c'; pg.fillRect(0, 0, 64, 64); pg.strokeStyle = '#17307a'; pg.lineWidth = 2; for (let x = 0; x < 64; x += 16) { pg.beginPath(); pg.moveTo(x, 0); pg.lineTo(x, 64); pg.stroke(); }
     const pt = new T.CanvasTexture(plain); pt.colorSpace = T.SRGBColorSpace;
-    return { side: mk(t), end: mk(pt), top: mk(pt) };
+    const r = { side: mk(t), end: mk(pt), top: mk(pt) };
+    // nah dran ausblenden, damit die Maschine frei bleibt; aus mittlerer Entfernung als blaue Haube sichtbar
+    r.fade = (mh) => { const c = new T.Vector3(); mh.onBeforeRender = (_r, _s, cam) => { mh.getWorldPosition(c); const o = 0.3 * Math.min(1, Math.max(0, (cam.position.distanceTo(c) - 22) / 30)); for (const m of [r.side, r.end, r.top]) m.opacity = o; }; return mh; };
+    return r;
   }
   // Stahlskelett der Halle innen: Stützen an den Längswänden, Verbände, Dachbinder (hellgrau wie auf den Fotos)
   {
@@ -1539,10 +1542,10 @@ function modelGas(c) {
     world.add(at(mesh(alongX(new T.CylinderGeometry(0.45, 0.45, 1.15, 24)), steel, 'generator'), -8.93, SY, 0));
     // Blaue Schallhaube wie in der Halle: weiße Strichzeichnung und Aufschrift (wird beim Annähern durchsichtig)
     const hv = blueHood(1024, 256, '3.000 Umdrehungen/Minute · 462 Tonnen');
-    world.add(at(mesh(new T.BoxGeometry(14.6, 6.6, 6.4), [hv.end, hv.end, hv.top, hv.top, hv.side, hv.side], 'generator', { shell: true }), -16.15, 5.5 + 3.3, 0));
+    world.add(hv.fade(at(mesh(new T.BoxGeometry(14.6, 6.6, 6.4), [hv.end, hv.end, hv.top, hv.top, hv.side, hv.side], 'generator'), -16.15, 5.5 + 3.3, 0)));
     // große blaue Haube über der Gasturbine (Verdichter bis Abgasgehäuse)
     const ht = blueHood(1024, 512, 'SGT5-8000H · 385 MW');
-    world.add(at(mesh(new T.BoxGeometry(18.4, 10.5, 12.4), [ht.end, ht.end, ht.top, ht.top, ht.side, ht.side], 'turbine', { shell: true }), 3.1, 5.5 + 5.25, 0));
+    world.add(ht.fade(at(mesh(new T.BoxGeometry(18.4, 10.5, 12.4), [ht.end, ht.end, ht.top, ht.top, ht.side, ht.side], 'turbine'), 3.1, 5.5 + 5.25, 0)));
   }
   /* ---------- SSS-Kupplung und Dampfturbine SST5-5000: HD/MD-Gehäuse in blauer Schallhaube, zweiflutiger ND-Teil ---------- */
   const STE = { x0: -31.1, x1: -23.4 }; // Schallhaube HD/MD
