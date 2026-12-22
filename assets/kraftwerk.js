@@ -3,6 +3,7 @@
    Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
 import { WIND, PV, BATT, GAS, QUELLEN, betrieb, pvBetrieb, speicher, ocv, gasBetrieb } from './kraftwerk-inhalt.js';
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
+import { umgebung } from './kraftwerk-umgebung.js';
 Object.assign(QUELLEN, KOHLE_QUELLEN);
 
 const IC = {
@@ -390,7 +391,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     for (let r = 32; r < 256; r += 32) { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
     const ground = new T.Mesh(new T.CircleGeometry(300, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    ground.renderOrder = 2; world.add(ground);
+    ground.renderOrder = 2; ground.userData.leer = true; world.add(ground);
   }
 
   /* Hilfen für sauberes Anordnen: Quader über ihre Grenzen anlegen (nichts „ineinander geschoben“),
@@ -434,8 +435,12 @@ function build(T, { card, stage, dots, onPick, A }) {
   world.traverse((o) => { if (o.isMesh && !o.userData.fx) { o.castShadow = !o.userData.lamp && !o.userData.noShadow; o.receiveShadow = true; } });
   {
     const sg = new T.Mesh(new T.CircleGeometry(300, 96).rotateX(-Math.PI / 2), new T.ShadowMaterial({ opacity: 0.42, transparent: true, depthWrite: false }));
-    sg.position.y = 0.02; sg.receiveShadow = true; sg.renderOrder = 3; world.add(sg);
+    sg.position.y = 0.02; sg.receiveShadow = true; sg.renderOrder = 3; sg.userData.leer = true; world.add(sg);
   }
+
+  /* ---------- Umgebung: Himmel und Landschaft statt der dunklen Bodenscheibe, wenn das Modell sie beschreibt ---------- */
+  const env = mdl.umgebung ? umgebung({ T, renderer, scene, sonne: SUN }, mdl.umgebung) : null;
+  if (env) { SUN.set(-0.62, 0.52, 0.6).normalize(); world.traverse((o) => { if (o.userData.leer) o.visible = false; }); hemi.intensity = 0.6; camera.far = 9000; camera.updateProjectionMatrix(); }
 
   /* ---------- Hervorheben ---------- */
   const ORANGE = new T.Color(0xff7a1a), HOVER = new T.Color(0xffc48a);
@@ -546,7 +551,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     if (night !== nightT) {
       night = nightT > night ? Math.min(nightT, night + dt * 1.2) : Math.max(nightT, night - dt * 1.2);
       const n = night * night * (3 - 2 * night);
-      sun.intensity = 2.6 * (1 - 0.97 * n); rim.intensity = 0.45 * (1 - 0.5 * n); hemi.intensity = 0.35 * (1 - 0.6 * n);
+      sun.intensity = 2.6 * (1 - 0.97 * n); rim.intensity = 0.45 * (1 - 0.5 * n); hemi.intensity = (env ? 0.6 : 0.35) * (1 - 0.6 * n);
       scene.environmentIntensity = 0.75 * (1 - 0.93 * n); mdl.night(n);
     }
     if (fly) {
@@ -555,6 +560,7 @@ function build(T, { card, stage, dots, onPick, A }) {
       if (k >= 1) fly = null;
     }
     controls.update();
+    if (env && camera.position.y < 1.6) camera.position.y = 1.6; // nicht unter die Landschaft
     shadowFit(controls.target, camera.position.distanceTo(controls.target));
     // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
     if (shells.length) {
@@ -566,6 +572,7 @@ function build(T, { card, stage, dots, onPick, A }) {
       }
     }
     if (hovQ) { const id = pick(hovQ); hovQ = null; if (id !== hovId) { if (dotEls[hovId]) dotEls[hovId].classList.remove('hov'); hovId = id; if (dotEls[id]) dotEls[id].classList.add('hov'); paintSel(); canvas.style.cursor = id ? 'pointer' : ''; } }
+    if (env) env.tick(camera, night * night * (3 - 2 * night), xray);
     renderer.render(scene, camera);
     // Punkte projizieren
     const W = stage.clientWidth, H = stage.clientHeight;
@@ -1318,7 +1325,7 @@ function modelGas(c) {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const speck = (x0, z0, x1, z1, n, cols, sz = 1.6) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.fillRect(X(x0 + rnd() * (x1 - x0)), Z(z0 + rnd() * (z1 - z0)), sz, sz); } };
     R(SX0, SZ0, SX0 + SW, SZ0 + SD, '#5f5d57'); speck(SX0, SZ0, SX0 + SW, SZ0 + SD, 26000, ['#6b6862', '#55534e', '#706c64']); // Schotter
-    R(-150, 52, 140, 118, '#3d4a35'); speck(-150, 52, 140, 118, 9000, ['#46553c', '#36432f', '#4d5c41']);                 // Wiese im Süden
+    R(-150, 52, 140, 118, '#5f7146'); speck(-150, 52, 140, 118, 9000, ['#6a7d4e', '#54653e', '#738656']);                 // Wiese im Süden
     R(-104, -60, 104, 46, '#3e4043'); speck(-104, -60, 104, 46, 22000, ['#45474a', '#37393c']);                         // Asphalt Werksgelände
     R(104, -110, 140, -62, '#3e4043');                                                                                      // Zufahrt Nordost
     // Betonflächen um die Gebäude
@@ -1930,7 +1937,13 @@ function modelGas(c) {
   let st = { on: false, P: 0 }, k = 0, rot = 0;
   const boxDist = (p, x0, x1, y0, y1, z0, z1) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1), Math.max(z0 - p.z, 0, p.z - z1));
   return {
-    HOME: { t: V3(0, 12, 4), p: V3(175, 92, 190) }, maxDist: 650,
+    HOME: { t: V3(-4, 19, 2), p: V3(196, 62, 208) }, maxDist: 650,
+    // Lage an der Lausward: der Rhein im Nordwesten, Hafenbecken im Süden, die Stadt mit dem Rheinturm im Osten
+    umgebung: { feld: [-155, -120, 145, 120], seed: 41, mond: [-0.8, 0.085, -0.6], fluss: { n: [-0.6, -0.8], ab: 270, breit: 330 },
+      becken: [[190, 250, 1150, 325], [60, 480, 1150, 555]], wege: [[145, 43.7, 1500, 43.7, 4.5, 0], [-155, 43.7, -420, 300, 3.5, 0], [107.7, -120, 107.7, -190, 4, 0]],
+      haine: [[-420, 60, 120, 70], [-560, 330, 160, 90], [-300, 420, 90, 60], [-900, 620, 220, 120], [-950, -950, 160, 80], [-300, -1100, 190, 90], [420, -1250, 170, 80], [-1500, -520, 200, 130], [-700, -1300, 220, 100]],
+      orte: [[-1300, -1150, 260, 90], [-150, -1500, 280, 110], [-1700, 900, 260, 70]], stadt: { x: 2300, z: 250, r: 1300, n: 420, turm: [1800, 420] },
+      hallen: [[230, 150, 70, 14, 60, 0xc4c8ca], [340, 160, 90, 12, 70, 0xa8b0b5], [480, 150, 110, 16, 60, 0xd0cdc4], [640, 165, 80, 22, 60, 0x8fa0ab], [260, 400, 120, 13, 70, 0xb5a08c], [430, 405, 100, 18, 80, 0xc9ccce], [620, 400, 130, 14, 70, 0x9fa8ae], [820, 400, 90, 26, 60, 0xd6d2c8], [300, 640, 140, 12, 80, 0xbfc4c7], [520, 650, 120, 17, 80, 0xa39a8e], [760, 160, 90, 13, 70, 0xb9bdc0]] },
     VIEW: {
       halle: { c: () => V3(-16, 14, 0), dir: [-0.4, 0.4, 1], d: 105 },
       ansaug: { c: () => V3(-8, 14, -22), dir: [-0.5, 0.45, -1], d: 72 },

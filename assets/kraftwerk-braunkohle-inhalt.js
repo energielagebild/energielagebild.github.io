@@ -56,7 +56,7 @@ export const KOHLE = {
       p: [
         'Das Kesselhaus ist über 160 Meter hoch, mehr als der Kölner Dom. So hoch muss es sein, weil der Kessel als Turm gebaut ist: Alle Heizflächen liegen übereinander. Die beiden kantigen Treppentürme an den Südecken ragen noch etwas weiter auf, am westlichen hängt der Schriftzug.',
         'Davor liegt der Schwerbau. Er trägt schwere Behälter hoch über dem Boden, vor allem den Speisewasserbehälter. Ganz vorn steht die Maschinenhalle mit Turbine und Generator. An ihr Westende schließt direkt der Block mit der Leitwarte an, vorn mit dem türkisen Halbrund auf Stützen.',
-        'Lage und Grundrisse im Modell folgen den Vermessungsdaten der Denkmaldatenbank KuLaDig. Fassaden und Türme sind nach Fotos und Videos gebaut, die Höhen der niedrigeren Gebäude geschätzt.',
+        'Lage und Grundrisse der Gebäude folgen den Vermessungsdaten der Denkmaldatenbank KuLaDig. Fassaden und Türme sind nach Fotos und Videos gebaut, die Höhen der niedrigeren Gebäude geschätzt.',
       ],
       z: [['Kesselhaus Grundfläche', '86,5 × 90 m'], ['Dachkante Kesselhaus', '167,5 m (Modell: 162 m, Türme 172 m)'], ['Bauzeit', '1998 bis 2002'], ['Baukosten', 'ca. 1,2 Mrd. €']],
       q: ['nkk', 'nkm', 'nk0', 'nwp', 'nv1', 'nv4'],
@@ -77,7 +77,7 @@ export const KOHLE = {
       p: [
         'Ein Zug besteht aus einer schweren Elektrolok und 14 Wagen. Jeder Wagen fasst bis zu 100 Kubikmeter. Zum Entladen öffnen sich unten Klappen, und die Kohle rutscht zu beiden Seiten vom Gleis in den Bunker. Das dauert für einen ganzen Zug nur wenige Minuten.',
         'Das Gleis liegt auf einem Betonträger hoch über dem Graben. Große Bunkerbagger nehmen die Kohle unten wieder auf und legen sie auf ein Förderband. Der Bunker gleicht aus: Züge kommen nur ab und zu, der Kessel braucht aber ständig Nachschub.',
-        'Gezeigt ist der Grabenbunker direkt neben dem Kraftwerk, in echter Lage und Größe. Er fasst 40.000 Tonnen, das reicht für Block K rechnerisch zwei Tage. Seit etwa 2005 wird er nicht mehr genutzt. Heute entladen die Züge am größeren Bunker Fortuna, etwa einen Kilometer weiter südwestlich. Von dort kommt die Kohle über ein geschlossenes Band.',
+        'Vorbild ist der Grabenbunker von Niederaußem, gezeigt in seiner echten Größe. Für die Übersicht steht er hier näher am Kraftwerk, in Wirklichkeit liegt er rund 450 Meter weiter westlich. Er fasst 40.000 Tonnen, das reicht für Block K rechnerisch zwei Tage. Seit etwa 2005 wird er nicht mehr genutzt. Heute entladen die Züge am größeren Bunker Fortuna, etwa einen Kilometer weiter südwestlich. Von dort kommt die Kohle über ein geschlossenes Band.',
         'Tiefe des Grabens, Bagger, Lok und Wagen sind vereinfacht nach üblichen Maßen gebaut.',
       ],
       z: [['Grabenbunker', 'ca. 200 × 50 m, 40.000 t'], ['Kohlezug', '14 Wagen, je bis 100 m³'], ['Ladung', 'grob 1.400 bis 2.100 t'], ['Züge für einen Tag Volllast', 'rund 10 bis 14 (gerechnet)']],
