@@ -23,7 +23,7 @@ export const BATT = {
     ['Verfügbarkeit 2025', '95,74 %'],
     ['Betrieb', 'bis zu zwei volle Zyklen am Tag'],
     ['Erwartete Lebensdauer der Zellen', '10 bis 15 Jahre'],
-    ['Batterie-Großspeicher in Deutschland', 'rund 3 GW (Mitte 2026)'],
+    ['Batterie-Großspeicher in Deutschland', 'rund 3,4 GW (Juni 2026)'],
   ],
   src: ['bspa', 'behh', 'bpm', 'bsch', 'kfw'],
   order: ['zelle', 'schichten', 'modul', 'rack', 'container', 'kuehlung', 'brandschutz', 'pcs', 'trafo', 'eigen', 'msv', 'ems', 'utrafo', 'netz', 'wand'],
@@ -33,7 +33,7 @@ export const BATT = {
       t: 'Batteriezelle', k: 'Das Herzstück: Hier wird der Strom gespeichert, 212.992-mal auf diesem Gelände.',
       p: [
         'Im Modell ist eine Zelle aufgeklappt, darunter liegt sie geschlossen. In der flachen Aluminiumhülle liegt ein Stapel aus hauchdünnen Blättern: abwechselnd die Anode (Kupferfolie mit Graphit) und die Kathode (Aluminiumfolie mit Lithium-Eisenphosphat). Dazwischen läuft im Zickzack der Separator, eine Kunststofffolie, die Kurzschluss verhindert und trotzdem Ionen durchlässt.',
-        'Forschende haben eine solche BYD-Zelle zerlegt und 39 Anoden- und 38 Kathodenblätter gezählt. Alle Kupferfahnen treffen sich am Minuspol, alle Aluminiumfahnen am Pluspol. Bei dieser Bauart sitzen die Pole an den beiden schmalen Enden.',
+        'Forschende haben eine solche BYD-Zelle zerlegt und 39 Anoden- und 38 Kathodenblätter gezählt. Außen liegt deshalb auf beiden Seiten eine Anode. Alle Kupferfahnen treffen sich links am Minuspol, alle Aluminiumfahnen rechts am Pluspol. Die Blätter sind im Modell vorn gekürzt und haben ein Fenster, in dem man die Metallfolie unter der Beschichtung sieht.',
         'Viele Blätter statt eines dicken Blocks haben einen einfachen Grund: Die Ionen kommen im Elektrolyten nur langsam voran. Je dünner die Schichten und je größer ihre Fläche, desto mehr Strom kann die Zelle liefern. Die flache Form gibt außerdem Wärme gut ab.',
         'Die Spannung bleibt über weite Strecken fast gleich bei etwa 3,3 V (Kurve unten). Der Ladezustand lässt sich daran kaum ablesen, deshalb zählt das Batteriemanagement jede Amperestunde mit.',
       ],
@@ -43,12 +43,12 @@ export const BATT = {
     schichten: {
       t: 'Blick zwischen die Elektroden', k: 'Ein Ausschnitt von 0,18 mm Dicke, rund 10.000-fach vergrößert.',
       p: [
-        'Beim Entladen verlassen Lithium-Ionen die Graphitschichten der Anode, schwimmen durch den Elektrolyten und die Poren des Separators und lagern sich im Eisenphosphat der Kathode ein. Die Elektronen können den Elektrolyten nicht durchqueren. Sie müssen außen herum, und dieser Umweg ist der nutzbare Strom.',
-        'Beim Laden drückt der Wechselrichter die Elektronen zurück, und die Ionen wandern wieder in den Graphit. Stell den Regler unten um: Die Richtung kehrt sich im Modell um, und die grünen Punkte verteilen sich so auf beide Seiten, wie es dem Ladezustand entspricht.',
+        'Beim Entladen verlassen Lithium-Ionen die Graphitschichten der Anode, schwimmen durch den Elektrolyten und die Poren des Separators und lagern sich im Eisenphosphat der Kathode ein. Die Elektronen können den Elektrolyten nicht durchqueren. Sie müssen außen herum, durch die Nachbarzellen und den Wechselrichter, und dieser Umweg ist der nutzbare Strom.',
+        'Beim Laden drückt der Wechselrichter die Elektronen zurück, und die Ionen wandern wieder in den Graphit. Stell den Regler unten um: Die Richtung kehrt sich im Modell um, und die grünen Punkte verteilen sich so auf beide Seiten, wie es dem Ladezustand entspricht. Ionen und Elektronen sind im Bild viel zu groß gezeichnet, sonst wären sie unsichtbar.',
         'Lithium-Eisenphosphat gibt bei Überhitzung kaum Sauerstoff ab. Deshalb geraten diese Zellen schwerer in Brand als solche mit Nickel und Kobalt. Dafür speichern sie weniger Energie je Kilogramm, was bei einem Speicher, der nie bewegt wird, kaum stört.',
         'Mit der Zeit bindet ein Film auf dem Graphit immer mehr Lithium. Die Zelle verliert Kapazität. In Bollingstedt erwägt man den Austausch, wenn noch 70 % übrig sind.',
       ],
-      z: [['Kupferfolie', '10 µm'], ['Graphitschicht', '65 µm'], ['Separator', '12 µm'], ['LFP-Schicht', '70 µm'], ['Aluminiumfolie', '20 µm'], ['Zum Vergleich', 'ein Haar ist etwa 70 µm dick'], ['Schichtdicken', 'aus der zerlegten Zelle, im Modell maßstäblich']],
+      z: [['Kupferfolie', '10 µm'], ['Graphitschicht', '65 µm'], ['Separator', '12 µm'], ['LFP-Schicht', '70 µm'], ['Aluminiumfolie', '20 µm'], ['Zum Vergleich', 'ein Haar ist etwa 70 µm dick'], ['Schichtdicken', 'aus der zerlegten Zelle, im Modell maßstäblich'], ['Folien', 'in Wirklichkeit beidseitig beschichtet, hier nur eine Seite']],
       q: ['brwth', 'behh'],
     },
     modul: {
@@ -68,7 +68,7 @@ export const BATT = {
         'Das Batteriemanagement schätzt Ladezustand und Alterung, begrenzt den Strom bei Kälte oder Hitze und meldet der Leitwarte, wie viel Leistung gerade möglich ist.',
         'Hohe Spannung hält den Strom klein: Bei voller Leistung fließen je Schrank nur rund 160 A.',
       ],
-      z: [['Typ', 'BYD MC Cube, passend zu Zellenzahl und Energie (abgeleitet)'], ['Energie', '466 kWh'], ['Leistung', 'bis 217 kW'], ['Spannung', '1.331 V nominal'], ['Maße', '1.130 × 1.203 × 2.521 mm'], ['Masse', 'ca. 3,8 t'], ['Anzahl', '512']],
+      z: [['Typ', 'BYD MC Cube, passend zu Zellenzahl und Energie (abgeleitet)'], ['Energie', '466 kWh'], ['Leistung', 'bis 217 kW'], ['Spannung', '1.331 V nominal, 1.082 bis 1.498 V'], ['Maße', '1.130 × 1.203 × 2.521 mm'], ['Masse', 'ca. 3,8 t'], ['Anzahl', '512']],
       q: ['bbyd', 'behh'],
     },
     container: {
@@ -84,7 +84,7 @@ export const BATT = {
     kuehlung: {
       t: 'Kühlung', k: 'Hält alle Zellen auf ähnlicher Temperatur.',
       p: [
-        'Rund 5 bis 6 % des Stroms werden in jede Richtung zu Wärme, der größte Teil in Zellen und Wechselrichtern. Heiße Zellen altern schneller, und bei Frost dürfen sie kaum geladen werden. Jeder Schrank kann deshalb kühlen und heizen.',
+        'Beim Laden und beim Entladen gehen jeweils rund 5 bis 6 % der Energie verloren, fast alles als Wärme: in den Zellen, den Wechselrichtern, den Transformatoren und durch den Eigenverbrauch. Heiße Zellen altern schneller, und bei Frost dürfen sie kaum geladen werden. Jeder Schrank kann deshalb kühlen und heizen.',
         'Ein Wasser-Glykol-Gemisch strömt an den Modulen entlang und nimmt die Wärme mit. Das Kältegerät hinter dem Gitter oben in der Tür gibt sie an die Außenluft ab. Die Pfeile zeigen die Richtung: blau kalt hinein, rot warm zurück.',
         'Wichtiger als die absolute Temperatur ist, dass alle Zellen gleich warm sind. Dann altern sie gleich schnell.',
       ],
@@ -94,29 +94,30 @@ export const BATT = {
     brandschutz: {
       t: 'Brandschutz', k: 'Früh erkennen, abschalten, nicht überspringen lassen.',
       p: [
-        'Gefürchtet ist das thermische Durchgehen: Eine beschädigte Zelle erhitzt sich selbst, gast aus und steckt Nachbarn an. Melder im Schrank sollen das früh bemerken. Dann trennen die Schütze den Strang, und ein Aerosol kann Flammen ersticken.',
-        'Bricht dennoch ein Brand aus, zählt vor allem der Abstand. Die Feuerwehr kühlt die Nachbarstationen und lässt die betroffene ausbrennen. Die Feuerwehr in Bollingstedt wurde in die Anlage eingewiesen, ein neues Fahrzeug brauchte sie nicht.',
+        'Gefürchtet ist das thermische Durchgehen: Eine beschädigte Zelle erhitzt sich selbst, gast aus und steckt Nachbarn an. Melder im Schrank sollen das früh bemerken. Dann trennen die Schütze den Strang, und ein Aerosol kann Flammen löschen. Die Reaktion in der Zelle selbst stoppt es nicht.',
+        'Bricht dennoch ein Brand aus, zählt vor allem der Abstand. Die Feuerwehr kühlt dann in der Regel die Nachbarstationen und lässt die betroffene ausbrennen. Die Feuerwehr in Bollingstedt wurde in die Anlage eingewiesen, ein neues Fahrzeug brauchte sie nicht.',
       ],
       z: [['Im Schrank', 'Branderkennung und Alarm, Aerosol wahlweise'], ['Zellchemie', 'LFP, vergleichsweise schwer entflammbar'], ['Zwischen den Stationen', 'gut 2 m Abstand (aus Luftbild geschätzt)']],
       q: ['bbyd', 'bspa'],
     },
     pcs: {
-      t: 'Wechselrichter', k: 'Übersetzt zwischen Gleichstrom der Batterie und Wechselstrom des Netzes.',
+      t: 'Wechselrichter', k: 'Übersetzt zwischen dem Gleichstrom der Batterie und dem Drehstrom des Netzes.',
       p: [
-        'Leistungshalbleiter schalten tausendfach je Sekunde und formen aus der Gleichspannung drei gleichmäßige Wechselspannungen. Beim Laden läuft derselbe Vorgang rückwärts. Drosseln glätten die Kurve.',
+        'Leistungshalbleiter schalten tausendfach je Sekunde und formen aus der Gleichspannung Drehstrom: drei Wechselspannungen, die um je ein Drittel einer Schwingung (120°) versetzt sind. Drosseln glätten die Kurve. Beim Laden fließt die Energie andersherum, und dieselben Bauteile machen aus Drehstrom Gleichstrom.',
+        'Die Anzeige über dem Gerät zeigt das stark verlangsamt, in Wirklichkeit sind es 50 Schwingungen je Sekunde. Die leuchtenden Streifen auf den Leitungen zeigen, wohin die Energie fließt: grün Gleichstrom, gelb Drehstrom bis 20 kV, orange 110 kV. Drehstrom braucht drei Leiter, deshalb liegen die gelben und orangen immer zu dritt und leuchten zeitlich versetzt.',
         'Zwischen vollem Laden und vollem Entladen vergehen nur Bruchteile einer Sekunde. Ein Gaskraftwerk braucht dafür Minuten. Deshalb eignen sich Batterien so gut, um die Netzfrequenz bei 50 Hz zu halten.',
-        'Oft bremst das Netz: Es kann vorschreiben, wie schnell die Leistung steigen oder fallen darf.',
+        'Beim Handel bremst hier das Netz: In Bollingstedt muss sich die Leistung über 15 Minuten ändern statt wie üblich über 2,5 Minuten. Das Modell zeigt die Rampe nicht.',
       ],
-      z: [['Anzahl', '32, je einer für zwei Stationen'], ['Leistung', 'je ca. 3,2 MW (berechnet)'], ['Gleichstromseite', 'gut 1.080 bis 1.490 V'], ['Innenaufbau im Modell', 'vereinfacht, Hersteller nicht genannt']],
-      q: ['bpm', 'bspa', 'bsch'],
+      z: [['Anzahl', '32, je einer für zwei Stationen'], ['Leistung', 'je ca. 3,2 MW (berechnet)'], ['Gleichstromseite', '1.082 bis 1.498 V, wie der Batterieschrank'], ['Drehstromseite', 'einige Hundert Volt, 50 Hz'], ['Innenaufbau im Modell', 'vereinfacht, Hersteller nicht genannt']],
+      q: ['bpm', 'bspa', 'bsch', 'bbyd'],
     },
     trafo: {
       t: 'Mittelspannungstransformator', k: 'Hebt die Spannung direkt neben dem Wechselrichter auf 20.000 V.',
       p: [
         'Hinter dem Wechselrichter liegen nur einige Hundert Volt an. Damit durch die Kabel keine Tausende Ampere fließen müssen, sitzt der Transformator auf demselben Stahlrahmen, nur einen Schritt entfernt.',
-        'Drei Wicklungspaare auf einem Eisenkern übertragen die Leistung über das Magnetfeld, ohne leitende Verbindung. Das Öl isoliert und trägt Wärme zu den Kühlrippen. Der graue Schrank daneben schaltet das 20-kV-Kabel.',
+        'Drei Wicklungspaare auf einem Eisenkern, eines je Phase, übertragen die Leistung über das Magnetfeld, ohne leitende Verbindung. Das Öl isoliert und trägt Wärme zu den Kühlrippen. Der graue Schrank daneben schaltet das 20-kV-Kabel.',
       ],
-      z: [['Anzahl', '32'], ['Oberspannung', '20 kV'], ['Leistung', 'je ca. 3,2 MW (berechnet)'], ['Kühlung', 'Öl mit Kühlrippen']],
+      z: [['Anzahl', '32'], ['Oberspannung', '20 kV'], ['Leistung', 'je mindestens 3,2 MVA (berechnet)'], ['Kühlung', 'Öl mit Kühlrippen']],
       q: ['bsch', 'bsie'],
     },
     eigen: {
@@ -131,10 +132,11 @@ export const BATT = {
     msv: {
       t: 'Mittelspannungsschaltanlage', k: 'Sammelt die Kabel aller Wechselrichter und schützt sie.',
       p: [
-        'In den blauen Gebäuden neben dem Umspannwerk kommen die 20-kV-Kabel an. Jedes Feld hat einen Leistungsschalter, der seinen Abschnitt bei einem Kurzschluss in Sekundenbruchteilen trennt. Der Rest läuft weiter.',
+        'In den blauen Gebäuden neben dem Umspannwerk kommen die 20-kV-Kabel an. Leistungsschalter trennen einen Abschnitt bei einem Kurzschluss in Sekundenbruchteilen. Der Rest läuft weiter.',
+        'Im Modell sammeln vier Felder je Block die Kabel von je vier Wechselrichtern, ein Feld führt zum Umspanntransformator. Ein einziges Kabel wäre zu wenig: Bei voller Leistung fließen je Block rund 1.500 A.',
         'Früher füllte man solche Anlagen mit Schwefelhexafluorid, dem stärksten bekannten Treibhausgas. Hier isoliert gereinigte Luft.',
       ],
-      z: [['Typ', 'Siemens NXPLUS C 24, ohne F-Gase'], ['Felder', '14 insgesamt, im Modell 7 je Block'], ['Bemessungsspannung', '24 kV'], ['Abgänge', 'bis 2.000 A']],
+      z: [['Typ', 'Siemens NXPLUS C 24, ohne F-Gase'], ['Felder', '14 insgesamt, im Modell 7 je Block'], ['Belegung und Kabelwege', 'angenommen'], ['Bemessungsspannung', '24 kV'], ['Abgänge', 'bis 2.000 A']],
       q: ['bsie', 'bsch'],
     },
     ems: {
@@ -152,7 +154,7 @@ export const BATT = {
       p: [
         'Zwei große Öltransformatoren verbinden je einen Block mit dem Hochspannungsnetz. In der Innenansicht siehst du den Eisenkern mit drei Schenkeln und die Wicklungen: innen die dicke für 20 kV, außen die feine für 110 kV.',
         'Der Zylinder obenauf ist das Ausdehnungsgefäß. Erwärmt sich das Öl, dehnt es sich dorthin aus. Tritt Öl aus, fängt es die Betonwanne darunter auf.',
-        'An den Seiten hängen Kühler. Sind sie mit Lüftern unterstützt, darf der Transformator 63 statt 50 MVA übertragen.',
+        'An den Seiten hängen Kühler. Mit laufenden Lüftern darf der Transformator 63 statt 50 MVA übertragen. Jeder der beiden Blöcke leistet knapp 52 MW, bei voller Leistung werden die Lüfter also gebraucht.',
       ],
       z: [['Anzahl', '2, einer je Block'], ['Leistung', '50/63 MVA'], ['Spannung', '110/20 kV'], ['Hersteller', 'ZREW, Polen'], ['Maße und Innenaufbau', 'nach Fotos geschätzt, vereinfacht']],
       q: ['bzrew', 'bsie'],
@@ -161,7 +163,8 @@ export const BATT = {
       t: 'Umspannwerk und Netzanschluss', k: 'Hier geht es ins 110-kV-Netz von Schleswig-Holstein Netz.',
       p: [
         'Unter freiem Himmel isoliert die Luft, deshalb stehen die Geräte weit auseinander auf hohen Stützen. Vom Netz zum Transformator folgen aufeinander: Kabelendverschluss, Spannungswandler, Trennschalter, Leistungsschalter, Stromwandler und Überspannungsableiter.',
-        'Der Leistungsschalter unterbricht auch Kurzschlussströme. Der Trennschalter schafft danach eine sichtbare Lücke, damit gefahrlos gearbeitet werden kann.',
+        'Der Leistungsschalter unterbricht auch Kurzschlussströme. Der Trennschalter schafft danach eine sichtbare Lücke, damit gefahrlos gearbeitet werden kann. Im Modell ist er geschlossen, denn der Speicher ist in Betrieb.',
+        'Spannungswandler und Überspannungsableiter liegen nicht im Stromweg. Sie zweigen von der Leitung zur Erde ab: Der eine misst, der andere leitet Blitzspannungen ab.',
         'Der Anschluss ist oft das knappste Gut. 2024 wurden in Deutschland rund 400 GW Speicher angefragt und etwa 25 GW zugesagt.',
       ],
       z: [['Spannung', '110 kV'], ['Schaltfelder', '2, eines je Block'], ['Netzbetreiber', 'Schleswig-Holstein Netz'], ['Reihenfolge der Geräte', 'üblicher Aufbau, nach Foto zugeordnet'], ['Anfragen 2024', 'ca. 400 GW, zugesagt ca. 25 GW']],
@@ -191,7 +194,7 @@ export function speicher(p, soc) {
   if ((P > 0 && soc <= 5) || (P < 0 && soc >= 95)) P = 0;
   const dc = P > 0 ? P / eta1 : P * eta1; // Batterieseite
   const Irack = dc * 1e6 / STRAENGE / (ZELLEN * ocv(soc)), Ucell = ocv(soc) - Irack * 0.00035;
-  const st = p === 0 ? 'Bereit, keine Leistung' : P === 0 ? (p > 0 ? 'Leer: Entladen gestoppt' : 'Voll: Laden gestoppt') : P > 0 ? 'Entlädt ins Netz' : 'Lädt aus dem Netz';
+  const st = p === 0 ? 'Bereit, keine Leistung' : P === 0 ? (p > 0 ? 'Untere Grenze (5 %) erreicht, Entladen gestoppt' : 'Obere Grenze (95 %) erreicht, Laden gestoppt') : P > 0 ? 'Entlädt ins Netz' : 'Lädt aus dem Netz';
   const rest = P === 0 ? null : (P > 0 ? soc - 5 : 95 - soc) / 100 * ENERGIE / Math.abs(dc);
   return { p, P, dc, soc, E: soc / 100 * ENERGIE, Ucell, Irack, rest, st };
 }
@@ -206,6 +209,6 @@ BATT.ctl = {
   curve: { x: [0, 100], y: [2.9, 3.5], xt: [0, 20, 40, 60, 80, 100], yt: [[3.3, '3,3 V']], f: (s) => ocv(s), mark: (b) => [b.soc, ocv(b.soc)], aria: 'Ruhespannung einer LFP-Zelle über dem Ladezustand in Prozent' },
   read: (b) => ({ rows: [
     ['Leistung', (b.P > 0 ? '+' : '') + zahl(b.P, 1), 'MW'], ['Ladezustand', zahl(b.soc), '%'], ['Im Speicher', zahl(b.E), 'MWh'],
-    [b.p > 0 ? 'Leer in' : 'Voll in', b.rest == null ? '–' : b.rest >= 1 ? zahl(b.rest, 1) : zahl(b.rest * 60), b.rest == null ? '' : b.rest >= 1 ? 'h' : 'min'],
+    [b.p > 0 ? 'Bis 5 %' : b.p < 0 ? 'Bis 95 %' : 'Restzeit', b.rest == null ? '–' : b.rest >= 1 ? zahl(b.rest, 1) : zahl(b.rest * 60), b.rest == null ? '' : b.rest >= 1 ? 'h' : 'min'],
     ['Zellspannung', zahl(b.Ucell, 3), 'V'], ['Strom je Zelle', zahl(Math.abs(b.Irack)), 'A'], ['Reicht für', zahl(Math.round(Math.max(0, b.P) / PMAX * 170) * 1000), 'Haushalte']], st: b.st + ' · Zeitraffer: 1 s = 1 min' }),
 };

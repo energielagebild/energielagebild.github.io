@@ -139,28 +139,36 @@ export function modelBatt(c) {
   /* ---------- 32 Wechselrichter mit Transformator, dazwischen Eigenversorgung ---------- */
   const WR = [-16.6, -11.3, 11.3, 16.6], HC = [SX(3.5), SX(11.5)], SKID = [[-12.6, 1], [-5.3, -1], [5.3, 1], [12.6, -1]]; // Richtung: Wechselrichter zeigen paarweise zueinander
   const wrT = canvasTex(256, 256, (g) => { g.fillStyle = '#eceeed'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#a4a9ab'; g.lineWidth = 3; for (const x of [6, 88, 170]) { g.strokeRect(x, 10, 78, 236); g.fillStyle = '#8b9193'; for (let y = 182; y < 236; y += 9) g.fillRect(x + 12, y, 54, 4); g.fillStyle = '#34393c'; g.fillRect(x + 64, 116, 7, 28); } g.fillStyle = '#f0b91b'; g.fillRect(38, 56, 16, 14); g.fillStyle = '#23282b'; g.fillRect(116, 44, 26, 18); });
-  const hWr = M.shell(0xffffff); hWr.map = wrT; const wrG = new T.BoxGeometry(2.5, 2.35, 2.1), wrL = [], wrFan = [];
-  for (const hc of HC) for (const cz of WR) {
+  const hWr = M.shell(0xffffff); hWr.map = wrT; const wrG = new T.BoxGeometry(2.5, 2.35, 2.1), wrL = [], NSP = [[], [], []], HSP = [[], [], []]; // Wege der drei Phasen: Wechselrichter zum Transformator, Transformator zum Schaltschrank
+  for (const hc of HC) WR.forEach((cz, w) => {
     for (const [dx, s] of SKID) {
-      const x0 = hc + dx; lage(x0, 0, cz, s > 0 ? 0 : Math.PI); const P = 'pcs';
+      const x0 = hc + dx; lage(x0, 0, cz, s > 0 ? 0 : Math.PI); const P = 'pcs', welt = (l) => l.map(([x, y, z]) => [x0 + s * x, y, cz + s * z]);
+      const zd = s * Math.sign(REIHE[w] - cz); // Seite, von der die Gleichstromkabel kommen
       for (const x of [-2.6, 0, 2.6]) for (const z of [-0.85, 0.85]) kasten(P, con, x - 0.25, x + 0.25, 0, 0.4, z - 0.25, z + 0.25);
       for (const z of [-1.1, 0.96]) kasten(P, stahl, -2.95, 2.95, 0.4, 0.55, z, z + 0.14); for (const x of [-2.95, -1.4, 0.15, 2.81]) kasten(P, stahl, x, x + 0.14, 0.4, 0.55, -0.96, 0.96);
       // Wechselrichter mit überstehendem Dach
       wrL.push(ort.clone().multiply(m4(1.55, 0.55 + 1.175, 0))); kasten(P, hDach, 0.2, 2.9, 2.905, 3.2, -1.2, 1.2, H); kasten(P, hWeiss, 0.35, 2.75, 3.2, 3.26, -1.05, 1.05, H);
       // innen: Gleichstromschienen, drei Leistungsblöcke, Drosseln, Lüfter
-      for (const [z, m] of [[-0.78, kupfer], [-0.66, kupfer]]) kasten(P, m, 0.5, 2.6, 0.8, 0.9, z, z + 0.05, I);
+      // Gleichstrom: Plus- und Minusschiene, von beiden Batteriestationen je ein Kabelpaar, zu jedem Leistungsblock zwei Abgänge
+      for (const [q, z] of [[0, 0.8], [1, 0.66]]) { kasten(P, kupfer, 0.5, 2.6, 0.8, 0.9, zd * z - 0.025, zd * z + 0.025, I);
+        for (const a of [-0.27, 0.27]) { const x = 1.55 + a + (q ? 0.05 : -0.05); stab(P, schwarz, [x, 0, zd * 0.9], [x, 0.85, zd * 0.9], 0.028); stab(P, schwarz, [x, 0.85, zd * 0.9], [x, 0.85, zd * z], 0.028); }
+        for (let k = 0; k < 3; k++) { const x = 0.74 + k * 0.72 + q * 0.26; kasten(P, kupfer, x - 0.02, x + 0.02, 0.9, 1.0, zd * z - 0.02, zd * z + 0.02, I); kasten(P, kupfer, x - 0.02, x + 0.02, 1.0, 1.03, Math.min(zd * 0.43, zd * (z + 0.02)), Math.max(zd * 0.43, zd * (z + 0.02)), I); kasten(P, kupfer, x - 0.02, x + 0.02, 1.03, 1.15, zd * 0.45 - 0.02, zd * 0.45 + 0.02, I); } }
+      // Drehstrom: je Phase ein Leistungsblock, eine Drossel und eine Leitung zur Unterspannungsseite des Transformators
+      for (let k = 0; k < 3; k++) { const xd = 0.87 + k * 0.72, bahn = -0.3 - k * 0.12, xt = -0.32 - k * 0.38, l = [[xd, 0.66, 0.15], [xd, 0.62, 0.15], [xd, 0.62, bahn], [0.12, 0.62, bahn], [0.12, 2.3, bahn], [xt, 2.3, bahn], ...(k ? [[xt, 2.3, -0.3]] : [])]; for (let q = 1; q < l.length; q++) stab(P, kupfer, l[q - 1], l[q], 0.028); NSP[k].push(welt(l));
+        // Oberspannungsseite: Kabel vom Transformator in den Schaltschrank
+        const xo = -1.08 + k * 0.38, bo = 0.3 + k * 0.12, h = [[xo, 2.44, 0.3], ...(k ? [[xo, 2.44, bo]] : []), [-1.9, 2.44, bo], [-1.9, 2.3, bo]]; stab('trafo', schwarz, [xo, 2.38, 0.3], [xo, 2.44, 0.3], 0.024); for (let q = 1; q < h.length; q++) stab('trafo', schwarz, h[q - 1], h[q], 0.024); HSP[k].push(welt(h)); }
       for (let k = 0; k < 3; k++) { const u = 0.62 + k * 0.72; kasten(P, dgrau, u, u + 0.5, 1.15, 2.05, -0.6, 0.55, I); for (let q = 0; q < 6; q++) kasten(P, alu, u + 0.03 + q * 0.08, u + 0.05 + q * 0.08, 1.2, 2, 0.55, 0.72, I); stab(P, kupfer, [u + 0.25, 0.66, 0.15], [u + 0.25, 1.05, 0.15], 0.2); kasten(P, rot, u + 0.05, u + 0.45, 2.1, 2.16, -0.5, 0.45, I); stab(P, schwarz, [u + 0.25, 2.5, 0], [u + 0.25, 2.62, 0], 0.27); }
       // Transformator mit Kühlrippen, Durchführungen unter Hauben
       kasten('trafo', hGruen, -1.3, -0.1, 0.6, 2, -0.62, 0.62, H); kasten('trafo', hGruen, -1.36, -0.04, 2, 2.05, -0.68, 0.68, H);
       for (let k = 0; k < 9; k++) for (const [a, b] of [[-1.02, -0.62], [0.62, 1.02]]) kasten('trafo', tgruen, -1.26 + k * 0.137, -1.235 + k * 0.137, 0.75, 1.85, a, b);
       kasten('trafo', eisen, -1.2, -0.2, 0.72, 0.92, -0.16, 0.16, I); kasten('trafo', eisen, -1.2, -0.2, 1.66, 1.86, -0.16, 0.16, I); for (let k = 0; k < 3; k++) { stab('trafo', eisen, [-1.08 + k * 0.38, 0.92, 0], [-1.08 + k * 0.38, 1.66, 0], 0.09); stab('trafo', kupfer, [-1.08 + k * 0.38, 0.98, 0], [-1.08 + k * 0.38, 1.6, 0], 0.175); }
-      for (let k = 0; k < 3; k++) { iso('trafo', [-1.08 + k * 0.38, 2.05, 0.3], [-1.08 + k * 0.38, 2.4, 0.3], 0.07); iso('trafo', [-1.08 + k * 0.38, 2.05, -0.3], [-1.08 + k * 0.38, 2.24, -0.3], 0.06, silikon); }
+      for (let k = 0; k < 3; k++) { iso('trafo', [-1.08 + k * 0.38, 2.05, 0.3], [-1.08 + k * 0.38, 2.4, 0.3], 0.07); iso('trafo', [-1.08 + k * 0.38, 2.05, -0.3], [-1.08 + k * 0.38, 2.28, -0.3], 0.06, silikon); }
       // Schaltschrank für das 20-kV-Kabel
       kasten('trafo', grau, -2.8, -1.65, 0.55, 2.25, -0.85, 0.85); kasten('trafo', dgrau, -2.83, -2.8, 0.7, 2.1, -0.75, -0.05); kasten('trafo', dgrau, -2.83, -2.8, 0.7, 2.1, 0.05, 0.75); kasten('trafo', dach, -2.88, -1.6, 2.25, 2.32, -0.92, 0.92);
     }
     lage(hc, 0, cz); const E = 'eigen'; kasten(E, con, -1.2, 1.2, 0, 0.3, -1.6, 1.6); kasten(E, blau, -1.15, 1.15, 0.3, 2.55, -1.55, 1.55); kasten(E, dach, -1.28, 1.28, 2.55, 2.72, -1.7, 1.7);
     for (const s of [-1, 1]) { kasten(E, grau, s * 1.165 - 0.015, s * 1.165 + 0.015, 0.4, 2.35, -1.2, -0.25); for (let k = 0; k < 6; k++) kasten(E, dgrau, s * 1.165 - 0.02, s * 1.165 + 0.02, 1.4 + k * 0.12, 1.45 + k * 0.12, 0.2, 1.1); }
-  }
+  });
   { const im = new T.InstancedMesh(wrG, [hWeiss, hWeiss, hWeiss, hWeiss, hWr, hWr], wrL.length); wrL.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; world.add(reg(im, 'pcs', { shell: true })); }
 
   /* ---------- Schallschutzwand auf drei Seiten, Blitzfangmasten, Zaun ---------- */
@@ -195,7 +203,9 @@ export function modelBatt(c) {
       stuetze(-48.3, z); iso(N, [-48.3, 2.41, z], [-48.3, 3.55, z], 0.17, silikon); iso(N, [-48.3, 3.6, z], [-48.3, LY - 0.1, z], 0.21, silikon); // Leistungsschalter
       stuetze(-45.4, z); iso(N, [-45.4, 2.41, z], [-45.4, 4.2, z], 0.19); stab(N, grau, [-45.75, 4.5, z], [-45.05, 4.5, z], 0.28); // Stromwandler
       stuetze(-42.9, z); iso(N, [-42.9, 2.41, z], [-42.9, LY - 0.1, z], 0.13, silikon); // Überspannungsableiter
-      stab(N, alu, [-60.5, LY, z], [-52.7, LY, z], 0.035); stab(N, rot, [-52.7, LY, z], [-52.05, LY, z], 0.045); stab(N, rot, [-51.95, LY, z], [-51.3, LY, z], 0.045); stab(N, alu, [-51.3, LY, z], [-45.75, LY, z], 0.035); stab(N, alu, [-45.05, LY, z], [-42.9, LY, z], 0.035);
+      stab(N, alu, [-60.5, LY, z], [-52.7, LY, z], 0.035); stab(N, rot, [-52.7, LY, z], [-52.05, LY, z], 0.045); stab(N, rot, [-51.95, LY, z], [-51.3, LY, z], 0.045); kasten(N, eisen, -52.07, -51.93, LY - 0.07, LY + 0.07, z - 0.06, z + 0.06); // geschlossener Kontakt
+      stab(N, alu, [-51.3, LY, z], [-48.3, LY, z], 0.035); stab(N, alu, [-48.3, 3.575, z], [-47.2, 3.575, z], 0.035); stab(N, alu, [-47.2, 3.575, z], [-47.2, LY, z], 0.035); stab(N, alu, [-47.2, LY, z], [-45.75, LY, z], 0.035); // oben hinein, durch die Schaltkammer, in der Mitte heraus
+      stab(N, alu, [-45.05, LY, z], [-42.9, LY, z], 0.035);
       stab(N, alu, [-42.9, LY, z], [TX - 0.95, 5.72, z], 0.03);
       iso(N, [-57.8, 8.95, z], [-57.8, 7.7, z], 0.13); stab(N, alu, [-57.8, 7.7, z], [-57.8, LY, z], 0.025); // Abspannung am Portal
       iso(U, [TX - 0.8, 4.02, z], [TX - 0.95, 5.6, z], 0.17); // 110-kV-Durchführung
@@ -233,8 +243,8 @@ export function modelBatt(c) {
     for (const [P, x] of [['msv', -46.6], ['msv', -39.4], ['ems', -49.8], ['eigen', -35.6]]) kasten(P, grau, x, x + 1.05, 0.4, 2.6, vz * 1.575 - 0.025, vz * 1.575 + 0.025);
     for (const x of [-56.8, -54.6, -52.4]) { const f = net(new T.PlaneGeometry(1.4, 0.95), new T.MeshStandardMaterial({ color: 0x20303d, roughness: 0.08, metalness: 0.3, emissive: 0xffd9a0, emissiveIntensity: 0 }), 'ems'); f.material.userData.lampMat = true; f.rotation.y = vz > 0 ? 0 : Math.PI; add(f, x, 2, zc + vz * 1.56); fenster.push(f); }
     // Schaltanlage innen: 7 Felder
-    for (let k = 0; k < 7; k++) { const x = -45.9 + k * 1.0; kasten('msv', weiss, x, x + 0.9, 0.38, 2.75, -0.75, 0.45, I); kasten('msv', paint(0x1aa3c4), x + 0.08, x + 0.82, 2.1, 2.6, vz > 0 ? 0.45 : -0.78, vz > 0 ? 0.48 : -0.75, I); kasten('msv', dgrau, x + 0.3, x + 0.6, 1.3, 1.75, vz > 0 ? 0.45 : -0.78, vz > 0 ? 0.48 : -0.75, I); stab('msv', schwarz, [x + 0.45, 0, -0.15], [x + 0.45, 0.4, -0.15], 0.06); }
-    kasten('msv', kupfer, -45.9, -39, 2.8, 2.86, -0.2, -0.1, I);
+    for (let k = 0; k < 7; k++) { const x = -45.9 + k * 1.0; kasten('msv', weiss, x, x + 0.9, 0.38, 2.75, -0.75, 0.45, I); kasten('msv', paint(0x1aa3c4), x + 0.08, x + 0.82, 2.1, 2.6, vz > 0 ? 0.45 : -0.78, vz > 0 ? 0.48 : -0.75, I); kasten('msv', dgrau, x + 0.3, x + 0.6, 1.3, 1.75, vz > 0 ? 0.45 : -0.78, vz > 0 ? 0.48 : -0.75, I); for (const q of [-1, 0, 1]) stab('msv', schwarz, [x + 0.45 + q * 0.14, 0, -0.15], [x + 0.45 + q * 0.14, 0.4, -0.15], 0.035); }
+    for (const z of [-0.45, -0.15, 0.15]) { stab('msv', dgrau, [-45.8, 2.86, z], [-39.1, 2.86, z], 0.055); for (let k = 0; k < 7; k++) stab('msv', dgrau, [-45.45 + k, 2.75, z], [-45.45 + k, 2.86, z], 0.05); } // Sammelschiene: drei einzeln isolierte Leiter
     // Leitwarte innen: Schutzschränke, Tisch, Bildschirme
     for (let k = 0; k < 4; k++) kasten('ems', dgrau, -51.6 + k * 0.62, -51.03 + k * 0.62, 0.38, 2.5, vz > 0 ? -1.4 : 0.6, vz > 0 ? -0.6 : 1.4, I);
     kasten('ems', paint(0xc9a877), -57, -53, 1.08, 1.13, -0.35, 0.45, I); for (const x of [-56.8, -53.25]) kasten('ems', dgrau, x, x + 0.06, 0.38, 1.08, -0.25, 0.35, I);
@@ -254,13 +264,24 @@ export function modelBatt(c) {
   /* ---------- Energiefluss: Gleichstrom, 20 kV und 110 kV. Die Kabel liegen im Boden, die Streifen zeigen ihren Weg ---------- */
   const FL = [];
   {
-    const y = 0.2, dc = [], ac = [];
-    for (const hc of HC) WR.forEach((wz, w) => { const cz = REIHE[w], ri = Math.sign(wz - cz); SKID.forEach(([dx, s], k) => { const xw = hc + dx + s * 1.55; for (const o of [-2.275, 2.275]) { const xc = hc + [-13.65, -4.55, 4.55, 13.65][k] + o; dc.push([[xc, y, cz + ri * 3.1], [xc, y, cz + ri * 3.7], [xw + o * 0.12, y, cz + ri * 3.7], [xw + o * 0.12, y, wz - ri * 1.15]]); }
-      const zt = Math.sign(wz) * 13.95, xt = hc + dx - s * 2.2; ac.push([[xt, y, wz + Math.sign(zt - wz) * 0.95], [xt, y, zt], [xt - 1.5, y, zt]]); }); });
-    for (const s of [-1, 1]) { ac.push([[52, y, s * 13.95], [-26.5, y, s * 13.95], [-26.5, y, s * 18.2], [-38.6, y, s * 18.2], [-38.6, y, s * 19.8]]); ac.push([[-40.6, y, s * 19.8], [-40.6, y, s * 17.4], [TX + 1.75, y, s * 17.4], [TX + 1.75, y, s * 7.2]]); }
-    const hv = BAY.flatMap((bz) => PH.map((z) => [[TX - 0.95, 5.72, bz + z], [-42.9, LY + 0.01, bz + z], [-60.5, LY + 0.01, bz + z]])), raus = BAY.flatMap((bz) => PH.map((z) => [[-60.72, 2, bz + z], [-60.72, y, bz + z], [-120, y, bz + z]]));
+    // Drehstrom läuft in drei Leitern: je Phase ein eigenes Netz, die Streifen um ein Drittel versetzt. 20 kV: vier Kabelstrecken je Block (angenommen), jede mit vier Wechselrichtern
+    const y = 0.2, dc = [], stich = [[], [], []], strecke = [[], [], []], ab = [[], [], []];
+    HC.forEach((hc, h) => WR.forEach((wz, w) => { const cz = REIHE[w], ri = Math.sign(wz - cz), aussen = Math.sign(wz), zu = Math.sign(wz - aussen * 13.95), zl = aussen * 13.95 + zu * (h ? 0.45 : 0.9), rang = aussen * zu * (h ? 1 : 2); // rang: Reihenfolge von innen nach außen, damit sich keine Strecken kreuzen
+      SKID.forEach(([dx, s], k) => { const xw = hc + dx + s * 1.55; for (const o of [-2.275, 2.275]) { const xc = hc + [-13.65, -4.55, 4.55, 13.65][k] + o, xe = xw + Math.sign(o) * 0.27; dc.push([[xc, y, cz + ri * 3.1], [xc, y, cz + ri * 3.7], [xe, y, cz + ri * 3.7], [xe, y, wz - ri * 0.9], [xe, 0.85, wz - ri * 0.9]]); }
+        const xt = hc + dx - s * 2.2; for (const c of [-1, 0, 1]) stich[c + 1].push([[xt - zu * aussen * c * 0.14, y, wz - zu * 0.95], [xt - zu * aussen * c * 0.14, y, zl + aussen * c * 0.14]]); });
+      const n = rang > 0 ? rang + 1 : rang + 2; // 0 innen … 3 außen
+      for (const c of [-1, 0, 1]) { const q = c * 0.15, xk = -26.75 + n * 0.45 + q, zk = aussen * (17 + n * 0.4 + q); strecke[c + 1].push([[hc + 14.8, y, zl + aussen * q], [xk, y, zl + aussen * q], [xk, y, zk], [-42.45 + n + q, y, zk], [-42.45 + n + q, y, aussen * 19.85]]); } }));
+    for (const s of [-1, 1]) for (const c of [-1, 0, 1]) { const x = TX + 1.75, z = s * 7.2 + c * 0.855, q = s * c; ab[c + 1].push([[-45.45 + q * 0.24, y, s * 19.85], [-45.45 + q * 0.24, y, s * (16.3 - q * 0.24)], [x - 0.42 + q * 0.24, y, s * (16.3 - q * 0.24)], [x - 0.42 + q * 0.24, y, z], [x, y, z], [x, 4.45, z], [TX + 0.8, 4.6, z]]); }
     // Leitungslänge → gleiche Strichlänge: je Gruppe eigene Wiederholung
-    FL.push([flow(dc, 0.05, 0x5ee6b0, world, 2), 0.5, 1], [flow(ac.filter((p) => p.length === 3), 0.055, 0xffd36b, world, 2), 0.5, 1], [flow(ac.filter((p) => p.length > 3), 0.08, 0xffd36b, world, 9), 0.9, 1], [flow(hv, 0.075, 0xff9a4a, world, 5), 0.9, 1], [flow(raus, 0.08, 0xff9a4a, world, 9), 0.9, 1]);
+    const GELB = 0xffd36b, 
+      // Stützpunkte dicht an den Ecken halten die Strecken gerade und die Ecken rechtwinklig
+      eckig = (l) => l.flatMap((p, i) => { if (!i || i === l.length - 1) return [p]; const nah = (q) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]), t = Math.min(0.12, d * 0.3) / (d || 1); return p.map((v, j) => v + (q[j] - v) * t); }; return [nah(l[i - 1]), p, nah(l[i + 1])]; }),
+      dreh = (wege, r, farbe, rep, tempo) => wege.forEach((l, k) => { const u = flow(l.map(eckig), r, farbe, world, rep, { soft: true }); u.uPh.value = k / 3; FL.push([u, tempo, 1]); });
+    FL.push([flow(dc.map(eckig), 0.05, 0x5ee6b0, world, 2), 0.5, 1]);
+    dreh(NSP, 0.042, GELB, 2, 0.5); dreh(HSP, 0.038, GELB, 1, 0.5); dreh(stich, 0.034, GELB, 1, 0.5); dreh(strecke, 0.03, GELB, 14, 0.9); dreh(ab, 0.055, GELB, 6, 0.9);
+    // 110 kV: durch Überspannungsableiter-Abzweig, Stromwandler, Leistungsschalter und Trennschalter zum Kabelendverschluss, dann im Boden zum Netz
+    dreh(PH.map((z) => BAY.map((bz) => [[TX - 0.95, 5.72, bz + z], [-42.9, LY, bz + z], [-47.2, LY, bz + z], [-47.2, 3.575, bz + z], [-48.3, 3.575, bz + z], [-48.3, LY, bz + z], [-60.5, LY, bz + z]])), 0.075, 0xff9a4a, 5, 0.9);
+    dreh(PH.map((z) => BAY.map((bz) => [[-60.72, 2, bz + z], [-60.72, y, bz + z], [-120, y, bz + z]])), 0.08, 0xff9a4a, 9, 0.9);
   }
   // Kühlmittel am offenen Schrank: ruhende Pfeile, blau hinunter, rot hinauf
   const pfeile = (() => { const g = new T.ConeGeometry(0.036, 0.1, 12), im = new T.InstancedMesh(g, new T.MeshStandardMaterial({ roughness: 0.4 }), 10); for (let k = 0; k < 10; k++) { const auf = k >= 5; im.setMatrixAt(k, new T.Matrix4().compose(V3(DX - 0.525, KY + 0.45 + (k % 5) * 0.34, DZ + (auf ? 0.566 : -0.572)), new T.Quaternion().setFromAxisAngle(V3(1, 0, 0), auf ? 0 : Math.PI), V3(1, 1, 1))); im.setColorAt(k, new T.Color(auf ? 0xd6492f : 0x2f77dd)); } im.frustumCulled = false; world.add(c.reg(im, 'kuehlung')); return im; })();
@@ -308,11 +329,13 @@ export function modelBatt(c) {
     const lage1 = (z, x = 0) => { const g = new T.Group(); zelleG.add(g); teile.push([g, z, x]); return g; };
     // Hülle: Vorder- und Rückschale mit umlaufendem Rand
     for (const [z, s] of [[0.5, 1], [-0.44, -1]]) { const g = lage1(z), x1 = s > 0 ? -0.29 : L / 2; const w = x1 + L / 2; q(B(w, Hh, 0.002), blauF, -L / 2 + w / 2, 0, s * 0.009, g); for (const y of [-1, 1]) q(B(w, 0.002, 0.008), al, -L / 2 + w / 2, y * Hh / 2, s * 0.005, g); }
-    // Blätter: vorn kurz geschnitten, hinten in voller Länge, damit jede Schicht sichtbar bleibt
-    const lang = [0.29, 0.38, 0.47, 0.56, 0.65, 0.74, 0.86, 0.9, 0.9], art = ['s', 'a', 's', 'k', 's', 'a', 's', 'k', 's'];
-    art.forEach((a, i) => { const g = lage1(0.4 - i * 0.092), w = lang[i], x0 = -0.45, cx = x0 + w / 2;
+    // Blätter: vorn kurz geschnitten, hinten in voller Länge, damit jede Schicht sichtbar bleibt. Außen liegt auf beiden Seiten eine Anode, wie in der zerlegten Zelle (39 Anoden, 38 Kathoden)
+    const lang = [0.26, 0.345, 0.41, 0.495, 0.56, 0.645, 0.71, 0.88, 0.9, 0.9, 0.9], art = ['s', 'a', 's', 'k', 's', 'a', 's', 'k', 's', 'a', 's'];
+    art.forEach((a, i) => { const g = lage1(0.42 - i * 0.081), w = lang[i], x0 = -0.45, cx = x0 + w / 2;
       if (a === 's') q(B(w, 0.15, 0.0014), se, cx, 0, 0, g);
-      else { const M1 = a === 'a' ? gr : lf, fo = a === 'a' ? cu : al; q(B(w, 0.142, 0.001), fo, cx, 0, 0, g); for (const s of [-1, 1]) q(B(w - 0.03, 0.142, 0.0022), M1, cx - 0.015, 0, s * 0.0018, g);
+      else { const M1 = a === 'a' ? gr : lf, fo = a === 'a' ? cu : al, h = a === 'a' ? 0.144 : 0.14; q(B(w - 0.001, h - 0.001, 0.001), fo, cx, 0, 0, g); q(B(w, h, 0.0022), M1, cx, 0, -0.0018, g);
+        // vorn beschichtet bis auf ein Fenster, in dem man die Folie sieht
+        const x1 = x0 + w - 0.062, x2 = x0 + w - 0.018, hf = i < 7 ? 0.045 : 0; if (hf) { q(B(x1 - x0, h, 0.0022), M1, (x0 + x1) / 2, 0, 0.0018, g); q(B(0.018, h, 0.0022), M1, x0 + w - 0.009, 0, 0.0018, g); for (const e of [-1, 1]) q(B(x2 - x1, h / 2 - hf, 0.0022), M1, (x1 + x2) / 2, e * (h / 4 + hf / 2), 0.0018, g); } else q(B(w, h, 0.0022), M1, cx, 0, 0.0018, g);
         if (a === 'a') q(B(0.05, 0.1, 0.0016), cu, x0 - 0.022, 0, 0, g); else if (i === 7) q(B(0.05, 0.1, 0.0016), al, x0 + w + 0.022, 0, 0, g); } });
     // Deckel mit Polen
     for (const s of [-1, 1]) { const g = lage1(-0.02, s * 0.17); q(B(0.006, Hh, 0.0205), al, s * L / 2, 0, 0, g); q(B(0.006, 0.07, 0.017), pl, s * (L / 2 + 0.006), 0.025, 0, g); q(B(0.012, 0.05, 0.013), s < 0 ? cu : al, s * (L / 2 + 0.014), 0.025, 0, g); if (s > 0) q(new T.CylinderGeometry(0.0085, 0.0085, 0.004, 20).rotateZ(Math.PI / 2), pl, s * (L / 2 + 0.004), -0.045, 0, g); }
@@ -352,11 +375,33 @@ export function modelBatt(c) {
     const yo = 0.86, xl = x0 + W[0] / 2, xr = K[4] + W[4] / 2, pf = [V3(xl, Hh / 2 + 0.12, 0), V3(xl, yo, 0), V3(xr, yo, 0), V3(xr, Hh / 2 + 0.1, 0)], dr = lm(0x7d8894, { metalness: 0.6, roughness: 0.35 });
     for (let k = 0; k < 3; k++) { const a = pf[k], d = pf[k + 1].clone().sub(a), l = d.length(), o = q(new T.CylinderGeometry(0.018, 0.018, l + (k === 1 ? 0.036 : 0), 12), dr, 0, 0, 0); o.position.copy(a).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(UP, d.clone().normalize()); }
     IONEN.pf = pf; IONEN.len = [0, 1, 2].map((k) => pf[k].distanceTo(pf[k + 1])); IONEN.el = mk(26, new T.MeshBasicMaterial({ color: 0x6cc6ff, toneMapped: false }), 64);
-    schild('Wechselrichter und Netz', '', 0, yo, 0.05, G, 0.062);
+    schild('Äußerer Stromkreis: Wechselrichter', '', 0, yo, 0.05, G, 0.055);
     richtung.push(schild('Entladen: Ionen nach rechts', '', 0, -0.93, 0.3, G, 0.066, '#5ee6b0'), schild('Laden: Ionen nach links', '', 0, -0.93, 0.3, G, 0.066, '#5ee6b0'), schild('Pause: alles ruht', '', 0, -0.93, 0.3, G, 0.066, '#cfcfd8'));
     schild('Elektronen e⁻', '', -0.5, yo - 0.13, 0.05, G, 0.06, '#6cc6ff'); schild('Lithium-Ionen Li⁺', '', 0.02, 0.6, 0.3, G, 0.06, '#5ee6b0');
     [['Kupfer', '10 µm', -1.0, -0.62], ['Graphit', '65 µm', (K[1] + K[2]) / 2, -0.62], ['Separator', '12 µm', K[2] + W[2] / 2, -0.76], ['LFP', '70 µm', (K[3] + K[4]) / 2, -0.62], ['Aluminium', '20 µm', 0.98, -0.62]].forEach(([a, b, x, y], i) => { schild(a, b, x, y, 0.27, G, 0.055); linie([x, y + 0.05, 0.27], [[K[0] + 0.05, x, x, x, K[4] + 0.1][i], -Hh / 2 + 0.01, 0.27], G); });
   }
+
+  /* ---------- Anzeige über dem Wechselrichter: Gleichspannung, getaktete Spannung einer Phase, Drehstrom (wie beim Solarpark) ---------- */
+  const PX0 = HC[0] - 12.6, PZ = 16.6, anzeige = (() => {
+    const cv = document.createElement('canvas'); cv.width = 768; cv.height = 252; const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
+    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); s.scale.set(3.1, 3.1 * 252 / 768, 1); s.position.set(PX0 + 1.1, 4.75, PZ); s.renderOrder = 80; s.visible = false; world.add(s);
+    const FA = ['#ff5a4a', '#f2c230', '#4aa8ff'];
+    const male = (ph, p) => { const q = cv.getContext('2d'); q.clearRect(0, 0, 768, 252); q.fillStyle = 'rgba(12,14,20,.84)'; q.beginPath(); q.roundRect(0, 0, 768, 252, 26); q.fill();
+      q.font = '600 26px ' + SF; q.fillStyle = '#fff'; q.textAlign = 'center'; ['Gleichstrom', 'Getaktet', 'Drehstrom'].forEach((w, i) => q.fillText(w, 128 + i * 256, 36)); q.font = '500 18px ' + SF; q.fillStyle = '#c9ccd6'; q.fillText('gut 1.300 V', 128, 196); q.fillText('hier eine Phase', 384, 196); q.textAlign = 'left'; q.fillText('je 120° versetzt', 604, 196); FA.forEach((f, k) => { q.fillStyle = f; q.fillText('L' + (k + 1), 528 + k * 25, 196); });
+      q.textAlign = 'center'; q.font = '600 21px ' + SF; q.fillStyle = p ? '#5ee6b0' : '#cfcfd8'; q.fillText(p > 0 ? 'Entladen: Energie fließt nach rechts ins Netz' : p < 0 ? 'Laden: Energie fließt nach links in die Batterie' : 'Pause: keine Leistung, die Netzspannung steht weiter an', 384, 233);
+      q.strokeStyle = 'rgba(255,255,255,.25)'; q.lineWidth = 1; q.beginPath(); q.moveTo(24, 118); q.lineTo(744, 118); q.stroke(); q.lineWidth = 4; q.strokeStyle = '#5ee6b0'; q.beginPath(); q.moveTo(24, 76); q.lineTo(232, 76); q.stroke();
+      const f = (x) => Math.sin((x / 104 - ph) * Math.PI); q.lineWidth = 2.5; q.strokeStyle = '#fff'; q.beginPath(); for (let x = 0; x <= 208; x++) { const tr = Math.abs(((x / 11) % 1) * 2 - 1), v = f(x), yy = 118 - (p !== 0 && Math.abs(v) > tr ? Math.sign(v) * 42 : 0); x ? q.lineTo(280 + x, yy) : q.moveTo(280, yy); } q.stroke();
+      FA.forEach((c0, k) => { q.lineWidth = 4; q.strokeStyle = c0; q.beginPath(); for (let x = 0; x <= 208; x += 3) { const yy = 118 - 42 * Math.sin((x / 104 - ph) * Math.PI - k * TAU / 3); x ? q.lineTo(536 + x, yy) : q.moveTo(536, yy); } q.stroke(); }); t.needsUpdate = true; };
+    return { s, male, ph: 0, alt: null };
+  })();
+  // Schilder an den Komponenten (Anzeige übernimmt kraftwerk.js)
+  const NZ = 7.2 + 1.9, SCHILDER = [
+    ['pcs', 'Drehstrom L1, L2, L3', 'drei Leiter zum Transformator', [PX0 + 0.12, 1.9, PZ - 0.42], 0, [-120, -20]], ['pcs', 'Leistungshalbleiter', 'je Phase ein Block', [PX0 + 1.59, 2.16, PZ - 0.2], 0, [-130, -40]], ['pcs', 'Gleichstromschienen', 'Plus und Minus der Batterie', [PX0 + 2.5, 0.92, PZ + 0.73], 0, [110, 20]], ['pcs', 'Drosseln', 'glätten den Strom, je Phase eine', [PX0 + 1.59, 0.8, PZ - 0.04], 0, [-60, 120]],
+    ['trafo', 'Unterspannung', 'drei Leiter vom Wechselrichter', [PX0 - 0.32, 2.32, PZ - 0.32], 0, [-110, -10]], ['trafo', 'Oberspannung 20 kV', 'drei Kabel in den Schaltschrank', [PX0 - 1.4, 2.46, PZ + 0.42], 0, [40, -70]], ['trafo', 'Schaltschrank', 'trennt das 20-kV-Kabel', [PX0 - 2.2, 2.34, PZ - 0.4], 0, [0, -10]],
+    ['msv', 'Sammelschiene', 'drei isolierte Leiter', [-43.4, 2.92, 21.35], 0, [-150, -10]], ['msv', 'Zum Umspanntrafo', 'ein Feld', [-45.45, 2.3, 20.7], 0, [60, 150]], ['msv', 'Von den Wechselrichtern', 'vier Felder', [-40.9, 2.3, 20.7], 0, [-60, 150]],
+    ['utrafo', '110 kV', 'eine Durchführung je Phase', [TX - 0.95, 5.75, 7.2], 0, [-110, -20]], ['utrafo', '20 kV', 'drei Durchführungen', [TX + 0.8, 4.65, 7.2 + 0.85], 0, [150, 30]], ['utrafo', 'Kühler', 'Lüfter ab 60 % Last', [TX, 3.7, 7.2 + 4.15], 0, [60, 160]],
+    ['netz', 'Kabelendverschluss', '', [-60.5, LY, NZ], 0, [-30, -130]], ['netz', 'Spannungswandler', '', [-55.2, LY, NZ], 0, [0, 190]], ['netz', 'Trennschalter', '', [-52, LY, NZ], 0, [0, -160]], ['netz', 'Leistungsschalter', '', [-48.3, LY, NZ], 0, [10, 160]], ['netz', 'Stromwandler', '', [-45.4, LY, NZ], 0, [20, -110]], ['netz', 'Überspannungsableiter', '', [-42.9, LY, NZ], 0, [60, 120]],
+  ];
 
   /* ---------- Zustand und Animation ---------- */
   const BEHAELTER = { modul: 'container', rack: 'container', kuehlung: 'container', brandschutz: 'container' }; // Teile in der Batteriestation
@@ -382,7 +427,7 @@ export function modelBatt(c) {
     VIEW: {
       zelle: { c: () => LP.clone().add(V3(0.05, -0.2, 0)), get dir() { return seite() > 1.4 ? [0.75, 0.5, 1] : [0.42, 0.3, 1]; }, get d() { return (seite() > 1.4 ? 2.1 : 2.15) * seite(); } }, schichten: { c: () => LP.clone().add(V3(0, 0.02, 0)), dir: [0.16, 0.14, 1], get d() { return 3.75 * seite(); } },
       modul: v([WX, WY + 0.15, DZ], [-0.55, 0.62, 0.75], 3), rack: v([DX - 0.3, KY + 1.2, DZ + 0.1], [-1, 0.16, 0.52], 6.2), container: v([SX(0), 1.9, 6], [-1, 0.42, 0.75], 13), kuehlung: v([DX - 0.4, KY + 1.7, DZ], [-1, 0.12, 0.36], 3.6), brandschutz: v([SX(0) + 2, 1.8, 6], [-1, 0.5, 0.5], 10),
-      pcs: v([HC[0] - 12.6 + 1.4, 1.7, 16.6], [-0.55, 0.95, -0.85], 9), trafo: v([HC[0] - 12.6 - 1, 1.4, 16.6], [-0.35, 1.05, -0.85], 7), eigen: v([HC[0], 1.5, 16.6], [-0.5, 0.8, 0.8], 13), msv: v([-42.7, 1.7, 21.5], [0.25, 0.42, -1], 15), ems: v([-53.6, 1.6, 21.5], [-0.25, 0.42, -1], 14),
+      pcs: v([HC[0] - 12.6 + 1.1, 2.55, 16.6], [-0.5, 0.72, -0.95], 10.2), trafo: v([HC[0] - 12.6 - 1, 1.4, 16.6], [-0.35, 1.05, -0.85], 7), eigen: v([HC[0], 1.5, 16.6], [-0.5, 0.8, 0.8], 13), msv: v([-42.7, 1.7, 21.5], [0.25, 0.42, -1], 15), ems: v([-53.6, 1.6, 21.5], [-0.25, 0.42, -1], 14),
       utrafo: v([TX, 2.9, 7.2], [-0.75, 0.38, 0.85], 17), netz: v([-49, 3.8, 0], [-0.55, 0.42, 1], 42), wand: v([20, 3, 25.8], [-0.35, 0.42, 1], 62),
     },
     anchor: {
@@ -390,7 +435,7 @@ export function modelBatt(c) {
       pcs: V3(HC[0] - 11.1, 3.4, 16.6), trafo: V3(HC[0] - 13.3, 2.5, 16.6), eigen: V3(HC[0], 2.9, 16.6), msv: V3(-42.7, 3.8, 21.5), ems: V3(-53.2, 3.8, 21.5), utrafo: V3(TX + 0.5, 6, 7.2), netz: V3(-57.8, 9.8, 0), wand: V3(20, 6.2, 25.8),
     },
     DOTR: { schichten: 9, modul: 26, rack: 26, kuehlung: 16, brandschutz: 16, trafo: 45, eigen: 80 },
-    solo: () => sicht > 0.4,
+    solo: () => sicht > 0.4, schilder: SCHILDER,
     set(b) { st = b; },
     night(n) {
       nacht = n; lampM.emissiveIntensity = 3.5 * n; for (const f of fenster) f.material.emissiveIntensity = 1.1 * n; for (const m of leucht) m.emissiveIntensity = 0.1 + 0.55 * n;
@@ -408,7 +453,8 @@ export function modelBatt(c) {
       for (const f of fenster) f.visible = glas('ems').value < 0.5;
       tuerA += (1 - tuerA) * Math.min(1, dt * 2); tuer.rotation.y = -tuerA * 1.95;
       for (const [u, tempo, a] of FL) { if (MOTION) u.uPh.value += dt * pNow * tempo; u.uA.value = an * a * (0.55 + 0.45 * Math.max(xr ? 1 : 0, nacht)); }
-      if (MOTION) { for (const f of luefter) f.rotation.x += dt * (0.8 + 5 * s); for (const f of uluefter) f.rotation.y += dt * 4 * Math.max(0, s - 0.3); for (const r of raeder) r.rotation.z -= dt * 0.7; }
+      if (MOTION) { for (const f of luefter) f.rotation.x += dt * (0.8 + 5 * s); for (const f of uluefter) f.rotation.y += dt * 8 * Math.max(0, s - 0.6); for (const r of raeder) r.rotation.z -= dt * 0.7; }
+      anzeige.s.visible = wahl === 'pcs'; if (anzeige.s.visible) { const z = Math.sign(st.P); if (MOTION || anzeige.alt !== z) { anzeige.ph += MOTION ? dt * 0.35 : 0; anzeige.alt = z; anzeige.male(anzeige.ph, z); } }
       // Bühne ein- und ausblenden, Zelle auf- und zuklappen
       const ziel = wahl === 'zelle' || wahl === 'schichten' ? 1 : 0; if (ziel) { zeig = wahl; const f = Math.min(1.55, seite()); for (const q of schilder) q.scale.copy(q.userData.gr).multiplyScalar(f); } // Handy: größere Schrift
       sicht += (ziel - sicht) * Math.min(1, dt * (ziel ? 3 : 7)); if (!ziel && sicht < 0.02) sicht = 0; lupe.visible = sicht > 0; if (!lupe.visible) { auf = 0; return; }
