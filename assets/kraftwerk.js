@@ -9,7 +9,8 @@ import { PV, PV_QUELLEN, pvBetrieb, pvSchatten, modelPV } from './kraftwerk-sola
 import { ELY, ELY_QUELLEN, modelEly } from './kraftwerk-elektrolyse.js';
 import { umgebung } from './kraftwerk-umgebung.js';
 import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN);
+import { lastJetzt, LAST_QUELLEN } from './kraftwerk-last.js';
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN, LAST_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -85,6 +86,8 @@ GAS.ctl = {
     row('Wirkungsgrad', b.on ? fmt(b.eta, 1) : '–', '%'), row('Erdgas', fmt(Math.round(b.gas / 1000) * 1000, 0), 'm³/h'), row('Frischdampf', fmt(b.pD, 0), 'bar'),
     row('CO₂', b.on ? fmt(b.co2, 0) : '–', 'g/kWh')], st: b.st }),
 };
+// Knopf „Aktuelle Last“: geschätzte Last des Blocks aus dem Strommarkt (kraftwerk-last.js)
+GAS.ctl.last = () => lastJetzt('gas'); KOHLE.ctl.last = () => lastJetzt('kohle');
 const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY];
 
 /* ---------- Karte einer Anlage aufbauen ---------- */
@@ -274,7 +277,7 @@ function mountPlant(A, host) {
     if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
     if (view) view.set(b);
   }
-  let nun = null, folgt = false, zurueck = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
+  let nun = null, folgt = false, zurueck = false, lastFehlt = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
   const wert = () => (folgt && nun ? Math.min(C.max, Math.max(C.min, nun.v)) : +ws.value);
   function onInput() {
     const v = wert();
@@ -291,7 +294,13 @@ function mountPlant(A, host) {
     istNacht = on; const b = tools.querySelector('[data-a="night"]'); if (!b || !view) return;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on);
   }
+  function zeigeLast(laedt) { // Kraftwerksblöcke: ein Schalter, der den Regler auf die geschätzte aktuelle Last stellt
+    jz.innerHTML = `<button type="button" data-j="last" aria-pressed="${folgt}"${laedt ? ' disabled' : ''}><i></i>Aktuelle Last</button>`
+      + (folgt ? `<p><b>Geschätzt:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p><small>Schätzung aus <a href="${QUELLEN.lpreis[1]}" target="_blank" rel="noopener">Börsenstrompreis</a> (${nun.zeit} Uhr), Brennstoff- und CO₂-Preis. Keine Messwerte des Blocks.</small>`
+        : lastFehlt ? '<p>Die aktuellen Marktdaten fehlen gerade.</p>' : '');
+  }
   function zeigeJetzt() {
+    if (C.last) { zeigeLast(); return; }
     const knopf = (a, t) => `<button type="button" data-j="${a}">${t}</button>`;
     if (!nun) { jz.innerHTML = `<p>Aktuelle Wetterdaten aus Aachen fehlen gerade. Gezeigt ist ein Beispiel, keine aktuelle Lage.</p>`; return; }
     jz.innerHTML = folgt
@@ -313,6 +322,15 @@ function mountPlant(A, host) {
     jz.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.j === 'jetzt') setzeJetzt(); else { folgt = false; ws.value = C.value; nachts(false); onInput(); zeigeJetzt(); }
       (jz.querySelector('button') || ws).focus({ preventScroll: true }); });
+  }
+  if (C.last) {
+    jz.hidden = false; zeigeLast();
+    const hole = async () => { try { nun = await C.last(); lastFehlt = false; } catch (e) { console.warn('kraftwerk', e); nun = null; folgt = false; lastFehlt = true; } };
+    const stelle = () => { ws.value = nun.v; onInput(); zeigeLast(); };
+    jz.addEventListener('click', async (e) => { if (!e.target.closest('button')) return;
+      if (folgt) { folgt = false; ws.value = C.value; onInput(); zeigeLast(); } else { zeigeLast(true); await hole(); if (nun) { folgt = true; stelle(); } else zeigeLast(); }
+      jz.querySelector('button').focus({ preventScroll: true }); });
+    setInterval(async () => { if (!folgt || document.hidden || !inView(card)) return; await hole(); if (folgt) stelle(); else zeigeLast(); }, 3e5);
   }
   // Anlagen mit Zeitverlauf (Speicher): Zustand läuft weiter, solange die Karte sichtbar ist
   if (C.live) {
