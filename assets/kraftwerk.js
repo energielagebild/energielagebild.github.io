@@ -7,7 +7,8 @@ import { modelWind } from './kraftwerk-wind.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
 import { PV, PV_QUELLEN, pvBetrieb, modelPV } from './kraftwerk-solar.js';
 import { umgebung } from './kraftwerk-umgebung.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN);
+import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -43,11 +44,20 @@ WIND.ctl = {
     row('Generator', fmt(b.ng, 0), 'U/min'), row('Blattwinkel', fmt(b.pitch, 0), '°'), row('Blattspitze', fmt(b.tip, 0), 'km/h')], st: b.st }),
 };
 PV.ctl = {
-  label: 'Sonneneinstrahlung auf die Module (Luft 20 °C)', min: 0, max: 1100, step: 10, value: 800,
+  label: 'Sonneneinstrahlung auf die Module', min: 0, max: 1100, step: 10, value: 800,
   nacht: false, // Nachtansicht: kein Licht, egal wo der Regler steht
+  luft: 20, // Lufttemperatur in °C, mit Wetterdaten die aktuelle in Aachen
+  sonne: true, // die Nachtansicht ändert den Betrieb
+  async jetzt() {
+    const w = await aachen(); PV.ctl.luft = w.t;
+    const P = w.heute.map((x) => pvBetrieb(x.gti, x.t).ac / 1000), E = P.reduce((a, p) => a + p * 0.25, 0), i = P.indexOf(Math.max(...P));
+    return { v: w.gti, dunkel: w.dunkel, stand: w.stand,
+      text: w.dunkel ? `${fmt(w.t, 1)} °C, es ist dunkel` : `${fmt(w.t, 1)} °C, ${fmt(w.gti, 0)} W/m² auf die Module`,
+      mehr: P[i] < 0.01 ? 'Heute liefert der Park dort praktisch keinen Strom.' : `So würde dieser Park heute dort laufen: rund ${fmt(E, 1)} MWh, höchstens ${fmt(P[i], 2)} MW gegen ${uhrzeit(w.heute[i].zeit)} Uhr.` };
+  },
   out: (v) => (PV.ctl.nacht ? 'Nacht' : fmt(v, 0) + ' W/m²'),
-  state: (g) => pvBetrieb(PV.ctl.nacht ? 0 : g),
-  curve: { x: [0, 1100], y: [0, 3.2], xt: [0, 200, 400, 600, 800, 1000], yt: [[3, '3 MW']], f: (g) => pvBetrieb(g).ac / 1000, mark: (b) => [b.G, b.ac / 1000], aria: 'Leistung des Parks in MW über der Einstrahlung in W/m²' },
+  state: (g) => pvBetrieb(PV.ctl.nacht ? 0 : g, PV.ctl.luft),
+  curve: { x: [0, 1100], y: [0, 3.2], xt: [0, 200, 400, 600, 800, 1000], yt: [[3, '3 MW']], f: (g) => pvBetrieb(g, PV.ctl.luft).ac / 1000, mark: (b) => [b.G, b.ac / 1000], aria: 'Leistung des Parks in MW über der Einstrahlung in W/m²' },
   read: (b) => ({ rows: [
     row('Leistung (AC)', fmt(b.ac / 1000, 2), 'MW'), row('Module (DC)', fmt(b.dc / 1000, 2), 'MW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
     row('Wirkungsgrad', b.G < 8 ? '–' : fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
@@ -78,7 +88,7 @@ function mountPlant(A, host) {
         <aside class="pp-info" aria-live="polite"></aside>
       </div>
       <div class="pp-wind">
-        <div class="pp-ws"><label for="pp-ws-${A.id}">${esc(A.ctl.label)}</label><output></output><input type="range" id="pp-ws-${A.id}" min="${A.ctl.min}" max="${A.ctl.max}" step="${A.ctl.step}" value="${A.ctl.value}"></div>
+        <div class="pp-ws"><label for="pp-ws-${A.id}">${esc(A.ctl.label)}</label><output></output><input type="range" id="pp-ws-${A.id}" min="${A.ctl.min}" max="${A.ctl.max}" step="${A.ctl.step}" value="${A.ctl.value}"><div class="pp-jetzt" hidden></div></div>
         <svg class="pp-curve" role="img" aria-label="${esc(A.ctl.curve.aria)}"></svg>
         <div class="pp-read"></div>
       </div>`;
@@ -157,7 +167,7 @@ function mountPlant(A, host) {
     else if (!view) return;
     else if (a === 'home') { select(null, false); view.home(); }
     else if (a === 'xr') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Hülle zeigen' : 'Innenleben zeigen'); view.setXray(on); }
-    else if (a === 'night') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on); }
+    else if (a === 'night') { const on = !istNacht; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
 
@@ -238,10 +248,10 @@ function mountPlant(A, host) {
   /* ---------- Regler und Kurve ---------- */
   const C = A.ctl, K = C.curve;
   const W = 300, H = 96, X = (v) => 22 + (v - K.x[0]) / (K.x[1] - K.x[0]) * (W - 30), Y = (p) => H - 16 - (p - K.y[0]) / (K.y[1] - K.y[0]) * (H - 26);
-  let pth = ''; for (let i = 0; i <= 240; i++) { const v = K.x[0] + (K.x[1] - K.x[0]) * i / 240; pth += (i ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(K.f(v)).toFixed(1); }
+  const pfad = () => { let p = ''; for (let i = 0; i <= 240; i++) { const v = K.x[0] + (K.x[1] - K.x[0]) * i / 240; p += (i ? 'L' : 'M') + X(v).toFixed(1) + ',' + Y(K.f(v)).toFixed(1); } return p; };
   curve.setAttribute('viewBox', `0 0 ${W} ${H}`);
   curve.innerHTML = `<g class="ax">${K.xt.map((v) => `<text x="${X(v)}" y="${H - 3}">${fmt(v)}</text>`).join('')}${K.yt.map(([v, l]) => `<text x="2" y="${Y(v) - 3}">${l}</text><line x1="${X(K.x[0])}" x2="${X(K.x[1])}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}<line x1="${X(K.x[0])}" x2="${X(K.x[1])}" y1="${Y(K.y[0])}" y2="${Y(K.y[0])}"/></g>
-    <path class="pc" d="${pth}"/><line class="mk-l" y1="${Y(K.y[1])}" y2="${Y(K.y[0])}"/><circle class="mk" r="4.5"/>`;
+    <path class="pc" d="${pfad()}"/><line class="mk-l" y1="${Y(K.y[1])}" y2="${Y(K.y[0])}"/><circle class="mk" r="4.5"/>`;
   const mkL = curve.querySelector('.mk-l'), mk = curve.querySelector('.mk');
   let lastRead = '';
   function show(b) {
@@ -251,13 +261,44 @@ function mountPlant(A, host) {
     if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
     if (view) view.set(b);
   }
+  let nun = null, folgt = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“
+  const wert = () => (folgt && nun ? Math.min(C.max, Math.max(C.min, nun.v)) : +ws.value);
   function onInput() {
-    const v = +ws.value;
+    const v = wert();
     wv.textContent = C.out(v);
     ws.style.setProperty('--p', ((v - C.min) / (C.max - C.min) * 100).toFixed(1) + '%');
     show(C.state(v));
   }
-  ws.addEventListener('input', onInput); onInput();
+  ws.addEventListener('input', () => { if (folgt) { folgt = false; if (C.sonne && nun.dunkel) nachts(false); zeigeJetzt(); } onInput(); }); onInput();
+  ws.addEventListener('pp-neu', onInput); // das Modell hat den Betrieb geändert, der Regler nicht
+
+  /* ---------- Start mit dem aktuellen Wetter in Aachen (C.jetzt) ---------- */
+  const jz = card.querySelector('.pp-jetzt'); let istNacht = false;
+  function nachts(on) {
+    istNacht = on; const b = tools.querySelector('[data-a="night"]'); if (!b || !view) return;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on);
+  }
+  function zeigeJetzt() {
+    const knopf = (a, t) => `<button type="button" data-j="${a}">${t}</button>`;
+    if (!nun) { jz.innerHTML = `<p>Aktuelle Wetterdaten aus Aachen fehlen gerade. Gezeigt ist ein Beispiel, keine aktuelle Lage.</p>`; return; }
+    jz.innerHTML = folgt
+      ? `<p class="pp-live"><i></i><b>Jetzt in Aachen:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p>${nun.dunkel && C.sonne ? knopf('tag', 'Bei Tag ansehen') : ''}`
+      : `<p>Eigene Einstellung. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
+    jz.innerHTML += `<small>Berechnet mit dem Wettermodell des ${['icon', 'om'].map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${i === 'icon' ? 'DWD (ICON)' : 'Open-Meteo'}</a>`).join(' über ')}, Stand ${uhrzeit(Date.parse(nun.stand) / 1000)} Uhr. Keine Messwerte.</small>`;
+  }
+  function setzeJetzt() {
+    folgt = true; ws.value = nun.v; onInput(); zeigeJetzt(); if (istNacht !== nun.dunkel) nachts(nun.dunkel);
+  }
+  async function holeJetzt(start) {
+    try { nun = await C.jetzt(); curve.querySelector('.pc').setAttribute('d', pfad()); } catch (e) { console.warn('kraftwerk', e); if (nun) return; }
+    jz.hidden = false; if (nun && (start || folgt)) setzeJetzt(); else { onInput(); zeigeJetzt(); }
+  }
+  if (C.jetzt) {
+    holeJetzt(true); setInterval(() => { if (!document.hidden && inView(card)) holeJetzt(false); }, 3e5);
+    jz.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.j === 'jetzt') setzeJetzt(); else { folgt = false; ws.value = C.value; nachts(false); onInput(); zeigeJetzt(); }
+      (jz.querySelector('button') || ws).focus({ preventScroll: true }); });
+  }
   // Anlagen mit Zeitverlauf (Speicher): Zustand läuft weiter, solange die Karte sichtbar ist
   if (C.live) {
     let t0 = 0, on = false;
@@ -270,10 +311,11 @@ function mountPlant(A, host) {
   /* ---------- 3D laden ---------- */
   import('./vendor/three.min.js').then((T) => {
     view = build(T, { card, stage, dots, onPick: (id) => select(id), A });
-    view.set(C.state(+ws.value)); view.highlight(sel);
+    view.set(C.state(wert())); view.highlight(sel);
     view.setFull(card.classList.contains('pp-max'));
     if (view.hasXray) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="xr" aria-label="Innenleben zeigen" aria-pressed="false">${svg('xr')}</button>`);
     if (view.hasNight) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="night" aria-label="Nachtansicht" aria-pressed="false">${svg('moon')}</button>`);
+    if (istNacht) nachts(true); // die Wetterdaten waren schneller da als das Modell
     load.classList.add('off');
   }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
   return { card };
