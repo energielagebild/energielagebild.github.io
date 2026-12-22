@@ -152,46 +152,51 @@ export function modelKohle(c) {
   const TX = 21.6, TZ = -277, KH = 200;
   const rT = (y) => 44 * Math.sqrt(1 + Math.pow((y - 160) / 113, 2)); // unten 76,3 m, Taille 44 m
 
-  // Grabenbunker: Mitte und Drehung nach den Vermessungsdaten, GB rechnet Bunker- in Kraftwerkskoordinaten um
-  const GBX = -740, GBZ = -151, GBA = 0.478, GB = (x, z) => [GBX + x * Math.cos(GBA) + z * Math.sin(GBA), GBZ - x * Math.sin(GBA) + z * Math.cos(GBA)];
+  // Grabenbunker: für die Übersicht näher ans Kraftwerk gerückt (in echt rund 450 m weiter westlich) und parallel gedreht, GB rechnet Bunker- in Kraftwerkskoordinaten um
+  const GBX = -285, GBZ = -60, GBA = Math.PI / 2, GB = (x, z) => [GBX + x * Math.cos(GBA) + z * Math.sin(GBA), GBZ - x * Math.sin(GBA) + z * Math.cos(GBA)];
 
   /* ---------- Gelände ---------- */
+  let platte;
   {
-    const X0 = -190, Z0 = -365, SW = 380, SD = 570, PX = 2048 / SW;
-    const t = canvasTex(2048, Math.round(SD * PX), (g, w, h) => {
+    const X0 = -380, Z0 = -365, SW = 570, SD = 570, PX = 3072 / SW; // quadratisches Werksgelände
+    const BOGEN = [[-118, 150], [-185, 150], [-175, 58], [-242, 58]], bogen = (t) => [0, 1].map((k) => { const u = 1 - t, [a, b, c, d] = BOGEN.map((q) => q[k]); return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; }); // Straße schwingt zum Kohlebunker hinüber
+    const amBogen = (x, z) => { for (let t = 0; t <= 1; t += 0.05) { const [a, b] = bogen(t); if (Math.hypot(x - a, z - b) < 13) return true; } return false; };
+    const t = canvasTex(3072, 3072, (g, w, h) => {
       const X = (x) => (x - X0) * PX, Z = (z) => (z - Z0) * PX; let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       const R = (x0, z0, x1, z1, q) => { g.fillStyle = q; g.fillRect(X(x0), Z(z0), (x1 - x0) * PX, (z1 - z0) * PX); };
       const speck = (x0, z0, x1, z1, n, cs) => { for (let i = 0; i < n; i++) { g.fillStyle = cs[i % cs.length]; g.fillRect(X(x0 + rnd() * (x1 - x0)), Z(z0 + rnd() * (z1 - z0)), 2, 2); } };
-      g.fillStyle = '#3f4b36'; g.fillRect(0, 0, w, h); speck(X0, Z0, X0 + SW, Z0 + SD, 40000, ['#48563d', '#364230', '#515f43']); // Wiese
+      g.clearRect(0, 0, w, h); // Wiese bleibt durchsichtig, dort liegt der Boden der Umgebung
       R(-112, -212, 104, 150, '#5b5a56'); speck(-112, -212, 104, 150, 30000, ['#64635e', '#52514d']);                             // befestigtes Werksgelände
       const C = '#8a8882';
+      R(-314, -178, -243, 54, '#5b5a56'); speck(-314, -178, -243, 54, 9000, ['#64635e', '#52514d']); R(-309, -164, -261, 44, C); R(-296, 40, -286, 205, '#6b645a'); R(-274, -246, -230, -206, '#5b5a56'); R(-232, -232, -112, -222, '#5b5a56'); // Bunker, Gleis, Band
       for (const q of [[-60, -48, 60, 98], [-60, -92, 73, -48], [-48, -121, 69, -91], [-14, -201, 70, -120], [-76, 32, -44, 120], [-84, -100, -58, -70], [-10, 118, 70, 142], [-68, -240, -44, -214]]) R(...q, C);
       g.fillStyle = C; g.beginPath(); g.arc(X(TX), Z(TZ), 83 * PX, 0, TAU); g.fill();
-      const road = (x0, z0, x1, z1) => { R(x0, z0, x1, z1, '#2f3134'); g.strokeStyle = 'rgba(235,235,225,.7)'; g.lineWidth = 2; g.setLineDash([3 * PX, 3 * PX]); g.beginPath(); const ho = x1 - x0 > z1 - z0;
-        if (ho) { g.moveTo(X(x0), Z((z0 + z1) / 2)); g.lineTo(X(x1), Z((z0 + z1) / 2)); } else { g.moveTo(X((x0 + x1) / 2), Z(z0)); g.lineTo(X((x0 + x1) / 2), Z(z1)); } g.stroke(); g.setLineDash([]); };
-      road(-190, 146, 190, 154); road(-100, -212, -92, 150); road(92, -200, 100, 150);
+      // Straßen als durchgehende Linien, damit Belag und Mittelstreifen auch in Kurven stimmen
+      const road = (b, linie) => { const p = new Path2D(); linie(p); g.strokeStyle = '#2f3134'; g.lineWidth = b * PX; g.stroke(p); g.strokeStyle = 'rgba(235,235,225,.7)'; g.lineWidth = 2; g.setLineDash([3 * PX, 3 * PX]); g.stroke(p); g.setLineDash([]); };
+      const ecke = (x, z, a, c) => { g.fillStyle = '#2f3134'; g.beginPath(); g.moveTo(X(x), Z(z)); g.lineTo(X(x + a), Z(z)); g.quadraticCurveTo(X(x), Z(z), X(x), Z(z + c)); g.closePath(); g.fill(); }; // ausgerundete Einmündung
+      road(8, (p) => { p.moveTo(X(-96), Z(146)); p.lineTo(X(-96), Z(Z0)); });
+      road(8, (p) => { p.moveTo(X(96), Z(146)); p.lineTo(X(96), Z(-168)); p.quadraticCurveTo(X(96), Z(-196), X(124), Z(-196)); p.lineTo(X(X0 + SW), Z(-196)); });
+      road(8, (p) => { p.moveTo(X(X0 + SW), Z(150)); p.lineTo(X(BOGEN[0][0]), Z(BOGEN[0][1])); p.bezierCurveTo(...BOGEN.slice(1).flatMap(([x, z]) => [X(x), Z(z)])); p.lineTo(X(X0), Z(58)); });
+      for (const x of [-96, 96]) { ecke(x - 4, 146, -7, -7); ecke(x + 4, 146, 7, -7); }
       R(-150, 40, -108, 130, '#393b3e'); g.strokeStyle = 'rgba(230,230,220,.65)'; g.lineWidth = 1.5; // Parkplatz
       for (let z = 42; z < 130; z += 2.6) for (const x of [-150, -134, -124, -113]) { g.beginPath(); g.moveTo(X(x), Z(z)); g.lineTo(X(x + 5), Z(z)); g.stroke(); }
       R(72.6, -226, 84.4, 88, '#1b1d20'); R(56, 58, 78.5, 63, '#1b1d20'); R(56, 83, 84.4, 88, '#1b1d20'); // Kühlwasserkanal
     });
-    const gp = add(new T.Mesh(new T.PlaneGeometry(SW, SD).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: t, roughness: 0.95 })), X0 + SW / 2, 0.12, Z0 + SD / 2); gp.userData.noShadow = true;
-    // Streifen nach Westen bis zum Kohlebunker, mit Ausschnitt für den Graben
-    { const x0 = -960, z0 = -300, W0 = 770, H0 = 280, sh = new T.Shape(); sh.moveTo(x0, -z0); sh.lineTo(x0 + W0, -z0); sh.lineTo(x0 + W0, -z0 - H0); sh.lineTo(x0, -z0 - H0); sh.closePath();
-      const h = new T.Path(); [[-100, -20], [100, -20], [100, 20], [-100, 20]].map((q) => GB(...q)).forEach(([x, z], i) => (i ? h.lineTo(x, -z) : h.moveTo(x, -z))); h.closePath(); sh.holes.push(h);
-      const g = new T.ShapeGeometry(sh), P = g.attributes.position, uv = []; for (let i = 0; i < P.count; i++) uv.push((P.getX(i) - x0) / W0, (P.getY(i) + z0 + H0) / H0); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.rotateX(-Math.PI / 2);
-      const t2 = canvasTex(2048, 745, (c2) => { const q = 2048 / W0; let s2 = 23; const rnd = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647; c2.fillStyle = '#3f4b36'; c2.fillRect(0, 0, 2048, 745); for (let i = 0; i < 24000; i++) { c2.fillStyle = ['#48563d', '#364230', '#515f43'][i % 3]; c2.fillRect(rnd() * 2048, rnd() * 745, 2, 2); }
-        const poly = (l, f) => { c2.fillStyle = f; c2.beginPath(); l.map((a) => GB(...a)).forEach(([x, z], i) => (i ? c2.lineTo((x - x0) * q, (z - z0) * q) : c2.moveTo((x - x0) * q, (z - z0) * q))); c2.fill(); };
-        poly([[-190, -11], [-100, -11], [-100, -1], [-190, -1]], '#6b645a'); poly([[-112, -28], [150, -28], [150, 42], [-112, 42]], '#5b5a56'); poly([[-103, -23], [103, -23], [103, 23], [-103, 23]], '#8a8882'); poly([[-112, 42], [150, 42], [150, 48], [-112, 48]], '#2f3134');
-        c2.fillStyle = '#5b5a56'; c2.fillRect((-655 - x0) * q, (-250 - z0) * q, 50 * q, 60 * q); c2.fillRect((-606 - x0) * q, (-231 - z0) * q, 420 * q, 8 * q); });
-      const m = add(new T.Mesh(g, new T.MeshStandardMaterial({ map: t2, roughness: 0.95 })), 0, 0.12, 0); m.userData.noShadow = true; }
+    const sh = new T.Shape(); sh.moveTo(X0, -Z0); sh.lineTo(X0 + SW, -Z0); sh.lineTo(X0 + SW, -Z0 - SD); sh.lineTo(X0, -Z0 - SD); sh.closePath();
+    const lo = new T.Path(); [[-100, -20], [100, -20], [100, 20], [-100, 20]].map((q) => GB(...q)).forEach(([x, z], i) => (i ? lo.lineTo(x, -z) : lo.moveTo(x, -z))); lo.closePath(); sh.holes.push(lo); // Ausschnitt für den Graben
+    const pg = new T.ShapeGeometry(sh), PP = pg.attributes.position, uv = []; for (let i = 0; i < PP.count; i++) uv.push((PP.getX(i) - X0) / SW, (PP.getY(i) + Z0 + SD) / SD); pg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); pg.rotateX(-Math.PI / 2);
+    const gp = platte = add(new T.Mesh(pg, new T.MeshStandardMaterial({ map: t, roughness: 0.95, alphaTest: 0.5 })), 0, 0.12, 0); gp.userData.noShadow = true;
+    // Zaun um das ganze Gelände, offen an Gleis und Straße
+    { const l = [], zaun = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 6); for (const y of [0.9, 2.1]) l.push([[x0, y, z0], [x1, y, z1], 0.05]); for (let k = 0; k <= n; k++) l.push([[x0 + (x1 - x0) * k / n, 0.1, z0 + (z1 - z0) * k / n], [x0 + (x1 - x0) * k / n, 2.3, z0 + (z1 - z0) * k / n], 0.08]); }, a = X0 + 0.6, b = X0 + SW - 0.6, d = Z0 + 0.6, e = Z0 + SD - 0.6;
+      zaun(a, d, -101, d); zaun(-91, d, b, d); zaun(a, d, a, 53); zaun(a, 63, a, e); zaun(a, e, -297, e); zaun(-285, e, b, e); zaun(b, d, b, -201); zaun(b, -191, b, 145); zaun(b, 155, b, e); bars(l, steel, null, 5); }
     // Bäume
     let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, tr = [];
-    while (tr.length < 170) { const x = -186 + rnd() * 372, z = -360 + rnd() * 560; if ((x > -114 && x < 106 && z > -214 && z < 156) || Math.hypot(x - TX, z - TZ) < 90 || (x > -155 && x < -104 && z > 36 && z < 158) || (x < -40 && Math.abs(z + 227) < 9) || (z > 142 && z < 158) || (z > 150 && x > 0 && x < 70)) continue; tr.push([x, z]); }
+    while (tr.length < 190) { const x = -372 + rnd() * 554, z = -357 + rnd() * 554; if ((x > -114 && x < 106 && z > -214 && z < 156) || Math.hypot(x - TX, z - TZ) < 90 || (x > -155 && x < -104 && z > 36 && z < 158) || (x < -40 && x > -240 && Math.abs(z + 227) < 9) || (z > 140 && z < 160 && x > -118) || amBogen(x, z) || (z > 150 && x > 0 && x < 70)
+      || (x > -320 && x < -238 && z > -184 && z < 66) || (x > -278 && x < -226 && z > -250 && z < -200) || Math.abs(x + 291) < 11 || (x < -240 && Math.abs(z - 58) < 10) || (z < -200 && Math.abs(x + 96) < 10) || (x > 88 && Math.abs(z + 196) < 10)) continue; tr.push([x, z]); }
     const crown = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: 0x3f5f34, roughness: 0.9, flatShading: true }), tr.length), m4 = new T.Matrix4(), q = new T.Quaternion(), tk = [];
     tr.forEach(([x, z], i) => { const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; crown.setMatrixAt(i, m4.compose(V3(x, 1 + h * 0.6, z), q, V3(r, r * 1.3, r))); tk.push([[x, 0, z], [x, h * 0.5, z], 0.25]); });
     crown.computeBoundingSphere(); G.add(crown);
-    { const l = []; while (l.length < 130) { const x = -955 + rnd() * 760, z = -296 + rnd() * 272, dx = x - GBX, dz = z - GBZ, u = dx * Math.cos(GBA) - dz * Math.sin(GBA), w = dx * Math.sin(GBA) + dz * Math.cos(GBA); if ((u > -120 && u < 160 && Math.abs(w) < 58) || (u < -90 && Math.abs(w + 6) < 14) || (Math.abs(z + 227) < 11 && x > -665) || (x > -665 && x < -598 && z < -160)) continue; l.push([x, z]); }
-      const w2 = new T.InstancedMesh(crown.geometry, crown.material, l.length); l.forEach(([x, z], i) => { const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; w2.setMatrixAt(i, m4.compose(V3(x, 1 + h * 0.6, z), q, V3(r, r * 1.3, r))); tk.push([[x, 0, z], [x, h * 0.5, z], 0.25]); }); w2.computeBoundingSphere(); G.add(w2); } bars(tk, new T.MeshStandardMaterial({ color: 0x4a3b2e, roughness: 1 }), null);
+    bars(tk, new T.MeshStandardMaterial({ color: 0x4a3b2e, roughness: 1 }), null);
     // Laternen
     const lm = new T.MeshStandardMaterial({ color: 0x222428, emissive: 0xffe2b0, emissiveIntensity: 0 }), po = [], hd = []; NIGHT.lamps.push(lm);
     for (let z = -195; z <= 135; z += 30) for (const [x, d] of [[-90.5, -1], [90.5, 1]]) { po.push([[x, 0, z], [x, 9, z], 0.13]); hd.push([x + d, 9.1, z, 2, 0.3, 0.6]); }
@@ -308,14 +313,14 @@ export function modelKohle(c) {
       for (const z of [-w / 2 + 0.25, w / 2 - 0.25]) { l.push([[-L / 2, -3.6, z], [L / 2, -3.6, z], 0.2]); for (let k = 0; k < n; k++) { const x0 = -L / 2 + L * k / n, x1 = x0 + L / n; l.push([[x0, -3.6, z], [(x0 + x1) / 2, -1.35, z], 0.12], [[(x0 + x1) / 2, -1.35, z], [x1, -3.6, z], 0.12]); } }
       const im = bars(l, tr, 'bekohlung'); g.add(im); }
   };
-  const c0 = [-622, 4, -227], c1 = [-176, 4, -227], c2 = [-63.4, 34, -227], c3 = [-52, 34, -218.6], c4 = [-52, 76, -46.4];
+  const c0 = [-245, 4, -227], c1 = [-176, 4, -227], c2 = [-63.4, 34, -227], c3 = [-52, 34, -218.6], c4 = [-52, 76, -46.4];
   bridge(c0, c1); bridge(c1, c2); bridge(c3, c4);
   hull(-63, -48, 15, 43, -235, -219, '#a9b0b7', 'bekohlung');
   { const l = []; for (const x of [-62, -49]) for (const z of [-234, -220]) l.push([[x, 0, z], [x, 15, z], 0.5]); l.push([[-62, 1, -220], [-49, 14, -220], 0.2], [[-49, 1, -220], [-62, 14, -220], 0.2], [[-62, 1, -234], [-49, 14, -234], 0.2], [[-49, 1, -234], [-62, 14, -234], 0.2]);
     const yAt = (z) => 34 + (c4[1] - 34) * (z + 218.6) / 172.2 - 3.9;
     for (const z of [-186, -152, -121, -92]) { const y = yAt(z); for (const s of [-1, 1]) l.push([[-52 + s * 4.2, 0, z], [-52 + s * 2.2, y, z], 0.4]); for (let q = 8; q < y - 6; q += 10) { const f = (v) => 4.2 - 2 * v / y; l.push([[-52 - f(q), q, z], [-52 + f(q), q, z], 0.18], [[-52 - f(q), q, z], [-52 + f(q + 9), q + 9, z], 0.14]); } }
     for (const x of [-140, -112, -86]) { const y = 4 + 30 * (x + 176) / 112.6 - 3.9; for (const z of [-229.3, -224.7]) l.push([[x, 0, z], [x, y, z], 0.35]); }
-    bars(l, tr, 'bekohlung', 8); const sw = []; for (let x = -616; x < -178; x += 12) sw.push([x, 0.22, -227, 1.2, 0.3, 6]); boxes(sw, con, 'bekohlung'); }
+    bars(l, tr, 'bekohlung', 8); const sw = []; for (let x = -230; x < -178; x += 12) sw.push([x, 0.22, -227, 1.2, 0.3, 6]); boxes(sw, con, 'bekohlung'); }
   hull(-57, -45.06, 0.2, 84, -46, -34, '#8d959d', 'bekohlung'); // Übergabeturm am Kesselhaus
   // Bänder am Kessel: Im Turm teilt sich der Strom. Ein Band läuft hinten quer zur Ostseite. Über jeder Bunkerreihe liegt ein Verteilband
   const QY = 74.4, VY = 72.2, KZW = -14.3, KZO = -1.7; // Höhe der Querbänder und der Verteilbänder, Stellung der Abwurfwagen
@@ -381,8 +386,8 @@ export function modelKohle(c) {
     span(-100, 100, -12.3, -12, -14, 14, gr2, B);
     // Gleisträger auf Pfeilern mit Kragarmen, darunter und daneben die Kohle
     span(-100, 104, -1.5, 0.3, GZ - 1.6, GZ + 1.6, gr2, B); for (let x = -93.75; x < 100; x += 12.5) { bx.push([x, -7.35, GZ, 1.6, 9.3, 1.8], [x, -2.1, GZ, 1.4, 1.18, 7]); l2.push([[x, -1.5, GZ - 3.3], [x, 7.2, GZ - 3.3], 0.16], [[x, 6.9, GZ - 3.3], [x, 6.9, GZ + 0.4], 0.09]); } boxes(bx, gr, B);
-    l2.push([[-180, 6.6, GZ], [104, 6.6, GZ], 0.05]); for (let x = -175; x < -100; x += 25) l2.push([[x, 0, GZ - 3.6], [x, 7.2, GZ - 3.6], 0.16], [[x, 6.9, GZ - 3.6], [x, 6.9, GZ + 0.4], 0.09]); bars(l2, steel, B);
-    for (const d of [-0.72, 0.72]) span(-184, 103.5, 0.5, 0.66, GZ + d - 0.06, GZ + d + 0.06, steel, B); { const sw = []; for (let x = -183.5; x < 103; x += 1.4) sw.push([x, 0.41, GZ, 0.3, 0.18, 2.5]); boxes(sw, paint(0x5b554c, { roughness: 1 }), B); } span(103.6, 104.4, 0.3, 1.9, GZ - 1.3, GZ + 1.3, paint(0xb3261e), B);
+    l2.push([[-265, 6.6, GZ], [104, 6.6, GZ], 0.05]); for (let x = -250; x < -100; x += 25) l2.push([[x, 0, GZ - 3.6], [x, 7.2, GZ - 3.6], 0.16], [[x, 6.9, GZ - 3.6], [x, 6.9, GZ + 0.4], 0.09]); bars(l2, steel, B);
+    for (const d of [-0.72, 0.72]) span(-265, 103.5, 0.5, 0.66, GZ + d - 0.06, GZ + d + 0.06, steel, B); { const sw = []; for (let x = -264.5; x < 103; x += 1.4) sw.push([x, 0.41, GZ, 0.3, 0.18, 2.5]); boxes(sw, paint(0x5b554c, { roughness: 1 }), B); } span(103.6, 104.4, 0.3, 1.9, GZ - 1.3, GZ + 1.3, paint(0xb3261e), B);
     { const NX = 90, NZ = 26, pos = [], ix = [], h = (x, z) => { const e = Math.min(1, (100 - Math.abs(x)) / 9), a = Math.max(-3 - Math.abs(z - (GZ - 6)) * 0.62, -3 - Math.abs(z - (GZ + 6)) * 0.62), w = Math.sin(x * 0.13 + 1) * 0.9 + Math.sin(x * 0.31 + z * 0.5) * 0.45 - (x > 20 && x < 62 && z > -2 ? 3 * Math.sin((x - 20) / 42 * Math.PI) : 0); return Math.max(-11.9, -12 + (a + w + 12) * Math.pow(e, 0.6)); };
       for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) { const x = -99.8 + 199.6 * i / NX, t = j / NZ * 2 - 1; let z = t * 17, y = h(x, z); const lim = 14 + 6 * (y + 12) / 12.1; z = Math.max(-lim + 0.02, Math.min(lim - 0.02, z)); pos.push(x, y, z); }
       for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) { const a = i * (NZ + 1) + j, b = a + NZ + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); }
@@ -406,7 +411,7 @@ export function modelKohle(c) {
     zug([[[-97, 1.42, 33], [107, 1.42, 33]]], new T.DodecahedronGeometry(0.62, 0), coalM, B, { gap: 1.6, size: 0.9, sp: 0.8 });
     const BG = new T.Group(); BG.position.set(GBX, 0, GBZ); BG.rotation.y = GBA; for (const o of G.children.slice(n0)) BG.add(o); G.add(BG);
     // Verteilbunker am Beginn der Förderstrecke
-    const [bx0, bz0] = GB(106, 33); hull(-645, -615, 0.2, 30, -240, -214, '#5e7680', B); hull(-640, -620, 30.02, 36, -236, -218, '#c9ced1', B); hull(bx0 - 4, bx0 + 4, 0.2, 8, bz0 - 4, bz0 + 4, '#a9b0b7', B); bridge([bx0, 5, bz0 - 4], [bx0, 21, -213.5]);
+    const [bx0, bz0] = GB(106, 33); hull(-267, -237, 0.2, 30, -240, -214, '#5e7680', B); hull(-262, -242, 30.02, 36, -236, -218, '#c9ced1', B); hull(bx0 - 4, bx0 + 4, 0.2, 8, bz0 - 4, bz0 + 4, '#a9b0b7', B); bridge([bx0, 5, bz0 - 4], [bx0, 21, -213.5]);
   }
 
   /* ================= Kessel: Aufbau nach dem Schnittmodell im Kraftwerk (Video) =================
@@ -1189,15 +1194,21 @@ export function modelKohle(c) {
   const v = (c0, dir, d) => ({ c: () => W(...c0), dir, d });
   return {
     keepColors: true, // Auswahl hellt nur auf, die echten Farben der Bauteile bleiben sichtbar
-    HOME: { t: W(8, 74, -84), p: W(-520, 250, 480) }, maxDist: 1300, shadowMax: 300, near: 1.2,
+    HOME: { t: W(-62, 74, -84), p: W(-640, 236, 640) }, maxDist: 1600, shadowMax: 380,
+    // Rheinisches Revier: Felder, Wäldchen und Dörfer, das Kohlegleis führt nach Süden, die Freileitung ebenso
+    umgebung: { schranken: [{ x: -291 + OX, z: 58 + OZ, b: 8, d: 6.4, zu: true }, { x: -301, z: 693, b: 8, d: 6.4, zu: true }], feld: [-380 + OX, -365 + OZ, 190 + OX, 205 + OZ], seed: 29, mond: [0.46, 0.078, -0.89], platten: [platte], loch: [-305 + OX, -160 + OZ, -265 + OX, 40 + OZ],
+      wege: [{ b: 8, p: [[190 + OX, 150 + OZ], [420, 255], [900, 390], [2600, 420]] }, { b: 8, p: [[-380 + OX, 58 + OZ], [-620, 163], [-1100, 60], [-2600, -90]] }, { b: 8, p: [[-96 + OX, -365 + OZ], [-106, -420], [-190, -700], [-190, -1250], [-60, -2700]] },
+        { b: 8, p: [[190 + OX, -196 + OZ], [340, -91], [620, -30], [1400, 10], [2700, -120]] }, { b: 10, gleis: true, p: [[-291 + OX, 205 + OZ], [-301, 1400], [-900, 3200]] }, { b: 8, p: [[-2600, 640], [2600, 760]] }],
+      haine: [[-620, -330, 130, 70], [-600, 330, 70, 45], [420, -380, 150, 80], [120, -620, 210, 70], [-420, -760, 160, 90], [520, 260, 90, 60], [980, -200, 200, 120], [-1150, 80, 220, 110], [-1300, -900, 260, 140], [700, -1100, 260, 120], [1500, -900, 250, 160], [-300, 1050, 160, 70], [600, 1150, 190, 90], [-1100, 1000, 230, 120], [1700, 300, 240, 130], [0, -1700, 380, 130]],
+      orte: [[820, 560, 210, 110], [1250, -520, 230, 110], [-980, -430, 170, 70], [-180, -1250, 230, 100], [-1500, 380, 230, 90], [60, 1900, 260, 90]], leitung: { x: 29 + OX, z: 192 + OZ, dz: 340, n: 8 } }, near: 1.2,
     VIEW: {
-      haus: v([0, 62, 30], [-0.75, 0.35, 1], 390), bekohlung: v([-20, 60, -80], [-0.75, 0.62, -0.55], 210), bunker: v([-722, 0, -160], [-1, 0.62, 0.75], 235), zuteiler: v([29, 44, -20], [0.16, 0.1, 1], 88), brenner: v([15.2, 30.5, -3], [0.12, 0.06, 1], 27), muehle: v([22, 5.2, -1.2], [0.8, 0.26, 1], 30), kessel: v([-13, 77, -10], [-1, 0.05, 0.1], 305),
+      haus: v([0, 62, 30], [-0.75, 0.35, 1], 390), bekohlung: v([-20, 60, -80], [-0.75, 0.62, -0.55], 210), bunker: v([-276, 2, -62], [-0.42, 0.42, 1], 255), zuteiler: v([29, 44, -20], [0.16, 0.1, 1], 88), brenner: v([15.2, 30.5, -3], [0.12, 0.06, 1], 27), muehle: v([22, 5.2, -1.2], [0.8, 0.26, 1], 30), kessel: v([-13, 77, -10], [-1, 0.05, 0.1], 305),
       luvo: v([-13, 38, -36], [-1, 0.1, 0.05], 150), efilter: v([17, 18, -73], [1, 0.17, -0.06], 84), saugzug: v([39, 13, -104], [-0.28, 0.42, -1], 64), rea: v([26, 28, -168], [1, 0.4, 0.55], 175),
       kuehlturm: v([TX, 92, TZ], [0.95, 0.22, 0.75], 500), asche: v([-68, 16, -84], [-1, 0.4, -0.55], 88), leitwarte: v([-55.5, 14.4, 101.4], [0.34, 1.05, 1], 50), hdmd: v([-7, SY, MZc - 1], [-0.25, 0.5, 1], 40), nd: v([18.5, SY + 1.4, MZc], [0.22, 0.42, 1], 48),
       kondensator: v([19, 9, MZc], [0.3, 0.2, 1], 52), speise: v([0, 32, 42], [-0.4, 0.32, 1], 100), speisepumpe: v([-31, 12.2, 43], [0.16, 0.2, 1], 44), generator: v([45, SY, MZc], [0.3, 0.42, 1], 36), trafo: v([29, 6, 118], [0.5, 0.45, 1], 88), eigenbedarf: v([8, 4, 97], [0.95, 0.42, 0.85], 74), netz: v([29, 22, 165], [1, 0.3, 0.35], 135),
     },
     anchor: {
-      haus: W(-34, 178, 20), bunker: W(-735, 7, -153), bekohlung: W(-52, 62, -110), zuteiler: W(38, 58, -14.3), brenner: W(14.4, 31, -2), muehle: W(18.8, 7.6, -1.7), kessel: W(-13, 60, -8), luvo: W(8.3, 34, -37.9), efilter: W(17, 35, -71.5), saugzug: W(40.5, 13.6, -100.6), rea: W(42, 60.6, -180),
+      haus: W(-34, 178, 20), bunker: W(-290, 7, -62), bekohlung: W(-52, 62, -110), zuteiler: W(38, 58, -14.3), brenner: W(14.4, 31, -2), muehle: W(18.8, 7.6, -1.7), kessel: W(-13, 60, -8), luvo: W(8.3, 34, -37.9), efilter: W(17, 35, -71.5), saugzug: W(40.5, 13.6, -100.6), rea: W(42, 60.6, -180),
       kuehlturm: W(TX, KH + 5, TZ), asche: W(-70.7, 34, -94), leitwarte: W(-57, 18.4, 104), hdmd: W(-8.9, SY + 2.6, MZc), nd: W(19, SY + 8.6, MZc), kondensator: W(19, 5, 81.4), speise: W(0, 52.6, 42.5), speisepumpe: W(-26.8, 19.6, 42), generator: W(43, SY + 3, MZc), trafo: W(7, 12.5, 129), eigenbedarf: W(24, 5.8, 109), netz: W(29, 57, 192),
     },
     DOTR: { leitwarte: 420, muehle: 330, brenner: 300, zuteiler: 330, luvo: 330, hdmd: 260, nd: 260, kondensator: 260, eigenbedarf: 380, generator: 260, speise: 330, speisepumpe: 300, saugzug: 330, asche: 380, kessel: 420 },
