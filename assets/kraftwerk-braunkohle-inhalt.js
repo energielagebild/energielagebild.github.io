@@ -56,6 +56,7 @@ export const KOHLE = {
       p: [
         'Das Kesselhaus ist über 160 Meter hoch, mehr als der Kölner Dom. So hoch muss es sein, weil der Kessel als Turm gebaut ist: Alle Heizflächen liegen übereinander. Die beiden kantigen Treppentürme an den Südecken ragen noch etwas weiter auf, am westlichen hängt der Schriftzug.',
         'Davor liegt der Schwerbau. Er trägt schwere Behälter hoch über dem Boden, vor allem den Speisewasserbehälter. Ganz vorn steht die Maschinenhalle mit Turbine und Generator. An ihr Westende schließt direkt der Block mit der Leitwarte an, vorn mit dem türkisen Halbrund auf Stützen.',
+        'Wählst du ein Bauteil in der Halle oder schaltest die Hülle aus, fehlt die vordere Hälfte der Maschinenhalle ganz. Die Rückwand bleibt stehen. In Wirklichkeit ist die Halle geschlossen.',
         'Lage und Grundrisse der Gebäude folgen den Vermessungsdaten der Denkmaldatenbank KuLaDig. Fassaden und Türme sind nach Fotos und Videos gebaut, die Höhen der niedrigeren Gebäude geschätzt.',
       ],
       z: [['Kesselhaus Grundfläche', '86,5 × 90 m'], ['Dachkante Kesselhaus', '167,5 m (Modell: 162 m, Türme 172 m)'], ['Bauzeit', '1998 bis 2002'], ['Baukosten', 'ca. 1,2 Mrd. €']],
@@ -238,7 +239,7 @@ export const KOHLE = {
       p: [
         'Zehn Stufen wärmen das Wasser nach und nach auf 295 °C vor: sechs Niederdruckvorwärmer, der Speisewasserbehälter mit Entgaser und drei Hochdruckvorwärmer. Den Dampf dafür liefern Anzapfungen der Turbine.',
         'Das klingt nach Verlust, spart aber Brennstoff: Der abgezweigte Dampf gibt seine gesamte Wärme ans Wasser ab, statt sie im Kondensator an den Kühlturm zu verlieren.',
-        'Der Weg im Modell: Pumpen im Keller fördern das Kondensat durch die Niederdruckvorwärmer in den Speisewasserbehälter. Von dort fällt es zur Speisewasserpumpe, die es durch die Hochdruckvorwärmer in den Kessel drückt. Der Behälter steht so hoch, damit das heiße Wasser vor der Pumpe nicht verdampft. Der Verlauf der Rohre ist vereinfacht.',
+        'Der Weg im Modell: Pumpen im Keller fördern das Kondensat durch die Niederdruckvorwärmer in den Speisewasserbehälter. Von dort fällt es zur Speisewasserpumpe, die es durch die Hochdruckvorwärmer in den Kessel drückt. Der Behälter steht so hoch, damit das heiße Wasser vor der Pumpe nicht verdampft. Der Verlauf der Rohre ist vereinfacht. Die vier silbernen Rohre unter dem Hallenboden sind in den Videos zu sehen. Ihre Aufgabe ist angenommen, gezeigt sind sie als Nebenkühlwasser.',
       ],
       z: [['Speisewasser', '295 °C'], ['Vorwärmstufen', '10'], ['Druck nach der Pumpe', 'rund 300 bar (geschätzt)']],
       q: ['niea', 'npe', 'nkm'],
