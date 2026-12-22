@@ -30,7 +30,7 @@
 .pp-load.off{opacity:0}
 @keyframes pp-spin{to{transform:rotate(360deg)}}
 
-.pp-info{max-height:clamp(480px,70vh,780px);overflow:auto;padding-right:6px;scrollbar-width:thin;font-size:14px}
+.pp-info{max-height:clamp(480px,70vh,780px);overflow:auto;padding-right:6px;font-size:14px}
 .pp-info p{color:var(--mute);line-height:1.62;margin:0 0 12px}
 .pp-info .pp-lead{color:var(--fg);font-size:15.5px;line-height:1.5;margin:0 0 14px}
 .pp-t{margin:6px 0 8px;font-size:22px;font-weight:600;letter-spacing:-.025em}
