@@ -1720,7 +1720,7 @@ function modelGas(c) {
   /* ---------- „Stadtfenster“: 58 m hoher Turm am Ostende (Schnitt kadawittfeldarchitektur), 38 m breit.
      Westteil gläsern um den Stahlschornstein (Ø 8,4 m), Besucherebene auf 45 m; Ostteil geschlossen mit Treppen, Aufzug, Technikräumen.
      Unten umschließt ein Kasten den Abgaseintritt in den Schornstein. ---------- */
-  const GX0 = 50, GX1 = 68, GZ0 = -18.4, GZ1 = 19, GC = 19, GH = 58;
+  const GX0 = 50, GX1 = 68, GZ0 = -18.4, GZ1 = 19, GC = 18.4, GH = 58;
   {
     const dkT = M.dark();
     const sm = M.steel(); sm.color.set(0xc4c9cf); sm.roughness = 0.34;
@@ -1743,16 +1743,14 @@ function modelGas(c) {
     for (let z = GZ0; z <= GC + 0.01; z += (GC - GZ0) / 10) { span(GX1 - 0.5, GX1, 0.1, GH, z - 0.18, z + 0.18, dkT, 'kamin', world); span(GX0, GX0 + 0.5, KH.h, GH, z - 0.18, z + 0.18, dkT, 'kamin', world); }
     // geschlossene Seiten: Nordwand, Südteil mit Treppen, Aufzug und Technikräumen; Vorbau unten an der Ostseite
     shellBox(GX0, GX1, GH, -19, GZ0, 'kamin', { base: '#cfd3d8', slot: false });
-    // Südseite ganz verglast: nur schmale Eckpfeiler, so dick wie die Nordwand
-    for (const x of [GX0, GX1 - 0.6]) shellBox(x, x + 0.6, GH, GC - 0.6, GC, 'kamin', { base: '#cfd3d8', slot: false });
-    for (let x = GX0 + (GX1 - GX0) / 5; x < GX1 - 1; x += (GX1 - GX0) / 5) span(x - 0.18, x + 0.18, 0.1, GH, GC - 0.5, GC, dkT, 'kamin', world);
+    // Südseite: dünne geschlossene Wand, so dick wie die Nordwand
+    shellBox(GX0, GX1, GH, GC, GZ1, 'kamin', { base: '#cfd3d8', slot: false });
     shellBox(GX1, GX1 + 7, 32, GZ0, -1, 'kamin', { base: '#cfd3d8', slot: false });
     const gl = new T.MeshPhysicalMaterial({ color: 0x8fb6d0, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide });
     const gt = at(new T.Mesh(new T.BoxGeometry(GX1 - GX0, GH, GC - GZ0), gl), (GX0 + GX1) / 2, GH / 2 + 0.1, (GZ0 + GC) / 2); gt.userData.noShadow = true; gt.renderOrder = 5; world.add(gt);
     const v = [], Ln = (a, b) => v.push(...a, ...b);
     for (let z = GZ0; z <= GC + 0.01; z += (GC - GZ0) / 20) { Ln([GX1 + 0.02, 0.1, z], [GX1 + 0.02, GH + 0.1, z]); Ln([GX0 - 0.02, KH.h, z], [GX0 - 0.02, GH + 0.1, z]); }
-    for (let x = GX0; x <= GX1 + 0.01; x += (GX1 - GX0) / 10) Ln([x, 0.1, GC + 0.02], [x, GH + 0.1, GC + 0.02]);
-    for (let y = 0.1; y <= GH + 0.2; y += 3.9) { Ln([GX0, y, GC + 0.02], [GX1, y, GC + 0.02]); Ln([GX1 + 0.02, y, GZ0], [GX1 + 0.02, y, GC]); if (y > KH.h) Ln([GX0 - 0.02, y, GZ0], [GX0 - 0.02, y, GC]); }
+    for (let y = 0.1; y <= GH + 0.2; y += 3.9) { Ln([GX1 + 0.02, y, GZ0], [GX1 + 0.02, y, GC]); if (y > KH.h) Ln([GX0 - 0.02, y, GZ0], [GX0 - 0.02, y, GC]); }
     const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(v, 3));
     NIGHT.lines = new T.LineBasicMaterial({ color: 0x2a2f36, transparent: true, opacity: 0.85 }); NIGHT.glass = gl;
     world.add(new T.LineSegments(lg, NIGHT.lines));
