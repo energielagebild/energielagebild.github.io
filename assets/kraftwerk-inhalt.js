@@ -465,8 +465,8 @@ export const GAS = {
     ['Mindestlast', 'ca. 325 MW (laut Siemens)'],
     ['In Betrieb seit', '2016'],
   ],
-  order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'gas', 'netz'],
-  inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator'],
+  order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'eigen', 'gas', 'netz'],
+  inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'eigen'],
   // Führung: in Reihenfolge des Energieflusses, gesprochen und als Untertitel
   tour: [
     { p: null, t: 'Überblick', s: 'Das Kraftwerk Lausward steht am Rheinhafen in Düsseldorf. Block Fortuna ist ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf und seit Anfang 2016 in Betrieb. Er liefert gut 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Das Prinzip: Eine Gasturbine erzeugt Strom, und ihre heißen Abgase erzeugen Dampf für eine zweite Turbine.' },
@@ -492,7 +492,7 @@ export const GAS = {
         'Die Gebäude stehen in einer Reihe: im Westen das Mehrzweckgebäude mit der Fernwärmestation, dann die gut 30 Meter hohe Maschinenhalle mit der ganzen Wellenlinie, dahinter das rund 42 Meter hohe Kesselhaus und am Ende der 58 Meter hohe Glasturm. Auf der Rückseite liegen ein schwarzer Sockelbau mit abgerundeter Ecke, auf ihm das weiße Ansaughaus, und davor die Gasstation.',
         'Gasturbine, Generator und Dampfturbine stehen hintereinander auf einem massiven Betontisch. Er ist vom Hallenboden entkoppelt, damit sich Schwingungen der Maschinen nicht ins Gebäude übertragen.',
         'Unter dem Dach läuft ein Brückenkran. Bei einer Revision hebt er Gehäusehälften und Läufer heraus, die einzelnen Teile wiegen bis zu einigen hundert Tonnen.',
-        'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
+        'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Mit dem Knopf für das Innenleben verschwindet im Modell die vordere Hälfte der Halle.',
       ],
       z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t'], ['Halle (Modell)', 'ca. 64 × 34 m, 33 m hoch']],
       q: ['kwa', 'ing', 'sie', 'pm'],
@@ -590,6 +590,7 @@ export const GAS = {
       p: [
         'Was übrig bleibt, ist vor allem Stickstoff, Sauerstoff, Wasserdampf und CO₂. Ruß, Schwefel und Staub entstehen beim Erdgas praktisch nicht. Bei Volllast sind es gut 300 Gramm CO₂ pro Kilowattstunde Strom, mit Fernwärme gerechnet etwa 230.',
         'Das Abgas ist nur noch knapp 80 °C warm. Kälter geht kaum: Sonst kondensiert Wasser im Kamin.',
+        'Die weiße Fahne über dem Schornstein ist Wasserdampf, der an der kalten Luft zu feinen Tröpfchen kondensiert. An warmen Tagen ist sie kaum zu sehen, das Abgas selbst ist farblos.',
         'In Düsseldorf steht der Stahlschornstein (gut 8 Meter dick) in einem 58 Meter hohen Turm, dem „Stadtfenster“. Nach Osten und Westen ist er verglast, man schaut also durch ihn hindurch. Die Seiten sind geschlossen, im Südteil liegen Treppen, Aufzug und Technikräume. Unten umschließt ein Kasten den Abgaseintritt, oben ragt der Schornstein mit einer runden Plattform über das Dach. Auf 45 Metern liegt die Besucherebene, abends leuchtet der Turm grün.',
         'Messgeräte im Schornstein überwachen ständig Stickoxide und Kohlenmonoxid für die Behörde.',
       ],
@@ -611,12 +612,23 @@ export const GAS = {
       t: 'Blocktransformatoren', k: 'Heben die Generatorspannung auf Höchstspannung.',
       p: [
         'Der Generator liefert Strom bei einigen zehntausend Volt. Für den Weg ins Netz setzt der Transformator die Spannung um mehr als das Zehnfache hinauf. Bei gleicher Leistung fließt dann nur ein Bruchteil des Stroms, und die Leitungsverluste sinken mit dem Quadrat.',
-        'Neben dem großen Blocktransformator steht ein kleinerer Eigenbedarfstransformator. Er versorgt Pumpen, Lüfter und Leittechnik des Kraftwerks selbst, rund 10 MW bei Volllast.',
         'Zwischen Generator und Trafo laufen gekapselte Stromschienen: drei dicke Aluminiumrohre, je eins pro Phase, jedes in einem eigenen Mantel. Im Trafo selbst kühlt Öl Wicklung und Kern, außen geben Radiatoren die Wärme ab.',
       ],
       z: [['Leistung', 'ca. 700 MVA (angenommen)'], ['Spannung', 'ca. 21 kV auf Höchstspannung (typisch)'], ['Kühlung', 'Öl, Radiatoren mit Lüftern']],
       q: ['sie', 'swd'],
     },
+    eigen: {
+      t: 'Eigenbedarf', k: 'Rund 10 MW verbraucht der Block bei Volllast selbst.',
+      p: [
+        'Auch ein Kraftwerk braucht Strom: für Speisewasser-, Kondensat- und Kühlwasserpumpen, für die Umwälzpumpen der Fernwärme, für Lüfter, Ölpumpen und die Leittechnik. Bei Volllast sind das rund 10 MW, also etwa 1,7 % der Leistung.',
+        'Der Strom wird direkt hinter dem Generator abgezweigt. Ein eigener, kleinerer Transformator senkt die Spannung, eine Schaltanlage verteilt den Strom über Kabeltrassen an die Verbraucher. Die gelben Pfeile zeigen den Weg.',
+        'Zum Vergleich: Ein Braunkohleblock braucht mehrere Prozent seiner Leistung selbst, weil dort Kohlemühlen, Gebläse und Rauchgasreinigung dazukommen. Beim Gas entfällt das.',
+        'Die 10 MW nennt das Datenblatt der Stadtwerke. Standort der Schaltanlage und Kabelwege sind im Modell angenommen, gezeigt sind nur die größten Verbraucher.',
+      ],
+      z: [['Eigenbedarf bei Volllast', 'ca. 10 MW'], ['Anteil', 'ca. 1,7 % (berechnet)']],
+      q: ['swd'],
+    },
+
     gas: {
       t: 'Gasversorgung', k: 'Erdgas kommt mit 42 bar aus der Fernleitung.',
       p: [
