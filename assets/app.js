@@ -49,7 +49,7 @@
 
   /* ---------------- Daten ---------------- */
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -64,7 +64,7 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
-    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss;
+    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter;
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
@@ -471,7 +471,7 @@
   function drawSources() {
     const ul = $('#srcs'); ul.replaceChildren();
     const L = [['Strommix & Preis live', S.live.mix && S.live.preis, S.live.mix ? new Date() : null], ['Netzfrequenz live', S.freq.live, S.freq.live ? new Date() : null]];
-    const names = { 'energy-charts/public_power': 'Strommix (stündlich)', 'energy-charts/price': 'Börsenpreis', 'energy-charts/ren_share_daily_avg': 'Ökostrom 30 Tage', 'energy-charts/europa': 'Europa-Vergleich', agsi: 'Gasspeicher (GIE AGSI+)', 'yahoo/BZ=F': 'Brent', 'yahoo/TTF=F': 'TTF Gas', news: 'Nachrichten' };
+    const names = { 'energy-charts/public_power': 'Strommix (stündlich)', 'energy-charts/price': 'Börsenpreis', 'energy-charts/ren_share_daily_avg': 'Ökostrom 30 Tage', 'energy-charts/europa': 'Europa-Vergleich', agsi: 'Gasspeicher (GIE AGSI+)', 'yahoo/BZ=F': 'Brent', 'yahoo/TTF=F': 'TTF Gas', news: 'Nachrichten', wetter: 'Wetterkarte (DWD ICON)' };
     const src = (S.meta && S.meta.sources) || {};
     Object.entries(names).forEach(([k, n]) => { const s = src[k]; L.push([n, s ? s.ok : null, s && (s.at || s.tried) ? new Date(s.at || s.tried) : null]); });
     L.forEach(([n, ok, at]) => { const li = el('li'); li.append(el('span', 'dot' + (ok ? ' on' : ok === false ? ' bad' : '')), el('span', null, n), el('span', 't', at ? fmtDT.format(at) : ok === false ? 'nicht erreichbar' : '–')); ul.append(li); });
@@ -1553,6 +1553,173 @@
     requestAnimationFrame(() => svg.classList.add('up'));
   }
 
+  /* ---------- Wetter für Wind und Sonne: Karte von oben, Farbe = Modellwert, Teilchen = Windrichtung ---------- */
+  const WXM = {
+    w: { dom: [0, 20], col: ['#0a1030', '#15307f', '#2f6df6', '#5fb4ff', '#bfe6ff', '#ffffff'], ticks: [0, 4, 8, 12, 16, 20], u: 'm/s', d: 0,
+      note: 'Wind in 120 Metern Höhe, etwa auf Nabenhöhe moderner Anlagen. Ab rund 3 m/s liefern Windräder Strom, ab etwa 12 m/s ihre volle Leistung.' },
+    r: { dom: [0, 900], pow: .5, col: ['#0b0a14', '#2a1a0c', '#a85f00', '#ffc400', '#ffe55c', '#fffbe0'], ticks: [0, 50, 200, 450, 900], u: 'W/m²', d: 0,
+      note: 'Sonnenleistung auf einem Quadratmeter ebenem Boden. Ein klarer Mittag bringt im Sommer rund 900 W/m², im Dezember etwa 200 bis 300 W/m².' },
+    t: { dom: [-10, 35], col: HEATS, ticks: [-10, 0, 10, 20, 30], u: '°C', d: 0,
+      note: 'Lufttemperatur zwei Meter über dem Boden. Kühle Solarmodule liefern bei gleicher Sonne etwas mehr Strom als heiße.' },
+  };
+  const WXI = {
+    sonne: ['M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z', 'M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z'],
+    wolke: ['M240,128a80,80,0,0,1-80,80H72A56,56,0,1,1,85.92,97.74l0,.1A80,80,0,0,1,240,128Z', 'M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Z'],
+    nacht: ['M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z', 'M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z'],
+    start: ['M228.23,134.69,84.15,222.81A8,8,0,0,1,72,216.12V39.88a8,8,0,0,1,12.15-6.69l144.08,88.12A7.82,7.82,0,0,1,228.23,134.69Z', 'M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z'],
+    pause: ['M208,48V208a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8h40A8,8,0,0,1,208,48ZM96,40H56a8,8,0,0,0-8,8V208a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V48A8,8,0,0,0,96,40Z', 'M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z'],
+  };
+  const wxIcon = (k) => { const s = sv('svg', { viewBox: '0 0 256 256', fill: 'currentColor', class: 'wx-i wx-' + k, 'aria-hidden': 'true' }); sv('path', { d: WXI[k][0], opacity: .25 }, s); sv('path', { d: WXI[k][1] }, s); return s; };
+  const BFT = [.3, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
+  const bft = (v) => { const i = BFT.findIndex((x) => v < x); return i < 0 ? 12 : i; };
+  const wxSun = (r, s) => (r < 5 ? ['nacht', 'dunkel'] : s >= 120 ? ['sonne', 'Sonne scheint'] : ['wolke', 'wolkig']); /* WMO: Sonnenschein ab 120 W/m² Direktstrahlung */
+  const deg0 = (v) => nf(Math.round(v) || 0, 0); /* ohne „-0“ */
+  S.wxMode = 'w'; S.wxOff = 0;
+  let WX = null; /* laufende Karte: Zeichenfunktionen und Teilchen */
+
+  async function drawWetter() {
+    const box = $('#c-wx'); if (!box) return; segInit('#wx-seg', 'wxMode', () => WX && WX.mode());
+    const D = S.wx, now0 = Date.now() / 1000;
+    if (!D || !D.raster || now0 > D.t0 + (D.n - 1) * 3600) {
+      if (WX) { WX.stop(); WX = null; }
+      box.replaceChildren(el('p', 'err', 'Wetterdaten folgen mit der nächsten Aktualisierung.')); $('#card-wx').classList.add('leer'); return;
+    }
+    let geo; try { geo = await loadGeo(); } catch (e) { return; }
+    const de = geo.countries.find((f) => f.id === 'DE'); if (!de) return;
+    if (WX) WX.stop();
+    $('#card-wx').classList.remove('leer');
+    const G = D.raster, dpr = Math.min(2, devicePixelRatio || 1);
+    const W = Math.min(620, Math.max(260, box.clientWidth)), H = Math.round(W * 1.2);
+    const proj = d3.geoConicConformal().parallels([48, 54]).rotate([-10.4, 0]).fitExtent([[W * .07, H * .05], [W * .93, H * .96]], de);
+    const deP = new Path2D(d3.geoPath(proj)(de));
+    /* Rasterlage jedes Bildpunkts einmal vorab (halbe Auflösung genügt, die Werte sind weich) */
+    const w = Math.ceil(W / 2), h = Math.ceil(H / 2), gx = new Float32Array(w * h), gy = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [lo, la] = proj.invert([x * 2 + 1, y * 2 + 1]); gx[y * w + x] = (lo - G.lon0) / G.dlon; gy[y * w + x] = (la - G.lat0) / G.dlat; }
+    const cr = (t, k) => (k === 0 ? ((-t + 2) * t - 1) * t : k === 1 ? (3 * t - 5) * t * t + 2 : k === 2 ? ((-3 * t + 4) * t + 1) * t : (t - 1) * t * t) / 2;
+    const at = (F, x, y) => { /* kubisch geglättet (Catmull-Rom), damit das Raster nicht durchscheint */
+      x = Math.max(0, Math.min(G.nx - 1.001, x)); y = Math.max(0, Math.min(G.ny - 1.001, y));
+      const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0; let s = 0;
+      for (let j = 0; j < 4; j++) { const wy = cr(fy, j), yy = Math.max(0, Math.min(G.ny - 1, y0 + j - 1)) * G.nx; for (let i = 0; i < 4; i++) s += wy * cr(fx, i) * F[yy + Math.max(0, Math.min(G.nx - 1, x0 + i - 1))]; }
+      return s;
+    };
+    /* dieselbe Glättung für alle Bildpunkte, Gewichte einmal berechnet: Zellnummer und je 4 Gewichte in x und y */
+    const RN = G.nx + 3, cell = new Uint16Array(w * h), wt = new Float32Array(w * h * 8);
+    for (let i = 0; i < w * h; i++) {
+      const x = Math.max(0, Math.min(G.nx - 1.001, gx[i])), y = Math.max(0, Math.min(G.ny - 1.001, gy[i])), x0 = x | 0, y0 = y | 0;
+      cell[i] = y0 * RN + x0; for (let k = 0; k < 4; k++) { wt[i * 8 + k] = cr(x - x0, k); wt[i * 8 + 4 + k] = cr(y - y0, k); }
+    }
+    const pad = (A) => { /* Rand um eine Zelle verlängern, damit beim Zeichnen keine Grenzprüfung nötig ist */
+      const B = new Float32Array(RN * (G.ny + 3)); for (let y = 0; y < G.ny + 3; y++) for (let x = 0; x < RN; x++) B[y * RN + x] = A[Math.max(0, Math.min(G.ny - 1, y - 1)) * G.nx + Math.max(0, Math.min(G.nx - 1, x - 1))]; return B; };
+    const lerpT = (a, f) => { const i = Math.min(D.n - 2, Math.floor(f)), q = f - i; return a[i] + (a[i + 1] - a[i]) * q; };
+    const rast = (k, f, div) => { const i = Math.min(D.n - 2, Math.floor(f)), q = f - i, a = D[k][i], b = D[k][i + 1]; return Float32Array.from(a, (v, n) => (v + (b[n] - v) * q) / div); };
+    const wind = (f) => { const i = Math.min(D.n - 2, Math.floor(f)), q = f - i, n = D.w[0].length, U = new Float32Array(n), V = new Float32Array(n); /* Richtung = woher der Wind kommt */
+      for (let k = 0; k < n; k++) for (const [t, g] of [[i, 1 - q], [i + 1, q]]) { const s = D.w[t][k] / 10, r = D.d[t][k] * Math.PI / 180; U[k] -= Math.sin(r) * s * g; V[k] -= Math.cos(r) * s * g; }
+      return [U, V]; };
+
+    const wrap = el('div', 'wx-map'); wrap.style.aspectRatio = `${W} / ${H}`; wrap.style.maxWidth = W + 'px';
+    const mk = (cls, k) => { const c = el('canvas', cls); c.width = W * k; c.height = H * k; wrap.append(c); return c; };
+    const cF = mk('wx-f', dpr), cP = mk('wx-p', dpr), fx = cF.getContext('2d'), px = cP.getContext('2d');
+    const small = document.createElement('canvas'); small.width = w; small.height = h; const sx = small.getContext('2d'), img = sx.createImageData(w, h);
+    const labs = D.orte.map((o) => { const p = proj(o.ll), e = el('div', 'wx-o' + (p[0] > W * .8 || o.n === 'Leipzig' ? ' li' : '')); e.style.left = p[0] / W * 100 + '%'; e.style.top = p[1] / H * 100 + '%'; const b = el('b'); e.append(b, el('span', null, o.n)); wrap.append(e); return [e, b]; });
+    const t = tip(box); box.replaceChildren(wrap, t);
+
+    const lut = {}; Object.entries(WXM).forEach(([k, m]) => { const sc = d3.scaleLinear().domain(m.col.map((_, i) => i / (m.col.length - 1))).range(m.col).interpolate(d3.interpolateRgb); lut[k] = Array.from({ length: 256 }, (_, i) => { const c = d3.rgb(sc(i / 255)); return [c.r, c.g, c.b]; }); });
+    const pos = (m, v) => Math.pow(Math.max(0, Math.min(1, (v - m.dom[0]) / (m.dom[1] - m.dom[0]))), m.pow || 1);
+
+    let f = 0, F = {}, U, V, raf = 0, play = 0, seen = true;
+    const paint = () => {
+      const k = S.wxMode, m = WXM[k], L = lut[k], A = pad(F[k]), d = img.data;
+      for (let i = 0, n = w * h; i < n; i++) {
+        const q = i * 8, a = wt[q], b = wt[q + 1], e = wt[q + 2], g = wt[q + 3]; let v = 0;
+        for (let j = 0, o = cell[i]; j < 4; j++, o += RN) v += wt[q + 4 + j] * (a * A[o] + b * A[o + 1] + e * A[o + 2] + g * A[o + 3]);
+        const c = L[Math.round(pos(m, v) * 255)]; d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = 255; }
+      sx.putImageData(img, 0, 0);
+      fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H); fx.imageSmoothingQuality = 'high';
+      fx.globalAlpha = .34; fx.drawImage(small, 0, 0, W, H); fx.globalAlpha = 1;
+      /* Umland und Meer laufen weich aus, Deutschland selbst bleibt vollständig */
+      fx.save(); fx.globalCompositeOperation = 'destination-in'; fx.translate(W / 2, H / 2); fx.scale(W / 2, H / 2); const rg = fx.createRadialGradient(0, 0, .7, 0, 0, 1); rg.addColorStop(0, '#000'); rg.addColorStop(1, 'transparent'); fx.fillStyle = rg; fx.fillRect(-1, -1, 2, 2); fx.restore();
+      fx.save(); fx.clip(deP); fx.drawImage(small, 0, 0, W, H); fx.restore();
+      fx.strokeStyle = 'rgba(255,255,255,.6)'; fx.lineWidth = 1.1; fx.stroke(deP);
+      if (k === 'w' && !MOTION) { /* ohne Animation: Pfeile statt Teilchen */
+        fx.strokeStyle = 'rgba(255,255,255,.7)'; fx.lineWidth = 1.2;
+        for (let y = 24; y < H; y += 34) for (let x = 24; x < W; x += 34) { const [lo, la] = proj.invert([x, y]), i = (lo - G.lon0) / G.dlon, j2 = (la - G.lat0) / G.dlat, u = at(U, i, j2), v = -at(V, i, j2), s = Math.hypot(u, v) || 1, a = u / s * 8, b = v / s * 8; fx.beginPath(); fx.moveTo(x - a, y - b); fx.lineTo(x + a, y + b); fx.lineTo(x + a * .3 - b * .5, y + b * .3 + a * .5); fx.moveTo(x + a, y + b); fx.lineTo(x + a * .3 + b * .5, y + b * .3 - a * .5); fx.stroke(); }
+      }
+    };
+    const val = (o, k) => lerpT(o[k], f);
+    const fmtV = (k, v) => (k === 't' ? deg0(v) + '°' : nf(Math.max(0, v), 0));
+    const rows2 = $('#wx-orte');
+    const texts = () => {
+      const k = S.wxMode; labs.forEach(([, b], i) => { b.textContent = fmtV(k, val(D.orte[i], k)); });
+      if (rows2) {
+        if (rows2.children.length !== D.orte.length) {
+          rows2.replaceChildren(...D.orte.map((o, i) => { const tr = el('tr'); tr.append(el('th', null, o.n), el('td', 'w'), el('td', 'r'), el('td', 't')); tr.firstChild.scope = 'row'; return tr; }));
+        }
+        [...rows2.children].forEach((tr, i) => {
+          const o = D.orte[i], [ic, tx] = wxSun(val(o, 'r'), val(o, 's')); const td = tr.children;
+          td[1].textContent = nf(val(o, 'w'), 0); td[3].textContent = deg0(val(o, 't')) + '°';
+          const r = td[2]; if (r.dataset.i !== ic) { r.dataset.i = ic; r.title = tx; r.replaceChildren(el('span'), wxIcon(ic), el('span', 'sr', tx)); } r.firstChild.textContent = ic === 'nacht' ? '' : nf(Math.max(0, val(o, 'r')), 0);
+          tr.onpointerenter = () => labs[i][0].classList.add('on'); tr.onpointerleave = tr.onmouseleave = () => labs[i][0].classList.remove('on');
+        });
+        $$('#card-wx [data-wc]').forEach((c) => c.classList.toggle('on', c.dataset.wc === k)); rows2.dataset.on = k;
+      }
+      const best = (k2) => D.orte.reduce((a, o) => (val(o, k2) > val(a, k2) ? o : a)), lo = Math.min(...D.orte.map((o) => val(o, 't'))), hi = Math.max(...D.orte.map((o) => val(o, 't')));
+      const bw = best('w'), br = best('r'), n = D.orte.filter((o) => wxSun(val(o, 'r'), val(o, 's'))[0] === 'sonne').length, dark = val(br, 'r') < 5;
+      const M = (id, v, e) => { const b = $(id); if (b) { b.textContent = v + ' '; if (e) b.append(el('em', null, e)); } };
+      M('#wx-m-w', nf(val(bw, 'w'), 0) + ' m/s', bw.n); M('#wx-m-r', dark ? 'Nacht' : nf(val(br, 'r'), 0) + ' W/m²', dark ? '' : br.n);
+      M('#wx-m-s', dark ? '–' : `${n} von ${D.orte.length}`, dark ? '' : 'Orten'); M('#wx-m-t', `${deg0(lo)} bis ${deg0(hi)} °C`);
+      const ts = D.t0 + f * 3600, cl = $('#wx-zeit'); if (cl) cl.textContent = S.wxOff < .01 ? `Jetzt, ${hhmm(ts)} Uhr` : `${berlinDay(new Date(ts * 1000)) === berlinDay() ? 'Heute' : 'Morgen'}, ${hhmm(ts)} Uhr`;
+    };
+    const legend = () => {
+      const m = WXM[S.wxMode], lg = $('#wx-leg'); if (!lg) return; const bar = el('div', 'wx-bar'); bar.style.background = `linear-gradient(90deg,${m.col.join(',')})`;
+      const tk = el('div', 'wx-tk'); m.ticks.forEach((v) => { const s = el('span', null, nf(v, 0)); s.style.left = pos(m, v) * 100 + '%'; tk.append(s); });
+      lg.replaceChildren(bar, el('span', 'wx-u', m.u), tk); const nt = $('#wx-note'); if (nt) nt.textContent = m.note;
+    };
+    /* Zeit: 0 = jetzt, sonst Stunden voraus */
+    const maxOff = () => Math.max(1, Math.min(24, Math.floor(D.n - 1 - (Date.now() / 1000 - D.t0) / 3600)));
+    const time = (off) => {
+      S.wxOff = Math.max(0, Math.min(maxOff(), off)); f = Math.max(0, Math.min(D.n - 1, (Date.now() / 1000 - D.t0) / 3600 + S.wxOff));
+      F = { w: rast('w', f, 10), r: rast('r', f, 1), t: rast('t', f, 10) }; [U, V] = wind(f); paint(); texts();
+      const s = $('#wx-t'); if (s) { s.max = maxOff(); s.value = S.wxOff; s.setAttribute('aria-valuetext', $('#wx-zeit').textContent); s.style.setProperty('--p', S.wxOff / maxOff() * 100 + '%'); }
+    };
+    /* Teilchen ziehen mit dem Wind und hinterlassen kurze Spuren */
+    const N = Math.round(W * 1.1), P = Array.from({ length: N }, () => ({ x: Math.random() * W, y: Math.random() * H, a: Math.random() * 90 }));
+    let last = 0;
+    const loop = (ts) => {
+      raf = 0; const dt = Math.min(50, ts - last || 16) / 16.7; last = ts;
+      if (play) { const o = S.wxOff + dt * .035; if (o >= maxOff()) { setPlay(false); time(maxOff()); } else time(o); }
+      if (S.wxMode === 'w' && MOTION) {
+        px.setTransform(dpr, 0, 0, dpr, 0, 0); px.globalCompositeOperation = 'destination-in'; px.fillStyle = `rgba(0,0,0,${Math.pow(.93, dt)})`; px.fillRect(0, 0, W, H);
+        px.globalCompositeOperation = 'source-over'; px.strokeStyle = 'rgba(255,255,255,.75)'; px.lineWidth = 1.1; px.beginPath();
+        P.forEach((p) => {
+          const q = (Math.min(h - 1, p.y >> 1)) * w + Math.min(w - 1, p.x >> 1), i = Math.max(0, Math.min(G.nx - 1, Math.round(gx[q]))) + G.nx * Math.max(0, Math.min(G.ny - 1, Math.round(gy[q])));
+          const nx = p.x + U[i] * .11 * dt, ny = p.y - V[i] * .11 * dt; px.moveTo(p.x, p.y); px.lineTo(nx, ny); p.x = nx; p.y = ny; p.a += dt;
+          if (p.a > 110 || nx < 0 || ny < 0 || nx >= W || ny >= H) { p.x = Math.random() * W; p.y = Math.random() * H; p.a = Math.random() * 40; }
+        });
+        px.stroke();
+      }
+      kick();
+    };
+    const kick = () => { if (!raf && seen && !document.hidden && (play || (S.wxMode === 'w' && MOTION))) raf = requestAnimationFrame(loop); };
+    const pb = $('#wx-play'); const setPlay = (on) => { play = on ? 1 : 0; if (pb) { pb.replaceChildren(wxIcon(on ? 'pause' : 'start')); pb.setAttribute('aria-label', on ? 'Anhalten' : 'Die nächsten Stunden abspielen'); } last = performance.now(); kick(); };
+    if (pb) pb.onclick = () => { if (!play && S.wxOff >= maxOff() - .05) time(0); setPlay(!play); };
+    const sl = $('#wx-t'); if (sl) sl.oninput = () => { setPlay(false); time(+sl.value); };
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; last = performance.now(); kick(); }) : null; if (io) io.observe(wrap);
+    const vis = () => { last = performance.now(); kick(); }; document.addEventListener('visibilitychange', vis);
+    /* Werte unter dem Zeiger */
+    wrap.addEventListener('pointermove', (ev) => {
+      const b = wrap.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * W, y = (ev.clientY - b.top) / b.height * H; const [lo, la] = proj.invert([x, y]), i = (lo - G.lon0) / G.dlon, k = (la - G.lat0) / G.dlat;
+      let nb = null, nd = 28 * 28; D.orte.forEach((o, n) => { const p = proj(o.ll), d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < nd) { nd = d; nb = n; } });
+      labs.forEach(([e], n) => e.classList.toggle('on', n === nb)); const o = nb == null ? null : D.orte[nb];
+      const g = (q) => (o ? val(o, q) : at(F[q], i, k)); const L = [[o ? o.n : 'An dieser Stelle'], ['Wind in 120 m', nf(Math.max(0, g('w')), 1) + ' m/s', ET.wind]];
+      if (o) L.push(['am Boden', `${nf(val(o, 'w10'), 1)} m/s, Windstärke ${bft(val(o, 'w10'))}`]);
+      L.push(['Sonne', nf(Math.max(0, g('r')), 0) + ' W/m²' + (o ? `, ${wxSun(val(o, 'r'), val(o, 's'))[1]}` : ''), ET.solar], ['Temperatur', nf(g('t'), 1) + ' °C', C.o]);
+      showTip(box, t, L, ev.clientX - box.getBoundingClientRect().left, 0);
+    });
+    ['pointerleave', 'mouseleave'].forEach((e) => wrap.addEventListener(e, () => { t.style.opacity = 0; labs.forEach(([x]) => x.classList.remove('on')); }));
+    WX = { mode: () => { px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, cP.width, cP.height); paint(); texts(); legend(); kick(); }, stop: () => { cancelAnimationFrame(raf); raf = 0; seen = false; play = 0; if (io) io.disconnect(); document.removeEventListener('visibilitychange', vis); } };
+    legend(); time(S.wxOff); setPlay(false);
+  }
+
   function drawErz() {
     const box = $('#c-erz'); if (!S.erz.length) return;
     const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, col: etOf(r.quelle), extra: el('em', c >= 0 ? 't-gut' : 't-schlecht', (c > 0 ? '+' : '') + nf(c, 1) + ' %') }; }).sort((a, b) => b.v - a.v);
@@ -1855,6 +2022,7 @@
     std: () => [autoT(), 'stündlich automatisch'],
     kw: () => [autoT(), 'Leistung stündlich, Kraftwerksliste monatlich (Marktstammdatenregister)'],
     freq: () => [null, 'live, jede Sekunde'],
+    wx: () => [S.wx ? fmtDT.format(new Date(S.wx.stand)) + ' Uhr' : '', 'alle 3 Stunden (Wettermodell, keine Messwerte)'],
     fst: () => ['Regelwerk der Netzbetreiber, Bericht 2023', 'nur bei neuen Regeln'],
     da: () => [autoT(), 'stündlich, Preise für morgen ab etwa 13 Uhr'],
     bdew_ev: () => ['BDEW, Jahr 2025 (vorläufig)', 'voraussichtlich Anfang 2027 mit den Zahlen für 2026'],
@@ -1899,6 +2067,8 @@
   const QS = {
     ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0'],
     smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0'],
+    dwd: ['Deutscher Wetterdienst (Modell ICON)', 'https://www.dwd.de/', 'CC BY 4.0'],
+    om: ['Open-Meteo', 'https://open-meteo.com/', 'CC BY 4.0'],
     mastr: ['Marktstammdatenregister (BNetzA)', 'https://www.marktstammdatenregister.de/', 'DL-DE/BY-2-0'],
     wl: ['Deutsche Wortliste (enz/german-wordlist, Tanglet)', 'https://github.com/enz/german-wordlist', 'Wortliste für Wortspiele'],
     opsd: ['Open Power System Data', 'https://open-power-system-data.org/', 'offene Daten, Namensnennung'],
@@ -1944,7 +2114,7 @@
     });
   }
   const SRCK = {
-    live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
+    live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], wx: ['dwd', 'om'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
     h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
@@ -1997,6 +2167,7 @@
     if (!window.d3) return;
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
+    drawWetter().catch((e) => console.error('drawWetter', e));
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
   }
