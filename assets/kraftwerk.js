@@ -6,9 +6,10 @@ import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
 import { modelWind } from './kraftwerk-wind.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
 import { PV, PV_QUELLEN, pvBetrieb, pvSchatten, modelPV } from './kraftwerk-solar.js';
+import { ELY, ELY_QUELLEN, modelEly } from './kraftwerk-elektrolyse.js';
 import { umgebung } from './kraftwerk-umgebung.js';
 import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN);
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -84,7 +85,7 @@ GAS.ctl = {
     row('Wirkungsgrad', b.on ? fmt(b.eta, 1) : '–', '%'), row('Erdgas', fmt(Math.round(b.gas / 1000) * 1000, 0), 'm³/h'), row('Frischdampf', fmt(b.pD, 0), 'bar'),
     row('CO₂', b.on ? fmt(b.co2, 0) : '–', 'g/kWh')], st: b.st }),
 };
-const PLANTS = [WIND, PV, BATT, GAS, KOHLE];
+const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY];
 
 /* ---------- Karte einer Anlage aufbauen ---------- */
 function mountPlant(A, host) {
@@ -1754,7 +1755,7 @@ function modelGas(c) {
   };
 }
 
-const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt, gas: modelGas, kohle: modelKohle };
+const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt, gas: modelGas, kohle: modelKohle, elektrolyseur: modelEly };
 
 /* =====================================================================
    Technik-Seite: links neben dem Lagebild, Randknopf links, Fahrt wie bei den Spielen
@@ -1783,7 +1784,7 @@ const TILES = [
   { soon: true, id: 'ortsnetz', name: 'Ortsnetzstation', ic: 'house-line', col: '#b9b4ff', sub: 'Macht aus Mittelspannung die 400 Volt für die Häuser.' },
   { soon: true, id: 'hgue', name: 'Hochspannungs-Gleichstrom-Übertragung', ic: 'arrows-left-right', col: '#b9b4ff', sub: 'Umrichter und Gleichstromkabel für große Entfernungen.' },
   { soon: true, id: 'waermepumpe', name: 'Wärmepumpe', ic: 'fan', col: '#ff6f91', sub: 'Holt Wärme aus Luft, Erde oder Wasser und hebt sie auf Heiztemperatur.' },
-  { soon: true, id: 'elektrolyseur', name: 'Elektrolyseur', ic: 'atom', col: '#6cc6ff', sub: 'Spaltet Wasser mit Strom in Wasserstoff und Sauerstoff.' },
+  { A: ELY, ic: 'atom', col: '#6cc6ff', k: [['20', 'MW'], ['335', 'kg/h Wasserstoff']], sub: 'Spaltet Wasser mit Strom, mit Blick in die einzelne Zelle.' },
 ];
 /* Bereiche der Technik-Seite: tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
 const AREAS = [
@@ -1791,7 +1792,7 @@ const AREAS = [
   { id: 'erneuerbare', name: 'Erneuerbare Energien', ic: 'leaf', col: '#57e36b', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
   { id: 'speicher', name: 'Speicher', ic: 'battery-high', col: '#5ee6b0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
   { id: 'netz', name: 'Stromnetz', ic: 'share-network', col: '#b9b4ff', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
-  { id: 'waerme', name: 'Wärme und Wasserstoff', ic: 'fire-simple', col: '#ff6f91', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['waermepumpe', 'bhkw', 'elektrolyseur'] },
+  { id: 'waerme', name: 'Wärme und Wasserstoff', ic: 'fire-simple', col: '#ff6f91', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['elektrolyseur', 'waermepumpe', 'bhkw'] },
 ];
 const tileId = (t) => (t.soon ? t.id : t.A.id);
 const areaTiles = (a) => a.tiles.map((id) => TILES.find((t) => tileId(t) === id));
