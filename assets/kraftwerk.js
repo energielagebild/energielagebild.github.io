@@ -286,12 +286,14 @@ function mountPlant(A, host) {
       : `<p>Eigene Einstellung. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
     jz.innerHTML += `<small>Berechnet mit dem Wettermodell des ${['icon', 'om'].map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${i === 'icon' ? 'DWD (ICON)' : 'Open-Meteo'}</a>`).join(' über ')}, Stand ${uhrzeit(Date.parse(nun.stand) / 1000)} Uhr. Keine Messwerte.</small>`;
   }
-  function setzeJetzt() {
-    folgt = true; ws.value = nun.v; onInput(); zeigeJetzt(); if (istNacht !== nun.dunkel) nachts(nun.dunkel);
+  function setzeJetzt(licht = true) { // licht: Tag oder Nacht mit umschalten
+    folgt = true; ws.value = nun.v; onInput(); zeigeJetzt(); if (licht && istNacht !== nun.dunkel) nachts(nun.dunkel);
   }
   async function holeJetzt(start) {
+    const vorher = nun && nun.dunkel;
     try { nun = await C.jetzt(); curve.querySelector('.pc').setAttribute('d', pfad()); } catch (e) { console.warn('kraftwerk', e); if (nun) return; }
-    jz.hidden = false; if (nun && (start || folgt)) setzeJetzt(); else { onInput(); zeigeJetzt(); }
+    jz.hidden = false; if (nun && (start || folgt)) setzeJetzt(start || nun.dunkel !== vorher); // beim Auffrischen bleibt der Mond-Knopf, wie er ist, außer es wird gerade hell oder dunkel
+    else { onInput(); zeigeJetzt(); }
   }
   if (C.jetzt) {
     holeJetzt(true); setInterval(() => { if (!document.hidden && inView(card)) holeJetzt(false); }, 3e5);
