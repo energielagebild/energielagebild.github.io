@@ -11,6 +11,7 @@ export const QUELLEN = {
   ksf: ['Nordex, Transport, Zuwegung und Krananforderungen N163', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.3_Anforderung_KSF_Transport_N163.pdf'],
   hyb: ['Beschreibung eines Hybridturms (Bauart mit externer Vorspannung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/425629f8-135e-43e3-9108-6eeacf30a406/2.3.g_Beschreibung_Hybridturm_sw.pdf'],
   wl: ['Windletter, Nordex N175/6.X Delta4000: Triebstrang', 'https://windletteren.substack.com/p/nordex-n175-6x-wind-turbine'],
+  nsk: ['NSK, Pendelrollenlager für Hauptwellen von Windenergieanlagen', 'https://www.nsk.com/am-en/tools-resources/knowledge-center/Technical-Journal/2026/highly-reliable-spherical-roller-bearings-for-wind-turbine-main-shafts/'],
   pa: ['Porté-Agel u. a., Wind-Turbine and Wind-Farm Flows: A Review (2020)', 'https://link.springer.com/article/10.1007/s10546-019-00473-0'],
   dlrn: ['DLR, Naher Nachlauf von Windturbinen (2025)', 'https://www.dlr.de/de/aktuelles/nachrichten/2025/dlr-erforscht-den-nahen-nachlauf-von-windturbinen'],
   wdb: ['Wissenschaftliche Dienste des Bundestags, Nachlaufströmung von Windenergieanlagen (2022)', 'https://bundestag.de/resource/blob/919868/18b8e759ff8a4b782befd451138d4003/WD-8-007-22-pdf-data.pdf'],
@@ -83,11 +84,13 @@ export const WIND = {
     welle: {
       t: 'Rotorwelle und Hauptlager', k: 'Überträgt das Drehmoment des Rotors ins Getriebe und trägt dessen Gewicht.',
       p: [
-        'Die Hauptwelle ist eine geschmiedete Hohlwelle aus Vergütungsstahl. Ein Pendelrollenlager nimmt das Gewicht des Rotors (rund 140 t) und den Schub des Windes auf. Das langsam drehende Drehmoment ist riesig: Bei Nennleistung und 10,4 U/min sind es rund 5,2 Millionen Newtonmeter, etwa 10.000-mal so viel wie bei einem kräftigen Automotor.',
-        'Für Arbeiten in der Nabe lässt sich der Rotor über eine Arretierung im Lagergehäuse festsetzen.',
+        'Die Hauptwelle ist eine geschmiedete Hohlwelle aus Vergütungsstahl. Direkt hinter der Nabe trägt sie das Hauptlager. Es nimmt das Gewicht des Rotors (rund 140 t) und den Schub des Windes auf.',
+        'Das Hauptlager ist ein Pendelrollenlager. Der Innenring dreht mit der Welle, der Außenring sitzt fest im Gehäuse. Dazwischen laufen zwei Reihen tonnenförmiger Rollen, ein Käfig hält sie auf Abstand. Die Laufbahn im Außenring ist ein Stück einer Kugel. Deshalb darf sich die Welle unter Last etwas neigen, ohne dass die Rollen verkanten. Weil sie schräg stehen, fangen sie auch den Windschub längs der Welle ab.',
+        'Mit rund 10 Umdrehungen pro Minute dreht das Lager so langsam, dass sich nur schwer ein tragender Schmierfilm bildet. Verschleiß an den Laufbahnen ist deshalb das Hauptproblem solcher Lager. Eine Pumpe drückt darum regelmäßig frisches Fett hinein.',
+        'Das langsam drehende Drehmoment ist riesig: Bei Nennleistung und 10,4 U/min sind es rund 5,2 Millionen Newtonmeter, etwa 10.000-mal so viel wie bei einem kräftigen Automotor. Für Arbeiten in der Nabe lässt sich der Rotor über eine Arretierung im Lagergehäuse festsetzen.',
       ],
-      z: [['Werkstoff', '42CrMo4 oder 34CrNiMo6, geschmiedet, hohl'], ['Hauptlager', 'Pendelrollenlager, fettgeschmiert'], ['Drehmoment bei Nennlast', 'ca. 5,2 MNm (berechnet: P/ω)'], ['Masse Triebstrang', 'max. 84,1 t']],
-      q: ['tb', 'tr'],
+      z: [['Werkstoff der Welle', '42CrMo4 oder 34CrNiMo6, geschmiedet, hohl'], ['Hauptlager', 'Pendelrollenlager, fettgeschmiert'], ['Lager im Modell', 'ca. 2 m Außendurchmesser, 2 × 26 Rollen (Annahme)'], ['Drehmoment bei Nennlast', 'ca. 5,2 MNm (berechnet: P/ω)'], ['Masse Triebstrang', 'max. 84,1 t']],
+      q: ['tb', 'tr', 'nsk'],
     },
     getriebe: {
       t: 'Getriebe', k: 'Macht aus etwa 10 Umdrehungen pro Minute rund 1.250.',

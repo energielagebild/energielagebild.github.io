@@ -560,19 +560,29 @@ function build(T, { card, stage, dots, onPick, A }) {
   const dyn = mdl.dyn || {};
   // Punkte erst ab dieser Kameranähe zeigen, damit sie sich in der Gesamtansicht nicht stapeln
   const DOTR = mdl.DOTR || {};
-  /* Schilder an einzelnen Komponenten: erscheinen, wenn das Bauteil gewählt ist. Überdecken sich zwei, bleibt das frühere stehen. */
-  const TAGS = (mdl.schilder || []).map(([part, t, sub, p]) => { const el = document.createElement('div'); el.className = 'pp-tag'; el.innerHTML = `<b>${t}</b>${sub ? `<span>${sub}</span>` : ''}`; dots.appendChild(el); return { part, el, p: new T.Vector3(...p), w: 0, h: 0 }; });
+  /* Schilder an einzelnen Komponenten: erscheinen, wenn das Bauteil gewählt ist. Überdecken sich zwei, bleibt das frühere stehen.
+     Ort als [x, y, z] oder Funktion (für bewegte Teile; liefert sie false, bleibt das Schild weg). fern: ohne Auswahl auch in der Innenansicht zeigen, bis zu diesem Kameraabstand.
+     neben: Versatz [x, y] in Pixeln, damit das Schild sein Bauteil nicht verdeckt, die Linie zeigt dann schräg darauf. */
+  const TAGS = (mdl.schilder || []).map(([part, t, sub, p, fern = 0, neben = null]) => { const el = document.createElement('div'); el.className = 'pp-tag'; el.innerHTML = `<b>${t}</b>${sub ? `<span>${sub}</span>` : ''}`; dots.appendChild(el); return { part, el, fern, neben, ort: typeof p === 'function' ? p : null, p: typeof p === 'function' ? new T.Vector3() : new T.Vector3(...p), w: 0, h: 0 }; });
   function schilder(W, H) {
     if (!TAGS.length) return;
     const da = [], sp = selId && (dyn[selId] ? dyn[selId](tmpV) : anchor[selId]);
     if (sp) { tmpV.copy(sp).project(camera); const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H, n = dotEls[selId]?.querySelector('span'); da.push([x - 12, y - 13, x + 24 + (n ? n.offsetWidth : 0), y + 13]); } // Platz für den Punkt des gewählten Bauteils
     for (const g of TAGS) {
-      let ok = g.part === selId && !fly;
+      let ok = !fly && (g.part === selId || (g.fern && xForce && !selId));
+      if (ok && g.ort) ok = g.ort(g.p) !== false;
+      if (ok && g.part !== selId) ok = camera.position.distanceTo(g.p) < g.fern;
       if (ok) {
         if (!g.w) { g.w = g.el.offsetWidth; g.h = g.el.offsetHeight; }
-        tmpV.copy(g.p).project(camera); const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H, r = [x - g.w / 2, y - g.h - 14, x + g.w / 2, y - 6];
-        ok = tmpV.z < 1 && r[0] > 4 && r[2] < W - (H > 420 ? 58 : 4) && r[1] > 4 && y < H - 4 && !da.some((q) => r[0] < q[2] + 4 && r[2] > q[0] - 4 && r[1] < q[3] + 2 && r[3] > q[1] - 2);
-        if (ok) { da.push(r); g.el.style.transform = `translate3d(${(x - g.w / 2).toFixed(1)}px,${(y - g.h - 14).toFixed(1)}px,0)`; }
+        tmpV.copy(g.p).project(camera); const f = g.neben ? Math.min(1, W / 1100) : 0, vorn = tmpV.z < 1, px = (tmpV.x + 1) / 2 * W, py = (1 - tmpV.y) / 2 * H; ok = false;
+        for (const s of f ? [1, -1] : [1]) { // passt es auf der einen Seite nicht, dann auf der anderen
+          const dx = f && g.neben[0] * f * s, dy = f && g.neben[1] * f, x = px + dx, y = py + dy, r = [x - g.w / 2, y - g.h - 14, x + g.w / 2, y - 6];
+          ok = vorn && r[0] > 4 && r[2] < W - (H > 420 ? 58 : 4) && r[1] > 4 && y < H - 4 && !da.some((q) => r[0] < q[2] + 4 && r[2] > q[0] - 4 && r[1] < q[3] + 2 && r[3] > q[1] - 2);
+          if (!ok) continue;
+          da.push(r); g.el.style.transform = `translate3d(${(x - g.w / 2).toFixed(1)}px,${(y - g.h - 14).toFixed(1)}px,0)`;
+          if (f) { g.el.style.setProperty('--l', Math.hypot(dx, 14 - dy).toFixed(1) + 'px'); g.el.style.setProperty('--w', Math.atan2(dx, 14 - dy).toFixed(3) + 'rad'); }
+          break;
+        }
       }
       g.el.classList.toggle('vis', ok);
     }
@@ -684,7 +694,10 @@ function build(T, { card, stage, dots, onPick, A }) {
     dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
     set(b) { mdl.set(b); kick(); }, setFull,
     hasNight: !!mdl.night, setNight(on) { nightT = on ? 1 : 0; kick(); },
-    hasXray: shells.length > 0, setXray(on) { xForce = on; kick(); },
+    hasXray: shells.length > 0, setXray(on) {
+      xForce = on; kick(); const I = mdl.innenblick; if (!I || selId) return; // aus der Gesamtansicht dorthin fahren, wo es innen etwas zu sehen gibt, und wieder zurück
+      if (on && camera.position.distanceTo(controls.target) > I.ab) { const c = I.c(); flyTo(c, c.clone().addScaledVector(V3(...I.dir).normalize(), I.d)); } else if (!on) home();
+    },
   };
 }
 
