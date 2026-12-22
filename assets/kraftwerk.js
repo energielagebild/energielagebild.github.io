@@ -2257,7 +2257,7 @@ function modelGas(c) {
           p.xy += R * position.xy * mix(6.5, 26., pow(f, .9)) * (.65 + .6 * aS.z); gl_Position = projectionMatrix * p; }`,
       fragmentShader: `uniform float uK; uniform vec3 uC; varying vec2 vU; varying float vF, vS;
         void main(){ float d = length(vU) * 2., n = .5 + .5 * sin(vU.x * 9. + vS * 20.) * sin(vU.y * 8. + vS * 31.);
-          float a = pow(max(0., 1. - d), 1.5) * (.72 + .28 * n) * smoothstep(0., .05, vF) * pow(1. - vF, 1.7) * .42 * uK; if (a < .003) discard; gl_FragColor = vec4(uC * (.93 + .07 * vS), a); #include <colorspace_fragment>
+          float a = pow(max(0., 1. - d), 1.5) * (.72 + .28 * n) * smoothstep(0., .05, vF) * pow(1. - vF, 1.6) * .68 * uK; if (a < .003) discard; gl_FragColor = vec4(uC * (.93 + .07 * vS), a); #include <colorspace_fragment>
         }`.replace('#include', '\n#include') });
     const w = new T.Mesh(g, m); w.position.set(STX, 61.3, STZ); w.frustumCulled = false; w.renderOrder = 7; w.userData.fx = true; world.add(w);
   }
