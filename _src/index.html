@@ -194,6 +194,22 @@
         <div class="legend" id="mo-legend"></div>
         <p class="note" id="mo-note"></p>
       </article>
+      <article class="c glass s12 rv" id="card-netz" data-upd="netz">
+        <div class="c-h"><h3>Das deutsche Stromnetz</h3><span class="tag">ab 110 kV</span></div>
+        <p class="sub">Jede Leitung an ihrem echten Ort: das Höchstspannungsnetz, das Strom quer durchs Land bringt, und das Hochspannungsnetz darunter, das ihn in die Regionen verteilt.</p>
+        <div class="c-ctl"><div class="seg" id="nz-seg" role="tablist" aria-label="Spannungsebene"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="hoch">Höchstspannung</button><button type="button" role="tab" aria-selected="false" data-v="mittel">Hochspannung</button></div></div>
+        <div class="wx">
+          <div class="wx-l"><div class="chart" id="c-netz" role="img" aria-label="Karte: Hoch- und Höchstspannungsleitungen in Deutschland"></div></div>
+          <ol class="nz-st" id="nz-stufen">
+            <li data-b="1" style="--c:#d79bff"><b>Gleichstrom</b><span class="km">HGÜ</span><p>Seekabel ins Ausland, Anschlüsse der Windparks in der Nordsee und lange Strecken mit wenig Verlust. An beiden Enden steht ein Umrichter.</p></li>
+            <li data-b="2" style="--c:#ff5436"><b>380 kV</b><span class="km">Höchstspannung</span><p>Die Autobahnen des Netzes. Hier speisen große Kraftwerke ein, und hier hängen die Nachbarländer dran.</p></li>
+            <li data-b="4" style="--c:#ffc53d"><b>220 kV</b><span class="km">Höchstspannung</span><p>Das ältere Übertragungsnetz, das nach und nach auf 380 kV umgebaut wird. Beide Ebenen zusammen haben rund 38.900 km Stromkreise.</p></li>
+            <li data-b="8" style="--c:#4fa3ff"><b>110 kV</b><span class="km">Hochspannung, rund 95.000 km</span><p>Die Landstraßen: Sie versorgen Städte und große Fabriken und sammeln Strom aus Wind- und Solarparks ein.</p></li>
+            <li class="mute" style="--c:#8a8a94"><b>10 bis 30 kV</b><span class="km">Mittelspannung, rund 535.000 km</span><p>Meist als Kabel unter der Straße, deshalb nicht auf der Karte.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>400 V</b><span class="km">Niederspannung, rund 1,3 Mio. km</span><p>Von der Ortsnetzstation bis zur Steckdose.</p></li>
+          </ol>
+        </div>
+      </article>
       <article class="c glass s6 rv" id="card-grenz" data-upd="std">
         <div class="c-h"><h3>Strom über die Grenzen</h3><span class="tag" id="gr-tag"></span></div>
         <p class="sub" id="gr-sub">Physikalische Flüsse zwischen Deutschland und seinen Nachbarn</p>
@@ -363,6 +379,28 @@
         <div class="h2grid" id="h2grid"></div>
         <div class="legend" id="h2-legend"></div>
         <div class="pipe" id="pipe"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-h2netz" data-upd="h2netz">
+        <div class="c-h"><h3>Das geplante Wasserstoffnetz</h3><span class="tag" id="h2n-tag"></span></div>
+        <p class="sub">Das genehmigte Kernnetz verbindet Häfen, Speicher, Elektrolyseure, Industrie und Kraftwerke. Mehr als die Hälfte der Leitungen gibt es schon: Sie transportieren heute noch Erdgas.</p>
+        <div class="minis">
+          <div><span>Genehmigt</span><b>9.040 km</b></div>
+          <div><span>In Betrieb</span><b id="h2n-ein">–</b></div>
+          <div><span>Im gewählten Jahr fertig</span><b id="h2n-km">–</b></div>
+          <div><span>Kosten</span><b>18,9 Mrd. €</b></div>
+        </div>
+        <div class="wx">
+          <div class="wx-l">
+            <div class="chart" id="c-h2netz" role="img" aria-label="Karte: geplantes Wasserstoff-Kernnetz in Deutschland nach Jahr der Inbetriebnahme"></div>
+            <div class="wx-time"><button type="button" id="h2n-play" aria-label="Ausbau abspielen"></button><input type="range" id="h2n-t" min="2025" max="2032" step="1" value="2032" aria-label="Jahr"><span>2032</span></div>
+            <div class="legend" id="h2n-legend"></div>
+          </div>
+          <div class="wx-s">
+            <h4 class="h2n-h">So wächst das Netz laut Plan</h4>
+            <ol class="h2n-j" id="h2n-jahre"></ol>
+            <p class="note">Gezählt nach geplanter Inbetriebnahme zum Jahresende. Einzelne Abschnitte können bis 2037 warten, wenn sie vorher nicht gebraucht werden. Der Verlauf ist vereinfacht.</p>
+          </div>
+        </div>
       </article>
       <article class="c glass s12 rv" data-upd="h2c">
         <div class="c-h"><h3>Die Farben des Wasserstoffs</h3><span class="tag">heute</span></div>

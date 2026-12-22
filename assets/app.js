@@ -2013,6 +2013,147 @@
     });
   }
 
+  /* ---------------- Netzkarten: Stromnetz und Wasserstoff-Kernnetz ----------------
+     Daten: assets/netz-strom.json (scripts/build_netz.py) und assets/netz-h2.json (scripts/build_netz_h2.py).
+     Beide werden erst geladen, wenn die Karte in die Nähe des Bildes kommt. */
+  const NZ_NB = ['DE', 'NL', 'BE', 'LU', 'FR', 'DK', 'SE', 'PL', 'CZ', 'AT', 'CH', 'LI', 'IT'];
+  const NZ_ORTE = [['Hamburg', 9.99, 53.55], ['Berlin', 13.4, 52.52], ['Köln', 6.96, 50.94], ['Frankfurt', 8.68, 50.11], ['München', 11.58, 48.14], ['Stuttgart', 9.18, 48.78], ['Leipzig', 12.37, 51.34], ['Hannover', 9.73, 52.37], ['Nürnberg', 11.08, 49.45], ['Bremen', 8.8, 53.08], ['Rostock', 12.1, 54.09], ['Dortmund', 7.47, 51.51], ['Aachen', 6.08, 50.78]];
+  const nzP = {}; const nzLoad = (n) => (nzP[n] = nzP[n] || j(`assets/${n}.json`, 30000).catch((e) => { nzP[n] = null; throw e; }));
+  const nzNear = (box, f) => { if (box._near) { f(); return; } if (box._nz) return; box._nz = true; const go = () => { box._near = true; f(); };
+    if (!('IntersectionObserver' in window)) { go(); return; } const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box); };
+
+  /* Gemeinsame Kartenfläche: Leinwand mit Zoom (Knöpfe, Doppelklick, Zwei-Finger-Geste, Strg + Mausrad), Info am nächsten Linienzug.
+     lines: [{c: [Grad·1000, Differenzen …], …}], draw(ctx, k) zeichnet die Linien, pick(line) entscheidet, ob eine Linie gerade sichtbar ist. */
+  function netzKarte(box, geo, lines, opt) {
+    if (box._netz) box._netz.stop();
+    const W = Math.min(660, Math.max(260, box.clientWidth)), H = Math.round(W * 1.22), dpr = Math.min(2, devicePixelRatio || 1), KMAX = 9;
+    const de = geo.countries.find((f) => f.id === 'DE');
+    const proj = d3.geoConicConformal().parallels([48, 54]).rotate([-10.4, 0]).fitExtent([[W * .05, H * .06], [W * .95, H * .97]], de), gp = d3.geoPath(proj);
+    const deP = new Path2D(gp(de)), nbP = new Path2D(geo.countries.filter((f) => NZ_NB.includes(f.id) && f.id !== 'DE').map(gp).join(''));
+    lines.forEach((l) => { let x = 0, y = 0; const p = new Float32Array(l.c.length); let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+      for (let i = 0; i < l.c.length; i += 2) { x += l.c[i]; y += l.c[i + 1]; const q = proj([x / 1000, y / 1000]); p[i] = q[0]; p[i + 1] = q[1]; a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); }
+      l.p = p; l.bb = [a, b, c, d]; });
+    const wrap = el('div', 'nz-map'); wrap.style.aspectRatio = `${W} / ${H}`; wrap.style.maxWidth = W + 'px';
+    const cv = el('canvas'); cv.width = W * dpr; cv.height = H * dpr; const lab = el('div', 'nz-labs'); const ctl = el('div', 'nz-zoom'); wrap.append(cv, lab, ctl);
+    const t = tip(box); box.replaceChildren(wrap, t); const g = cv.getContext('2d');
+    let T = d3.zoomIdentity, raf = 0, hot = null;
+    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la, always], i) => { const e = el('span', 'nz-o', n); lab.append(e); return { e, q: proj([lo, la]), n: i, always }; });
+    const paint = () => {
+      raf = 0; const k = T.k; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y); g.lineJoin = g.lineCap = 'round';
+      g.fillStyle = 'rgba(255,255,255,.025)'; g.fill(nbP); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = .7 / k; g.stroke(nbP);
+      g.fillStyle = 'rgba(8,8,14,.76)'; g.fill(deP); g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = 1 / k; g.stroke(deP);
+      opt.draw(g, k, W, proj);
+      if (hot) { const p = hot.p; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.4 / Math.sqrt(k) / Math.sqrt(k); g.stroke(); }
+      /* Rand läuft weich aus */
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'destination-in';
+      const e = 26; [[0, 0, e, 0], [W, 0, W - e, 0], [0, 0, 0, e], [0, H, 0, H - e]].forEach(([x0, y0, x1, y1]) => { const r = g.createLinearGradient(x0, y0, x1, y1); r.addColorStop(0, 'transparent'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
+      g.globalCompositeOperation = 'source-over';
+      labs.forEach((o) => { const x = o.q[0] * k + T.x, y = o.q[1] * k + T.y, on = (o.always || o.n < 6 || k > 1.6 || W > 520) && x > 8 && x < W - 50 && y > 14 && y < H - 14; o.e.style.opacity = on ? 1 : 0; o.e.style.transform = `translate(${(x / W * wrap.clientWidth).toFixed(1)}px,${(y / H * wrap.clientHeight).toFixed(1)}px)`; });
+    };
+    const redraw = () => { raf = raf || requestAnimationFrame(paint); };
+    const sel = d3.select(cv);
+    const zoom = d3.zoom().scaleExtent([1, KMAX]).translateExtent([[0, 0], [W, H]]).extent([[0, 0], [W, H]])
+      /* Seite bleibt scrollbar: Mausrad nur mit Strg, ein Finger verschiebt erst, wenn hineingezoomt ist */
+      .filter((ev) => (ev.type === 'wheel' ? ev.ctrlKey || ev.metaKey : ev.type.startsWith('touch') ? ev.touches.length > 1 || T.k > 1.01 : !ev.button && (ev.type === 'dblclick' || T.k > 1.01)))
+      .on('zoom', (ev) => { T = ev.transform; cv.style.cursor = T.k > 1.01 ? 'grab' : ''; cv.style.touchAction = T.k > 1.01 ? 'none' : 'pan-y'; t.style.opacity = 0; upd(); redraw(); });
+    const by = (f) => sel.transition().duration(MOTION ? 320 : 0).ease(d3.easeCubicOut).call(zoom.scaleBy, f);
+    const mkB = (txt, aria, f) => { const b = el('button', null, txt); b.type = 'button'; b.setAttribute('aria-label', aria); b.addEventListener('click', f); ctl.append(b); return b; };
+    const bi = mkB('+', 'Karte vergrößern', () => by(1.8)), bo = mkB('−', 'Karte verkleinern', () => by(1 / 1.8)), br = mkB('⤢', 'Ganze Karte zeigen', () => sel.transition().duration(MOTION ? 420 : 0).ease(d3.easeCubicOut).call(zoom.transform, d3.zoomIdentity));
+    const upd = () => { bi.disabled = T.k >= KMAX - .01; bo.disabled = br.disabled = T.k <= 1.01; };
+    cv.style.touchAction = 'pan-y'; sel.call(zoom); upd();
+    /* nächste Linie zum Zeiger */
+    const near = (x, y) => { const r = (W < 420 ? 16 : 10) / T.k; let best = r * r, hit = null;
+      lines.forEach((l) => { if (!opt.pick(l)) return; const b = l.bb; if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return; const p = l.p, w = opt.prio ? opt.prio(l) : 1;
+        for (let i = 2; i < p.length; i += 2) { const ax = p[i - 2], ay = p[i - 1], dx = p[i] - ax, dy = p[i + 1] - ay, L = dx * dx + dy * dy, q = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0, u = x - ax - q * dx, v = y - ay - q * dy, s = (u * u + v * v) * w; if (s < best) { best = s; hit = l; } } });
+      return hit; };
+    const point = (ev) => { const r = cv.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, sy = (ev.clientY - r.top) / r.height * H; const h = near((sx - T.x) / T.k, (sy - T.y) / T.k);
+      if (h !== hot) { hot = h; redraw(); } if (h) showTip(box, t, opt.info(h), ev.clientX - box.getBoundingClientRect().left); else t.style.opacity = 0; };
+    const off = () => { if (hot) { hot = null; redraw(); } t.style.opacity = 0; };
+    cv.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' && !ev.buttons) point(ev); }); cv.addEventListener('click', point); cv.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') off(); }); cv.addEventListener('mouseleave', off);
+    const ro = 'ResizeObserver' in window ? new ResizeObserver(redraw) : null; if (ro) ro.observe(wrap);
+    paint();
+    return (box._netz = { redraw, clear: off, W, H, stop: () => { cancelAnimationFrame(raf); if (ro) ro.disconnect(); } });
+  }
+  const nzTrace = (path, p) => { path.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) path.lineTo(p[i], p[i + 1]); };
+
+  /* Stromnetz ab 110 kV. Maske je Leitung: 1 Gleichstrom, 2 380 kV, 4 220 kV, 8 110 kV */
+  const NZV = [
+    { b: 8, k: '110', c: '#4fa3ff', w: .75, n: '110 kV', t: 'Hochspannung' },
+    { b: 4, k: '220', c: '#ffc53d', w: 1.5, n: '220 kV', t: 'Höchstspannung' },
+    { b: 2, k: '380', c: '#ff5436', w: 1.9, n: '380 kV', t: 'Höchstspannung' },
+    { b: 1, k: 'hgue', c: '#d79bff', w: 1.9, n: 'Gleichstrom', t: 'HGÜ' },
+  ];
+  S.nzMode = 'alle';
+  function drawNetz() {
+    const box = $('#c-netz'); if (!box) return;
+    segInit('#nz-seg', 'nzMode', () => box._netz && box._netz.mode());
+    nzNear(box, async () => {
+      let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-strom')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
+      const lines = D.l.map(([m, o, kab, n, c]) => ({ m, o: D.ops[o], kab, n, c }));
+      const MASK = { alle: 15, hoch: 7, mittel: 8 }; const on = () => MASK[S.nzMode] || 15;
+      const paths = {}; let subP = null;
+      /* Trägt ein Mast mehrere Ebenen, zählt in der Gesamtansicht die höchste */
+      const top = (m, mask) => { const x = m & mask; return x & 1 ? 1 : x & 2 ? 2 : x & 4 ? 4 : x & 8 ? 8 : 0; };
+      const build = (mask) => { if (paths[mask]) return paths[mask]; const P = {}; NZV.forEach((v) => { P[v.b] = new Path2D(); }); lines.forEach((l) => { const v = top(l.m, mask); if (v) nzTrace(P[v], l.p); }); return (paths[mask] = P); };
+      const K = netzKarte(box, geo, lines, {
+        pick: (l) => !!(l.m & on()), prio: (l) => (l.m & 7 ? .35 : 1),
+        draw: (g, k, W, proj) => {
+          const mask = on(), P = build(mask), z = Math.pow(k, .62), fine = Math.min(1, W / 620);
+          NZV.forEach((v) => { if (!(mask & v.b)) return; const w = v.w * (v.b === 8 && mask === 8 ? 1.25 : 1) * (.55 + .45 * fine);
+            if (v.b !== 8) { g.strokeStyle = v.c; g.globalAlpha = .16; g.lineWidth = w * 4 / z; g.stroke(P[v.b]); }
+            g.globalAlpha = v.b === 8 ? (mask === 8 ? .95 : .62) : 1; g.strokeStyle = v.c; g.lineWidth = w / z; g.stroke(P[v.b]); });
+          g.globalAlpha = 1;
+          if (mask & 6) { subP = subP || D.s.map(([x, y]) => proj([x / 1000, y / 1000])); const r = (.9 + .5 * fine) * Math.pow(k, .45) / k; g.fillStyle = '#fff'; g.beginPath(); subP.forEach(([x, y]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }); g.fill(); }
+        },
+        info: (l) => { const lv = NZV.filter((v) => l.m & v.b).reverse(); return [[l.n || (l.kab ? 'Kabel' : 'Freileitung')], ...lv.map((v) => [v.n, v.t, v.c]), ...(l.n && l.kab ? [['Kabel']] : []), ...(l.o ? [[l.o, 'Betreiber']] : [])]; },
+      });
+      K.mode = () => { K.clear(); K.redraw(); const m = on(); $$('#nz-stufen [data-b]').forEach((r) => r.classList.toggle('off', !(+r.dataset.b & m))); };
+      K.mode();
+    });
+  }
+
+  /* Wasserstoff-Kernnetz: geplante Inbetriebnahme je Leitung laut Genehmigung */
+  const H2N = [['#2fd6e8', 'Umgestellte Erdgasleitung'], ['#ff8f3d', 'Neubau']], H2B = '#7dff8a';
+  S.h2Jahr = 2032;
+  function drawH2Netz() {
+    const box = $('#c-h2netz'); if (!box) return;
+    nzNear(box, async () => {
+      let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-h2')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
+      const lines = D.l.map(([art, jahr, firma, n, km, ein, c]) => ({ art, jahr, firma, n, km, ein, c })); const Y0 = 2025, Y1 = 2032;
+      const da = (l, y) => l.ein || l.jahr <= y;
+      const K = netzKarte(box, geo, lines, {
+        orte: D.o.map(([x, y, n]) => [n, x / 1000, y / 1000]), pick: () => true, prio: (l) => (da(l, S.h2Jahr) ? .6 : 1),
+        draw: (g, k, W) => {
+          const z = Math.pow(k, .62), f = .6 + .4 * Math.min(1, W / 620), y = S.h2Jahr; const P = { plan: new Path2D(), 0: new Path2D(), 1: new Path2D(), ein: new Path2D() };
+          lines.forEach((l) => nzTrace(!da(l, y) ? P.plan : l.ein ? P.ein : P[l.art], l.p));
+          g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.1 * f / z; g.setLineDash([3 / z, 4 / z]); g.stroke(P.plan); g.setLineDash([]);
+          [[P[0], H2N[0][0]], [P[1], H2N[1][0]], [P.ein, H2B]].forEach(([p, c]) => { g.strokeStyle = c; g.globalAlpha = .17; g.lineWidth = 8.5 * f / z; g.stroke(p); g.globalAlpha = 1; g.lineWidth = 2.5 * f / z; g.stroke(p); });
+        },
+        info: (l) => [[l.n], [l.ein ? 'in Betrieb' : 'geplant bis Ende ' + l.jahr, '', l.ein ? H2B : H2N[l.art][0]], [H2N[l.art][1]], ...(l.km ? [[nf(l.km, l.km < 10 ? 1 : 0) + ' km']] : []), ...(l.firma ? [[l.firma, 'Betreiber']] : [])],
+      });
+      /* Ausbau je Jahr als Balken, zugleich Auswahl des Jahres */
+      const jahre = d3.range(Y0, Y1 + 1), sum = (y, a) => d3.sum(lines, (l) => (da(l, y) && (a == null || l.art === a) ? l.km : 0)), tot = sum(Y1); const list = $('#h2n-jahre'), rg = $('#h2n-t'), pb = $('#h2n-play'); let timer = 0;
+      const set = (y) => {
+        S.h2Jahr = Math.max(Y0, Math.min(Y1, y)); K.clear(); K.redraw(); const v = sum(S.h2Jahr);
+        if (rg) { rg.value = S.h2Jahr; rg.style.setProperty('--p', (S.h2Jahr - Y0) / (Y1 - Y0) * 100 + '%'); rg.setAttribute('aria-valuetext', 'Ende ' + S.h2Jahr); }
+        const tg = $('#h2n-tag'); if (tg) tg.textContent = 'Plan bis Ende ' + S.h2Jahr;
+        const b = $('#h2n-km'); if (b) b.replaceChildren(nf(Math.round(v / 10) * 10, 0) + ' km ', el('em', null, nf(v / tot * 100, 0) + ' %'));
+        if (list) [...list.children].forEach((r) => r.classList.toggle('on', +r.dataset.y === S.h2Jahr));
+      };
+      const play = (on) => { clearInterval(timer); timer = 0; if (pb) { pb.replaceChildren(wxIcon(on ? 'pause' : 'start')); pb.setAttribute('aria-label', on ? 'Anhalten' : 'Ausbau abspielen'); }
+        if (on) { if (S.h2Jahr >= Y1) set(Y0); timer = setInterval(() => { if (!cvOn()) { play(false); return; } if (S.h2Jahr >= Y1) play(false); else set(S.h2Jahr + 1); }, 1100); } };
+      const cvOn = () => box._netz === K && box.isConnected;
+      if (list) list.replaceChildren(...jahre.map((y) => { const li = el('li'); li.dataset.y = y; const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Ende ${y}: ${nf(sum(y), 0)} Kilometer`);
+        const bar = el('span', 'h2n-bar'); [0, 1].forEach((a) => { const i = el('i'); i.style.width = sum(y, a) / tot * 100 + '%'; i.style.background = H2N[a][0]; bar.append(i); });
+        b.append(el('span', 'y', y), bar, el('span', 'v', nf(Math.round(sum(y) / 10) * 10, 0) + ' km')); b.addEventListener('click', () => { play(false); set(y); }); li.append(b); return li; }));
+      if (rg) rg.oninput = () => { play(false); set(+rg.value); }; if (pb) pb.onclick = () => play(!timer);
+      legendSet('#h2n-legend', [[H2B, 'in Betrieb'], [H2N[0][0], 'umgestellte Erdgasleitung'], [H2N[1][0], 'Neubau'], ['rgba(255,255,255,.35)', 'kommt später']]);
+      play(false); set(S.h2Jahr);
+    });
+    const H = S.zk && S.zk.h2, e = $('#h2n-ein'); if (H && e) e.replaceChildren(nf(H.netz_km, 0) + ' km ', el('em', null, nf(H.netz_km / H.netz_ziel_km * 100, 0) + ' %'));
+  }
+
   /* Stand und nächstes Update je Karte. Automatische Daten: Zeitpunkt des letzten Datenlaufs.
      Von Hand gepflegte Jahreswerte: Erscheinungstermin der nächsten Ausgabe der Quelle (voraussichtlich). */
   const fD = (iso) => { try { return new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso)); } catch (e) { return iso; } };
@@ -2041,6 +2182,8 @@
     oil: () => [S.ks && S.ks.stand ? 'Preise vom ' + fD(S.ks.stand) : '', 'wöchentlich (EU Weekly Oil Bulletin)'],
     h2: () => [S.zk && S.zk.h2 ? 'Stand ' + S.zk.h2.stand + ', ' + S.zk.h2.quelle : '', 'vierteljährlich mit dem nächsten Wasserstoffmonitor'],
     h2c: () => [autoT(), 'stündlich (Strom-, Gas- und CO₂-Preise)'],
+    netz: () => ['NETZSTAND', 'etwa einmal im Jahr (Leitungen ändern sich langsam)'],
+    h2netz: () => ['Genehmigung vom 22.10.2024, in Betrieb laut Netzbetreibern 10/2026', 'mit dem Netzentwicklungsplan Gas und Wasserstoff'],
     modi: () => ['Busse und Bahn 2025, Lkw 01.10.2025', 'voraussichtlich März 2027 (Bahn-Bericht, KBA)'],
     kba_neu: () => [S.zk && S.zk.emob ? S.zk.emob.monat : '', 'monatlich, Anfang des Folgemonats (KBA)'],
     kba_best: () => [S.zk && S.zk.emob ? S.zk.emob.bestand_stand : '', 'vierteljährlich, nächster Stichtag 01.01.2027'],
@@ -2077,6 +2220,8 @@
     ntp: ['Netztransparenz.de (Übertragungsnetzbetreiber)', 'https://www.netztransparenz.de/', 'Nutzungsbedingungen Netztransparenz'],
     agsi: ['GIE AGSI+', 'https://agsi.gie.eu/', 'Namensnennung GIE'],
     bnetza: ['Bundesnetzagentur', 'https://www.bundesnetzagentur.de/', 'zitiert'],
+    osm: ['OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0'],
+    fnb: ['FNB Gas (Wasserstoff-Kernnetz)', 'https://fnb-gas.de/wasserstofftransport/wasserstoff-kernnetz/', 'zitiert'],
     bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert'],
     ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert'],
     uba: ['Umweltbundesamt / AGEE-Stat', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/erneuerbare-energien-in-zahlen', 'zitiert'],
@@ -2117,7 +2262,7 @@
     live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], wx: ['dwd', 'om'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
-    h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
+    netz: ['osm', 'bnetza'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
     km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };
   /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */
@@ -2168,6 +2313,7 @@
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
     drawWetter().catch((e) => console.error('drawWetter', e));
+    try { drawNetz(); drawH2Netz(); } catch (e) { console.error('drawNetz', e); }
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
   }
