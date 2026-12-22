@@ -1101,5 +1101,56 @@ try:
 except Exception as e:
     fail("grenzfluss", e)
 
+# 16) Wetter für Wind und Sonne: Rasterkarte und Orte aus dem ICON-Modell des Deutschen Wetterdienstes (über Open-Meteo, ohne Schlüssel).
+#     Gespeichert werden 30 Stunden, damit der Browser immer den Wert für „jetzt“ findet, auch wenn ein Lauf ausfällt.
+#     Das Modell rechnet alle 3 Stunden neu, daher höchstens so oft laden (jeder Punkt zählt bei Open-Meteo als Abruf, 10.000 am Tag frei).
+WX_GRID = {"lon0": 5.25, "dlon": .7, "nx": 16, "lat0": 46.9, "dlat": .5, "ny": 18}
+WX_ORTE = [("Nordsee", 54.05, 6.6), ("Ostsee", 54.8, 14.0), ("Kiel", 54.32, 10.13), ("Rostock", 54.09, 12.1), ("Hamburg", 53.55, 10.0),
+           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
+           ("Aachen", 50.78, 6.08), ("Frankfurt", 50.11, 8.68), ("Nürnberg", 49.45, 11.08), ("Stuttgart", 48.78, 9.18), ("München", 48.14, 11.58),
+           ("Freiburg", 48.0, 7.85)]
+WX_VARS = {"t": "temperature_2m", "w10": "wind_speed_10m", "w": "wind_speed_120m", "d": "wind_direction_120m",
+           "r": "shortwave_radiation_instant", "s": "direct_normal_irradiance_instant"}
+
+
+def wx_fetch(points):
+    out = []
+    for i in range(0, len(points), 80):
+        part = points[i:i + 80]
+        q = {"latitude": ",".join(f"{a:.2f}" for a, _ in part), "longitude": ",".join(f"{o:.2f}" for _, o in part),
+             "hourly": ",".join(WX_VARS.values()), "models": "icon_seamless", "wind_speed_unit": "ms", "timeformat": "unixtime",
+             "past_hours": 1, "forecast_hours": 30}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        out += [p["hourly"] for p in (js if isinstance(js, list) else [js])]
+    if len(out) != len(points):
+        raise ValueError(f"{len(out)} von {len(points)} Punkten")
+    return out
+
+
+try:
+    try:
+        alt = load("wetter")
+        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
+    except Exception:
+        frisch = False
+    if not frisch:
+        g = WX_GRID
+        pts = [(g["lat0"] + y * g["dlat"], g["lon0"] + x * g["dlon"]) for y in range(g["ny"]) for x in range(g["nx"])]
+        res = wx_fetch(pts + [(a, o) for _, a, o in WX_ORTE])
+        zeit = res[0]["time"]; N = len(zeit); raster, orte = res[:len(pts)], res[len(pts):]
+        if any(v is None for h in res for k in WX_VARS.values() for v in h[k]):
+            raise ValueError("Lücken in den Modelldaten")
+        # Wind in 0,1 m/s, Richtung in Grad, Strahlung in W/m², Temperatur in 0,1 °C; je Stunde eine Liste über alle Rasterpunkte
+        fak = {"w": 10, "d": 1, "r": 1, "t": 10}
+        wx = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": zeit[0], "n": N, "raster": g,
+              **{k: [[round(h[WX_VARS[k]][i] * f) for h in raster] for i in range(N)] for k, f in fak.items()},
+              "orte": [{"n": n, "ll": [o, a], **{k: [round(h[WX_VARS[k]][i], 1 if k in ("t", "w", "w10") else 0) for i in range(N)] for k in WX_VARS}}
+                       for (n, a, o), h in zip(WX_ORTE, orte)]}
+        with open(os.path.join(DATA, "wetter.json"), "w", encoding="utf-8") as f:
+            json.dump(wx, f, ensure_ascii=False, separators=(",", ":"))
+        ok("wetter")
+except Exception as e:
+    fail("wetter", e)
+
 save("meta", meta)
 print("\n".join(log))
