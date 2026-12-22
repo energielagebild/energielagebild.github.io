@@ -1642,7 +1642,7 @@ function modelGas(c) {
   /* ---------- „Stadtfenster“: 58 m hoher Turm am Ostende (Schnitt kadawittfeldarchitektur), 38 m breit.
      Westteil gläsern um den Stahlschornstein (Ø 8,4 m), Besucherebene auf 45 m; Ostteil geschlossen mit Treppen, Aufzug, Technikräumen.
      Unten umschließt ein Kasten den Abgaseintritt in den Schornstein. ---------- */
-  const GX0 = 50, GX1 = 68, GZ0 = -18.4, GZ1 = 19, GC = 13, GH = 58;
+  const GX0 = 50, GX1 = 68, GZ0 = -18.4, GZ1 = 19, GC = 17.6, GH = 58;
   {
     const dkT = M.dark();
     const sm = M.steel(); sm.color.set(0xc4c9cf); sm.roughness = 0.34;
