@@ -13,6 +13,10 @@ const IC = {
   moon: '<path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/>',
   r: '<path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>',
 };
+IC.play = '<path d="M76,36.4V219.6a4,4,0,0,0,6.1,3.4L230.3,131.4a4,4,0,0,0,0-6.8L82.1,33A4,4,0,0,0,76,36.4Z"/>';
+IC.pause = '<path d="M68,40h44V216H68Zm76,0h44V216H144Z"/>';
+IC.next = '<path d="M52,40V216L164,128ZM180,40h28V216H180Z"/>';
+IC.x = '<path d="M205.7,74.3,154,128l51.7,53.7-24,24L128,152,74.3,205.7l-24-24L102,128,50.3,74.3l24-24L128,104l53.7-53.7Z"/>';
 const svg = (k) => `<svg viewBox="0 0 256 256" aria-hidden="true">${IC[k]}</svg>`;
 const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -158,6 +162,62 @@ function mountPlant(A, host) {
     else if (a === 'night') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
+
+  /* ---------- Führung: automatisch von Bauteil zu Bauteil, gesprochen (Web Speech, offline im Browser) mit Untertitel ---------- */
+  const TOUR = A.tour;
+  const tourApi = { stop() {} };
+  if (TOUR) {
+    tools.insertAdjacentHTML('afterbegin', `<button type="button" data-a="tour" aria-label="Führung starten">${svg('play')}</button>`);
+    stage.insertAdjacentHTML('beforeend', `<div class="pp-cap" hidden><div class="pp-cap-h"><span class="pp-cap-n"></span><b></b><span class="pp-cap-b"><button type="button" data-t="p" aria-label="Pause">${svg('pause')}</button><button type="button" data-t="n" aria-label="Nächster Halt">${svg('next')}</button><button type="button" data-t="x" aria-label="Führung beenden">${svg('x')}</button></span></div><p></p><i class="pp-cap-bar"><i></i></i></div>`);
+    const cap = stage.querySelector('.pp-cap'), capT = cap.querySelector('b'), capN = cap.querySelector('.pp-cap-n'), capP = cap.querySelector('p'), capBar = cap.querySelector('.pp-cap-bar i'), btnP = cap.querySelector('[data-t="p"]');
+    const btnT = tools.querySelector('[data-a="tour"]');
+    const SS = 'speechSynthesis' in window ? speechSynthesis : null;
+    let idx = -1, run = false, paused = false, timer = 0, token = 0, keep = [];
+    const voice = () => {
+      const vs = SS ? SS.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang)) : [];
+      const score = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/katja|conrad|amala|killian|seraphina|florian|anna|helena|hedda|stefan/i.test(v.name) ? 1 : 0) + (v.localService ? 0 : 1);
+      return vs.sort((a, b) => score(b) - score(a))[0] || null;
+    };
+    if (SS) SS.addEventListener?.('voiceschanged', () => {});
+    function say(text, done) {
+      const my = ++token;
+      const parts = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+      if (!SS) { capP.textContent = text; timer = setTimeout(() => my === token && done(), Math.max(4000, text.length * 62)); return; }
+      SS.cancel(); keep = []; capP.textContent = parts[0].trim();
+      const v = voice(), t0 = performance.now(), minMs = text.length * 45; // fällt die Stimme aus, trotzdem lesbar weiterblättern
+      parts.forEach((t, i) => {
+        const u = new SpeechSynthesisUtterance(t.trim()); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = 1.02; u.pitch = 1;
+        u.onstart = () => { if (my === token) capP.textContent = t.trim(); };
+        if (i === parts.length - 1) { u.onend = () => { if (my === token && run && !paused) timer = setTimeout(done, Math.max(900, minMs - (performance.now() - t0))); }; u.onerror = () => { if (my === token) capP.textContent = text; u.onend(); }; }
+        keep.push(u); SS.speak(u);
+      });
+    }
+    function show(i) {
+      idx = i; const st = TOUR[i];
+      cap.hidden = false; capT.textContent = st.t; capN.textContent = `${i + 1} / ${TOUR.length}`; capP.textContent = '';
+      capBar.style.width = ((i + 1) / TOUR.length * 100).toFixed(1) + '%';
+      if (st.p) select(st.p); else { select(null, false); view && view.home(); }
+      clearTimeout(timer); const my = ++token;
+      timer = setTimeout(() => { if (my === token && run && !paused) say(st.s, next); }, 1300); // erst fliegen, dann sprechen
+    }
+    function next() { if (!run) return; if (idx + 1 >= TOUR.length) stop(); else show(idx + 1); }
+    function start() { run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Führung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
+    function stop() { run = false; paused = false; token++; clearTimeout(timer); SS && SS.cancel(); cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Führung starten'); }
+    function togglePause() {
+      if (!run) return;
+      paused = !paused; token++; clearTimeout(timer); SS && SS.cancel();
+      btnP.innerHTML = svg(paused ? 'play' : 'pause'); btnP.setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
+      btnT.innerHTML = svg(paused ? 'play' : 'pause');
+      if (!paused) say(TOUR[idx].s, next); // Halt von vorn erzählen
+    }
+    btnT.addEventListener('click', (e) => { e.stopPropagation(); if (!run) start(); else togglePause(); });
+    cap.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t;
+      if (t === 'p') togglePause(); else if (t === 'x') stop(); else if (t === 'n') { paused = false; btnP.innerHTML = svg('pause'); token++; SS && SS.cancel(); next(); } });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && run) { stop(); e.stopPropagation(); } }, true);
+    new IntersectionObserver((es) => { if (!es[0].isIntersecting && run) stop(); }).observe(card);
+    window.addEventListener('pagehide', stop);
+    tourApi.stop = stop;
+  }
 
   /* ---------- Regler und Kurve ---------- */
   const C = A.ctl, K = C.curve;
@@ -378,7 +438,8 @@ function build(T, { card, stage, dots, onPick, A }) {
   function paintSel() {
     for (const [id, p] of Object.entries(PARTS)) for (const m of p.mats) {
       if (m.userData.lampMat || !m.emissive) continue;
-      if (id === selId) { m.emissive.copy(ORANGE); m.emissiveIntensity = 0.55; }
+      if (m.userData.keepColor && (id === selId || id === hovId)) { m.emissive.copy(m.color); m.emissiveIntensity = id === selId ? 0.75 : 0.45; } // eigene Farbe aufhellen statt orange
+      else if (id === selId) { m.emissive.copy(ORANGE); m.emissiveIntensity = 0.55; }
       else if (id === hovId) { m.emissive.copy(HOVER); m.emissiveIntensity = 0.28; }
       else { m.emissive.setRGB(0, 0, 0); m.emissiveIntensity = 0; }
     }
@@ -1656,12 +1717,35 @@ function modelGas(c) {
   {
     // gerade aus dem ND-Gehäuse zur Seite, dann parallel nach Westen durch die Hallenwand ins Mehrzweckgebäude
     [-39.5, -36.65, -33.8].forEach((x, i) => { const z = -6.5 - i * 1.7;
-      tube([[x, 9.2, -4.4], [x, 9.2, z], [-57.5, 9.2, z]], 0.6, lagging, 'speicher', 14); });
+      const xe = -62 - i * 4; tube([[x, 9.2, -4.4], [x, 9.2, z], [xe, 9.2, z], [xe, 9.2, -5.5], [xe, 4.7, -5.5]], 0.6, lagging, 'speicher', 14); }); // von oben in den Heizkondensator
     const hk = M.cab(); hk.color.set(0xb8bcc2);
     for (const z of [-5.5, 5.5]) {
       world.add(at(mesh(alongX(new T.CylinderGeometry(1.7, 1.7, 13, 40)), hk, 'speicher'), -67, 3.2, z));
       for (const x of [-73.5, -60.5]) world.add(at(mesh(alongX(new T.CylinderGeometry(1.8, 1.8, 0.35, 40)), dk, 'speicher'), x, 3.2, z));
       for (const x of [-71, -63]) span(x - 0.4, x + 0.4, 0.1, 1.6, z - 1.2, z + 1.2, con, 'speicher', world);
+    }
+    // Fernwärmestation im Mehrzweckgebäude: Umwälzpumpen, Sammler, Druckhaltung, Nachspeisung und Wasseraufbereitung
+    {
+      const rdM = M.cab(); rdM.color.set(0xa33b2a); const blM = M.cab(); blM.color.set(0x3b5f9a);
+      const pm2 = M.paint(); pm2.color.set(0x3d6fa8); const mot = M.paint(); mot.color.set(0x5b6570);
+      for (const z of [-6, -2, 2, 6]) {
+        span(-85.2, -82.8, 0.1, 0.5, z - 1, z + 1, con, 'speicher', world);                                                           // Sockel
+        world.add(at(mesh(new T.CylinderGeometry(0.75, 0.75, 1.3, 24), pm2, 'speicher'), -84, 1.15, z));                              // Pumpe
+        world.add(at(mesh(new T.CylinderGeometry(0.55, 0.55, 1.5, 24), mot, 'speicher'), -84, 2.6, z));                               // Motor
+        tube([[-84, 1.15, z], [-81, 1.15, z]], 0.32, lagging, 'speicher', 10); tube([[-84, 1.15, z], [-87, 1.15, z]], 0.32, lagging, 'speicher', 10);
+      }
+      tube([[-81, 1.15, -7.5], [-81, 1.15, 7.5]], 0.5, rdM, 'speicher', 12);   // Vorlaufsammler
+      tube([[-87, 1.15, -7.5], [-87, 1.15, 7.5]], 0.5, blM, 'speicher', 12);    // Rücklaufsammler
+      for (const z of [-5.5, 5.5]) tube([[-73.7, 3.2, z], [-78, 3.2, z], [-78, 1.15, z], [-81, 1.15, z]], 0.4, rdM, 'speicher', 10);
+      // Bühne im Obergeschoss mit zwei liegenden Druckhaltebehältern
+      span(-92, -76, 9.6, 10, -10.6, 10.6, con, 'speicher', world);
+      for (const x of [-77.5, -90.5]) for (const z of [-10, 10]) span(x - 0.25, x + 0.25, 0.1, 9.6, z - 0.25, z + 0.25, dk, 'speicher', world);
+      rail(-76.2, -10.4, -76.2, 10.4, 10);
+      const dh = M.cab(); dh.color.set(0xd9dcdf);
+      for (const x of [-88.5, -84]) { world.add(at(mesh(new T.CylinderGeometry(1.4, 1.4, 14, 32).rotateX(Math.PI / 2), dh, 'speicher'), x, 11.8, 0));
+        for (const z of [-7, 7]) world.add(at(mesh(new T.SphereGeometry(1.4, 24, 12, 0, TAU, 0, Math.PI / 2).rotateX(z > 0 ? Math.PI / 2 : -Math.PI / 2), dh, 'speicher'), x, 11.8, z)); }
+      // Wasseraufbereitung: Filter und Enthärter für das Nachspeisewasser
+      for (const [x, z] of [[-56.5, 2], [-56.5, 5], [-56.5, 8]]) { world.add(at(mesh(new T.CylinderGeometry(0.9, 0.9, 3.6, 24), dh, 'speicher'), x, 2.0, z)); world.add(at(mesh(new T.SphereGeometry(0.9, 24, 8, 0, TAU, 0, Math.PI / 2), dh, 'speicher'), x, 3.8, z)); }
     }
     // Speicher: 57 m hoch, 30 m Durchmesser, druckloser Schichtspeicher
     const tm = M.paint(); tm.color.set(0x9fa7ad);
@@ -1704,7 +1788,7 @@ function modelGas(c) {
     for (let x = 0; x < 128; x += 4) { const gr = g2.createLinearGradient(x, 0, x + 4, 0); gr.addColorStop(0, '#333'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(1, '#333'); g2.fillStyle = gr; g2.fillRect(x, 0, 4, 8); }
     const tt = new T.CanvasTexture(cv); tt.wrapS = T.RepeatWrapping; tt.repeat.set(10, 1);
     [[21, 0xd2402a], [23.4, 0xd2402a], [25.8, 0xe8742a], [28.4, 0xe8a12a], [31, 0xd6c43a], [33.6, 0x6fae5a], [36.4, 0x4f8fc0], [39.4, 0x3f6fb0]].forEach(([x0, col]) => { const x = x0 + DK;
-      const m = new T.MeshStandardMaterial({ color: col, map: tt, roughness: 0.55, metalness: 0.5 });
+      const m = new T.MeshStandardMaterial({ color: col, map: tt, roughness: 0.55, metalness: 0.5 }); m.userData.keepColor = true;
       world.add(at(mesh(new T.BoxGeometry(1.4, KY1 - KY0 - 2.4, 2 * KZ - 0.8), m, 'kessel'), x, (KY0 + KY1) / 2, 0));
       world.add(at(mesh(new T.CylinderGeometry(0.3, 0.3, 2 * KZ - 0.8, 16).rotateX(Math.PI / 2), dk, 'kessel'), x, KY1 - 0.9, 0));
       world.add(at(mesh(new T.CylinderGeometry(0.3, 0.3, 2 * KZ - 0.8, 16).rotateX(Math.PI / 2), dk, 'kessel'), x, KY0 + 0.9, 0));
@@ -1715,7 +1799,12 @@ function modelGas(c) {
       world.add(at(mesh(new T.CylinderGeometry(r, r, 12, 28).rotateX(Math.PI / 2), lagging, 'kessel'), x, KY1 + 0.4 + 0.9 + r, 0));
       for (const z of [-4, 4]) span(x - 0.6, x + 0.6, KY1 + 0.4, KY1 + 1.5, z - 0.25, z + 0.25, dk, 'kessel', world);
     }
-    span(KX1, 52, 19, 29, -3.6, 3.6, lagging, 'kessel', world); // Abgaskanal zum Schornstein
+    // Austrittshaube: Kesselquerschnitt verjüngt sich auf den Abgaskanal, der waagerecht seitlich in den Schornstein mündet
+    const g4 = new T.BoxGeometry(1, 1, 1, 1, 1, 1), pc = g4.attributes.position;
+    for (let i = 0; i < pc.count; i++) { const sx = Math.sign(pc.getX(i)), sy = Math.sign(pc.getY(i)), sz = Math.sign(pc.getZ(i)); if (sx < 0) pc.setXYZ(i, KX1, (KY0 + KY1) / 2 + sy * (KY1 - KY0) / 2, sz * KZ); else pc.setXYZ(i, 52.5, 23 + sy * 5, STZ + sz * 4); }
+    g4.computeVertexNormals(); world.add(mesh(g4, lagging, 'kessel'));
+    span(52.5, STX - 3.6, 18, 28, STZ - 4, STZ + 4, lagging, 'kessel', world); // Abgaskanal
+    for (const x of [52.5, 54.6]) span(x - 0.18, x + 0.18, 17.8, 28.2, STZ - 4.2, STZ + 4.2, dk, 'kessel', world); // Flansche, Kompensator
   }
   /* ---------- „Stadtfenster“: 58 m hoher Turm am Ostende (Schnitt kadawittfeldarchitektur), 38 m breit.
      Westteil gläsern um den Stahlschornstein (Ø 8,4 m), Besucherebene auf 45 m; Ostteil geschlossen mit Treppen, Aufzug, Technikräumen.
@@ -1725,7 +1814,7 @@ function modelGas(c) {
     const dkT = M.dark();
     const sm = M.steel(); sm.color.set(0xc4c9cf); sm.roughness = 0.34;
     world.add(at(mesh(new T.CylinderGeometry(4.2, 4.2, 61, 56), sm, 'kamin'), STX, 30.6, STZ));
-    span(52, 66, 4, 26, STZ - 7.5, STZ + 7.5, lagging, 'kamin', world); // Abgaseintrittskasten
+    world.add(at(mesh(new T.CylinderGeometry(5.4, 5.6, 1.2, 48), con, 'kamin'), STX, 0.6, STZ)); // Fundament
     for (const y of [26.2, 33, 41.5]) world.add(at(mesh(new T.CylinderGeometry(6, 6, 0.25, 56), dkT, 'kamin'), STX, y, STZ));
     world.add(at(mesh(new T.CylinderGeometry(6.2, 6.2, 0.35, 56), dkT, 'kamin'), STX, 61.2, STZ)); // Plattform oben
     world.add(at(mesh(new T.CylinderGeometry(6.2, 6.2, 1.1, 56, 1, true), new T.MeshStandardMaterial({ color: 0x9aa2ab, metalness: 0.6, roughness: 0.4, transparent: true, opacity: 0.55, side: T.DoubleSide }), 'kamin'), STX, 61.9, STZ));
@@ -1819,7 +1908,7 @@ function modelGas(c) {
   /* ---------- Fließstreifen ---------- */
   const F = {
     gas: flow([[8, 0.45, -80], [4, 0.75, -60], [4, 0.75, -47], [6, 0.85, -40], [12, 0.85, -40], [12, 0.85, -36.6], [12, 13.65, -36.6], [12, 13.65, -14], [12, 0.85, -14], [12, 0.85, -12.5], [1.4, 0.85, -10.5], [0.35, 1.8, -7], [0.35, SY - 3.97, -1.2]], 0.24, 0xffc83a, world, 10),
-    ab: flow([[6.4, SY, 0], [12, SY, 0], [22, 9.5, 0], [KX0, 17, 0], [KX1, 17, 0], [50, 24, 0], [STX, 24, STZ], [STX, 63, STZ]], 0.5, 0xff7a2a, world, 8),
+    ab: flow([[6.4, SY, 0], [12, SY, 0], [22, 9.5, 0], [KX0, 17, 0], [KX1, 17, 0], [52.5, 23, STZ], [STX, 23, STZ], [STX, 63, STZ]], 0.5, 0xff7a2a, world, 8),
     dampf: flow(stm[0], 0.36, 0xffffff, world, 8),
     strom: flow([[-16, SY + 0.6, 2.9], [-16, SY + 0.6, 30.8], [-16, 6.9, 32.2], [-16, 5.2, 32.95]], 0.42, 0xffffff, world, 3),
     netz: flow(wireMid, 0.12, 0xffffff, world, 12),
@@ -1844,7 +1933,7 @@ function modelGas(c) {
       kondensator: { c: () => V3(-40, 2, -4), dir: [-0.45, 0.5, 1], d: 34 },
       kessel: { c: () => V3(36, 20, 0), dir: [0.55, 0.4, 1], d: 95 },
       kamin: { c: () => V3(STX, 32, 0), dir: [0.9, 0.3, -0.7], d: 135 },
-      speicher: { c: () => V3(-66, 18, -16), dir: [0.35, 0.5, 1], d: 135 },
+      speicher: { c: () => V3(-70, 8, -12), dir: [0.55, 0.6, 1], d: 105 },
       trafo: { c: () => V3(-10, 5, 35), dir: [-0.35, 0.4, 1], d: 32 },
       gas: { c: () => V3(6, 6, -32), dir: [0.75, 0.6, -1], d: 70 },
       netz: { c: () => V3(-16, 10, 48), dir: [0.6, 0.4, 1], d: 58 },
@@ -1863,7 +1952,7 @@ function modelGas(c) {
       NIGHT.halo.opacity = 1.0 * n; NIGHT.halo.visible = n > 0.01; NIGHT.tower.opacity = 0.6 * n; NIGHT.lamps.emissiveIntensity = 3 * n; NIGHT.towerMesh.visible = n > 0.01;
     },
     xray(camera, sel, INNER) {
-      if (sel && (INNER.has(sel) || sel === 'kessel')) return 1;
+      if (sel && (INNER.has(sel) || sel === 'kessel' || sel === 'speicher')) return 1;
       const p = camera.position;
       return boxDist(p, MH.x0, MH.x1, 0, MH.h, -MH.z, MH.z) < 12 || boxDist(p, KH.x0, KH.x1, 0, KH.h, -KH.z, KH.z) < 12 || boxDist(p, FW.x0, FW.x1, 0, FW.h, FW.z0, FW.z1) < 10 ? 1 : 0;
     },

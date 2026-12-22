@@ -467,6 +467,24 @@ export const GAS = {
   ],
   order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'gas', 'netz'],
   inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator'],
+  // Führung: in Reihenfolge des Energieflusses, gesprochen und als Untertitel
+  tour: [
+    { p: null, t: 'Willkommen am Rhein', s: 'Willkommen im Kraftwerk Lausward in Düsseldorf, direkt am Rhein im Hafen. Hier steht Block Fortuna, ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf. Gebaut wurde er von 2013 bis 2016, Anfang 2016 ging er in Betrieb. Er liefert gut 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Bei seiner Inbetriebnahme hielt er gleich drei Weltrekorde: für den Wirkungsgrad, für die Leistung eines einwelligen Blocks und für die Brennstoffnutzung. Folgen Sie mir einmal dem Weg der Energie, vom Erdgas bis in die Steckdose.' },
+    { p: 'gas', t: 'Gasversorgung', s: 'Am Anfang steht das Erdgas. Es kommt mit gut 40 bar aus der Fernleitung hier auf der Rückseite an. In der Gasstation wird es gefiltert, gemessen und vorgewärmt. Bei Volllast fließen rund 105.000 Kubikmeter pro Stunde. So viel verbraucht ein Einfamilienhaus in etwa fünfzig Jahren.' },
+    { p: 'ansaug', t: 'Ansaughaus', s: 'Ohne Luft brennt nichts. Hinter den dreieckigen Wetterschutzhauben saugt die Gasturbine rund 850 Kilogramm Luft pro Sekunde an. Filter halten Staub und Insekten zurück, denn schon kleinste Partikel würden die Schaufeln auf Dauer schädigen.' },
+    { p: 'verdichter', t: 'Verdichter', s: 'Im Verdichter pressen dreizehn Schaufelreihen die Luft auf etwa das Zwanzigfache zusammen. Dabei wird sie über 400 Grad heiß. Mehr als die Hälfte der Turbinenleistung geht allein dafür drauf, diesen Verdichter anzutreiben.' },
+    { p: 'brennkammer', t: 'Brennkammern', s: 'In sechzehn Brennkammern, ringförmig um die Welle angeordnet, verbrennt das Gas mit der verdichteten Luft. Die Flammen werden rund 1.500 Grad heiß. Das ist heißer als der Schmelzpunkt der Schaufeln dahinter. Sie überleben nur dank Keramikschicht und Luftkühlung.' },
+    { p: 'turbine', t: 'Gasturbine', s: 'Das heiße Gas entspannt sich in der Turbine und treibt die Welle an, 3.000 Mal pro Minute. Die Siemens-Gasturbine vom Typ SGT5-8000H leistet allein etwa 385 Megawatt. Sie ist 13 Meter lang und wiegt 457 Tonnen. Ihre Abgase verlassen sie noch mit über 600 Grad.' },
+    { p: 'kessel', t: 'Abhitzekessel', s: 'Diese Abgaswärme wäre zu schade für den Schornstein. Im Abhitzekessel strömt das Abgas durch Wände aus gut 18.000 Rohren, zusammen rund 400 Kilometer lang. Darin wird Wasser zu Dampf mit bis zu 600 Grad. Die Farben zeigen, wie das Abgas von vorne nach hinten abkühlt. Der Kessel wiegt rund 6.000 Tonnen.' },
+    { p: 'kamin', t: 'Schornstein im Glasturm', s: 'Am Ende hat das Abgas nur noch etwa 80 Grad und verlässt die Anlage über den Schornstein. Er steht in einem gläsernen Turm, dem Stadtfenster. Nachts leuchtet er, wie die ganze Fassade, grün.' },
+    { p: 'dampfturbine', t: 'Dampfturbine', s: 'Zurück in der Halle: Der Dampf aus dem Kessel treibt die Dampfturbine an. Erst durchströmt er den Hochdruck- und Mitteldruckteil, dann den zweiflutigen Niederdruckteil, in dem die Schaufeln nach außen immer länger werden. Die Dampfturbine leistet rund 220 Megawatt und hat über 8.000 Schaufeln.' },
+    { p: 'kondensator', t: 'Kondensator', s: 'Unter der Niederdruckturbine liegt der Kondensator. Hier wird der Dampf mit Rheinwasser wieder zu Wasser, das zurück in den Kessel geht. Das Kühlwasser fließt durch zwei fast drei Meter dicke Leitungen. Durch die Kondensation entsteht ein Unterdruck, der den Dampf regelrecht durch die Turbine saugt.' },
+    { p: 'generator', t: 'Generator', s: 'Gas- und Dampfturbine treiben über eine gemeinsame, 50 Meter lange Welle einen einzigen Generator an. Er wiegt 462 Tonnen und wird innen mit Wasserstoff gekühlt. Hier entsteht der Strom, bis zu 630 Megawatt.' },
+    { p: 'trafo', t: 'Transformator', s: 'Der Blocktransformator spannt den Strom auf Höchstspannung hoch. Je höher die Spannung, desto geringer die Verluste auf dem Weg über das Netz.' },
+    { p: 'netz', t: 'Netzanschluss', s: 'Über das Portal und die Leiterseile geht der Strom ins Netz. Der Block kann seine Leistung um bis zu 55 Megawatt pro Minute ändern und gleicht damit schwankenden Wind- und Sonnenstrom aus.' },
+    { p: 'speicher', t: 'Fernwärme und Wärmespeicher', s: 'Und die Restwärme? Aus der Dampfturbine wird Heizdampf abgezweigt. Im Mehrzweckgebäude erhitzt er das Wasser für das Düsseldorfer Fernwärmenetz. Der 57 Meter hohe Speicher fasst 35.000 Kubikmeter heißes Wasser. So nutzt der Block bis zu 85 Prozent der Energie im Erdgas.' },
+    { p: null, t: 'Zum Schluss', s: 'Das war der Weg der Energie durch Block Fortuna. Gut 61 Prozent der Energie im Erdgas werden hier zu Strom, mit der Fernwärme sind es bis zu 85 Prozent. Danke, dass Sie dabei waren.' },
+  ],
   teile: {
     halle: {
       t: 'Maschinenhalle', k: 'Hier stehen Gasturbine, Generator und Dampfturbine, 50 Meter Maschine in einer Reihe.',
@@ -518,7 +536,7 @@ export const GAS = {
         'Allein, ohne Dampfteil, käme die Maschine auf rund 40 % Wirkungsgrad. Die übrigen 60 % stecken großteils im heißen Abgas, und genau das nutzt der Kessel dahinter.',
         'Die ganze Maschine wiegt rund 445 Tonnen, ist knapp 13 Meter lang und 5 Meter dick. Sie läuft synchron mit dem Netz, also genau 3.000 Umdrehungen pro Minute.',
       ],
-      z: [['Leistung', 'ca. 385 MW brutto'], ['Turbinenstufen', '4, luftgekühlt'], ['Abgas', '869 kg/s mit ca. 627 °C'], ['Wirkungsgrad allein', 'ca. 40 %'], ['Masse', 'ca. 445 t']],
+      z: [['Leistung', 'ca. 385 MW brutto'], ['Turbinenstufen', '4, luftgekühlt'], ['Abgas', '869 kg/s mit ca. 627 °C'], ['Wirkungsgrad allein', 'ca. 40 %'], ['Masse', 'ca. 457 t (Faltblatt SWD)']],
       q: ['swd', 'sgt'],
     },
     generator: {
@@ -580,6 +598,7 @@ export const GAS = {
       p: [
         'Drei dicke Leitungen mit Heizdampf (bis 3,2 bar) führen von der Dampfturbine ins Mehrzweckgebäude nebenan. Dort stehen die Heizkondensatoren, in denen der Dampf das Fernwärmewasser auf über 95 °C erhitzt. Das Wasser fließt unter dem Rhein hindurch in die Innenstadt.',
         'Statt die Restwärme mit Rheinwasser wegzukühlen, zapft der Block Dampf ab und heizt damit über Heizkondensatoren Wasser für das Fernwärmenetz. Der Strom-Wirkungsgrad sinkt dabei etwas, die Brennstoffnutzung steigt aber auf 85 %.',
+        'Im Mehrzweckgebäude stehen außerdem die Umwälzpumpen mit Vor- und Rücklaufsammler, auf einer Bühne zwei liegende Druckhaltebehälter, die den Druck im Netz stabil halten, und eine Wasseraufbereitung für das Nachspeisewasser. Die Anordnung im Modell ist typisch für solche Stationen, nicht im Einzelnen belegt.',
         'Der Speicher fasst 35.000 Kubikmeter heißes Wasser, das sind rund 1.340 MWh. Damit kann das Kraftwerk Strom erzeugen, wenn er gebraucht wird, und die Wärme Stunden später liefern. Oder es bleibt bei viel Wind- und Sonnenstrom ganz aus, und der Tank heizt die Stadt.',
       ],
       z: [['Wärme', 'bis 300 MW'], ['Speicher', '35.000 m³, ca. 1.340 MWh'], ['Tank', '57 m hoch, 30 m Durchmesser']],
