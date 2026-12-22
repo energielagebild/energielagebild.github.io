@@ -169,8 +169,8 @@ function mountPlant(A, host) {
   const TOUR = A.tour;
   const tourApi = { stop() {} };
   if (TOUR) {
-    tools.insertAdjacentHTML('afterbegin', `<button type="button" data-a="tour" aria-label="Führung starten">${svg('play')}</button>`);
-    stage.insertAdjacentHTML('beforeend', `<div class="pp-cap" hidden><div class="pp-cap-h"><span class="pp-cap-n"></span><b></b><span class="pp-cap-b"><button type="button" data-t="p" aria-label="Pause">${svg('pause')}</button><button type="button" data-t="n" aria-label="Nächster Halt">${svg('next')}</button><button type="button" data-t="x" aria-label="Führung beenden">${svg('x')}</button></span></div><p></p><i class="pp-cap-bar"><i></i></i></div>`);
+    tools.insertAdjacentHTML('afterbegin', `<button type="button" data-a="tour" aria-label="Erklärung starten">${svg('play')}</button>`);
+    stage.insertAdjacentHTML('beforeend', `<div class="pp-cap" hidden><div class="pp-cap-h"><span class="pp-cap-n"></span><b></b><span class="pp-cap-b"><button type="button" data-t="p" aria-label="Pause">${svg('pause')}</button><button type="button" data-t="n" aria-label="Nächster Halt">${svg('next')}</button><button type="button" data-t="x" aria-label="Erklärung beenden">${svg('x')}</button></span></div><p></p><i class="pp-cap-bar"><i></i></i></div>`);
     const cap = stage.querySelector('.pp-cap'), capT = cap.querySelector('b'), capN = cap.querySelector('.pp-cap-n'), capP = cap.querySelector('p'), capBar = cap.querySelector('.pp-cap-bar i'), btnP = cap.querySelector('[data-t="p"]');
     const btnT = tools.querySelector('[data-a="tour"]');
     const SS = 'speechSynthesis' in window ? speechSynthesis : null;
@@ -221,8 +221,8 @@ function mountPlant(A, host) {
     function start() {
       if (!ton) fetch(`${TON}${A.id}.json`).then((r) => r.ok ? r.json() : null).then((j) => { ton = j; }).catch(() => {});
       au.src = `${TON}${A.id}-0.mp3`; au.muted = true; au.play().then(() => { if (au.muted) au.pause(); }, () => {}); // Ton noch im Klick freischalten (iOS)
-      run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Führung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
-    function stop() { run = false; paused = false; token++; clearTimeout(timer); hush(); tonIdx = -1; cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Führung starten'); }
+      run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Erklärung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
+    function stop() { run = false; paused = false; token++; clearTimeout(timer); hush(); tonIdx = -1; cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Erklärung starten'); }
     function togglePause() {
       if (!run) return;
       paused = !paused; token++; clearTimeout(timer); hush();
