@@ -1,16 +1,161 @@
 {
- "stand": "2026-12-22T08:45:06Z",
+ "stand": "2026-12-22T21:59:53Z",
  "rows": [
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T08:45:00+00:00",
-   "titel": "EVs Close In on 25% of Europe’s New Car Market",
+   "ts": "2026-12-22T22:00:00+00:00",
+   "titel": "BAAJA Puts Utilities’ Profit Machine Under Pressure",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/EVs-Close-In-on-25-of-Europes-New-Car-Market.html",
-   "teaser": "Electric vehicles’ share of the EU car market moved closer to 25%, hitting 24.2% as of November, car sales numbers from the European Automobile Manufacturers’ Association released today showed. The above market share is for battery-electric cars and represents a solid jump from 16.9% in the first eleven months of 2025.",
-   "titel_de": "Elektrofahrzeuge erobern fast 25 % des europäischen Neuwagenmarkts",
-   "teaser_de": "Der Anteil von Elektrofahrzeugen am EU-Automarkt rückte näher an 25 % heran und erreichte im November 24,2 %, wie heute veröffentlichte Autoverkaufszahlen des Europäischen Automobilherstellerverbandes zeigten. Der oben genannte Marktanteil gilt für batterieelektrische Autos und stellt einen deutlichen Anstieg von 16,9 % in den ersten elf Monaten des Jahres 2025 dar."
+   "url": "https://oilprice.com/Energy/Energy-General/BAAJA-Puts-Utilities-Profit-Machine-Under-Pressure.html",
+   "teaser": "The United States’ new energy permitting reform laws are a double-edged sword for utilities. By speeding up approval timelines and granting the federal government more control over transmission lines crossing state borders, the new law makes life a lot easier in some ways for utilities.",
+   "titel_de": "BAAJA setzt die Gewinnmaschine der Versorgungsunternehmen unter Druck",
+   "teaser_de": "Die neuen Gesetze der Vereinigten Staaten zur Reform der Genehmigungsverfahren im Energiesektor sind für die Versorgungsunternehmen ein zweischneidiges Schwert. Indem das neue Gesetz die Genehmigungsfristen verkürzt und der Bundesregierung mehr Kontrolle über die Übertragungsleitungen einräumt, die Landesgrenzen überschreiten, erleichtert es den Versorgungsunternehmen in mancher Hinsicht das Leben erheblich."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T21:00:00+00:00",
+   "titel": "OPEC Loses Its Grip on Oil Markets After Iran War",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/OPEC-Loses-Its-Grip-on-Oil-Markets-After-Iran-War.html",
+   "teaser": "The year 2026 began with expectations of an oversupplied oil market, where OPEC and the wider OPEC+ group would keep production in check to prevent a price slide. Just two months into 2026, the market was hurled into the Iran war, which upended supply and demand outlooks and eroded OPEC's ability to influence supply, as its critical export outlet, the Strait of Hormuz, was closed for months.",
+   "titel_de": "Die OPEC verliert nach dem Iran-Krieg die Kontrolle über die Ölmärkte",
+   "teaser_de": "Das Jahr 2026 begann mit der Erwartung eines überversorgten Ölmarktes, auf dem die OPEC und die erweiterte OPEC+-Gruppe die Produktion unter Kontrolle halten würden, um einen Preisverfall zu verhindern. Nur zwei Monate nach Beginn des Jahres 2026 wurde der Markt in den Iran-Krieg hineingerissen, der die Prognosen für Angebot und Nachfrage auf den Kopf stellte und die Fähigkeit der OPEC, das Angebot zu beeinflussen, untergrub, da ihr entscheidender Exportweg, die Straße von Hormus, monatelang gesperrt war."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T20:00:00+00:00",
+   "titel": "Iraq’s Oil Smuggling Crackdown Could Make or Break Its Prime Minister",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Geopolitics/Middle-East/Iraqs-Oil-Smuggling-Crackdown-Could-Make-or-Break-Its-Prime-Minister.html",
+   "teaser": "Iraq’s Prime Minister Ali Al-Zaidi’s campaign against oil smuggling (and related cross-border smuggling) is about more than stolen petroleum. It is an attempt to protect and recover public revenue, reassert Baghdad’s authority over borders and natural resources, and weaken the financial autonomy of armed groups, particularly Iran-aligned militias, that have built lucrative businesses outside state oversight.",
+   "titel_de": "Das harte Vorgehen des Iraks gegen den Ölschmuggel könnte seinen Premierminister machen oder brechen",
+   "teaser_de": "Bei der Kampagne des irakischen Premierministers Ali Al-Zaidi gegen den Ölschmuggel (und den damit verbundenen grenzüberschreitenden Schmuggel) geht es um mehr als nur um gestohlenes Erdöl. Es handelt sich um einen Versuch, die öffentlichen Einnahmen zu schützen und zurückzugewinnen, Bagdads Autorität über die Grenzen und die natürlichen Ressourcen wiederherzustellen und die finanzielle Autonomie bewaffneter Gruppen, insbesondere der mit dem Iran verbündeten Milizen, zu schwächen, die lukrative Geschäfte außerhalb der staatlichen Kontrolle aufgebaut haben."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T19:00:00+00:00",
+   "titel": "American Nuclear Giant Eyes 680 MW Power Plant in Uzbekistan",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/American-Nuclear-Giant-Eyes-680-MW-Power-Plant-in-Uzbekistan.html",
+   "teaser": "An American firm has confirmed it is laying the groundwork for the construction of at least one small modular nuclear reactor (SMR) plant in Uzbekistan. Executives at Florida-based Holtec International revealed in a statement on December 16 that the company had signed a technical cooperation agreement with Uzatom, the Central Asian state’s atomic energy agency.",
+   "titel_de": "Amerikanischer Nukleargigant hat Interesse an 680-MW-Kraftwerk in Usbekistan",
+   "teaser_de": "Ein US-Unternehmen hat bestätigt, dass es die Grundlage für den Bau mindestens eines kleinen modularen Kernreaktors (SMR) in Usbekistan schafft. Führungskräfte des in Florida ansässigen Unternehmens Holtec International gaben in einer Erklärung vom 16. Dezember bekannt, dass das Unternehmen eine Vereinbarung über technische Zusammenarbeit mit Uzatom, der Atomenergiebehörde des zentralasiatischen Staates, unterzeichnet hat."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T18:30:00+00:00",
+   "titel": "Nigeria Bets $2.5 Billion on Turning Wasted Gas Into Exports",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Nigeria-Bets-25-Billion-on-Turning-Wasted-Gas-Into-Exports.html",
+   "teaser": "Nigeria has approved a $2.5 billion floating LNG project that would allow it to sell natural gas that would otherwise be burned off at its oilfields. The country is one of the world's largest gas flarers, despite sitting on more than 200 trillion cubic feet of proven gas reserves. Yet it still relies on imports for some of its cooking gas.",
+   "titel_de": "Nigeria setzt 2,5 Milliarden US-Dollar darauf, Abgas in Exportgüter zu verwandeln",
+   "teaser_de": "Nigeria hat ein schwimmendes LNG-Projekt im Wert von 2,5 Milliarden US-Dollar genehmigt, das es dem Land ermöglichen würde, Erdgas zu verkaufen, das ansonsten in seinen Ölfeldern abgefackelt würde. Das Land ist eines der Länder mit dem weltweit größten Gasfackelabbrand, obwohl es über nachgewiesene Gasreserven von mehr als 200 Billionen Kubikfuß verfügt. Dennoch ist das Land bei einem Teil seines Kochgases nach wie vor auf Importe angewiesen."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T18:00:00+00:00",
+   "titel": "Rubio Suggests the Iran War Is Becoming the New Normal for Global Oil Markets",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Rubio-Suggests-the-Iran-War-Is-Becoming-the-New-Normal-for-Global-Oil-Markets.html",
+   "teaser": "Secretary of State Marco Rubio says the US is no closer to resolving the Iran war, now nearly ten months old. By early Monday, two days after his remarks aired on Fox News, two more ships had been hit by projectiles in the Strait of Hormuz and caught fire.",
+   "titel_de": "Rubio deutet an, dass der Krieg im Iran zur neuen Normalität für die globalen Ölmärkte wird",
+   "teaser_de": "Außenminister Marco Rubio sagt, die USA seien der Beilegung des nun fast zehn Monate alten Krieges mit dem Iran nicht näher gekommen. Am frühen Montagmorgen, zwei Tage nach der Ausstrahlung seiner Äußerungen auf Fox News, wurden zwei weitere Schiffe in der Straße von Hormus von Geschossen getroffen und fingen Feuer."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T17:30:00+00:00",
+   "titel": "Shell Ditches More Renewable Energy Assets",
+   "region": "Industrie",
+   "quelle": "Crude Oil Prices Today | OilPrice.com",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPQkQtZjVpRXNBQnY3YXY4MU9tcm1NanJoTm5hSV85N01vbTlFQUU2andrS3pydE5sV0FJWDNpT2lCclM4ZENoc2pSVVBrd2dnWmVkUUthbzktSHFkOVhGYzB1VElGSzJwU09kVHBOdDU0Vzl5RllYMjJUSk5oSGVGamVYUkJGakVpTlJnZEtXOHVuWUNqZTJQUE9fbF9za2vSAaQBQVVfeXFMUHBZR3JxRUhPTFBCQVVRMndEcEpSZDJ2aGRyRWpIMk9jcGtPWUxNRGxtOERHZUNYOFFsVnA5dXlOVEhoY3IydFV1OE9Dd1NWaDU1Nk9TdmRzOTVVQ1ZNSUhBVHlKYVJ4al9JTEFEWHdqRkNUaTN1a0QyZ3RIR2JqNjZGeUJ4QmJMdkFZRXEyWmFuamc0WTNMWDA5VGFvMWhjOFI4eUk?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T15:57:33+00:00",
+   "titel": "RWE erfolgreich in italienischer Auktion für Erneuerbare Energien (englische Version)",
+   "region": "Industrie",
+   "quelle": "RWE",
+   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T15:34:34+00:00",
+   "titel": "Wirtschaftsministerin Reiche: Mit Energie anecken",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/inland/innenpolitik/reiche-wirtschaftsministerin-bilanz-100.html",
+   "teaser": "Wirtschaftsministerin Reiche setzt auf mehr Marktwirtschaft und weniger staatliche Förderung in der Energiepolitik. Ihr Kurs sorgte in diesem Jahr mehrmals für Spannungen - auch innerhalb der schwarz-roten Koalition. Von Jakob Mayr."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T14:08:00+00:00",
+   "titel": "ATX-Netzteil mit eingebautem Akku überbrückt Stromausfälle",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/ATX-Netzteil-mit-eingebautem-Akku-ueberbrueckt-Stromausfaelle-11569615.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Der Hersteller FSP zeigt auf der CES ATX-Netzteile mit integrierten LiFePO-Akkus für eine USV-Funktion; fliegende DC-Netzteile mit Akkus gibt es bereits."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T14:00:00+00:00",
+   "titel": "Der Rahmen steht – jetzt folgt die Umsetzung",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/der-rahmen-steht-jetzt-folgt-die-umsetzung/",
+   "teaser": "23 Gigawattstunden an Heimspeichern und 3,3 Millionen Elektroautos können künftig am Strommarkt teilnehmen. Die Regeln sind seit dem 7. Oktober in Kraft, ihre praktische Anwendung wird aber noch Zeit benötigen."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T12:39:00+00:00",
+   "titel": "Start-up des Monats: Inframind will Netzanschlussprüfungen von Monaten auf Minuten verkürzen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/start-up-des-monats-inframind-will-netzanschlusspruefungen-von-monaten-auf-minuten-verkuerzen/",
+   "teaser": "Netzbetreiber arbeiten mit über 200 Datensystemen, die einander nicht kennen. Das Aachener Start-up Inframind hat ein System entwickelt, das diese Daten mit Künstlicher Intelligenz zusammenführt und Netzberechnungen veranlasst. Nach eigenen Angaben lassen sich so Netzanschlussanfragen in Minuten statt Monaten prüfen."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T11:32:40+00:00",
+   "titel": "EU prüft Gebäudemodernisierungsgesetz",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/eu-prueft-gebaeudemodernisierungsgesetz/",
+   "teaser": "Wegen mangelhafter Umsetzung der EU-Gebäuderichtlinie geht das Vertragsverletzungsverfahren gegen Deutschland in die zweite Stufe. Die Bundesregierung hat zwei Monate Zeit zu reagieren, ist aber zuversichtlich, die Bedenken ausräumen zu können. Die Wärmepumpenförderung ist durch das Verfahren nicht akut gefährdet."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T10:20:33+00:00",
+   "titel": "Energiekrise: Iran schließt Schulen und Behörden für einen Tag",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/ausland/asien/iran-energiekrise-100.html",
+   "teaser": "Um Brennstoff zu sparen, bleiben in Iran heute alle Schulen und Behörden geschlossen. Das Land fördert selbst viel Gas, leidet aber seit Langem unter Engpässen. Der Krieg hat die Lage noch verschärft."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T09:42:45+00:00",
+   "titel": "247 Zuschläge für Photovoltaik-Freiflächenanlagen – niedrigster Zuschlagswert bei 3,00 Cent pro Kilowattstunde",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/247-zuschlaege-fuer-photovoltaik-freiflaechenanlagen-niedrigster-zuschlagswert-bei-300-cent-pro-kilowattstunde/",
+   "teaser": "Die letzte Ausschreibungsrunde für die großen Photovoltaik-Anlagen war etwa doppelt überzeichnet. Der mengengewichtete durchschnittliche Zuschlagswert sank gegenüber der Vorrunde nochmals deutlich auf 4,48 Cent pro Kilowattstunde."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T09:16:00+00:00",
+   "titel": "VDE vs. VdS – Der Umgang mit widersprüchlichen Regelwerken",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/vde-vs-vds-der-umgang-mit-widerspruechlichen-regelwerken/",
+   "teaser": "Ein EPC-Unternehmen oder Installateur errichtet eine schlüsselfertige Photovoltaik-Anlage auf einem Hallendach. Es gibt keine ausdrückliche Vereinbarung, nach welchen technischen Regeln die Anlage zu errichten ist. Die Anlage entspricht bei der Abnahme den allgemein anerkannten Regeln der Technik."
   },
   {
    "datum": "2026-12-22",
@@ -20,70 +165,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/22/winterliche-marktbedingungen-batterieerloese-im-november/",
    "teaser": "Im November stellte sich der deutsche Strommarkt deutlich auf winterliche Bedingungen um. Gleichzeitig gingen die Batterieerlöse sowohl im Großhandel als auch an den Regelenergiemärkten weiter zurück. Lennard Wilkening, CEO und Mitgründer von Suena Energy, beleuchtet die Entwicklungen im November und ordnet ein, was die veränderten Marktbedingungen für den Batteriehandel im weiteren Winterverlauf bedeuten."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T08:10:00+00:00",
-   "titel": "Umfrage zur Photovoltaik- und Batteriespeicherförderung in Österreich: Für 43 Prozent ist Verlässlichkeit am wichtigsten",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/22/umfrage-zur-photovoltaik-und-batteriespeicherfoerderung-in-oesterreich-fuer-43-prozent-ist-verlaesslichkeit-am-wichtigsten/",
-   "teaser": "Bei einer von Photovoltaic & Battery Austria in Auftrag gegebenen Erhebung bekannte sich die größte Gruppe der Befragten zu einer niedrigen, dafür aber verlässlichen Förderung. Der Verband fordert vor diesem Hintergrund schnelle Planungssicherheit rund um das Erneuerbaren-Ausbau-Gesetz."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T07:30:00+00:00",
-   "titel": "RBC Challenges 2027 Oil Glut Forecasts and Warns of $120 Crude",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/RBC-Challenges-2027-Oil-Glut-Forecasts-and-Warns-of-120-Crude.html",
-   "teaser": "Oil supply may not swing into a glut next year, according to RBC Capital Markets, which estimates the risk of further escalation in the Middle East as considerable, as the prospect of an end to the war between the United States, Israel, and Iran remains distant.",
-   "titel_de": "RBC stellt Prognosen zur Ölschwemme 2027 in Frage und warnt vor 120 US-Dollar Rohöl",
-   "teaser_de": "Laut RBC Capital Markets dürfte es im nächsten Jahr nicht zu einem Überangebot an Öl kommen. Das Unternehmen schätzt das Risiko einer weiteren Eskalation im Nahen Osten als erheblich ein, da die Aussicht auf ein Ende des Krieges zwischen den Vereinigten Staaten, Israel und dem Iran weiterhin in weiter Ferne liegt."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T05:50:00+00:00",
-   "titel": "Oil Prices Slip as Saudi Crude Exports Hit an Eight-Month High",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slip-as-Saudi-Crude-Exports-Hit-an-Eight-Month-High.html",
-   "teaser": "Crude oil prices moved lower today as news of a strong rebound in Saudi exports in October weighed on the market following Monday’s gains. At the time of writing, Brent crude was trading at $90.39 per barrel and West Texas Intermediate was changing hands for $81.43 per barrel, after media reported that Saudi Arabia exported oil at a daily rate of 6.27 million barrels daily in October.",
-   "titel_de": "Die Ölpreise sinken, da die saudischen Rohölexporte ein Achtmonatshoch erreichen",
-   "teaser_de": "Die Rohölpreise sanken heute, da die Nachricht über eine starke Erholung der saudischen Exporte im Oktober nach den Zuwächsen vom Montag den Markt belastete. Zum Zeitpunkt des Verfassens dieses Artikels wurde Brent-Rohöl für 90,39 US-Dollar pro Barrel gehandelt und West Texas Intermediate wechselte für 81,43 US-Dollar pro Barrel den Besitzer, nachdem Medien berichteten, dass Saudi-Arabien im Oktober täglich 6,27 Millionen Barrel Öl exportierte."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-21T23:00:00+00:00",
-   "titel": "Saudi Arabia Overtakes Russia as China’s Top Oil Supplier in November",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Saudi-Arabia-Overtakes-Russia-as-Chinas-Top-Oil-Supplier-in-November.html",
-   "teaser": "China’s crude oil imports from the Middle East are rebounding, and purchases from Russia and Iran dipped, supporting reports of recovering crude flows out of the Persian Gulf. China is replenishing its oil inventories right now, but demand is soon about to peak. According to customs data released Sunday, China imported some 2.93 million barrels daily of Saudi crude last month.",
-   "titel_de": "Saudi-Arabien überholt Russland im November als Chinas größter Öllieferant",
-   "teaser_de": "Chinas Rohölimporte aus dem Nahen Osten erholen sich, während die Einkäufe aus Russland und dem Iran zurückgingen, was die Berichte über eine Erholung der Rohölströme aus dem Persischen Golf bestätigt. China füllt derzeit seine Ölvorräte auf, aber die Nachfrage wird bald ihren Höhepunkt erreichen. Laut am Sonntag veröffentlichten Zolldaten importierte China im vergangenen Monat täglich rund 2,93 Millionen Barrel saudisches Rohöl."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T22:00:00+00:00",
-   "titel": "BAAJA Cuts Federal Red Tape, but Solar's Real Bottleneck Is Local",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Solar-Energy/BAAJA-Cuts-Federal-Red-Tape-but-Solars-Real-Bottleneck-Is-Local.html",
-   "teaser": "The United States just passed the most sweeping energy policy reform in decades, with major implications for the nation’s soaring solar industry.",
-   "titel_de": "BAAJA beseitigt den föderalen Verwaltungsaufwand, aber der eigentliche Engpass bei der Solarenergie liegt auf lokaler Ebene",
-   "teaser_de": "Die Vereinigten Staaten haben gerade die umfassendste Reform ihrer Energiepolitik seit Jahrzehnten verabschiedet, die weitreichende Auswirkungen auf die boomende Solarindustrie des Landes hat."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T21:00:00+00:00",
-   "titel": "Big Oil Resists Spending Spree Despite Record 2026 Windfall",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Big-Oil-Resists-Spending-Spree-Despite-Record-2026-Windfall.html",
-   "teaser": "The biggest international oil companies remain cautious about splurging the billions of dollars of extra cash they have amassed in 2026, one of the most turbulent years for global oil markets ever. ExxonMobil, Chevron, BP, Shell, and TotalEnergies have recently signaled no to little increase in 2027 budgets and careful consideration of every new investment going forward.",
-   "titel_de": "Die großen Ölkonzerne widersetzen sich der Ausgabefreude trotz Rekordgewinns im Jahr 2026",
-   "teaser_de": "Die größten internationalen Ölkonzerne sind nach wie vor zurückhaltend, was die Ausgaben der zusätzlichen Milliardenbeträge an liquiden Mitteln angeht, die sie im Jahr 2026 – einem der turbulentesten Jahre, die die globalen Ölmärkte je erlebt haben – angehäuft haben. ExxonMobil, Chevron, BP, Shell und TotalEnergies haben kürzlich darauf hingewiesen, dass sie für 2027 keine oder nur geringfügige Budgeterhöhungen planen und jede neue Investition in Zukunft sorgfältig prüfen werden."
   },
   {
    "datum": "2026-12-21",
@@ -97,57 +178,12 @@
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T15:39:28+00:00",
-   "titel": "Was 15 Monate Großspeicher-Betriebsdaten zeigen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/was-15-monate-grossspeicher-betriebsdaten-zeigen/",
-   "teaser": "Imbalance, also ein Ungleichgewicht im Ladezustand von Batteriespeichern, ist eine bekannte Performance-Einschränkung. Ein Autorenteam von Tauber Energy und Twaice zeigt anhand von realen Betriebsdaten über 15 Monate, wie ein solches entsteht und wie lange es dauert, bis Gegenmaßnahmen in den Daten sichtbar werden. Sie erläutern, was das für die Betriebsführungsangebote bedeutet."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T15:16:42+00:00",
-   "titel": "Photovoltaik-Installateure zwischen Ausnahme und Regel",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/photovoltaik-installateure-zwischen-ausnahme-und-regel/",
-   "teaser": "Nach einem Urteil des OLG Koblenz, bei dem es auch um die Eintragung in der Handwerksrolle ging, wird wieder einmal darüber diskutiert, welche Arbeiten Photovoltaik-Installateure ausführen dürfen und welche nicht. Die Handwerksverbände sehen ihre Rechtsauffassung bestätigt. Nur haben sie Schwierigkeiten, diese auch eindeutig darzulegen."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T14:20:28+00:00",
-   "titel": "The Mobility House übernimmt Sonnen E-Services",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/the-mobility-house-uebernimmt-sonnen-e-services/",
-   "teaser": "Mit dem Kauf will das Münchner Unternehmen die Kompetenzen von bidirektionalem Laden mit der Vernetzung von Photovoltaik, Speicher, Wallboxen bündeln. Zudem baut The Mobility House damit sein Privatkundengeschäft mit integrierten Energielösungen für Auto und Haus weiter aus."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T13:26:57+00:00",
-   "titel": "Kleine Photovoltaik-Anlagen in der Direktvermarktung: Der Markt ist vertagt, aber nicht abgesagt",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/kleine-photovoltaik-anlagen-in-der-direktvermarktung-der-markt-ist-vertagt-aber-nicht-abgesagt/",
-   "teaser": "Das EEG 2027 lässt die feste Einspeisevergütung für kleine Dachanlagen noch bis 2030 bestehen. Damit fehlt Haushalten weiter ein Preissignal für den Zeitpunkt der Einspeisung. Warum Speicher, Steuerung und Direktvermarktung trotzdem schon heute zusammengehören und was sich bis 2031 ändern muss, erklärt Jan Rabe, CEO von Rabot Energy."
-  },
-  {
-   "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
    "region": "Deutschland",
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T07:41:00+00:00",
-   "titel": "Rot-Weiss Essen: Applaus für RWE-Hinrunde – Pyro-Wahnsinn - eigener Fan mit Brandverletzung",
-   "region": "Industrie",
-   "quelle": "RevierSport online",
-   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOYzJqcGZ0R1loNUdJNGpPbmxDMWh0SzRoNkpOZmNUUWtKbzA3SndoRkh1cWFBaE9VZnFmSm1lZFJJOU56X1hHNTREdmpnWG5BYzNzUS1TZHBoNGR1cjRxWE9SRjVPTzVMMXNGVEs5YWhnZktlM3Y4UWlsOWZ5SElVM2FPQllFV2ctT3B6T24xZEVNSWhGY0ZYWTBDbkdZUjlPNzNyQzdNTWYzUmdQV3NxcFNxbmRjc0Q2d2dVWWRhcWUyMGxDOHI5NGZsekJjNVpZOXRTb1ljMA?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-20",
@@ -204,15 +240,6 @@
    "teaser": "Ein gigantischer Batteriespeicher bei Pulverdingen soll eine Strommenge vorhalten, die dem Tagesstromverbrauch hunderttausender Einfamilienhäuser entspricht."
   },
   {
-   "datum": "2026-12-19",
-   "ts": "2026-12-19T15:00:00+00:00",
-   "titel": "Bluetti Elite 400 im Test: Leise Powerstation mit 2600 Watt und 3,84 kWh",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/bestenlisten/testbericht/bluetti-elite-400-im-test-leise-powerstation-mit-2600-watt-und-384-kwh/wh2f2xz?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Räder und Teleskopgriff machen die 40-kg-Powerstation auf ebenem Untergrund beweglich. Im Test: USV, Effizienz und App in der Praxis."
-  },
-  {
    "datum": "2026-12-18",
    "ts": "2026-12-18T19:01:35+00:00",
    "titel": "Equinor chooses Wisting development concept",
@@ -244,6 +271,16 @@
   },
   {
    "datum": "2026-12-18",
+   "ts": "2026-12-18T11:14:23+00:00",
+   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
+   "region": "Industrie",
+   "quelle": "TotalEnergies.com",
+   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
+   "teaser": "",
+   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische"
+  },
+  {
+   "datum": "2026-12-18",
    "ts": "2026-12-18T10:26:32+00:00",
    "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
    "region": "Europa",
@@ -255,15 +292,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T07:59:00+00:00",
-   "titel": "RWE: 5 Fakten zur Dividende",
-   "region": "Industrie",
-   "quelle": "Der Aktionär",
-   "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNd21mdTlPRUhqdFBrRlhieV9XMHZ6SU1YOWl2R0F3RXRKeWVMUGxhWkprNXNUQmxOdWNKekt1N1FpdUxVZkN0UXB5TVN1RXVFSFNRZW8xTmctbGtlUFVrb2xEWXFmQm9TWDdlWnpPeDltR0ZMSTlCcTA2ck1oOUZiT0hDSW5hR25MTlhBQklsdDFWX2c3eTNKWVZIM1lUTFhq?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T07:00:00+00:00",
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
@@ -272,15 +300,6 @@
    "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
    "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T07:00:00+00:00",
-   "titel": "Neue Klimaklage gegen RWE",
-   "region": "Industrie",
-   "quelle": "klimareporter°",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSVGpYRUdLaXZvR2RqSXNxS2t5V09OUHBtOVRWVm5kdGExZDBJcG1jTzNNMm1oWTViSFg4N010ay1NS2k2T2JaVER2ZkQydTFBNE1GdWdiWW40Y2VLSm1HNlhFMUhQbm5NTEpQOTVwMnI?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-17",
@@ -306,6 +325,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T09:46:00+00:00",
+   "titel": "EnBW baut 2,7 Gigawattstunden-Speicher auf ehemaliger AKW-Kühlturmfläche",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQWFkNTZCT29odFVZYmlYczJLNFhwYzhIOUZjQUxJRldnVHc5VmhHWnNFOXRnbHRqdDFjcEFqX2FlQ0xOczNRcVlLQkliVDhZMUUwTWZsaVd3QTJFanA4b0JVMUdlSUhrSG5oREJLUTdScGpvQVRsUGVfbkhlekZ5N2JoRFV3VjhxamhfREFVNTg5M01SQXhBczI3YVRJQ05VYjdrUEZXYkVETEhrendvQUlR?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T09:33:04+00:00",
    "titel": "Klimaschutz: Peruaner reichen Klimaklage gegen RWE ein",
    "region": "Industrie",
@@ -322,6 +350,15 @@
    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYd9IBgwFBVV95cUxPTVlPVWw3ZkhvTU9JZnhMY2R2YVY5YzY2QjJPV0M5XzlKdUtGQjJHTFY4OEtTd09sbUppVkpVb2VxSEJqTkt1RjBVY1BtT1VQOUdJRmhTUXd6Z2N5MTA3d3k5U29wVTJYT3NFb282Sk1aR0RQN1RLNXlFZmZDdG0tX3E2Zw?oc=5",
    "teaser": "",
    "titel_de": "ExxonMobil investiert 14,5 Milliarden US-Dollar in Papua-Neuguinea, da das Land den asiatischen Energiemarkt im Auge behält"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T02:23:00+00:00",
+   "titel": "Klimawandel: Peruanische Kläger fordern Schutzmaßnahmen von RWE vor Gericht",
+   "region": "Industrie",
+   "quelle": "Spiegel",
+   "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOaUNUbVZ0UXVuLXhSZ0pVS2o2UF9Fdkp0Qm1STmVpN2xrOXRlbC1mNk9UcUZWcHFWcFQyb1FTWFZtc0RJNzNWbDVuaURIeHBMWVY4aWYxc2kxcE5NcVk1aVRSR01jN1FPTTJMWnpBeGpRU2xXR2pQRjVUVkdycDZKZmhIMHBMT1N5M0xUb3ZuV2VnUmVra3h5cmk4R1FqeGtoNW9LdF9qUFhHcUd2UlVkN1RwS1NfbXRob1k1N1RFc3lUbGptcEZSelVZVk5VTU03bkw5UVhrN2s5T1BQUWxyRGFyWQ?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-17",
@@ -351,26 +388,6 @@
    "quelle": "EnBW",
    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1tTlZ2M3NMS0Z3bUdrYUszT3k4c1NuWWxoYXktQkpqTkFELXF2MDl6dVFqWTVLdzFwQkZfeWlLaE1ZM0hwcVlIYTByMVBtS2ZoaFh4SmR3ZlhObGlBcmwybVdKZjF6WUk1UmtVZm1rTTZ3MDlGTElF?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-15",
-   "ts": "2026-12-15T21:00:01+00:00",
-   "titel": "Shell Energy Stadium to host first Houston Dynamo FC and Houston Dash doubleheader since 2017 on Saturday, March 13",
-   "region": "Industrie",
-   "quelle": "Houston Dynamo FC",
-   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQLVNISldjNEhSQmhHOEhIZG10RV9TTjYzdC13QjV6ODRubnVqWUtVSUNNaHd6Qk1YVmh6TV9JeVJ3UDRsN0cycy0wTkVXLUkzcFR5bTZUM0E1bEd4UlV5RDVCOG1ESXdnTHFaRjdwRDhodjlaWlVXeXo1N3ZfMGg0YlFVdkw1dDlZa0F0QkxXSUlpdExhQjJkellTLWU0SXJJMWFLbzNfLUNwdHVwN2hXU3h3R3RoQlhpTWZGZmw4OXBCMkZjTlZFc1poTnN4TXJCNUJSMjRwZERiMUM0YXgxYXRkdHlOZw?oc=5",
-   "teaser": "",
-   "titel_de": "Das Shell Energy Stadium ist am Samstag, den 13. März, Austragungsort des ersten Doubleheader-Spiels zwischen Houston Dynamo FC und Houston Dash seit 2017"
-  },
-  {
-   "datum": "2026-12-15",
-   "ts": "2026-12-15T17:43:00+00:00",
-   "titel": "BP Charts Path Toward Resumption of Share Buybacks",
-   "region": "Industrie",
-   "quelle": "WSJ",
-   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORGl4NkZRNjk5QnRGMGFySjdqYkp6RXBmTlhoZGQ3SjVqWEVRY1RQTEtwbFpVM3psYkdGNHd1M2w4WUJPclZYNGU0UW9MckFRSHhsV3JqVkhSZUoyS2d1Z1pxOVo5REVhX1VsaWozR2RzeTVFRUJYZVBxTHBpZ2MyNVdORmExRHJsVXR1OEI3cWdUNFVmREVlT2tOY29pODVETndWWXYwOEZ0QTViUzZuTzdWSQ?oc=5",
-   "teaser": "",
-   "titel_de": "BP zeichnet den Weg zur Wiederaufnahme der Aktienrückkäufe auf"
   },
   {
    "datum": "2026-12-15",
