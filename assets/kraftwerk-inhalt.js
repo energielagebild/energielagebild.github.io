@@ -16,6 +16,9 @@ export const QUELLEN = {
   dlrn: ['DLR, Naher Nachlauf von Windturbinen (2025)', 'https://www.dlr.de/de/aktuelles/nachrichten/2025/dlr-erforscht-den-nahen-nachlauf-von-windturbinen'],
   wdb: ['Wissenschaftliche Dienste des Bundestags, Nachlaufströmung von Windenergieanlagen (2022)', 'https://bundestag.de/resource/blob/919868/18b8e759ff8a4b782befd451138d4003/WD-8-007-22-pdf-data.pdf'],
   swd: ['Stadtwerke Düsseldorf, Datenblatt Block Fortuna (2017)', 'https://www.swd-ag.de/medien/dokumente/ueber-uns/erzeugung-standorte/datenblatt-fortuna-2017.pdf'],
+  swk: ['Stadtwerke Düsseldorf, Gaskraftwerk Lausward: technische Daten', 'https://www.swd-ag.de/ueber-uns/erzeugung-standorte/heizkraftwerke/gaskraftwerk-lausward/'],
+  sib: ['Siemens, Referenz Heizkraftwerk Lausward (Gasverdichter)', 'https://assets.new.siemens.com/siemens/assets/api/uuid:be0df4d7-a135-460b-8931-62ad00f7e9ad/ref-bt-de-kraftwerk-lausward-referenzflyer-af.pdf'],
+  due: ['unitracc, Fernwärme-Düker unter dem Rhein nach Heerdt (2012)', 'https://www.unitracc.de/aktuelles/news/punktlandung-unter-enormem-zeitdruck'],
   sie: ['Siemens, Broschüre Kraftwerk Lausward', 'https://assets.new.siemens.com/siemens/assets/api/uuid:ea476657-06f0-49a5-a6ff-10669c6b3dc4/lausward-broschuere.pdf'],
   kwa: ['kadawittfeldarchitektur, Kraftwerk Lausward (Lageplan, Schnitt, Fotos Jens Kirchner)', 'https://www.archdaily.com/789269/lausward-power-plant-kadawittfeldarchitektur'],
   ing: ['ingenieur.de, Schöne Fortuna (2016)', 'https://www.ingenieur.de/technik/fachbereiche/architektur/lausward-ein-kraftwerk-richtig-gut-aussehen/'],
@@ -261,14 +264,15 @@ WIND.src = ['tb', 'dim'];
 export const GAS = {
   id: 'gas',
   name: 'Gas-und-Dampf-Kraftwerk',
-  modell: 'GuD-Block nach Vorbild Lausward „Fortuna“ · 604 MW',
-  kurz: 'Ein moderner GuD-Block: Die Gasturbine erzeugt zwei Drittel des Stroms, ihre 627 °C heißen Abgase machen im Abhitzekessel Dampf für die Dampfturbine. Beide treiben über eine Welle denselben Generator an. Klick auf ein Bauteil oder einen Punkt.',
-  kpi: [['604', 'MW', 'elektrisch'], ['61,5', '%', 'Wirkungsgrad'], ['300', 'MW', 'Fernwärme'], ['50', 'm', 'Wellenstrang']],
+  modell: 'GuD-Block nach Vorbild Lausward „Fortuna“ · 595 MW',
+  kurz: 'Ein moderner GuD-Block: Die Gasturbine erzeugt zwei Drittel des Stroms, ihre 625 °C heißen Abgase machen im Abhitzekessel Dampf für die Dampfturbine. Beide treiben über eine Welle denselben Generator an. Klick auf ein Bauteil oder einen Punkt.',
+  kpi: [['595', 'MW', 'elektrisch netto'], ['61,5', '%', 'Wirkungsgrad'], ['300', 'MW', 'Fernwärme'], ['50', 'm', 'Wellenstrang']],
   fakten: [
-    ['Gasturbine / Dampfturbine', 'ca. 385 / 220 MW'],
+    ['Gasturbine / Dampfturbine', 'ca. 385 / 220 MW brutto'],
+    ['Rekord im Abnahmetest', '603,8 MW netto bei 61,5 %'],
     ['Erdgas bei Volllast', 'ca. 105.000 m³ pro Stunde'],
     ['Brennstoffnutzung mit Fernwärme', 'bis 85 %'],
-    ['Laständerung', 'bis 55 MW pro Minute'],
+    ['Laständerung', 'bis 35 MW pro Minute'],
     ['Mindestlast', 'ca. 325 MW (laut Siemens)'],
     ['In Betrieb seit', '2016'],
   ],
@@ -276,9 +280,9 @@ export const GAS = {
   inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'eigen'],
   // Führung: in Reihenfolge des Energieflusses, gesprochen und als Untertitel
   tour: [
-    { p: null, t: 'Überblick', s: 'Das Kraftwerk Lausward steht am Rheinhafen in Düsseldorf. Block Fortuna ist ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf und seit Anfang 2016 in Betrieb. Er liefert gut 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Das Prinzip: Eine Gasturbine erzeugt Strom, und ihre heißen Abgase erzeugen Dampf für eine zweite Turbine.' },
+    { p: null, t: 'Überblick', s: 'Das Kraftwerk Lausward steht am Rheinhafen in Düsseldorf. Block Fortuna ist ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf und seit Anfang 2016 in Betrieb. Er liefert rund 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Das Prinzip: Eine Gasturbine erzeugt Strom, und ihre heißen Abgase erzeugen Dampf für eine zweite Turbine.' },
     { p: 'gas', t: 'Gasversorgung', s: 'Das Erdgas kommt mit gut 40 bar aus der Fernleitung. In der Gasstation wird es gefiltert, gemessen und vorgewärmt. Bei Volllast verbraucht der Block rund 105.000 Kubikmeter pro Stunde. Das entspricht etwa dem Verbrauch eines Einfamilienhauses in fünfzig Jahren.' },
-    { p: 'ansaug', t: 'Ansaughaus', s: 'Das Ansaughaus versorgt die Gasturbine mit Verbrennungsluft, bei Volllast rund 850 Kilogramm pro Sekunde. Die dreieckigen Hauben halten Regen ab. Dahinter entfernen Filter den Staub, weil Partikel die Schaufeln beschädigen würden.' },
+    { p: 'ansaug', t: 'Ansaughaus', s: 'Das Ansaughaus versorgt die Gasturbine mit Verbrennungsluft, bei Volllast rund 800 Kilogramm pro Sekunde. Die dreieckigen Hauben halten Regen ab. Dahinter entfernen Filter den Staub, weil Partikel die Schaufeln beschädigen würden.' },
     { p: 'verdichter', t: 'Verdichter', s: 'Der Verdichter presst die Luft in dreizehn Stufen auf etwa den zwanzigfachen Druck. Dabei erwärmt sie sich auf über 400 Grad.' },
     { p: 'brennkammer', t: 'Brennkammern', s: 'Sechzehn Brennkammern sind ringförmig um die Welle angeordnet. Darin verbrennt das Erdgas mit der verdichteten Luft bei rund 1.500 Grad. Das liegt über dem Schmelzpunkt der Turbinenschaufeln. Eine Keramikschicht und Kühlluft schützen das Metall.' },
     { p: 'turbine', t: 'Gasturbine', s: 'Das heiße Gas strömt durch vier Turbinenstufen und dreht die Welle mit 3.000 Umdrehungen pro Minute. Das entspricht der Netzfrequenz von 50 Hertz. Die Gasturbine vom Typ SGT5-8000H leistet etwa 385 Megawatt. Sie ist 13 Meter lang und wiegt 457 Tonnen. Das Abgas verlässt sie mit über 600 Grad.' },
@@ -286,9 +290,9 @@ export const GAS = {
     { p: 'kamin', t: 'Schornstein im Glasturm', s: 'Nach dem Kessel hat das Abgas nur noch etwa 80 Grad. Es verlässt die Anlage über den Schornstein. Dieser steht in einem 58 Meter hohen Glasturm, der nachts grün beleuchtet ist.' },
     { p: 'dampfturbine', t: 'Dampfturbine', s: 'Der Dampf durchströmt nacheinander den Hochdruck-, den Mitteldruck- und den Niederdruckteil. Dabei sinkt sein Druck, und sein Volumen nimmt stark zu. Deshalb werden die Schaufeln zum Ende hin immer länger. Im Niederdruckteil strömt der Dampf von der Mitte aus nach beiden Seiten. Die Dampfturbine leistet rund 220 Megawatt.' },
     { p: 'kondensator', t: 'Kondensator', s: 'Der Kondensator liegt unter der Niederdruckturbine. Rheinwasser fließt durch die Kühlrohre, und der Dampf kondensiert an ihrer Außenseite. Dabei entsteht ein starker Unterdruck, der die Leistung der Turbine erhöht. Das Kondensat wird zurück in den Kessel gepumpt.' },
-    { p: 'generator', t: 'Generator', s: 'Gasturbine, Dampfturbine und Generator sitzen auf einer gemeinsamen Welle. Sie ist rund 50 Meter lang. Der Generator wandelt die Drehbewegung in Strom um, bis zu 630 Megawatt. Er wiegt 462 Tonnen und wird mit Wasserstoff gekühlt, weil dieses Gas Wärme besonders gut abführt.' },
-    { p: 'trafo', t: 'Transformator', s: 'Der Transformator erhöht die Spannung des Generators auf die Spannung des Stromnetzes. Bei höherer Spannung fließt für dieselbe Leistung weniger Strom. Dadurch sinken die Verluste in den Leitungen.' },
-    { p: 'netz', t: 'Netzanschluss', s: 'Über die Leiterseile gelangt der Strom ins Netz. Der Block kann seine Leistung um bis zu 55 Megawatt pro Minute ändern. So gleicht er Schwankungen bei Wind- und Solarstrom aus.' },
+    { p: 'generator', t: 'Generator', s: 'Gasturbine, Dampfturbine und Generator sitzen auf einer gemeinsamen Welle. Sie ist rund 50 Meter lang. Der Generator wandelt die Drehbewegung in Drehstrom um, bis zu 630 Megawatt. Er wiegt 462 Tonnen und wird mit Wasserstoff gekühlt, weil dieses Gas Wärme besonders gut abführt.' },
+    { p: 'trafo', t: 'Transformator', s: 'Der Transformator erhöht die Spannung des Generators von 21.000 auf 110.000 Volt. Bei höherer Spannung fließt für dieselbe Leistung weniger Strom. Dadurch sinken die Verluste in den Leitungen.' },
+    { p: 'netz', t: 'Netzanschluss', s: 'Der Strom fließt als Drehstrom über drei Leiter in das 110-Kilovolt-Netz der Stadt. Der Block kann seine Leistung um bis zu 35 Megawatt pro Minute ändern. So gleicht er Schwankungen bei Wind- und Solarstrom aus.' },
     { p: 'speicher', t: 'Fernwärme und Wärmespeicher', s: 'Für die Fernwärme wird Dampf aus der Turbine entnommen. Er erhitzt in Wärmetauschern das Wasser des Fernwärmenetzes. Der 57 Meter hohe Speicher fasst 35.000 Kubikmeter heißes Wasser. Damit lassen sich Strom- und Wärmeerzeugung zeitlich voneinander trennen.' },
     { p: null, t: 'Wirkungsgrad', s: 'Bei reiner Stromerzeugung wandelt der Block gut 61 Prozent der Energie im Erdgas in Strom um. Wird zusätzlich Fernwärme ausgekoppelt, sind bis zu 85 Prozent nutzbar.' },
   ],
@@ -305,27 +309,27 @@ export const GAS = {
       q: ['kwa', 'ing', 'sie', 'pm'],
     },
     ansaug: {
-      t: 'Ansaughaus', k: 'Hier atmet die Gasturbine: rund 850 kg Luft pro Sekunde.',
+      t: 'Ansaughaus', k: 'Hier atmet die Gasturbine: rund 800 kg Luft pro Sekunde.',
       p: [
-        'Die Turbine saugt etwa zweieinhalbmal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Rückseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
+        'Die Turbine saugt mehr als doppelt so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Rückseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
         'Mehrere Filterstufen holen Staub, Pollen und Salz aus der Luft. Schon eine dünne Schmutzschicht auf den Verdichterschaufeln kostet messbar Leistung. Schalldämpfer-Kulissen im Kanal fangen das Fauchen des Verdichters ab.',
         'Kalte Luft ist dichter: An einem Wintertag schafft die Turbine einige Prozent mehr Leistung als im Hochsommer.',
       ],
-      z: [['Luftmenge', 'ca. 850 kg/s (aus Abgasmenge 869 kg/s minus Gas)'], ['Aufbau', 'Wetterschutz, Vorfilter, Feinfilter, Schalldämpfer']],
-      q: ['sgt'],
+      z: [['Luftmenge', 'ca. 800 kg/s (berechnet: Abgas 820 kg/s minus Gas)'], ['Aufbau', 'Wetterschutz, Vorfilter, Feinfilter, Schalldämpfer']],
+      q: ['swk', 'sgt'],
     },
     verdichter: {
       t: 'Verdichter', k: '13 Stufen pressen die Luft auf rund das 20-Fache zusammen.',
       p: [
-        'Jede Stufe besteht aus einem Kranz drehender Laufschaufeln, der die Luft beschleunigt, und einem feststehenden Leitschaufelkranz, der sie wieder abbremst. Dabei steigen Druck und Temperatur. Am Ende ist die Luft rund 450 °C heiß, nur durch das Verdichten.',
+        'Jede Stufe besteht aus einem Kranz drehender Laufschaufeln, der die Luft beschleunigt, und einem feststehenden Leitschaufelkranz, der sie wieder abbremst und umlenkt. Dabei steigen Druck und Temperatur. Am Ende ist die Luft rund 450 °C heiß, nur durch das Verdichten.',
         'Vier Reihen Leitschaufeln lassen sich verstellen. Damit drosselt die Turbine bei Teillast die Luftmenge und hält ihre Abgastemperatur hoch, damit der Kessel weiter guten Dampf machen kann.',
         'Der Verdichter frisst etwa die Hälfte der Arbeit, die die Turbine leistet. Netto bleibt deshalb nur der Rest für den Generator.',
       ],
-      z: [['Stufen', '13, davon 4 mit verstellbaren Leitschaufeln'], ['Druckverhältnis', 'ca. 19 bis 21 : 1'], ['Drehzahl', '3.000 U/min (Netzfrequenz)']],
-      q: ['sgtp', 'h2'],
+      z: [['Stufen', '13, davon 4 mit verstellbaren Leitschaufeln'], ['Druckverhältnis', '19,2 : 1'], ['Drehzahl', '3.000 U/min (Netzfrequenz)']],
+      q: ['swk', 'sgtp'],
     },
     brennkammer: {
-      t: 'Brennkammern', k: '16 Brennkammern im Kreis, über 1.500 °C heiß.',
+      t: 'Brennkammern', k: '16 Brennkammern im Kreis, rund 1.500 °C heiß.',
       p: [
         'Die 16 Rohrbrennkammern sitzen schräg im Kreis um die Maschine: Der Brenner liegt außen und vorn, das Flammrohr zielt nach innen und hinten, ein Übergangsstück führt das heiße Gas genau vor die erste Leitschaufelreihe. Von außen sieht man nur die Brennerdeckel mit den Gasanschlüssen, die aus drei Verteilerringen gespeist werden.',
         'In jeder Brennkammer wird Erdgas mit Luft vorgemischt und mager verbrannt. Mager heißt: viel Luft, keine heißen Flammenspitzen. So entstehen wenig Stickoxide, unter 25 ppm, ganz ohne Katalysator.',
@@ -339,35 +343,35 @@ export const GAS = {
       t: 'Gasturbine', k: 'Vier Stufen wandeln heißes Gas in Drehbewegung, 385 MW.',
       p: [
         'Jede Stufe hat einen feststehenden Leitschaufelkranz, der das Gas beschleunigt und umlenkt, und einen Laufschaufelkranz, der die Kraft auf die Welle überträgt. Außen am Gehäuse laufen dicke Kühlluftleitungen vom Verdichter zur Turbine.',
-        'Das Gas entspannt sich über vier Turbinenstufen und gibt dabei Energie an die Welle ab: genug für den Verdichter und netto rund 385 MW für den Generator. Es verlässt die Turbine mit etwa 627 °C.',
+        'Das Gas entspannt sich über vier Turbinenstufen und gibt dabei Energie an die Welle ab: genug für den Verdichter und netto rund 385 MW für den Generator. Es verlässt die Turbine mit etwa 625 °C.',
         'Allein, ohne Dampfteil, käme die Maschine auf rund 40 % Wirkungsgrad. Die übrigen 60 % stecken großteils im heißen Abgas, und genau das nutzt der Kessel dahinter.',
         'Die ganze Maschine wiegt rund 457 Tonnen, ist knapp 13 Meter lang und 5 Meter dick. Sie läuft synchron mit dem Netz, also genau 3.000 Umdrehungen pro Minute.',
       ],
-      z: [['Leistung', 'ca. 385 MW brutto'], ['Turbinenstufen', '4, luftgekühlt'], ['Abgas', '869 kg/s mit ca. 627 °C'], ['Wirkungsgrad allein', 'ca. 40 %'], ['Masse', 'ca. 457 t (Faltblatt SWD)']],
-      q: ['swd', 'sgt'],
+      z: [['Leistung', 'ca. 385 MW brutto'], ['Turbinenstufen', '4, luftgekühlt'], ['Abgas', '820 kg/s mit ca. 625 °C'], ['Wirkungsgrad allein', 'ca. 40 %'], ['Masse', 'ca. 457 t (Faltblatt SWD)']],
+      q: ['swd', 'swk', 'sgt'],
     },
     generator: {
       t: 'Generator', k: 'Ein Generator für beide Turbinen, bis 630 MW.',
       p: [
         'Gasturbine und Dampfturbine sitzen auf einem 50 Meter langen Wellenstrang, der Generator liegt in der Mitte. Das spart einen zweiten Generator samt Trafo.',
-        'Der Läufer ist ein Elektromagnet, der mit 3.000 U/min dreht und in den Kupferstäben des Ständers eine Wechselspannung mit genau 50 Hz erzeugt. Sein Strom ist so stark, dass der Läufer mit Wasserstoff gekühlt wird: Das Gas führt Wärme siebenmal besser ab als Luft und bremst kaum. Die Ständerwicklung ist von Wasser durchflossen.',
+        'Der Läufer ist ein Elektromagnet, der mit 3.000 U/min dreht. Im Ständer liegen drei Wicklungen, um 120 Grad versetzt. In jeder entsteht eine Wechselspannung mit 50 Hz, zusammen ergeben sie Drehstrom mit 21.000 Volt. Die Läuferwicklung wird sehr heiß und deshalb mit Wasserstoff gekühlt: Das Gas leitet Wärme rund siebenmal besser als Luft und bremst kaum. Die Ständerwicklung ist von Wasser durchflossen.',
         'Die schwere rotierende Masse hält die Netzfrequenz stabil. Bricht irgendwo Leistung weg, gibt sie in den ersten Sekunden Schwungenergie ab, bevor die Regelung eingreift.',
-        'Drei dicke, cremefarbene Rohre führen den Strom zum Blocktransformator, für jede Phase eines. Darin liegt ein Leiter aus Metall, umgeben von Luft.',
+        'Drei dicke, cremefarbene Rohre führen den Drehstrom zum Blocktransformator, für jede Phase eines. Darin liegt ein Leiter aus Metall, umgeben von Luft. Die Streifen im Modell laufen deshalb um je ein Drittel versetzt.',
       ],
-      z: [['Bauart', 'Synchrongenerator, zweipolig'], ['Leistung', 'bis 630 MW'], ['Kühlung', 'Läufer Wasserstoff, Ständer Wasser'], ['Maße', '13,3 × 4,5 × 3,8 m, 462 t']],
-      q: ['swd', 'pm'],
+      z: [['Bauart', 'Drehstrom-Synchrongenerator, zweipolig'], ['Leistung', 'bis 630 MW'], ['Scheinleistung', '760 MVA'], ['Spannung', '21 kV, 50 Hz'], ['Kühlung', 'Läufer Wasserstoff, Ständer Wasser'], ['Maße', '13,3 × 4,5 × 3,8 m, 462 t']],
+      q: ['swd', 'swk', 'pm'],
     },
     dampfturbine: {
-      t: 'Dampfturbine', k: 'Gut 210 MW zusätzlich, ganz ohne zusätzlichen Brennstoff.',
+      t: 'Dampfturbine', k: 'Rund 220 MW zusätzlich, ganz ohne zusätzlichen Brennstoff.',
       p: [
         'Die Maschine (Siemens SST5-5000) hat zwei Gehäuse: ein kombiniertes Hoch- und Mitteldruckgehäuse unter der blauen Schallhaube und einen zweiflutigen Niederdruckteil. Dort teilt sich der Dampf und strömt nach beiden Seiten, jede Flut hat 12,5 m² Austrittsfläche. Eine dicke Überströmleitung führt den Dampf über die Schallhaube vom Mitteldruck- zum Niederdruckteil.',
-        'Frischdampf mit 600 °C und 170 bar strömt zuerst durch den Hochdruckteil, wird im Kessel noch einmal auf 600 °C aufgeheizt und läuft dann durch Mittel- und Niederdruckteil. Am Ende ist er kälter als 40 °C und hat weniger Druck als die Luft im Zimmer.',
+        'Frischdampf mit 600 °C und 170 bar strömt zuerst durch den Hochdruckteil, wird im Kessel noch einmal auf 600 °C aufgeheizt und läuft dann durch Mittel- und Niederdruckteil. Am Ende ist er nur noch rund 26 °C warm und hat etwa ein Dreißigstel des normalen Luftdrucks.',
         'Vier isolierte Leitungen verbinden Kessel und Turbine: Frischdampf, heiße Zwischenüberhitzung und Niederdruckdampf kommen an, die kalte Zwischenüberhitzung führt zurück zum Kessel. Sie liegen wie in der echten Halle an der Längswand unter einer Bühne. Ihr genauer Verlauf ist angenommen.',
         'Die Dampfturbine hängt über eine selbstschaltende Kupplung am Generator. Beim Anfahren läuft die Gasturbine zuerst allein, sobald genug Dampf da ist, holt die Dampfturbine auf und die Kupplung rastet von selbst ein.',
-        'Über 8.100 Schaufeln sitzen in der Maschine, die längste in der letzten Stufe misst 1,15 Meter, die kürzeste vorn knapp 2,6 Zentimeter. Geh im Modell nah heran: Im HD/MD-Gehäuse siehst du die kurzen Hochdruck- und die etwas längeren Mitteldruckreihen, die gegeneinander laufen. Im ND-Teil wachsen die Schaufeln von der Mitte zu beiden Enden hin, weil der Dampf dort immer mehr Raum braucht.',
+        'Über 8.100 Laufschaufeln sitzen auf dem Läufer, die längste in der letzten Stufe misst 1,15 Meter, die kürzeste vorn knapp 2,6 Zentimeter. Geh im Modell nah heran: Im HD/MD-Gehäuse siehst du die kurzen Hochdruck- und die etwas längeren Mitteldruckreihen, die gegeneinander laufen. Im ND-Teil wachsen die Schaufeln von der Mitte zu beiden Enden hin, weil der Dampf dort immer mehr Raum braucht.',
         'Zusammen wiegt die Dampfturbine 535 Tonnen.',
       ],
-      z: [['Leistung', '212 MW (Typenschild), ca. 220 MW laut Datenblatt'], ['Frischdampf', '600 °C, 170 bar'], ['Abdampfdruck', '0,034 bar (Typenschild)'], ['Baujahr', '2014'], ['Zwischenüberhitzung', '600 °C, 35 bar'], ['Bauart', 'SST5-5000, HD/MD kombiniert, ND zweiflutig'], ['Schaufeln', '8.166, längste 1.146 mm'], ['Masse', '535 t']],
+      z: [['Leistung', 'ca. 220 MW (Datenblatt), 212 MW (Typenschild)'], ['Frischdampf', '600 °C, 170 bar'], ['Abdampfdruck', '0,034 bar (Typenschild)'], ['Baujahr', '2014'], ['Zwischenüberhitzung', '600 °C, 35 bar'], ['Niederdruckdampf', '300 °C, 5 bar'], ['Bauart', 'SST5-5000, HD/MD kombiniert, ND zweiflutig'], ['Laufschaufeln', '8.166, längste 1.146 mm'], ['Masse', '535 t']],
       q: ['swd', 'sie', 'pm'],
     },
     kondensator: {
@@ -382,9 +386,9 @@ export const GAS = {
       q: ['swd'],
     },
     kessel: {
-      t: 'Abhitzekessel', k: 'Nutzt die Abgaswärme: aus 627 °C werden unter 100 °C.',
+      t: 'Abhitzekessel', k: 'Nutzt die Abgaswärme: aus 625 °C werden unter 100 °C.',
       p: [
-        'Das Abgas strömt waagerecht durch Wände aus senkrechten Rohren. Vorn, wo es am heißesten ist, liegen die Überhitzer, die den Dampf auf 600 °C bringen. Dahinter folgen Verdampfer und ganz hinten die Vorwärmer für das Speisewasser.',
+        'Das Abgas strömt waagerecht durch Wände aus senkrechten Rohren. Vorn, wo es am heißesten ist, liegen Überhitzer und Zwischenüberhitzer, die den Dampf auf 600 °C bringen. Dahinter folgen Verdampfer und ganz hinten die Vorwärmer für das Speisewasser.',
         'Drei Druckstufen (170, 35 und 5 bar) holen möglichst viel Wärme aus dem Abgas: Jede Stufe verdampft Wasser bei einer anderen Temperatur und passt sich so dem abkühlenden Gas an.',
         'Die Hochdruckstufe ist ein Zwangdurchlauf-Kessel (Benson): Das Wasser wird in einem Durchgang komplett verdampft, ohne dicke Trommel. Das macht ihn schnell, er verträgt rasches Anfahren. Mittel- und Niederdruck arbeiten mit Trommeln.',
         'Auf dem Dach sammeln quer liegende Rohre den Dampf aus den Rohrwänden. Von dort läuft er vorn am Kessel hinunter und weiter zur Dampfturbine. Außen am Gehäuse führen Fallrohre das Wasser aus den Trommeln wieder nach unten. Lage und Größe dieser Teile sind im Modell angenommen.',
@@ -396,7 +400,7 @@ export const GAS = {
       t: 'Schornstein im Glasturm', k: 'Hier geht das abgekühlte Abgas ins Freie.',
       p: [
         'Was übrig bleibt, ist vor allem Stickstoff, Sauerstoff, Wasserdampf und CO₂. Ruß, Schwefel und Staub entstehen beim Erdgas praktisch nicht. Bei Volllast sind es gut 300 Gramm CO₂ pro Kilowattstunde Strom, mit Fernwärme gerechnet etwa 230.',
-        'Das Abgas ist nur noch knapp 80 °C warm. Kälter geht kaum: Sonst kondensiert Wasser im Kamin.',
+        'Das Abgas ist nur noch knapp 80 °C warm. Viel weiter lässt es sich kaum abkühlen, sonst würde an den letzten Kesselrohren Wasser aus dem Abgas kondensieren.',
         'Die weiße Fahne über dem Schornstein ist Wasserdampf, der an der kalten Luft zu feinen Tröpfchen kondensiert. An warmen Tagen ist sie kaum zu sehen, das Abgas selbst ist farblos.',
         'In Düsseldorf steht der Stahlschornstein (gut 8 Meter dick) in einem 58 Meter hohen Turm, dem „Stadtfenster“. Nach Osten und Westen ist er verglast, man schaut also durch ihn hindurch. Die Seiten sind geschlossen, im Südteil liegen Treppen, Aufzug und Technikräume. Unten umschließt ein Kasten den Abgaseintritt, oben ragt der Schornstein mit einer runden Plattform über das Dach. Auf 45 Metern liegt die Besucherebene, abends leuchtet der Turm grün.',
         'Messgeräte im Schornstein überwachen ständig Stickoxide und Kohlenmonoxid für die Behörde.',
@@ -407,22 +411,23 @@ export const GAS = {
     speicher: {
       t: 'Fernwärme und Wärmespeicher', k: 'Bis 300 MW Wärme für Düsseldorf, gepuffert in einem 57-Meter-Tank.',
       p: [
-        'Drei dicke Leitungen mit Heizdampf (bis 3,2 bar) führen von der Dampfturbine ins Mehrzweckgebäude nebenan. Dort stehen die Heizkondensatoren, in denen der Dampf das Fernwärmewasser auf über 95 °C erhitzt. Das Wasser fließt unter dem Rhein hindurch in die Innenstadt.',
-        'Statt die Restwärme mit Rheinwasser wegzukühlen, zapft der Block Dampf ab und heizt damit über Heizkondensatoren Wasser für das Fernwärmenetz. Der Strom-Wirkungsgrad sinkt dabei etwas, die Brennstoffnutzung steigt aber auf 85 %.',
-        'Im Mehrzweckgebäude stehen außerdem die Umwälzpumpen mit Vor- und Rücklaufsammler, auf einer Bühne zwei liegende Druckhaltebehälter, die den Druck im Netz stabil halten, und eine Wasseraufbereitung für das Nachspeisewasser. Die Anordnung im Modell ist typisch für solche Stationen, nicht im Einzelnen belegt.',
+        'Drei dicke Leitungen mit Heizdampf (bis 3,3 bar) führen von der Dampfturbine ins Mehrzweckgebäude nebenan. Dort stehen die Heizkondensatoren, in denen der Dampf das Fernwärmewasser auf über 95 °C erhitzt. Von dort fließt es in die Stadt, durch einen Düker unter dem Rhein auch in die linksrheinischen Stadtteile Heerdt und Oberkassel. Der Heizdampf kondensiert dabei, das Kondensat geht zurück in den Kreislauf.',
+        'Statt die Restwärme mit Rheinwasser wegzukühlen, zapft der Block Dampf ab und heizt damit über Heizkondensatoren Wasser für das Fernwärmenetz. Die elektrische Leistung sinkt dabei auf rund 520 MW, die Brennstoffnutzung steigt aber auf 85 %.',
+        'Im Mehrzweckgebäude stehen außerdem die Umwälzpumpen. Sie saugen das abgekühlte Wasser aus dem Rücklauf an und drücken es durch die Heizkondensatoren in den Vorlauf. Dazu kommen auf einer Bühne zwei liegende Druckhaltebehälter, die den Druck im Netz stabil halten, und eine Wasseraufbereitung für das Nachspeisewasser. Die Anordnung im Modell ist typisch für solche Stationen, nicht im Einzelnen belegt.',
         'Der Speicher fasst 35.000 Kubikmeter heißes Wasser, das sind rund 1.340 MWh. Damit kann das Kraftwerk Strom erzeugen, wenn er gebraucht wird, und die Wärme Stunden später liefern. Oder es bleibt bei viel Wind- und Sonnenstrom ganz aus, und der Tank heizt die Stadt.',
       ],
-      z: [['Wärme', 'bis 300 MW'], ['Speicher', '35.000 m³, ca. 1.340 MWh'], ['Tank', '57 m hoch, 30 m Durchmesser']],
-      q: ['swd', 'pm'],
+      z: [['Wärme', 'bis 300 MW'], ['Strom bei voller Wärmeabgabe', 'ca. 520 MW'], ['Speicher', '35.000 m³, ca. 1.340 MWh'], ['Tank', '57 m hoch, 30 m Durchmesser']],
+      q: ['swd', 'pm', 'due'],
     },
     trafo: {
-      t: 'Blocktransformatoren', k: 'Heben die Generatorspannung auf Höchstspannung.',
+      t: 'Blocktransformator', k: 'Hebt die Generatorspannung von 21 auf 110 Kilovolt.',
       p: [
-        'Der Generator liefert Strom bei einigen zehntausend Volt. Für den Weg ins Netz setzt der Transformator die Spannung um mehr als das Zehnfache hinauf. Bei gleicher Leistung fließt dann nur ein Bruchteil des Stroms, und die Leitungsverluste sinken mit dem Quadrat.',
-        'Zwischen Generator und Trafo laufen gekapselte Stromschienen: drei dicke Aluminiumrohre, je eins pro Phase, jedes in einem eigenen Mantel. Im Trafo selbst kühlt Öl Wicklung und Kern, außen geben Radiatoren die Wärme ab.',
+        'Der Generator liefert Drehstrom mit 21.000 Volt. Der Transformator setzt die Spannung auf 110.000 Volt hinauf, also gut auf das Fünffache. Bei gleicher Leistung fließt dann nur noch knapp ein Fünftel des Stroms, und die Leitungsverluste sinken mit dem Quadrat des Stroms auf etwa ein Siebenundzwanzigstel.',
+        'Zwischen Generator und Trafo laufen gekapselte Stromschienen: drei dicke Aluminiumrohre, je eins pro Phase, jedes in einem eigenen Mantel. Darin fließen bei Volllast mindestens 16.000 Ampere je Phase. Im Trafo selbst kühlt Öl Wicklung und Kern, außen geben Radiatoren die Wärme ab.',
+        'Der kleinere Transformator daneben versorgt das Kraftwerk selbst mit Strom.',
       ],
-      z: [['Leistung', 'ca. 700 MVA (angenommen)'], ['Spannung', 'ca. 21 kV auf Höchstspannung (typisch)'], ['Kühlung', 'Öl, Radiatoren mit Lüftern']],
-      q: ['sie', 'swd'],
+      z: [['Spannung', '21 kV auf 110 kV'], ['Scheinleistung des Generators', '760 MVA'], ['Strom je Phase (berechnet)', 'ab ca. 16.600 A bei 21 kV, ab ca. 3.100 A bei 110 kV'], ['Kühlung', 'Öl, Radiatoren mit Lüftern (typisch)']],
+      q: ['swk', 'sie'],
     },
     eigen: {
       t: 'Eigenbedarf', k: 'Rund 10 MW verbraucht der Block bei Volllast selbst.',
@@ -437,35 +442,39 @@ export const GAS = {
     },
 
     gas: {
-      t: 'Gasversorgung', k: 'Erdgas kommt mit 42 bar aus der Fernleitung.',
+      t: 'Gasversorgung', k: 'Erdgas aus der Fernleitung, mit rund 42 bar.',
       p: [
         'In der Gasstation wird das Gas gefiltert, gemessen und vorgewärmt. Vorwärmen ist nötig, weil sich Gas beim Entspannen abkühlt, und weil warmes Gas den Wirkungsgrad leicht verbessert. Die Station steht auf der Rückseite der Anlage, eine schwarze Fachwerkbrücke trägt die Leitung über den Sockelbau in die Halle.',
         'Bei Volllast fließen rund 105.000 Kubikmeter pro Stunde. Ein Einfamilienhaus mit Gasheizung braucht im Jahr etwa 2.000 m³, der Block verbrennt das in gut einer Minute.',
-        'Leitungen für Brenngas sind in Deutschland gelb gestrichen.',
+        'Sinkt der Druck in der Fernleitung, hebt ihn ein Gasverdichter auf dem Gelände wieder an. Leitungen für brennbare Gase sind in Deutschland gelb gekennzeichnet.',
       ],
-      z: [['Druck am Eintritt', '42 bar'], ['Verbrauch Volllast', 'ca. 105.000 m³/h'], ['Leistung im Gas', 'ca. 980 MW (berechnet)']],
-      q: ['swd'],
+      z: [['Nötiger Gasdruck', '42 bar'], ['Verbrauch Volllast', 'ca. 105.000 m³/h'], ['Leistung im Gas', 'ca. 970 MW (berechnet)']],
+      q: ['swd', 'sib'],
     },
     netz: {
-      t: 'Netzanschluss', k: 'Über die Schaltanlage ins Höchstspannungsnetz.',
+      t: 'Netzanschluss', k: 'Drehstrom mit 110 Kilovolt für das Netz der Stadt.',
       p: [
-        'Ein GuD-Block ist ein typisches Regelkraftwerk: Er kann in rund einer halben Stunde vom warmen Stillstand auf Volllast fahren und seine Leistung um bis zu 55 MW pro Minute ändern. So füllt er Lücken, wenn Wind und Sonne fehlen.',
+        'Der Block speist in das 110-kV-Hochspannungsnetz der Netzgesellschaft Düsseldorf ein. Drehstrom braucht drei Leiter, einen je Phase. Die Spannungen sind um ein Drittel einer Schwingung versetzt, im Modell laufen die Streifen deshalb nacheinander. Der Verlauf der Leitung ist angenommen.',
+        'Ein GuD-Block ist ein typisches Regelkraftwerk: Er kann nach kurzer Pause in etwa 40 Minuten von null auf Volllast fahren und seine Leistung um bis zu 35 MW pro Minute ändern. Ein normaler Start dauert knapp zwei Stunden. So füllt er Lücken, wenn Wind und Sonne fehlen.',
         'Neue Gaskraftwerke sollen in Deutschland wasserstofffähig gebaut werden, damit sie später ohne fossiles Gas laufen können.',
       ],
-      z: [['Laständerung', 'bis 55 MW/min'], ['Volllast nach Warmstart', 'unter 25 min'], ['Eigenbedarf', 'ca. 10 MW']],
-      q: ['pm', 'swd'],
+      z: [['Spannung', '110 kV, 50 Hz'], ['Laständerung', 'bis 35 MW/min'], ['Heißstart auf Volllast', 'ca. 40 min'], ['Normalstart auf Volllast', '116 min'], ['Eigenbedarf', 'ca. 10 MW']],
+      q: ['swk', 'swd'],
     },
   },
 };
-GAS.src = ['swd', 'pm', 'sgt'];
+GAS.src = ['swd', 'swk', 'pm'];
 
-/* Vereinfachtes Betriebsmodell: Last in % von 604 MW. Teillast-Wirkungsgrad grob nach typischen GuD-Kurven, Mindestlast 325 MW (54 %, Siemens),
-   Heizwert Erdgas 9,35 kWh/m³, CO₂ 201 g je kWh Gas. Darunter steht der Block. */
+/* Vereinfachtes Betriebsmodell: Last in % von 595 MW netto (Siemens, Bundesnetzagentur). Brutto = netto + Eigenbedarf: 385 + 220 - 10 = 595 MW (Datenblatt SWD).
+   Teillast-Wirkungsgrad grob nach typischen GuD-Kurven, Eigenbedarf in Teillast angenommen, Mindestlast 325 MW (55 %, Siemens),
+   Heizwert Erdgas 9,2 kWh/m³ (aus 105.000 m³/h bei 61,5 %), CO₂ 201 g je kWh Gas. Darunter steht der Block. */
+export const GAS_PN = 595;
 export function gasBetrieb(l) {
-  const x = l / 100, on = l >= 54;
+  const x = l / 100, on = l >= 55;
   const eta = on ? 61.5 * (1 - 0.28 * Math.pow(1 - x, 1.6)) : 0;
-  const P = on ? 604 * x : 0, gt = P * 0.64, dt = P - gt, Q = on ? P / (eta / 100) : 0;
-  return { l, on, P, gt, dt, eta, Q, gas: Q * 1000 / 9.35, co2: on ? 201 / (eta / 100) : 0, tex: on ? 627 + 18 * (1 - x) : 0,
+  // auf ganze MW gerundet, damit Gasturbine + Dampfturbine - Eigenbedarf in der Anzeige immer die Nettoleistung ergibt
+  const P = on ? Math.round(GAS_PN * x) : 0, eig = on ? Math.round(10 * (0.4 + 0.6 * x)) : 0, gt = Math.round((P + eig) * 385 / 605), dt = P + eig - gt, Q = on ? P / (eta / 100) : 0;
+  return { l, on, P, gt, dt, eig, eta, Q, gas: Q * 1000 / 9.2, co2: on ? 201 / (eta / 100) : 0, tex: on ? 625 + 18 * (1 - x) : 0,
     pD: on ? 170 * (0.2 + 0.8 * x) : 0, hh: P * 1000 / 0.4,
     st: !on ? (l > 0 ? 'Unter Mindestlast: Block bleibt aus' : 'Stillstand') : x > 0.97 ? 'Volllast' : 'Teillast, Leitschaufeln gedrosselt' };
 }

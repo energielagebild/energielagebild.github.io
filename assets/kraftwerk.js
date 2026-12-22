@@ -1,7 +1,7 @@
 /* „Kraftwerke von innen“: eigene Seite links neben dem Lagebild (wie die Spiele rechts),
    darauf ein Raster der Anlagen. Jede Anlage ist ein interaktives 3D-Modell (three.js, erst beim Öffnen geladen).
    Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
-import { WIND, GAS, QUELLEN, betrieb, gasBetrieb } from './kraftwerk-inhalt.js';
+import { WIND, GAS, GAS_PN, QUELLEN, betrieb, gasBetrieb } from './kraftwerk-inhalt.js';
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
 import { modelWind } from './kraftwerk-wind.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
@@ -78,7 +78,7 @@ GAS.ctl = {
   state: (l) => gasBetrieb(l),
   curve: { x: [0, 100], y: [0, 65], xt: [0, 20, 40, 60, 80, 100], yt: [[61.5, '61,5 %']], f: (l) => gasBetrieb(l).eta, mark: (b) => [b.l, b.eta], aria: 'Elektrischer Wirkungsgrad in Prozent über der Last in Prozent' },
   read: (b) => ({ rows: [
-    row('Leistung', fmt(b.P, 0), 'MW'), row('Gasturbine', fmt(b.gt, 0), 'MW'), row('Dampfturbine', fmt(b.dt, 0), 'MW'),
+    row('Leistung netto', fmt(b.P, 0), 'MW'), row('Gasturbine', fmt(b.gt, 0), 'MW'), row('Dampfturbine', fmt(b.dt, 0), 'MW'), row('Eigenbedarf', fmt(b.eig, 0), 'MW'),
     row('Wirkungsgrad', b.on ? fmt(b.eta, 1) : '–', '%'), row('Erdgas', fmt(Math.round(b.gas / 1000) * 1000, 0), 'm³/h'), row('Frischdampf', fmt(b.pD, 0), 'bar'),
     row('CO₂', b.on ? fmt(b.co2, 0) : '–', 'g/kWh')], st: b.st }),
 };
@@ -1290,13 +1290,15 @@ function modelGas(c) {
   }
   /* ---------- Fernwärme: drei Heizdampfleitungen ins Mehrzweckgebäude, Heizkondensatoren, Speicher ---------- */
   const TX = TX0, TZ = TZ0;
+  const FWV = [[-59, 3.0, -5.5], [-59, 3.0, 9.8], [-55, 3.0, 9.8], [-55, 1.6, 9.8], [-55, 1.6, FW.z1 + 0.3], [-55, 1.6, 12.2], [-55, 7.3, 12.2], [-55, 7.3, 28.1], [-24, 7.3, 28.1], [-24, 0.1, 28.1]]; // Vorlauf: vom Sammler zur Stadt
+  const FWR = [[-24, 0.1, 29.4], [-24, 7.3, 29.4], [-57, 7.3, 29.4], [-57, 7.3, 12.2], [-57, 1.15, 12.2], [-57, 1.15, FW.z1 + 0.3], [-57, 1.15, 9.3], [-87, 1.15, 9.3], [-87, 1.15, 7.4]];                 // Rücklauf: von der Stadt zu den Pumpen
   const HZ = [
     [[DX.ue, 5.9, UZ], [DX.ue, 3.4, UZ], [DX.ue, 3.4, 12.2], [-46.9, 3.4, 12.2], [-46.9, 3.4, 5.5], [-53, 3.4, 5.5], [-53, 8.6, 5.5], [-64, 8.6, 5.5], [-64, 4.8, 5.5]],
     [[-33.6, 9.2, -4.4], [-33.6, 9.2, -9.8], [-69, 9.2, -9.8], [-69, 9.2, -5.5], [-69, 4.8, -5.5]],
     [[-39.7, 9.2, -4.4], [-39.7, 9.2, -8.0], [-62, 9.2, -8.0], [-62, 9.2, -5.5], [-62, 4.8, -5.5]],
   ];
   {
-    // Heizdampf 3,2 bar: am Fuß der Überströmleitung abgezweigt, vorn an der Halle entlang nach Westen (Tom-Foto), dann von oben in den ersten Heizkondensator.
+    // Heizdampf bis 3,3 bar: am Fuß der Überströmleitung abgezweigt, vorn an der Halle entlang nach Westen (Tom-Foto), dann von oben in den ersten Heizkondensator.
     // Zwei weitere Anzapfungen mit niedrigerem Druck kommen hinten seitlich aus dem ND-Gehäuse und versorgen den zweiten.
     rohr(HZ[0], 0.7, 'speicher', undefined, 28); rohr(HZ[1], 0.6, 'speicher'); rohr(HZ[2], 0.6, 'speicher');
     flansch(DX.ue, 5.9, UZ, 'y', 0.92, 'speicher'); flansch(-34, 3.4, 12.2, 'x', 0.9, 'speicher', 0.5); flansch(-37, 3.4, 12.2, 'x', 0.88, 'speicher', 0.2);
@@ -1320,9 +1322,13 @@ function modelGas(c) {
         world.add(at(mesh(new T.CylinderGeometry(0.55, 0.55, 1.5, 24), mot, 'speicher'), -84, 2.6, z));                               // Motor
         tube([[-84, 1.15, z], [-81, 1.15, z]], 0.32, lagging, 'speicher', 10); tube([[-84, 1.15, z], [-87, 1.15, z]], 0.32, lagging, 'speicher', 10);
       }
-      tube([[-81, 1.15, -7.5], [-81, 1.15, 7.5]], 0.5, rdM, 'speicher', 12);   // Vorlaufsammler
-      tube([[-87, 1.15, -7.5], [-87, 1.15, 7.5]], 0.5, blM, 'speicher', 12);    // Rücklaufsammler
-      for (const z of [-5.5, 5.5]) tube([[-73.7, 3.2, z], [-78, 3.2, z], [-78, 1.15, z], [-81, 1.15, z]], 0.4, rdM, 'speicher', 10);
+      tube([[-81, 1.15, -7.5], [-81, 1.15, 7.5]], 0.5, blM, 'speicher', 12);   // Drucksammler der Umwälzpumpen, speist die Heizkondensatoren
+      tube([[-87, 1.15, -7.5], [-87, 1.15, 7.5]], 0.5, blM, 'speicher', 12);    // Saugsammler (Rücklauf)
+      for (const z of [-5.5, 5.5]) tube([[-73.7, 3.2, z], [-78, 3.2, z], [-78, 1.15, z], [-81, 1.15, z]], 0.4, blM, 'speicher', 10);
+      // Vorlauf: heiß aus beiden Heizkondensatoren in einen Sammler, von dort zur Stadt und zum Speicher. Rücklauf von Stadt und Speicher zum Saugsammler der Pumpen
+      for (const z of [-5.5, 5.5]) tube([[-60.3, 3.0, z], [-59, 3.0, z]], 0.4, rdM, 'speicher', 12);
+      tube([[-59, 3.0, -5.5], [-59, 3.0, -9.3], [-61, 3.0, -9.3], [-61, 1.6, -9.3], [-61, 1.6, FW.z0 - 0.1]], 0.4, rdM, 'speicher', 12); tube(FWV.slice(0, 5), 0.4, rdM, 'speicher', 12);
+      tube(FWR.slice(-4), 0.4, blM, 'speicher', 12); tube([[-67, 1.15, FW.z0 - 0.1], [-67, 1.15, -9.3], [-87, 1.15, -9.3], [-87, 1.15, -7.4]], 0.4, blM, 'speicher', 12);
       // Bühne im Obergeschoss mit zwei liegenden Druckhaltebehältern
       span(-92, -76, 9.6, 10, -10.6, 10.6, con, 'speicher', world);
       for (const x of [-77.5, -90.5]) for (const z of [-10, 10]) span(x - 0.25, x + 0.25, 0.1, 9.6, z - 0.25, z + 0.25, dk, 'speicher', world);
@@ -1331,7 +1337,7 @@ function modelGas(c) {
       for (const x of [-88.5, -84]) { world.add(at(mesh(new T.CylinderGeometry(1.4, 1.4, 14, 32).rotateX(Math.PI / 2), dh, 'speicher'), x, 11.8, 0));
         for (const z of [-7, 7]) world.add(at(mesh(new T.SphereGeometry(1.4, 24, 12, 0, TAU, 0, Math.PI / 2).rotateX(z > 0 ? Math.PI / 2 : -Math.PI / 2), dh, 'speicher'), x, 11.8, z)); }
       // Wasseraufbereitung: Filter und Enthärter für das Nachspeisewasser
-      for (const [x, z] of [[-56.5, 2], [-56.5, 5], [-56.5, 8]]) { world.add(at(mesh(new T.CylinderGeometry(0.9, 0.9, 3.6, 24), dh, 'speicher'), x, 2.0, z)); world.add(at(mesh(new T.SphereGeometry(0.9, 24, 8, 0, TAU, 0, Math.PI / 2), dh, 'speicher'), x, 3.8, z)); }
+      for (const [x, z] of [[-56.5, 1.8], [-56.5, 4.8], [-56.5, 7.8]]) { world.add(at(mesh(new T.CylinderGeometry(0.9, 0.9, 3.6, 24), dh, 'speicher'), x, 2.0, z)); world.add(at(mesh(new T.SphereGeometry(0.9, 24, 8, 0, TAU, 0, Math.PI / 2), dh, 'speicher'), x, 3.8, z)); }
     }
     // Speicher: 57 m hoch, 30 m Durchmesser, druckloser Schichtspeicher
     const tm = M.paint(); tm.color.set(0x9fa7ad);
@@ -1340,15 +1346,15 @@ function modelGas(c) {
     for (let k = 1; k < 6; k++) world.add(at(mesh(new T.CylinderGeometry(15.08, 15.08, 0.3, 72, 1, true), dk, 'speicher'), TX, k * 9.5, TZ));
     const red = M.cab(); red.color.set(0xa33b2a); const bl = M.cab(); bl.color.set(0x3b5f9a);
     tube([[-61, 1.6, FW.z0 - 0.2], [-61, 1.6, -13], [-61, 4.6, -13], [-61, 4.6, -24], [-61, 1.6, -24], [-61, 1.6, -25.6]], 0.55, red, 'speicher', 10);
-    tube([[-67, 1.6, FW.z0 - 0.2], [-67, 1.6, -13], [-67, 4.6, -13], [-67, 4.6, -24], [-67, 1.6, -24], [-67, 1.6, -25.6]], 0.55, bl, 'speicher', 10);
-    for (const x of [-61, -67]) world.add(at(mesh(new T.CylinderGeometry(0.7, 0.7, 0.3, 20).rotateX(Math.PI / 2), dk, 'speicher'), x, 1.6, FW.z0 - 0.15));
+    tube([[-67, 1.15, FW.z0 - 0.2], [-67, 1.15, -13], [-67, 4.6, -13], [-67, 4.6, -24], [-67, 1.6, -24], [-67, 1.6, -25.6]], 0.55, bl, 'speicher', 10);
+    for (const [x, y] of [[-61, 1.6], [-67, 1.15]]) world.add(at(mesh(new T.CylinderGeometry(0.7, 0.7, 0.3, 20).rotateX(Math.PI / 2), dk, 'speicher'), x, y, FW.z0 - 0.15));
     // Rohrbrücke (schwarzes Fachwerk) mit Fernwärmeleitungen nach Osten zur Stadt
     for (let x = -58; x <= -26; x += 6.4) for (const z of [27, 30.1]) { span(x - 0.2, x + 0.2, 0.1, 6, z, z + 0.4, dk, 'speicher', world); }
     span(-58.2, -25.8, 6, 6.4, 27, 30.5, dk, 'speicher', world);
     for (let x = -58; x < -27; x += 6.4) cylAB([x, 0.3, 27.2], [x + 6.4, 5.9, 27.2], 0.08, 0.08, dk, 'speicher', 4);
     for (const z of [15, 20, 25]) { span(-58, -54, 6, 6.35, z - 0.2, z + 0.2, dk, 'speicher', world); for (const x of [-57.8, -54.2]) span(x - 0.15, x + 0.15, 0.1, 6, z - 0.15, z + 0.15, dk, 'speicher', world); } // Rohrböcke
     // Vor- und Rücklauf: senkrecht aus dem Gebäude, gerade nach Süden, auf der Brücke nach Osten, am Ende senkrecht in den Boden
-    tube([[-57, 1.6, FW.z1 + 0.2], [-57, 1.6, 12.2], [-57, 7.3, 12.2], [-57, 7.3, 29.4], [-24, 7.3, 29.4], [-24, 0.1, 29.4]], 0.45, lagging, 'speicher', 10);
+    tube([[-57, 1.15, FW.z1 + 0.2], [-57, 1.15, 12.2], [-57, 7.3, 12.2], [-57, 7.3, 29.4], [-24, 7.3, 29.4], [-24, 0.1, 29.4]], 0.45, lagging, 'speicher', 10);
     tube([[-55, 1.6, FW.z1 + 0.2], [-55, 1.6, 12.2], [-55, 7.3, 12.2], [-55, 7.3, 28.1], [-24, 7.3, 28.1], [-24, 0.1, 28.1]], 0.45, lagging, 'speicher', 10);
   }
   /* ---------- Abhitzekessel (liegend, Dreidruck, Benson): Übergangsstück, Gehäuse, Rohrbündel, Trommeln ---------- */
@@ -1481,15 +1487,15 @@ function modelGas(c) {
     span(-3.15, -2.85, 0.1, 13.1, 23.85, 24.15, dk, 'trafo', world);
   }
   /* ---------- Netzanschluss: Portal und Leiterseile ---------- */
-  let wireMid;
+  const NETZ = [];
   {
     for (const x of [-20, -12]) world.add(at(mesh(new T.CylinderGeometry(0.22, 0.32, 16, 12), steel, 'netz'), x, 8.1, 52));
     span(-20.3, -11.7, 15.6, 16.3, 51.7, 52.3, steel, 'netz', world);
     const w = dk.clone(); w.color.set(0x222428);
-    for (const [i, x] of [-18, -16, -14].entries()) {
+    for (const x of [-18, -16, -14]) {
       ctube([[x, 10, 34.3], [x, 12.6, 43], [x, 15.5, 52]], 0.04, w, 'netz', 5);
       ctube([[x, 15.5, 52], [x * 0.6 - 6, 17, 112], [x * 0.3 - 10, 24, 222]], 0.05, w, 'netz', 5);
-      if (i === 1) wireMid = [[x, 10, 34.3], [x, 12.6, 43], [x, 15.5, 52], [x * 0.6 - 6, 17, 106], [x * 0.3 - 10, 24, 216]];
+      NETZ.push([[x, 10, 34.3], [x, 12.6, 43], [x, 15.5, 52], [x * 0.6 - 6, 17, 106], [x * 0.3 - 10, 24, 216]]);
     }
   }
   const GL = [[12.3, 1.4, -38], [12.3, 1.4, -36.2], [12.3, 13.4, -36.2], [12.3, 13.4, -10.5], [0.35, 13.4, -10.5], [0.35, SY, -10.5], [0.35, SY, -5]];
@@ -1560,8 +1566,8 @@ function modelGas(c) {
 
   // Farben der Rohrkennzeichnung nach DIN 2403: Wasser grün, Dampf rot, Luft grau, brennbare Gase gelb
   const WA = ['#2c7a3f', '#fff'], LU = ['#7d858c', '#fff'], GA = ['#f2c230', '#1a1a1a'];
-  schild('Kühlwasser', [-47.6, KY, -9], [0, 0, -1], [-0.6, 0.8, 0], 1.4, 'kondensator', 3.4, WA); schild('Kühlwasser', [-43.2, KY, -16.5], [0, 0, -1], [-0.6, 0.8, 0], 1.4, 'kondensator', 3.4, WA);
-  schild('Fernwärme', [-55, 7.3, 20], [0, 0, 1], [0.7, 0.7, 0], 0.45, 'speicher', 1.8, WA); schild('Heizdampf', [-58, 9.2, -9.8], [-1, 0, 0], [0, 0.8, 0.6], 0.6, 'speicher', 2);
+  schild('Kühlwasser', [-47.6, KY, -9], [0, 0, 1], [-0.6, 0.8, 0], 1.4, 'kondensator', 3.4, WA); schild('Kühlwasser', [-43.2, KY, -16.5], [0, 0, -1], [-0.6, 0.8, 0], 1.4, 'kondensator', 3.4, WA);
+  schild('Vorlauf', [-55, 7.3, 20], [0, 0, 1], [0.7, 0.7, 0], 0.45, 'speicher', 1.8, WA); schild('Rücklauf', [-57, 7.3, 20], [0, 0, -1], [-0.7, 0.7, 0], 0.45, 'speicher', 1.8, WA); schild('Heizdampf', [-58, 9.2, -9.8], [-1, 0, 0], [0, 0.8, 0.6], 0.6, 'speicher', 2);
   schild('Heizdampf', [-58.5, 8.6, 5.5], [-1, 0, 0], [0, 0.7, 0.7], 0.7, 'speicher', 2.2); schild('Erdgas', [12.3, 13.4, -21], [0, 0, 1], [0.6, 0.8, 0], 0.21, 'gas', 1.1, GA);
   schild('Dampf MD', [-34, 18.3, 0], [-1, 0, 0], [0, 0.2, 1], 0.76, 'dampfturbine', 2);
   /* ---------- Eigenbedarf: vom kleinen Trafo in eine Schaltanlage in der Halle, von dort über Kabeltrassen zu den großen Pumpen (Lage und Wege angenommen) ---------- */
@@ -1595,14 +1601,14 @@ function modelGas(c) {
     ['dampfturbine', 'Niederdruckteil', '', [-37.6, 11, 1.5]], ['dampfturbine', 'Hoch- und Mitteldruckteil', '', [-26.6, SY + 1.7, -0.5]],
     ['kondensator', 'Kühlwasser vom Rhein', '', [-47.6, KY + 1.5, -5]], ['kondensator', 'Kühlwasser zurück zum Rhein', '', [-43.2, KY + 1.5, -11.5]],
     ['kondensator', 'Kondensatpumpen', 'fördern das Wasser zurück zum Kessel', [-36.6, 3.6, -6.8]], ['kondensator', 'Wasserkammer', 'verteilt das Kühlwasser auf die Rohre', [-42.4, 4.5, 1.5]],
-    ['verdichter', 'Kühlluft', 'kühlt die Turbinenschaufeln', P(-1, 5.1, 0)], ['turbine', 'Kühlluft', 'vom Verdichter zur Turbine', P(3, 5.1, 0)], ['turbine', 'Abgas', 'mit 627 °C weiter zum Kessel', P(9.5, 2.6, 0)],
+    ['verdichter', 'Kühlluft', 'kühlt die Turbinenschaufeln', P(-1, 5.1, 0)], ['turbine', 'Kühlluft', 'vom Verdichter zur Turbine', P(3, 5.1, 0)], ['turbine', 'Abgas', 'mit 625 °C weiter zum Kessel', P(9.5, 2.6, 0)],
     ['brennkammer', 'Brenngas', 'drei Ringe versorgen 16 Brennkammern', P(0.3, 4.4, -0.4)],
     ['generator', 'Generatorableitung', 'ein Rohr je Phase, führt zum Trafo', [-18.5, 14, 0]], ['generator', 'Kupplung', 'verbindet die Dampfturbine', [-23.8, SY + 0.9, 0]],
     ['trafo', 'Generatorableitung', 'ein Rohr je Phase', [-14.2, 14, 24]],
     ['kessel', 'Trommeln', 'trennen Dampf und Wasser', [KS.nt, 38, 4]], ['kessel', 'Dampfleitungen', 'zur Dampfturbine und zurück', [23.6, 26, 13.4]], ['kessel', 'Überhitzer', 'heißester Teil, 600 °C', [28, 24, 10]], ['kessel', 'Verdampfer', '', [37, 15, 10]],
     ['kessel', 'Vorwärmer', 'wärmt das Speisewasser', [45, 24, 10]], ['kessel', 'Fallrohre', 'Wasser läuft nach unten', [KS.nt + FX, 6, 11.3]], ['kessel', 'Dampfsammler', '', [KS.zh, 35.9, 6.6]],
     ['gas', 'Filter', 'halten Staub und Tropfen zurück', [-6, 2.2, -42.5]], ['gas', 'Mess- und Regelstation', 'misst, wärmt und regelt den Druck', [0.5, 4.6, -40]], ['gas', 'Gasleitung', 'zu den Brennkammern', [12.3, 13.7, -26]],
-    ['speicher', 'Heizkondensatoren', 'Dampf erhitzt das Fernwärmewasser', [-66, 5.1, 0]], ['speicher', 'Umwälzpumpen', 'drücken das Wasser ins Netz', [-84, 3.5, 6]], ['speicher', 'Druckhaltung', 'hält den Druck im Netz stabil', [-86, 13.3, 4]],
+    ['speicher', 'Heizkondensatoren', 'Dampf erhitzt das Fernwärmewasser', [-66, 5.1, 0]], ['speicher', 'Umwälzpumpen', 'drücken den Rücklauf durch die Heizkondensatoren', [-84, 3.5, 6]], ['speicher', 'Druckhaltung', 'hält den Druck im Netz stabil', [-86, 13.3, 4]],
     ['speicher', 'Wasseraufbereitung', '', [-56.5, 4.8, 8]], ['speicher', 'Heizdampf', 'aus der Dampfturbine', [-41, 4.2, 12.2]], ['speicher', 'Wärmespeicher', '35.000 m³ heißes Wasser', [TX, 30, TZ + 15]], ['speicher', 'Vor- und Rücklauf zur Stadt', '', [-56, 7.9, 21]],
     ['eigen', 'Eigenbedarfstransformator', 'zweigt Strom vom Generator ab', [-4.6, 7, 35]], ['eigen', 'Schaltanlage', 'verteilt den Strom im Kraftwerk', [-2.6, 2.7, 10.8]], ['eigen', 'Speisewasserpumpen', '', [35, 4.2, -18]],
     ['eigen', 'Kondensatpumpen', '', [-36.6, 3.9, -7.9]], ['eigen', 'Umwälzpumpen der Fernwärme', '', [-84, 4, 6]],
@@ -1643,31 +1649,31 @@ function modelGas(c) {
     luft: flow([...strands(18, -6.2, 0.45, mitte, 0.5), ...strands(18, -6.2, 0.45, (x) => rIn(x) - 0.01, 0.35)], 0.04, 0x6fc0ff, world, 2.4, { soft: true, amp: 1, c2: 0xe8f6ff }),
     luft2: flow(kreis(16, (a) => weich([P(0.45, 1.45, a), P(1.5, 1.6, a), P(2.3, 2.1, a), P(1.9, 3.0, a), P(1.0, 3.75, a - 0.06), P(0.75, 3.55, a - 0.15)]), 0.5), 0.05, 0xd8ecff, world, 1.6, { soft: true, amp: 0.9, c2: 0xfff0d8 }),
     flamme: flow(kreis(16, (a) => { const L = Math.hypot(E0[0] - H0[0], E0[1] - H0[1]); return [-0.15, 0.6, 1.2, 1.8, 2.4, L].map((t) => P(H0[0] + (E0[0] - H0[0]) / L * t, H0[1] + (E0[1] - H0[1]) / L * t, a)); }), 0.37, 0xff9a2a, world, 1.5, { soft: true, amp: 0.8, c2: 0xff5a12 }),
-    heiss: flow([...strands(24, 3.95, 7.2, (x) => (1.38 + rIn(x)) / 2, -0.7), ...strands(32, 3.95, 7.2, (x) => rIn(x) + 0.02, -0.4)], 0.055, 0xffc23a, world, 1.4, { soft: true, amp: 0.95, deck: true, c2: 0xf03a0c }),
-    abgas: flow(kreis(28, (a) => weich([P(7.2, 2.03, a - 2.28), P(8.4, 1.95, a - 2.4), P(10, 1.75, a - 2.45), P(11.9, 1.9, a - 2.45)])), 0.07, 0xff4a14, world, 1.6, { soft: true, amp: 0.9, c2: 0xd83a10 }),
+    heiss: flow([...strands(24, 3.95, 7.2, (x) => (1.38 + rIn(x)) / 2, 0.7), ...strands(32, 3.95, 7.2, (x) => rIn(x) + 0.02, 0.4)], 0.055, 0xffc23a, world, 1.4, { soft: true, amp: 0.95, deck: true, c2: 0xf03a0c }),
+    abgas: flow(kreis(28, (a) => weich([P(7.2, 2.03, a + 2.28), P(8.4, 1.95, a + 2.4), P(10, 1.75, a + 2.45), P(11.9, 1.9, a + 2.45)])), 0.07, 0xff4a14, world, 1.6, { soft: true, amp: 0.9, c2: 0xd83a10 }),
     // Abgas durch den Kessel: vorn heiß, hinten kühl
     ab: flow([[11.8, SY, 0], [22, 9.5, 0], [KX0, 17, 0], [KX1, 17, 0], [52.5, 23, STZ], [STX, 23, STZ], [STX, 63, STZ]], 0.5, 0xff7a2a, world, 7, { c2: 0x8fb8d8 }),
     abk: flow([-9.78, 9.78].flatMap((z) => [4, 7.5, 11, 14.5, 18, 21.5, 25, 28.5].map((y) => [[KX0 + 0.2, 9 + (y - 9) * 0.92, z], [KX0 + 4, y, z], [KX1 - 0.3, y, z]])), 0.1, 0xff5a1e, world, 3, { soft: true, amp: 0.75, c2: 0x3f8fe0 }),
     // Dampf in den Leitungen: Frischdampf und heiße Zwischenüberhitzung vom Kessel, kalte zurück zum Kessel, Niederdruckdampf in die Überströmleitung
-    hdL: strom(DL.hd, DR.hd, 0xe8401c), zhL: strom(DL.zh, DR.zh, 0xf07a1e), zkL: strom(DL.zk, DR.zk, 0x2f86e0), ndL: strom(DL.nd, DR.nd, 0x7fc4e8),
-    ue1: strom([[DX.ue, DY, 2.6], [DX.ue, DY, UZ - 0.75]], 0.75, 0xf0a840, 5), ue2: strom(UEB, 0.75, 0xf0a840, 6), ue3: strom([[-36.65, 17.5, 0], [-36.65, 16.1, 0]], 0.75, 0xf0a840, 3),
+    hdL: strom(DL.hd, DR.hd, 0xe8401c), zhL: strom(DL.zh, DR.zh, 0xf07a1e), zkL: strom(DL.zk, DR.zk, 0xf2b233), ndL: strom(DL.nd, DR.nd, 0xf6cf7c),
+    ue1: strom([[DX.ue, DY, 2.6], [DX.ue, DY, UZ - 0.75]], 0.75, 0xf6cf7c, 5), ue2: strom(UEB, 0.75, 0xf6cf7c, 6), ue3: strom([[-36.65, 17.5, 0], [-36.65, 16.1, 0]], 0.75, 0xf6cf7c, 3),
     hz: strom(HZ[0], 0.7, 0xe58a4a, 8), hz1: strom(HZ[1], 0.6, 0xe5a878, 8), hz2: strom(HZ[2], 0.6, 0xe5a878, 8),
     // Dampf in der Turbine: HD Richtung Generator, MD in die Gegenrichtung, ND von der Mitte nach beiden Seiten
     hdE: flow(kreis(6, (a) => weich([[DX.hd + Math.sin(a) * 0.2, SY + Math.cos(a) * 0.22, 2.2], [DX.hd + Math.sin(a) * 0.2, SY + Math.cos(a) * 0.22, 1.5], P(DX.hd, 1.32, Math.PI / 2 + (a - Math.PI) * 0.9)])), 0.05, 0xff8a58, world, 1, { soft: true, amp: 0.9 }),
     hd: flow([...strands(16, -26.65, -24.85, () => 0.92, 0.7), ...strands(24, -26.65, -24.85, (x) => 1.02 + (x + 26.45) * 0.116, 0.5)], 0.03, 0xf0481c, world, 1.3, { soft: true, amp: 0.95, deck: true, c2: 0xffc4a4 }),
     zhE: flow(kreis(6, (a) => weich([[DX.zh + Math.sin(a) * 0.25, SY + Math.cos(a) * 0.28, 2.2], [DX.zh + Math.sin(a) * 0.25, SY + Math.cos(a) * 0.28, 1.6], P(DX.zh, 1.4, Math.PI / 2 + (a - Math.PI) * 0.9)])), 0.05, 0xffa060, world, 1, { soft: true, amp: 0.9 }),
-    md: flow([...strands(16, -28.4, -30.3, (x) => 1.02 + (-28.4 - x) * 0.09, -0.6), ...strands(24, -28.4, -30.2, (x) => 1.15 + (-28.55 - x) * 0.238, -0.4)], 0.035, 0xf5801e, world, 1.3, { soft: true, amp: 0.95, deck: true, c2: 0xffd9a8 }),
+    md: flow([...strands(16, -28.4, -30.3, (x) => 1.02 + (-28.4 - x) * 0.09, 0.6), ...strands(24, -28.4, -30.2, (x) => 1.15 + (-28.55 - x) * 0.238, 0.4)], 0.035, 0xf5801e, world, 1.3, { soft: true, amp: 0.95, deck: true, c2: 0xffd9a8 }),
     ndE: flow(kreis(9, (a) => [[-36.65 + Math.sin(a) * 0.55, 15.9, Math.cos(a) * 0.55], [-36.65 + Math.sin(a) * 0.55, 12, Math.cos(a) * 0.55], [-36.65 + Math.sin(a) * 0.5, 10.35, Math.cos(a) * 0.95]]), 0.06, 0xffe6d0, world, 1.4, { soft: true, amp: 0.9 }),
-    nd: flow([-1, 1].flatMap((s) => [...strands(16, -36.65 + s * 0.2, -36.65 + s * 3.65, nR, -s * 0.5), ...strands(24, -36.65 + s * 0.2, -36.65 + s * 3.65, (x) => nT(x), -s * 0.3)]), 0.05, 0xffd9b0, world, 1.5, { soft: true, amp: 0.95, deck: true, c2: 0x6fc0f5 }),
+    nd: flow([-1, 1].flatMap((s) => [...strands(16, -36.65 + s * 0.2, -36.65 + s * 3.65, nR, 0.5), ...strands(24, -36.65 + s * 0.2, -36.65 + s * 3.65, (x) => nT(x), 0.3)]), 0.05, 0xffd9b0, world, 1.5, { soft: true, amp: 0.95, deck: true, c2: 0x6fc0f5 }),
     // Abdampf: hinter den letzten Schaufeln nach außen und durch den offenen Boden in den Kondensator
     abdampf: flow([-1, 1].flatMap((s) => kreis(14, (a) => { const z = Math.sin(a), y = Math.cos(a), zu = (Math.abs(z) < 0.25 ? 0.25 * Math.sign(z || 1) : z) * 3.7, x = -36.65 + s * 3.7; return weich([P(x, 2.3, a), [x + s * 0.55, SY + y * 2.9, z * 3.0], [x + s * 0.5, SY + Math.min(0, y) * 2.2 - 0.8, zu], [x + s * 0.1, 5.4, zu], [x - s * 0.9, 4.0, zu]]); }, 0.5)), 0.055, 0x9fd4ff, world, 1.7, { soft: true, amp: 0.8 }),
     strom: strom(BUS[0], 0.5, 0x3f86e8, 9, { amp: 0.5 }), strom2: strom(BUS[1], 0.5, 0x3f86e8, 9, { amp: 0.5 }), strom3: strom(BUS[2], 0.5, 0x3f86e8, 9, { amp: 0.5 }), // drei Phasen, um je ein Drittel versetzt
-    netz: flow(wireMid, 0.12, 0xffffff, world, 12),
+    netz: flow(NETZ[0], 0.12, 0xffffff, world, 12), netz2: flow(NETZ[1], 0.12, 0xffffff, world, 12), netz3: flow(NETZ[2], 0.12, 0xffffff, world, 12), // drei Leiter, wie die Ableitung um je ein Drittel versetzt
     kw: flow(pipeCurve(KW2, 1.4), 1.5, 0x2f9bff, world, 7, { soft: true, amp: .55 }),
     kw2: flow(pipeCurve([...KW1].reverse(), 1.4), 1.5, 0x2f9bff, world, 7, { soft: true, amp: .55 }),
-    fw: flow([[-55, 1.6, FW.z1 + 0.2], [-55, 1.6, 12.2], [-55, 7.3, 12.2], [-55, 7.3, 28.1], [-24, 7.3, 28.1], [-24, 0.1, 28.1]], 0.62, 0xff5a3a, world, 6),
+    fw: flow(pipeCurve(FWV.filter((_, i) => i !== 4), 0.45), 0.52, 0xff5a3a, world, 6, { soft: true, amp: 0.8, deck: true }), fwR: flow(pipeCurve(FWR.filter((_, i) => i !== 5), 0.45), 0.52, 0x3f8fe0, world, 6, { soft: true, amp: 0.8, deck: true }),
   };
-  F.strom2.uPh.value = 1 / 3; F.strom3.uPh.value = 2 / 3;
+  F.strom2.uPh.value = F.netz2.uPh.value = 1 / 3; F.strom3.uPh.value = F.netz3.uPh.value = 2 / 3;
   // Kleine Wasserleitungen: nur ruhende Pfeile für die Fließrichtung
   {
     const pf = (pts, r, part, gap = 9, col = 0x4aa8ff) => { const l = []; for (let i = 0; i < pts.length - 1; i++) { const a = V3(...pts[i]), d = V3(...pts[i + 1]).sub(a), L = d.length(); if (L < 2.4) continue; d.normalize(); const n = Math.max(1, Math.round(L / gap)); for (let j = 0; j < n; j++) l.push([a.clone().addScaledVector(d, L * (j + 0.5) / n), d]); }
@@ -1736,12 +1742,12 @@ function modelGas(c) {
       return boxDist(p, MH.x0, MH.x1, 0, MH.h, -MH.z, MH.z) < 12 || boxDist(p, KH.x0, KH.x1, 0, KH.h, -KH.z, KH.z) < 12 || boxDist(p, FW.x0, FW.x1, 0, FW.h, FW.z0, FW.z1) < 10 ? 1 : 0;
     },
     tick(dt) {
-      const tgt = st.on ? st.P / 604 : 0; k += (tgt - k) * Math.min(1, dt * 2);
+      const tgt = st.on ? st.P / GAS_PN : 0; k += (tgt - k) * Math.min(1, dt * 2);
       // Läufer: sichtbar verlangsamt (in echt 50 Umdrehungen pro Sekunde)
       const w = st.on ? 2.4 : 0; rot += (w - rot) * Math.min(1, dt * 1.5);
       dampf.uK.value = Math.min(1, k * 1.5); if (MOTION) dampf.uT.value += dt * 0.028;
-      if (MOTION) { rotor.rotation.x -= rot * dt; for (const u of Object.values(F)) u.uPh.value += dt * (0.4 + k) * 1.2; }
-      for (const [n, u] of Object.entries(F)) u.uA.value = Math.min(1, k * (n === 'fw' ? 0.8 : 1.3));
+      if (MOTION) { rotor.rotation.x += rot * dt; for (const u of Object.values(F)) u.uPh.value += dt * (0.4 + k) * 1.2; }
+      for (const [n, u] of Object.entries(F)) u.uA.value = Math.min(1, k * (n === 'fw' || n === 'fwR' ? 0.8 : 1.3));
     },
   };
 }
@@ -1759,7 +1765,7 @@ const TILES = [
   { A: WIND, ic: 'wind', col: '#3a6fd8', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
   { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['6.760', 'Module'], ['3,9', 'MWp']], sub: 'Von der Zelle über Modul und Wechselrichter bis ins Netz.' },
   { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
-  { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['604', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
+  { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['595', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#a9713f', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
   { soon: true, id: 'bhkw', name: 'Blockheizkraftwerk', ic: 'engine', col: '#ffb02e', sub: 'Ein Gasmotor liefert Strom, seine Abwärme heizt Gebäude.' },
   { soon: true, id: 'offshore', name: 'Offshore-Windpark', ic: 'wind', col: '#3a6fd8', sub: 'Große Anlagen im Meer mit Umspannplattform und Seekabel.' },
