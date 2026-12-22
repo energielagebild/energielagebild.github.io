@@ -36,8 +36,7 @@
 html{--gm-ez:cubic-bezier(.55,0,.25,1);scrollbar-gutter:stable}
 html.gm-lock,html.gm-lock body{overflow:hidden}
 /* Vorbereitung: teures Glas und Animationen der Hauptseite ruhen, eigene Ebenen für die Fahrt */
-html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot,html.gm-prep .board,html.gm-prep .lit{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.gm-prep .board,html.gm-prep .lit{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(12,12,18,.66)!important}
+html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.gm-prep main *,html.gm-prep main *::before,html.gm-prep main *::after{animation-play-state:paused!important}
 html.gm-prep body>:not(#bg):not(.gm){will-change:translate}
 .gm{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:center;padding:clamp(14px,3vh,32px) clamp(0px,3vw,36px);
@@ -351,8 +350,8 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .l-grid{gap:6px}
   .l-t{min-height:68px;border-radius:11px;padding:4px}
   .l-bar{min-height:66px}
-  .k{height:52px;border-radius:7px;font-size:14px}
-  .k-row{gap:5px}
+  .gm .k{height:52px;border-radius:7px;font-size:14px}
+  .gm .k-row{gap:5px}
   .gm-stats b{font-size:19px}
   .gm-stats .nx b{font-size:14px}
 }
@@ -439,9 +438,26 @@ html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play
 }
 
 /* Randknöpfe (Tom 22.12.): nichts rutscht oder hüpft. Der Farbring dreht ruhig und wird beim Drüberfahren
-   schneller; games.js führt den Winkel --pr fließend nach (kein Sprung beim Tempowechsel). */
+   zehnmal so schnell, breiter und heller; games.js führt Winkel --pr und Stärke --hv fließend nach (kein Sprung). */
 @property --pr{syntax:'<angle>';inherits:true;initial-value:0deg}
-.play-btn::before,.play-btn::after{background:conic-gradient(from var(--pr),#ff004c,#ff7a1a,#f2ea32,#57e36b,#1fd2d0,#1f7cf0,#8a3cff,#ff004c)!important}
-.play-btn::before{animation:none!important}
-.play-btn::after{animation:pe-breathe 3.2s ease-in-out infinite!important}
-.play-btn:hover::after{opacity:.95}
+.play-btn{--hv:0;--rw:calc(2.2px + 3.3px*var(--hv));--gl:calc(10px + 14px*var(--hv));
+  --rgb:conic-gradient(from var(--pr),#ff004c,#ff7a1a,#f2ea32,#57e36b,#1fd2d0,#1f7cf0,#8a3cff,#ff004c)}
+/* Unter dem Zeiger: zwei helle Lichtköpfe mit Schweif laufen mit, daran sieht man das Tempo */
+.play-btn::before{background:conic-gradient(from var(--pr),transparent 0 26%,rgba(255,255,255,var(--hv)) 49%,transparent 50% 76%,rgba(255,255,255,var(--hv)) 99%,transparent),var(--rgb)!important;animation:none!important}
+.play-btn::after{background:var(--rgb)!important;animation:pe-glow 3.2s ease-in-out infinite!important}
+@keyframes pe-glow{0%,100%{opacity:calc(.45 + .55*var(--hv))}50%{opacity:calc(.85 + .15*var(--hv))}}
+/* Ring und Schein wachsen, ohne dass Text oder Knopf sich bewegen */
+.play-btn.play-edge::before{padding:var(--rw) 0 var(--rw) var(--rw)}
+.play-btn.play-edge .pb-in{inset:var(--rw) 0 var(--rw) var(--rw)}
+.play-btn.play-edge::after{inset:calc(-1*var(--gl)) 0 calc(-1*var(--gl)) calc(-1.2*var(--gl));filter:blur(16px) brightness(calc(1 + .35*var(--hv)))}
+.play-btn.play-edge.play-home::before{padding:var(--rw) var(--rw) var(--rw) 0}
+.play-btn.play-edge.play-home .pb-in{inset:var(--rw) var(--rw) var(--rw) 0}
+.play-btn.play-edge.play-home::after{inset:calc(-1*var(--gl)) calc(-1.2*var(--gl)) calc(-1*var(--gl)) 0}
+.play-btn.pb-fab::before{padding:var(--rw)}
+.play-btn.pb-fab .pb-in{inset:var(--rw)}
+.play-btn.pb-fab::after{inset:calc(-1*var(--gl))}
+@media(max-width:720px){
+  .play-btn.play-edge.play-home::before,.play-btn.tk-home.play-edge::before{padding:var(--rw)}
+  .play-btn.play-edge.play-home .pb-in,.play-btn.tk-home.play-edge .pb-in{inset:var(--rw)}
+  .play-btn.play-edge.play-home::after,.play-btn.tk-home.play-edge::after{inset:calc(-.8*var(--gl))}
+}

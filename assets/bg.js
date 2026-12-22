@@ -1,6 +1,6 @@
 /* Energie-Lagebild – Hintergrund.
    Ein ruhiges Wärmebild (WebGL): verwirbeltes Rauschen, auf die Wärmebild-Skala gelegt,
-   dazu feine Höhenlinien. Die "Temperatur" folgt dem Abschnitt, der gerade zu sehen ist;
+   darüber liegt das Glas (glass.js). Die "Temperatur" folgt dem Abschnitt, der gerade zu sehen ist;
    oben im Kopf hängt sie am heutigen Börsenstrompreis (app.js setzt data-hero-temp).
    Gerendert in angepasster Auflösung mit voller Bildrate, pausiert im Hintergrund-Tab. */
 const cv = document.getElementById('bg');
@@ -10,7 +10,8 @@ const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth
 
 if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const fs = `precision mediump float;
+  /* Die Szene als eigener Baustein: das Glas (glass.js) rechnet damit genau dasselbe Wärmebild */
+  const sceneSrc = `precision mediump float;
 #define VK 1.65
 #define VP .82
 uniform vec2 uR;uniform float uK,uT,uTemp,uS,uA,uTm,uX;uniform vec2 uM;uniform vec3 uP[6];
@@ -70,7 +71,8 @@ vec3 scene(vec2 fc){
   float lu=dot(col,vec3(.2126,.7152,.0722));col=max(mix(vec3(lu),col,1.6),0.)*1.1;
   return col;
 }
-void main(){
+`;
+  const fs = sceneSrc + `void main(){
   vec2 fc=gl_FragCoord.xy;vec2 uv=.5+(fc-.5*uR)/(uR*vec2(1.,uK));
   vec3 col=scene(fc);
   /* Vignette */
@@ -141,6 +143,8 @@ void main(){
     };
     const eio = bez(.55, 0, .25, 1);
     window.bgCam = (to, ms, at) => { camFrom = cam; camTo = to; camT0 = at == null ? performance.now() : at; camMs = Math.max(1, ms); if (reduce) { cam = to; last = 0; frame(performance.now() + 1e4); } };
+    /* Schnittstelle zum Glas: gleiche Szene, gleicher Moment, gleicher Frame */
+    const SC = window.bgScene = { src: sceneSrc, t: 0, s: 0, x: 0, P, q: Q, reduce, draw: null };
     const frame = (now) => {
       if (!document.hidden) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */
@@ -160,6 +164,7 @@ void main(){
         gl.uniform1f(U.uX, cam);
         gl.uniform1f(U.uS, sc); gl.uniform1f(U.uA, act); gl.uniform1f(U.uTm, tm); gl.uniform2f(U.uM, mx, my);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        SC.q = Q; SC.t = (now - t0) / 1000; SC.s = sc; SC.x = cam; if (SC.draw) SC.draw(now);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }
       }
       if (!reduce) requestAnimationFrame(frame);

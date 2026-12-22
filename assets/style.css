@@ -443,18 +443,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 
 /* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
 .gl .grain{display:none}
-/* Liquid Glass (assets/glass.js): Milchglas mit gewölbtem, lichtbrechendem Rand, weicher Lichtkante
-   und einem Glanz, der dem Zeiger folgt */
-.lg .glass,.lg .news,.lg .foot{position:relative;
-  background:radial-gradient(520px circle at var(--mx,18%) var(--my,-10%),rgba(255,255,255,.10),rgba(255,255,255,0) 60%),
-    linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 35%,rgba(255,255,255,.02) 65%,rgba(255,255,255,.07)),rgba(14,14,24,.22);
-  border:1px solid rgba(255,255,255,.10);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.30),inset 0 -1px 1px rgba(255,255,255,.08),inset 0 0 24px rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.12);
-  text-shadow:0 1px 12px rgba(0,0,0,.30)}
-.lg .glass::after,.lg .news::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.4px;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.16) 22%,rgba(255,255,255,0) 45%,rgba(255,255,255,0) 60%,rgba(255,255,255,.14) 80%,rgba(255,255,255,.5));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.lg .glass.lit,.lg .news.lit{border-color:rgba(255,255,255,.16)}
 .tag:empty{display:none}
 .tag.on{color:var(--fg);border-color:rgba(255,122,26,.45);background:var(--o-bg)}
 .tag.on::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--t6);margin-right:6px;vertical-align:1px;animation:blink 1s steps(2) infinite}
@@ -715,11 +703,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 
 /* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
 .gl .grain{display:none}
-/* Klares Glas (wie iOS): kaum Unschärfe, gewölbter Rand bricht das Bild dahinter (assets/glass.js) */
-.lg .glass,.lg .news,.lg .foot{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.04)),rgba(8,8,14,.38);
-  text-shadow:0 1px 10px rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 1px 0 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.05),0 20px 50px -12px rgba(0,0,0,.45)}
 .tag:empty{display:none}
 .c,.news,.foot{contain:layout paint}
 #bg{will-change:opacity}
@@ -739,6 +722,8 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @keyframes accIn{from{opacity:0;transform:translateY(-4px)}}
 .acc mark{background:rgba(255,122,26,.25);color:var(--fg);border-radius:2px}
 .foot{grid-template-columns:1.4fr 1fr}
+.foot>*{min-width:0}
+@media(max-width:900px){.foot{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Bildliche Darstellungen ---------- */
 svg text{font-family:var(--mono)}
@@ -823,20 +808,13 @@ svg text{font-family:var(--mono)}
 
 /* Leistung (20.12.): Glas nur für sichtbare Karten, keine Unschärfe auf kleinen Einblendungen,
    Animationen außerhalb des Bildes angehalten, entfernte Abschnitte werden nicht gezeichnet. */
-.io .glass:not(.vis),.io .news:not(.vis),.io .foot:not(.vis){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .tip,.globe-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,10,16,.92)!important}
 .filter,.search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,14,22,.6)!important}
 .sec.idle *,.sec.idle *::before,.sec.idle *::after{animation-play-state:paused!important}
 .sec{padding-top:clamp(84px,11vw,150px)}
 .grid,.sub2{gap:18px}
 @media(max-width:720px){.grid,.sub2{gap:12px}}
-/* Leistung + Lesbarkeit (20.12. mittags): Die Linse rechnet nur noch auf der Karte unter dem Zeiger.
-   Alle anderen Karten sind getöntes Glas ohne backdrop-filter (über dem weichen Wärmebild sieht man kaum
-   einen Unterschied, kostet aber kein Neuberechnen pro Bild). Dichtere Tönung und hellere Grautöne für Lesbarkeit. */
 :root{--mute:#cfcfd8;--faint:#a3a3b0}
-.io .glass:not(.lit):not(.board),.io .news:not(.lit),.io .foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.lg .glass,.lg .news,.lg .foot{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.04)),rgba(8,8,14,.56);
-  text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.35)}
 .sec-h p,.hero p{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5)}
 /* Strommix im Vergleich */
 .vgl-h{display:grid;grid-template-columns:72px 1fr 54px;gap:14px;font:500 11px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 8px}
@@ -1179,6 +1157,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .foot .qsl{grid-column:1/-1}
 .srcs.qs{columns:3 260px;column-gap:32px}
 .srcs.qs li{grid-template-columns:1fr auto;break-inside:avoid;padding:4px 0}
+@media(max-width:720px){.srcs.qs{columns:auto}.srcs.qs li{grid-template-columns:minmax(0,1fr);gap:1px;padding:6px 0}}
 .srcs.qs a,.stamp a,.legal a{color:var(--mute);text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:2px}
 .srcs.qs a:hover,.stamp a:hover,.legal a:hover{color:var(--fg);text-decoration-color:currentColor}
 .qsl .note{max-width:80ch;margin-top:14px}
@@ -1262,3 +1241,25 @@ html{scroll-padding-top:76px}
 #card-wx.leer :is(.minis,.c-ctl,.wx-leg,.wx-s,.tag){display:none}
 @media(max-width:900px){.wx{grid-template-columns:1fr}}
 @media(max-width:560px){.wx-o b{font-size:13px}.wx-o span{font-size:9px}}
+
+/* ---------- Glas (assets/glass.js) ----------
+   Mit WebGL zeichnet glass.js jede Glasfläche als echte Linse: Mitte klar, Rand gewölbt und lichtbrechend.
+   Tönung, Rand und Glanz kommen dann aus dem Shader, die Karte selbst ist durchsichtig und wirft nur noch
+   ihren Schatten. Ohne WebGL bleibt das getönte Milchglas von oben. */
+#glas{position:absolute;left:0;top:0;z-index:-2;pointer-events:none;transform-origin:0 0}
+.tk>.glas,.gm>.glas{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+.glass,.news,.foot{text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 14px rgba(0,0,0,.35)}
+.glw :is(.glass,.news,.foot),.glw main :is(.filter,.search){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent;
+  box-shadow:0 24px 50px -16px rgba(0,0,0,.5)}
+/* leichter Lichtschein von oben */
+.glw :is(.glass,.news,.foot){background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 240px)!important}
+.glw .c:hover{border-color:transparent}
+.glw main :is(.filter,.search){box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.glw main .search:focus-within{border-color:var(--fg)}
+.glw :is(.tk-panel,.gm-panel).lens{background:none;border-color:transparent}
+.glw :is(.tk-panel,.gm-panel).lens::before{display:none}
+/* Info-Fenster liegt über Text: Chromium bricht dort per SVG-Filter, die Mitte bleibt zum Lesen matt */
+.modal.lens{background:rgba(10,10,16,.2);border-color:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.7)}
+.modal.lens::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
+.modal.lens::before{content:"";position:absolute;inset:16px;z-index:-1;border-radius:20px;background:rgba(10,10,16,.66);filter:blur(12px)}

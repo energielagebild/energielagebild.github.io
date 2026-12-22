@@ -16,20 +16,24 @@
   placeBtn(); mqFab.addEventListener('change', placeBtn);
   document.body.appendChild(btn);
 
-  /* Farbring aller Randknöpfe (Spiele, Technik, Lagebild): ruhig ~6 s pro Runde, unter dem Zeiger ~1,2 s.
+  /* Farbring aller Randknöpfe (Spiele, Technik, Lagebild): ruhig ~6 s pro Runde, unter dem Zeiger ~0,6 s.
+     --hv (0…1) sagt dem CSS, wie weit der Knopf „hochgedreht“ ist: Ring breiter, Schein größer, zwei helle Lichtköpfe.
      Der Winkel wird fortgeschrieben und das Tempo weich angeglichen, damit der Ring beim Wechsel nicht springt. */
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SLOW = 60, FAST = 300; // Grad pro Sekunde
+    const SLOW = 60, FAST = 620; // Grad pro Sekunde
+    const HOT = matchMedia('(hover: hover)').matches ? ':hover' : ':active'; // auf dem Handy bleibt :hover nach dem Tippen hängen
     let ang = 0, last = 0, list = [], tList = 0;
     const st = new WeakMap();
     const tick = (now) => {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
       if (now - tList > 1000) { list = [...document.querySelectorAll('.play-btn')]; tList = now; }
       if (!document.hidden) for (const b of list) {
-        const s = st.get(b) || { a: ang, v: SLOW }; const want = b.matches(':hover') ? FAST : b.classList.contains('all') ? SLOW * 0.6 : SLOW;
-        s.v += (want - s.v) * Math.min(1, dt * 5); s.a = (s.a + s.v * dt) % 360; st.set(b, s);
+        const s = st.get(b) || { a: ang, v: SLOW, h: 0 }; const hot = b.matches(HOT), want = hot ? FAST : b.classList.contains('all') ? SLOW * 0.6 : SLOW;
+        s.v += (want - s.v) * Math.min(1, dt * (hot ? 7 : 3)); s.a = (s.a + s.v * dt) % 360; st.set(b, s);
         b.style.setProperty('--pr', s.a.toFixed(1) + 'deg');
+        const h = Math.abs(hot - s.h) < .004 ? +hot : s.h + (hot - s.h) * Math.min(1, dt * (hot ? 9 : 4));
+        if (h !== s.h) { s.h = h; b.style.setProperty('--hv', h.toFixed(3)); }
       }
       requestAnimationFrame(tick);
     };
