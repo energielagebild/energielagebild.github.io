@@ -1,6 +1,59 @@
 {
- "stand": "2026-12-21T18:51:52Z",
+ "stand": "2026-12-22T01:19:46Z",
  "rows": [
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-21T23:00:00+00:00",
+   "titel": "Saudi Arabia Overtakes Russia as China’s Top Oil Supplier in November",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Saudi-Arabia-Overtakes-Russia-as-Chinas-Top-Oil-Supplier-in-November.html",
+   "teaser": "China’s crude oil imports from the Middle East are rebounding, and purchases from Russia and Iran dipped, supporting reports of recovering crude flows out of the Persian Gulf. China is replenishing its oil inventories right now, but demand is soon about to peak. According to customs data released Sunday, China imported some 2.93 million barrels daily of Saudi crude last month.",
+   "titel_de": "Saudi-Arabien überholt Russland im November als Chinas größter Öllieferant",
+   "teaser_de": "Chinas Rohölimporte aus dem Nahen Osten erholen sich, während die Einkäufe aus Russland und dem Iran zurückgingen, was die Berichte über eine Erholung der Rohölströme aus dem Persischen Golf bestätigt. China füllt derzeit seine Ölvorräte auf, aber die Nachfrage wird bald ihren Höhepunkt erreichen. Laut am Sonntag veröffentlichten Zolldaten importierte China im vergangenen Monat täglich rund 2,93 Millionen Barrel saudisches Rohöl."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T22:00:00+00:00",
+   "titel": "BAAJA Cuts Federal Red Tape, but Solar's Real Bottleneck Is Local",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Solar-Energy/BAAJA-Cuts-Federal-Red-Tape-but-Solars-Real-Bottleneck-Is-Local.html",
+   "teaser": "The United States just passed the most sweeping energy policy reform in decades, with major implications for the nation’s soaring solar industry.",
+   "titel_de": "BAAJA beseitigt den föderalen Verwaltungsaufwand, aber der eigentliche Engpass bei der Solarenergie liegt auf lokaler Ebene",
+   "teaser_de": "Die Vereinigten Staaten haben gerade die umfassendste Reform ihrer Energiepolitik seit Jahrzehnten verabschiedet, die weitreichende Auswirkungen auf die boomende Solarindustrie des Landes hat."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T21:00:00+00:00",
+   "titel": "Big Oil Resists Spending Spree Despite Record 2026 Windfall",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Big-Oil-Resists-Spending-Spree-Despite-Record-2026-Windfall.html",
+   "teaser": "The biggest international oil companies remain cautious about splurging the billions of dollars of extra cash they have amassed in 2026, one of the most turbulent years for global oil markets ever. ExxonMobil, Chevron, BP, Shell, and TotalEnergies have recently signaled no to little increase in 2027 budgets and careful consideration of every new investment going forward.",
+   "titel_de": "Die großen Ölkonzerne widersetzen sich der Ausgabefreude trotz Rekordgewinns im Jahr 2026",
+   "teaser_de": "Die größten internationalen Ölkonzerne sind nach wie vor zurückhaltend, was die Ausgaben der zusätzlichen Milliardenbeträge an liquiden Mitteln angeht, die sie im Jahr 2026 – einem der turbulentesten Jahre, die die globalen Ölmärkte je erlebt haben – angehäuft haben. ExxonMobil, Chevron, BP, Shell und TotalEnergies haben kürzlich darauf hingewiesen, dass sie für 2027 keine oder nur geringfügige Budgeterhöhungen planen und jede neue Investition in Zukunft sorgfältig prüfen werden."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T20:00:00+00:00",
+   "titel": "Can NABEP’s Oil Expansion Help Revive Venezuela?",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Venezuelas-Oil-Revival-Raises-Questions-Over-Who-Really-Benefits.html",
+   "teaser": "Recent production, export, and restoration data offer a way to examine whether Venezuela's recovering oil-sector activity can translate into sustained employment, stronger domestic businesses, and increased public revenues."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T19:30:00+00:00",
+   "titel": "Saudi Arabia Pumps More Crude Than in January but Exports Less",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Saudi-Arabia-Pumps-More-Crude-Than-in-January-but-Exports-Less.html",
+   "teaser": "Saudi Arabia pumped more crude in October than in January, before the Iran war, but exported less of it. Production rose about 26% from September to 10.56 million bpd, above January's 10.10 million bpd, according to Joint Organizations Data Initiative figures released Monday. Exports reached 6.27 million bpd, about 720,000 bpd short of January.",
+   "titel_de": "Saudi-Arabien fördert mehr Rohöl als im Januar, exportiert aber weniger",
+   "teaser_de": "Saudi-Arabien förderte im Oktober mehr Rohöl als im Januar, vor dem Krieg mit dem Iran, exportierte aber weniger davon. Laut den am Montag veröffentlichten Zahlen der Joint Organizations Data Initiative stieg die Produktion von September bis Oktober um rund 26 % auf 10,56 Mio. BPD und lag damit über dem Wert von 10,10 Mio. BPD im Januar. Die Exporte erreichten 6,27 Mio. BPD, was etwa 720.000 BPD weniger als im Januar war."
+  },
   {
    "datum": "2026-12-21",
    "ts": "2026-12-21T18:30:00+00:00",
@@ -14,36 +67,13 @@
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T17:30:00+00:00",
-   "titel": "Washington Moves Against Cuba's Solar Supply",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Washington-Moves-Against-Cubas-Solar-Supply.html",
-   "teaser": "The State Department on Friday sanctioned two companies that import Chinese solar panels into Cuba, where solar has kept roughly a fifth of the island's electricity running through nearly a year of U.S. fuel blockade. In the same week, defense officials confirmed plans to send hundreds of troops to Guantánamo Bay, and Havana forecast a fall of about 12% in GDP.",
-   "titel_de": "Washington geht gegen Kubas Solarversorgung vor",
-   "teaser_de": "Das Außenministerium hat am Freitag Sanktionen gegen zwei Unternehmen verhängt, die chinesische Solarmodule nach Kuba importieren, wo die Solarenergie während der fast einjährigen US-Brennstoffblockade etwa ein Fünftel des Stroms der Insel am Laufen gehalten hat. In derselben Woche bestätigten Verteidigungsbeamte Pläne, Hunderte Soldaten nach Guantánamo Bay zu schicken, und Havanna prognostizierte einen Rückgang des BIP um etwa 12 %."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T17:00:00+00:00",
-   "titel": "The US Microreactor Race Heats Up With $465 Million in Fresh Funding",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-US-Microreactor-Race-Heats-Up-With-465-Million-in-Fresh-Funding.html",
-   "teaser": "With the previous week's nuclear headlines being dominated by France's final investment decision for the first phase of their new grid-scale reactor fleet, the opposite end of the capacity spectrum was left to the back page. This recent week was different.",
-   "titel_de": "Der Wettlauf um Mikroreaktoren in den USA nimmt mit 465 Millionen US-Dollar an neuen Mitteln Fahrt auf",
-   "teaser_de": "Da die nuklearen Schlagzeilen der Vorwoche von der endgültigen Investitionsentscheidung Frankreichs für die erste Phase seiner neuen Netzreaktorflotte dominiert wurden, blieb das andere Ende des Kapazitätsspektrums auf der Rückseite. Diese letzte Woche war anders."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T16:30:00+00:00",
-   "titel": "Russia’s LNG Output Remains Flat at 32.9 Million Tons as EU Ban Looms",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-LNG-Output-Remains-Flat-at-329-Million-Tons-as-EU-Ban-Looms.html",
-   "teaser": "Russia’s LNG production is set to remain flat this year compared to 2025, but Moscow will have to pivot to new export markets after the EU ban on LNG imports takes effect on January 1. Russia’s production of liquefied natural gas is expected to remain this year at the 2025 level of 32.9 million metric tons, according to a report in Russian newspaper Izvestia, quoting the energy ministry.",
-   "titel_de": "Russlands LNG-Produktion bleibt bei 32,9 Millionen Tonnen stabil, da ein EU-Verbot droht",
-   "teaser_de": "Russlands LNG-Produktion dürfte in diesem Jahr im Vergleich zu 2025 stagnieren, aber Moskau muss sich auf neue Exportmärkte konzentrieren, nachdem das EU-Verbot für LNG-Importe am 1. Januar in Kraft tritt. Russlands Produktion von Flüssigerdgas wird in diesem Jahr voraussichtlich auf dem Niveau von 2025 von 32,9 Millionen Tonnen bleiben, heißt es in einem Bericht der russischen Zeitung Iswestija unter Berufung auf das Energieministerium."
+   "ts": "2026-12-21T16:47:35+00:00",
+   "titel": "ExxonMobil threatens to end FuelCell Energy deal over patent dispute",
+   "region": "Industrie",
+   "quelle": "Hartford Business Journal",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQYzNwMl9xdW1iMXliZWVyMFZZMUM0eGNnSHRYT21zVFR4RDc3QTBmOUdzNGJuRzRZVmJ1YXhGdVhPSUZKWHdyYWEtMm51ajhwLVZiMlFsU3NYNzQ0Ym9aWnJvZlNwQVZMMlJVS2hSQmJua2hpWXpDZ2tSZk5UOUtIWUFKRGFlUUhndDR1cGFURmdnQWVCWi14VHRDSi0waGJ5WW5vOE1IQUs4QQ?oc=5",
+   "teaser": "",
+   "titel_de": "ExxonMobil droht damit, den Vertrag mit FuelCell Energy wegen eines Patentstreits zu beenden"
   },
   {
    "datum": "2026-12-21",
@@ -56,34 +86,12 @@
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T15:30:00+00:00",
-   "titel": "Australia’s Gas Earnings to Top Gold Exports as LNG Prices Soar",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Australias-Gas-Earnings-to-Top-Gold-Exports-as-LNG-Prices-Soar.html",
-   "teaser": "Australia’s LNG export earnings are set to exceed the value of gold exports in 2026-2027 as soaring LNG prices amid the Iran war are boosting gas revenues, the Australian government said in its Resources and Energy Quarterly report on Monday.",
-   "titel_de": "Australiens Gaseinnahmen übersteigen die Goldexporte, während die LNG-Preise steigen",
-   "teaser_de": "Australiens Einnahmen aus LNG-Exporten dürften zwischen 2026 und 2027 den Wert der Goldexporte übersteigen, da die steigenden LNG-Preise während des Iran-Kriegs die Gaseinnahmen steigern, sagte die australische Regierung am Montag in ihrem vierteljährlichen Bericht zu Ressourcen und Energie."
-  },
-  {
-   "datum": "2026-12-21",
    "ts": "2026-12-21T15:16:42+00:00",
    "titel": "Photovoltaik-Installateure zwischen Ausnahme und Regel",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/21/photovoltaik-installateure-zwischen-ausnahme-und-regel/",
    "teaser": "Nach einem Urteil des OLG Koblenz, bei dem es auch um die Eintragung in der Handwerksrolle ging, wird wieder einmal darüber diskutiert, welche Arbeiten Photovoltaik-Installateure ausführen dürfen und welche nicht. Die Handwerksverbände sehen ihre Rechtsauffassung bestätigt. Nur haben sie Schwierigkeiten, diese auch eindeutig darzulegen."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T15:00:00+00:00",
-   "titel": "Ukraine Hits Crimea Bridge as Russia Pounds Power Grid Ahead of Holiday Truce",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Europe/Ukraine-Hits-Crimea-Bridge-as-Russia-Pounds-Power-Grid-Ahead-of-Holiday-Truce.html",
-   "teaser": "Rail traffic was temporarily suspended following an overnight attack on the key bridge linking the occupied Crimean Peninsula to Russia, as Ukrainian President Volodymyr Zelenskyy said Russian air strikes killed at least four people and injured 65 others in the past 24 hours.",
-   "titel_de": "Die Ukraine stößt auf die Krim-Brücke, während Russland im Vorfeld des Feiertags-Waffenstillstands das Stromnetz zerstört",
-   "teaser_de": "Der Bahnverkehr wurde nach einem nächtlichen Angriff auf die wichtige Brücke, die die besetzte Halbinsel Krim mit Russland verbindet, vorübergehend eingestellt. Der ukrainische Präsident Wolodymyr Selenskyj sagte, bei russischen Luftangriffen seien in den vergangenen 24 Stunden mindestens vier Menschen getötet und 65 weitere verletzt worden."
   },
   {
    "datum": "2026-12-21",
@@ -131,12 +139,12 @@
    "teaser": "Insgesamt erreicht die Zahl der installierten Batteriespeicher in Deutschland damit die Marke von drei Millionen. Der Großteil der installierten mehr als 36 Gigawattstunden entfällt auf Photovoltaik-Heimspeicher, doch Großspeicher treiben mittlerweile das Marktwachstum, wie die Auswertung des Bundesverbands Solar- & Batteriewirtschaft zeigen."
   },
   {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T19:37:17+00:00",
-   "titel": "Pyrotechnik sorgt für Spielunterbrechung: RWE-Fans schießen Leuchtrakete in Fortuna-Block – die Bilder zum Derby",
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T07:41:00+00:00",
+   "titel": "Rot-Weiss Essen: Applaus für RWE-Hinrunde – Pyro-Wahnsinn - eigener Fan mit Brandverletzung",
    "region": "Industrie",
-   "quelle": "RP Online",
-   "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQYUJ0WllTMmZJR2FJZC1oN1pfUkhMV0xTNXRFeG9lVGo4Y185VHhsY0JJdzBaNG9FMi1hTExLaVN1cHVLdEVzQ19KZjlmUXdQdDZlQkh5X0NrcXZFUVJ0OEFNUGUxYjlqQlFOckhHMEQ3RW9ZandUNU1Jc0pvM2ZMdGl5T2p3RWJyQ2dpU1cxNVlYWUdJSFMtZWRjX2tzZlA0WHZoSDRzNjFtd1dEckJpblhwa1doS1pVNkFkanRjOA?oc=5",
+   "quelle": "RevierSport online",
+   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOYzJqcGZ0R1loNUdJNGpPbmxDMWh0SzRoNkpOZmNUUWtKbzA3SndoRkh1cWFBaE9VZnFmSm1lZFJJOU56X1hHNTREdmpnWG5BYzNzUS1TZHBoNGR1cjRxWE9SRjVPTzVMMXNGVEs5YWhnZktlM3Y4UWlsOWZ5SElVM2FPQllFV2ctT3B6T24xZEVNSWhGY0ZYWTBDbkdZUjlPNzNyQzdNTWYzUmdQV3NxcFNxbmRjc0Q2d2dVWWRhcWUyMGxDOHI5NGZsekJjNVpZOXRTb1ljMA?oc=5",
    "teaser": ""
   },
   {
@@ -284,15 +292,6 @@
   },
   {
    "datum": "2026-12-17",
-   "ts": "2026-12-17T18:05:39+00:00",
-   "titel": "Was geht, RWE?! Folge 07 Saison - 2026/27 mit dem RWE-Vorstand | #immeRWEiter #nurderrwe",
-   "region": "Industrie",
-   "quelle": "Rot-Weiss Essen",
-   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSDVrUHVOeklYNlFVZWNfYWxwVGdxbm80SW94d3FjMGI4XzZGQTZSR3A3SXlucVFsTWFyRkp6VnJDM2hSN1pNV3hRZlFjTV9raDNmc2lzaVp2MDNhZ3Y1UUdLWmQxWTJrNm9Dcm9jekt4ZFNhNU8yUEplci16ekRnUkRiQzNIdXNiQlY2Tw?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
    "ts": "2026-12-17T17:56:27+00:00",
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
    "region": "Welt",
@@ -334,6 +333,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T01:50:06+00:00",
+   "titel": "Wegen Klimafolgen: Peruaner reichen Klage wegen RWE ein",
+   "region": "Industrie",
+   "quelle": "T-Online",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOVHdxWmttUG0wbVJPWXVLbG9tLUswazRSblI2RjE5bDA1X19DS3I0bmxxbFpVVFNfdEtYSHNnNWkyeHM2Rk9KWXFaNFNWUFZRdkVBWklZZnJKRjV2ZVU1WHZaa2RsUXd2enZOQ3pBcFo5T2tFcEptemZ2SUgycXZqalN1cUN3N0hhV21hRFA5YTBwMmQzWG9hQXNQenplc3ZWWjNr?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-16T23:01:00+00:00",
    "titel": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
    "region": "Welt",
@@ -351,16 +359,6 @@
    "quelle": "EnBW",
    "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1tTlZ2M3NMS0Z3bUdrYUszT3k4c1NuWWxoYXktQkpqTkFELXF2MDl6dVFqWTVLdzFwQkZfeWlLaE1ZM0hwcVlIYTByMVBtS2ZoaFh4SmR3ZlhObGlBcmwybVdKZjF6WUk1UmtVZm1rTTZ3MDlGTElF?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-16",
-   "ts": "2026-12-16T00:00:00+00:00",
-   "titel": "BP’s Record Earnings Expose the Cost of Its Energy Transition Gamble",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPMjRxYVNiOGtyTzVKNG84eE5qXzBPUTg1UXlmZUpLcGRWTm45SjB5RjF1cUx4MTRDWWZ1dy1IZXNSMlViN1ZOdGFuWDBUSXUtR3ZsdVVtWTg0M3E0ejZJMnhFSm1YMnlLMXNxVVFnTnZ4cmtMSExsNGJvY0hrcHJmdWJCSlY5MjB6UHMwUm5TX1Q?oc=5",
-   "teaser": "",
-   "titel_de": "Die Rekordgewinne von BP verdeutlichen die Kosten seines Energiewende-Wettbewerbs"
   },
   {
    "datum": "2026-12-15",

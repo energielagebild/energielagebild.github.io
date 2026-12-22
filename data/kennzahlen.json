@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 23.2,
+  "wert": 36.5,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 18:45 Uhr · zuletzt 22 %",
+  "kontext": "Tagesmittel bis 01:15 Uhr · zuletzt 38 %",
   "bewertung": "schlecht",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -22,11 +22,11 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 197.83,
+  "wert": 181.09,
   "einheit": "€/MWh",
-  "kontext": "Spanne 153–233 €/MWh",
+  "kontext": "Spanne 143–220 €/MWh",
   "bewertung": "neutral",
-  "quelle": "Energy-Charts / BNetzA SMARD, DE-LU, 21.12.2026",
+  "quelle": "Energy-Charts / BNetzA SMARD, DE-LU, 22.12.2026",
   "link": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=de&c=DE"
  },
  {
@@ -44,7 +44,7 @@
   "label": "Gasspeicher EU",
   "wert": 55.54,
   "einheit": "%",
-  "kontext": "Tagesveränderung -0,19 Pp.",
+  "kontext": "Tagesveränderung -0,17 Pp.",
   "bewertung": "schlecht",
   "quelle": "GIE AGSI+, Gastag 20.12.2026",
   "link": "https://agsi.gie.eu/"
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 88.41,
+  "wert": 88.78,
   "einheit": "$/bbl",
-  "kontext": "-1,1 % in 30 Tagen",
+  "kontext": "-0,7 % in 30 Tagen",
   "bewertung": "neutral",
-  "quelle": "ICE Future via Yahoo Finance, 21.12.2026 19:45",
+  "quelle": "ICE Future via Yahoo Finance, 22.12.2026 02:12",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {
