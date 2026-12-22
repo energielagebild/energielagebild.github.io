@@ -419,13 +419,22 @@ function build(T, { card, stage, dots, onPick, A }) {
   };
 
   /* Leuchtende Fließstreifen auf Kabeln: zeigen, wohin der Strom gerade fließt. Phase und Stärke setzt das Modell. */
-  const flow = (pts, r, color, parent, rep = 1) => {
-    const u = { uPh: { value: 0 }, uA: { value: 0 }, uR: { value: rep }, uC: { value: new T.Color(color) } };
+  const flow = (pts, r, color, parent, rep = 1, o = {}) => { // o.soft: lange, weiche Schwaden statt kurzer Striche; o.amp: Helligkeit
+    const u = { uPh: { value: 0 }, uA: { value: 0 }, uR: { value: rep }, uS: { value: o.soft ? 1 : 0 }, uK: { value: o.amp ?? 1 }, uC: { value: new T.Color(color) } };
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: u,
       vertexShader: 'varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float uPh, uA, uR; uniform vec3 uC; varying float vU; void main(){ float f = fract(vU * uR - uPh); float a = smoothstep(0., .1, f) * (1. - smoothstep(.28, .4, f)); gl_FragColor = vec4(uC * a * uA, 1.); }' });
-    const c = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), false, 'catmullrom', 0.05);
-    const t = new T.Mesh(new T.TubeGeometry(c, Math.max(8, pts.length * 12), r, r > 0.8 ? 16 : 6), m); t.renderOrder = 4; t.userData.fx = true; parent.add(t);
+      fragmentShader: 'uniform float uPh, uA, uR, uS, uK; uniform vec3 uC; varying float vU; void main(){ float f = fract(vU * uR - uPh); float a = mix(smoothstep(0., .1, f) * (1. - smoothstep(.28, .4, f)), smoothstep(0., .55, f) * (1. - smoothstep(.6, 1., f)), uS); gl_FragColor = vec4(uC * a * uA * uK, 1.); }' });
+    // pts: Punktliste, Kurve oder Liste davon (mehrere Strähnen in einem Netz)
+    const list = (pts.getPoint || Array.isArray(pts[0][0]) || pts[0].getPoint) ? (pts.getPoint ? [pts] : pts) : [pts];
+    const geos = list.map((q) => { const c = q.getPoint ? q : new T.CatmullRomCurve3(q.map((v) => new T.Vector3(...v)), false, 'catmullrom', 0.05);
+      return new T.TubeGeometry(c, Math.max(8, Math.round(c.getLength() * 3), (q.length || 4) * 12), r, r > 0.8 ? 24 : r > 0.25 ? 14 : 6); });
+    let g = geos[0];
+    if (geos.length > 1) { // einfache Zusammenführung (gleiche Attribute)
+      const pos = [], uv = [], idx = []; let o = 0;
+      for (const q of geos) { pos.push(...q.attributes.position.array); uv.push(...q.attributes.uv.array); for (const i of q.index.array) idx.push(i + o); o += q.attributes.position.count; q.dispose(); }
+      g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    }
+    const t = new T.Mesh(g, m); t.renderOrder = 4; t.userData.fx = true; parent.add(t);
     return u;
   };
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -1330,7 +1339,7 @@ function modelGas(c) {
     R(-104, -60, 104, 46, '#3e4043'); speck(-104, -60, 104, 46, 22000, ['#45474a', '#37393c']);                         // Asphalt Werksgelände
     // Betonflächen um die Gebäude
     const C = '#8c8a84';
-    R(-87, -14, -47, 14, C); R(-49, -20, 17, 28, C); R(12, -23, 53, 17, C); R(48, -22, 77, 22, C); R(-3, -29, 13, -17, C);
+    R(-87, -14, -47, 14, C); R(-51, -20, 17, 28, C); R(12, -23, 53, 17, C); R(48, -22, 77, 22, C); R(-3, -29, 13, -17, C);
     g.fillStyle = C; g.beginPath(); g.arc(X(TX0), Z(TZ0), 17 * PX, 0, Math.PI * 2); g.fill();
     // Straßen mit Mittellinie
     const road = (b, linie) => { const p = new Path2D(); linie(p); g.strokeStyle = '#2f3134'; g.lineWidth = b * PX; g.stroke(p); g.strokeStyle = 'rgba(235,235,225,.75)'; g.lineWidth = 2.2; g.setLineDash([3 * PX, 3 * PX]); g.stroke(p); g.setLineDash([]); };
@@ -1457,7 +1466,7 @@ function modelGas(c) {
   /* ---------- Gebäude, in einer Linie (nach Lageplan und Ansichten des Architekten):
      West: Mehrzweckgebäude mit Fernwärme – Maschinenhalle (Dampfturbine, Generator, Gasturbine) mit schwarzem Sockelbau und Ansaughaus auf der Südseite –
      Kesselhaus (Abhitzekessel) – Ost: „Stadtfenster“ (Glasturm mit Schornstein) ---------- */
-  const MH = { x0: -46, x1: 14, z: 17, h: 33 };              // Maschinenhalle
+  const MH = { x0: -49.7, x1: 14, z: 17, h: 33 };            // Maschinenhalle, im Westen breit genug für beide Kühlwasserleitungen
   const KH = { x0: 14, x1: 50, z: 14, h: 42 };               // Kesselhaus
   const FW = { x0: -92, x1: -50, z0: -11, z1: 11, h: 28 };    // Mehrzweckgebäude mit Fernwärmestation
   shellBox(-37, MH.x1, MH.h, -MH.z, MH.z, 'halle', { band: 7 });
@@ -1634,14 +1643,14 @@ function modelGas(c) {
   {
     const sf = M.cab(); sf.color.set(0xb4bac1); sf.metalness = 0.5; sf.roughness = 0.5;
     const zi = MH.z - 0.7, ht = MH.h - 0.4;
-    for (let x = MH.x0 + 1; x <= MH.x1 - 0.5; x += 6.3) {
+    for (let x = -45.05; x <= MH.x1 - 0.5; x += 6.3) { // Stützen stehen zwischen den Kühlwasserleitungen
       span(x - 0.25, x + 0.25, 0.1, ht, -zi - 0.25, -zi + 0.25, sf, 'halle', world); // Stützen an der Rückwand (vorn frei für den Blick hinein)
       span(x - 0.15, x + 0.15, ht - 0.25, ht, -zi, zi, sf, 'halle', world);          // Obergurt
       span(x - 0.15, x + 0.15, ht - 2.6, ht - 2.35, -zi, zi, sf, 'halle', world);    // Untergurt
       for (let z = -zi; z < zi - 0.1; z += zi / 4) cylAB([x, ht - 2.45, z], [x, ht - 0.15, z + zi / 4], 0.06, 0.06, sf, 'halle', 4);
     }
     for (const s of [-1]) for (const y of [6, 12.5, 26]) span(MH.x0 + 0.8, MH.x1 - 0.3, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
-    for (const s of [-1]) for (let x = MH.x0 + 1; x < MH.x1 - 6; x += 12.6) { cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
+    for (const s of [-1]) for (let x = -45.05; x < MH.x1 - 6; x += 12.6) { cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
   }
   /* ---------- Generator SGen5-3000W ---------- */
   {
@@ -1702,7 +1711,7 @@ function modelGas(c) {
     world.add(at(mesh(new T.CylinderGeometry(1.1, 1.1, 2.2, 32), dk, 'dampfturbine'), -36.65, SY + 2.9, 0)); // Einströmung oben
     for (const sgn of [-1, 1]) bl([0.5, 1.15, 1.85, 2.6, 3.4].map((d) => -36.65 + sgn * d), (x) => 1.35 + Math.abs(x + 36.65) * 0.06, (x, i) => 1.35 + Math.abs(x + 36.65) * 0.06 + [0.28, 0.4, 0.58, 0.82, 1.15][i], 72, 0.16, sgn * 0.6, stl);
     // Abdampfstutzen nach unten in den Kondensator
-    span(-40.9, -32.4, 4.4, 4.6, -4.2, 4.2, dk, 'dampfturbine', world);
+    for (const [a, b, c, d] of [[-41.3, -40.9, -4.4, 4.4], [-32.4, -32.0, -4.4, 4.4], [-40.9, -32.4, -4.4, -4.0], [-40.9, -32.4, 4.0, 4.4]]) span(a, b, 4.5, 4.8, c, d, dk, 'dampfturbine', world); // offener Rahmen, der Dampf fällt hindurch
     for (const x of [-41.4, -31.9]) world.add(at(mesh(alongX(new T.CylinderGeometry(1.0, 1.0, 0.7, 32)), dk, 'dampfturbine'), x + (x < -36 ? -0.35 : 0.35), SY, 0)); // Lager
     // Überströmleitung MD → ND, oben in großem Bogen
     tube([[-29.6, 10.3, 0], [-29.6, 17.2, 0], [-31.5, 18.6, 0], [-36.65, 18.6, 0], [-36.65, 16.0, 0]], 0.85, lagging, 'dampfturbine', 18, 0.2);
@@ -1719,17 +1728,25 @@ function modelGas(c) {
     const tb = new T.MeshStandardMaterial({ color: 0xffffff, map: bt, roughness: 0.4, metalness: 0.6 }), tbS = new T.MeshStandardMaterial({ color: 0xa9b3bd, roughness: 0.35, metalness: 0.7 });
     for (const z of [-2.4, 2.4]) world.add(at(mesh(new T.BoxGeometry(9.2, 3.0, 3.6), [tbS, tbS, tbS, tbS, tb, tb], 'kondensator'), -36.65, 2.4, z)); // zwei Rohrbündel
     world.add(at(mesh(new T.BoxGeometry(6, 0.9, 7), dk, 'kondensator'), -36.65, 0.55, 0)); // Hotwell
-    for (const x of [-42.1, -31.2]) { span(Math.min(x, x + (x < -36 ? 0.6 : -0.6)), Math.max(x, x + (x < -36 ? 0.6 : -0.6)), 0.4, 4.2, -4.4, 4.4, dk, 'kondensator', world); } // Wasserkammern
+    // Wasserkammern an beiden Enden (Zweiwege-Kondensator): West mit Zu- und Ablauf, Ost als Umkehrkammer; gewölbte Deckel, Flansche
+    const wk = M.paint(); wk.color.set(0x3a6a9e); wk.userData.keepColor = true;
+    for (const [x0, x1, s] of [[-44.9, -41.6, -1], [-31.7, -29.6, 1]]) {
+      span(x0, x1, 0.3, 4.3, -4.4, 4.4, wk, 'kondensator', world, 0.25);
+      const fx = s < 0 ? x1 : x0; span(fx - 0.12, fx + 0.12, 0.2, 4.45, -4.6, 4.6, dk, 'kondensator', world); // Flansch zum Mantel
+    }
+    span(-36.65 - 0.5, -36.65 + 0.5, 0.1, 0.3, -4, 4, con, 'kondensator', world); // Lagerbock
   }
   // Kühlwasser: Zulauf und Rücklauf, je ca. 2,8 m dick, in einem offenen Kanal unter der Halle und weiter unter dem Gelände zum Rhein
-  const KW1 = [[-42.4, 1.2, 2.4], [-45, 1.2, 2.4], [-46.5, 0.9, -6], [-46.5, 0.9, -15], [-50, 0.9, -17.5], [-96, 0.9, -17.5], [-101, -2.2, -17.5]];
-  const KW2 = [[-42.4, 1.2, -2.4], [-44, 1.2, -2.4], [-44, 0.9, -12], [-44, 0.9, -18], [-47.5, 0.9, -21.3], [-96, 0.9, -21.3], [-101, -2.2, -21.3]];
+  // nur gerade Strecken und Bögen, Abstand zwischen den Leitungen mindestens 1 m
+  const KY = 1.45;
+  const KW1 = [[-42.6, KY, 2.4], [-47.6, KY, 2.4], [-47.6, KY, -17.5], [-98, KY, -17.5], [-98, -3.5, -17.5]];   // Zulauf vom Rhein, von Westen in die Wasserkammer
+  const KW2 = [[-43.2, KY, -3.8], [-43.2, KY, -21.3], [-98, KY, -21.3], [-98, -3.5, -21.3]];                        // Rücklauf, aus der Nordseite der Wasserkammer
   {
-    const pm = M.paint(); pm.color.set(0x3a6a9e);
-    tube(KW1, 1.4, pm, 'kondensator', 20, 0.08); tube(KW2, 1.4, pm, 'kondensator', 20, 0.08);
-    // offener Kanal (dunkel), in dem die Leitungen halb versenkt liegen
-    const ch = new T.MeshStandardMaterial({ color: 0x16181b, roughness: 1 });
-    for (const [x0, x1, z0, z1] of [[-48.4, -42.4, -23.2, -15.6], [-100, -48.4, -23.2, -15.6]]) { const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), ch); m.position.set((x0 + x1) / 2, 0.08, (z0 + z1) / 2); world.add(m); }
+    const pm = M.paint(); pm.color.set(0x3a6a9e); pm.userData.keepColor = true;
+    tube(KW1, 1.4, pm, 'kondensator', 24); tube(KW2, 1.4, pm, 'kondensator', 24);
+    // Rohrsättel und Schacht, in dem die Leitungen im Westen in den Boden gehen
+    for (const [x, z] of [[-47.6, -6], [-70, -17.5], [-85, -17.5], [-60, -21.3], [-80, -21.3], [-43.2, -12]]) span(x - (z === -6 || z === -12 ? 1.2 : 0.5), x + (z === -6 || z === -12 ? 1.2 : 0.5), 0.1, KY - 0.9, z - (z === -6 || z === -12 ? 0.5 : 1.2), z + (z === -6 || z === -12 ? 0.5 : 1.2), con, 'kondensator', world);
+    span(-100, -96, 0, 0.14, -23.2, -15.6, M.dark(), 'kondensator', world);
   }
   /* ---------- Fernwärme: drei Heizdampfleitungen ins Mehrzweckgebäude, Heizkondensatoren, Speicher ---------- */
   const TX = TX0, TZ = TZ0;
@@ -1929,10 +1946,10 @@ function modelGas(c) {
     gas: flow([[8, 0.45, -80], [4, 0.75, -60], [4, 0.75, -47], [6, 0.85, -40], [12, 0.85, -40], [12, 0.85, -36.6], [12, 13.65, -36.6], [12, 13.65, -14], [12, 0.85, -14], [12, 0.85, -12.5], [1.4, 0.85, -10.5], [0.35, 1.8, -7], [0.35, SY - 3.97, -1.2]], 0.24, 0xffc83a, world, 10),
     ab: flow([[6.4, SY, 0], [12, SY, 0], [22, 9.5, 0], [KX0, 17, 0], [KX1, 17, 0], [52.5, 23, STZ], [STX, 23, STZ], [STX, 63, STZ]], 0.5, 0xff7a2a, world, 8),
     dampf: flow(stm[0], 0.36, 0xffffff, world, 8),
-    strom: flow([[-16, SY + 0.6, 2.9], [-16, SY + 0.6, 30.8], [-16, 6.9, 32.2], [-16, 5.2, 32.95]], 0.42, 0xffffff, world, 3),
+    strom: flow([-17, -16, -15].map((x) => pipeCurve([[x, SY + 0.6, 2.85], [x, SY + 0.6, 12], [x, SY + 0.6, 30.8], [x, 6.9, 32.2], [x, 5.2, 32.95]], 0.3)), 0.34, 0xffffff, world, 3, { amp: .7 }), // alle drei Phasen
     netz: flow(wireMid, 0.12, 0xffffff, world, 12),
-    kw: flow(KW2, 1.5, 0x56b4ff, world, 10),
-    kw2: flow([...KW1].reverse(), 1.5, 0x56b4ff, world, 10),
+    kw: flow(pipeCurve(KW2, 1.4), 1.5, 0x2f9bff, world, 7, { soft: true, amp: .55 }),
+    kw2: flow(pipeCurve([...KW1].reverse(), 1.4), 1.5, 0x2f9bff, world, 7, { soft: true, amp: .55 }),
     fw: flow([[-55, 1.6, FW.z1 + 0.2], [-55, 1.6, 12.2], [-55, 7.3, 12.2], [-55, 7.3, 28.1], [-24, 7.3, 28.1], [-24, 0.1, 28.1]], 0.62, 0xff5a3a, world, 6),
   };
 
