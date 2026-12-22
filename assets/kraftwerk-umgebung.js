@@ -14,13 +14,14 @@
 export function umgebung({ T, renderer, scene, sonne }, cfg) {
   // Sonnenscheibe etwas tiefer als das Licht, damit sie beim Umrunden ins Bild kommt
   const scheibe = new T.Vector3(sonne.x, 0.17, sonne.z).normalize();
-  const U = { uN: { value: 0 }, uDim: { value: 0 } }, V3 = (...a) => new T.Vector3(...a), root = new T.Group(); scene.add(root);
+  const U = { uN: { value: 0 }, uDim: { value: 0 }, uT: { value: 0 } }, V3 = (...a) => new T.Vector3(...a), root = new T.Group(); scene.add(root);
   let seed = cfg.seed || 17; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const rauschen = `float hh(vec2 p){ p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
     float vv(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }`;
   // Farbe am Horizont: Himmel und Dunst nutzen dieselbe, damit die Landschaft nahtlos übergeht
-  const dunst = `uniform float uN, uDim;
-    vec3 horizont(){ return mix(vec3(.80, .87, .92), vec3(.075, .095, .16), uN); }
+  const dunst = `uniform float uN, uDim, uT; // uT: 0 klar, 1 bedeckt, darüber wird es dunkel
+    vec3 grau(vec3 c, vec3 g){ return mix(c, g, min(uT, 1.)) * (1. - .7 * max(uT - 1., 0.)); }
+    vec3 horizont(){ return mix(grau(vec3(.80, .87, .92), vec3(.66, .70, .73)), vec3(.075, .095, .16), uN); }
     vec3 gedimmt(vec3 c){ return mix(c, c * .25 + vec3(.022, .030, .044), uDim); }`; // Innenansicht: Hintergrund tritt zurück
 
   /* ---------- Himmel ---------- */
@@ -41,6 +42,7 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
     fragmentShader: `varying vec3 vD; uniform vec3 uS, uM; uniform sampler2D uB; ${rauschen} ${dunst}
       void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.), s = max(dot(d, uS), 0.), m = max(dot(d, uM), 0.), az = atan(d.z, d.x);
         vec4 b = textureLod(uB, vec2(az / 6.2831853, sqrt(asin(h) / 1.5707963)), 0.); vec3 c = mix(b.rgb, vec3(1., .90, .62), pow(s, 260.) * .75); c = mix(c, vec3(1., .985, .90), smoothstep(.99945, .99962, s));
+        if (uT > .01) c = grau(c, mix(vec3(.66, .70, .73), vec3(.47, .52, .57), sqrt(h)) * (1.06 - .16 * b.a));
         if (uN > .01) { vec3 nacht = mix(vec3(.075, .095, .16), vec3(.012, .020, .052), pow(h, .45)); nacht += vec3(.55, .65, .9) * (pow(m, 30.) * .10 + pow(m, 400.) * .28);
           vec2 g = vec2(az * 95., d.y * 105.), i = floor(g); vec2 o = vec2(hh(i + 3.), hh(i + 5.)) * .6 + .2; float q = hh(i + 11.), e = length((fract(g) - o) * vec2(max(.25, sqrt(1. - d.y * d.y)), 1.)); nacht += vec3(.85, .9, 1.) * step(.80, q) * smoothstep(.11, .02, e) * (q - .72) * 3. * smoothstep(.02, .22, h);
           vec3 a = normalize(cross(uM, vec3(0., 1., 0.))), t = cross(a, uM); vec2 v = vec2(dot(d, a), dot(d, t)) / .024; float r = length(v); if (m > .9 && r < 1.1) nacht = mix(nacht, vec3(.96, .95, .90) * (.78 + .22 * smoothstep(.35, .62, vv(v * 1.7 + 4.) * .6 + vv(v * 4.) * .4)) * (1. - .18 * r * r), smoothstep(1., .95, r));
@@ -152,6 +154,7 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
 
   return {
     // n: 0 Tag bis 1 Nacht, innen: 0 außen bis 1 Innenansicht
-    tick(camera, n, innen) { U.uN.value = n; U.uDim.value = innen; himmel.position.copy(camera.position); boden.position.set(camera.position.x, 0, camera.position.z); lp.visible = n > 0.02; ml.intensity = 1.1 * n; },
+    // trueb: 0 klar, 1 bedeckt, bis 2 dämmrig
+    tick(camera, n, innen, trueb = 0) { U.uN.value = n; U.uT.value = trueb; U.uDim.value = innen; himmel.position.copy(camera.position); boden.position.set(camera.position.x, 0, camera.position.z); lp.visible = n > 0.02; ml.intensity = 1.1 * n; },
   };
 }

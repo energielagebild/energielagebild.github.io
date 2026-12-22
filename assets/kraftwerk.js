@@ -1,11 +1,12 @@
 /* „Kraftwerke von innen“: eigene Seite links neben dem Lagebild (wie die Spiele rechts),
    darauf ein Raster der Anlagen. Jede Anlage ist ein interaktives 3D-Modell (three.js, erst beim Öffnen geladen).
    Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
-import { WIND, PV, GAS, QUELLEN, betrieb, pvBetrieb, gasBetrieb } from './kraftwerk-inhalt.js';
+import { WIND, GAS, QUELLEN, betrieb, gasBetrieb } from './kraftwerk-inhalt.js';
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
+import { PV, PV_QUELLEN, pvBetrieb, modelPV } from './kraftwerk-solar.js';
 import { umgebung } from './kraftwerk-umgebung.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN);
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -41,12 +42,14 @@ WIND.ctl = {
     row('Generator', fmt(b.ng, 0), 'U/min'), row('Blattwinkel', fmt(b.pitch, 0), '°'), row('Blattspitze', fmt(b.tip, 0), 'km/h')], st: b.st }),
 };
 PV.ctl = {
-  label: 'Sonneneinstrahlung auf die Module (Luft 20 °C)', min: 0, max: 1100, step: 10, value: 700, out: (v) => fmt(v, 0) + ' W/m²',
-  state: (g) => pvBetrieb(g),
-  curve: { x: [0, 1100], y: [0, 320], xt: [0, 200, 400, 600, 800, 1000], yt: [[300, '300']], f: (g) => pvBetrieb(g).ac, mark: (b) => [b.G, b.ac], aria: 'Leistung des Wechselrichters in kW über der Einstrahlung in W/m²' },
+  label: 'Sonneneinstrahlung auf die Module (Luft 20 °C)', min: 0, max: 1100, step: 10, value: 800,
+  nacht: false, // Nachtansicht: kein Licht, egal wo der Regler steht
+  out: (v) => (PV.ctl.nacht ? 'Nacht' : fmt(v, 0) + ' W/m²'),
+  state: (g) => pvBetrieb(PV.ctl.nacht ? 0 : g),
+  curve: { x: [0, 1100], y: [0, 3.2], xt: [0, 200, 400, 600, 800, 1000], yt: [[3, '3 MW']], f: (g) => pvBetrieb(g).ac / 1000, mark: (b) => [b.G, b.ac / 1000], aria: 'Leistung des Parks in MW über der Einstrahlung in W/m²' },
   read: (b) => ({ rows: [
-    row('Leistung (AC)', fmt(b.ac, 0), 'kW'), row('Module (DC)', fmt(b.dc, 0), 'kW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
-    row('Wirkungsgrad', fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
+    row('Leistung (AC)', fmt(b.ac / 1000, 2), 'MW'), row('Module (DC)', fmt(b.dc / 1000, 2), 'MW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
+    row('Wirkungsgrad', b.G < 8 ? '–' : fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
     row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
 };
 GAS.ctl = {
@@ -478,8 +481,8 @@ function build(T, { card, stage, dots, onPick, A }) {
   const ORDER = A.order, INNER = new Set(A.inner);
   const HOME = mdl.HOME;
   if (mdl.maxDist) controls.maxDistance = mdl.maxDist;
-  if (mdl.shadowMax) { shMax = mdl.shadowMax; shD = 900; }
   if (mdl.minDist) controls.minDistance = mdl.minDist;
+  if (mdl.shadowMax) { shMax = mdl.shadowMax; shD = 900; }
   if (mdl.near) { camera.near = mdl.near; camera.updateProjectionMatrix(); }
   camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
   let fly = null;
@@ -578,7 +581,7 @@ function build(T, { card, stage, dots, onPick, A }) {
       if (k >= 1) fly = null;
     }
     controls.update();
-    if (env && camera.position.y < 1.6) camera.position.y = 1.6; // nicht unter die Landschaft
+    if (env && camera.position.y < (mdl.minY || 1.6)) camera.position.y = mdl.minY || 1.6; // nicht unter die Landschaft
     shadowFit(controls.target, camera.position.distanceTo(controls.target));
     // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
     if (shells.length) {
@@ -590,7 +593,7 @@ function build(T, { card, stage, dots, onPick, A }) {
       }
     }
     if (hovQ) { const id = pick(hovQ); hovQ = null; if (id !== hovId) { if (dotEls[hovId]) dotEls[hovId].classList.remove('hov'); hovId = id; if (dotEls[id]) dotEls[id].classList.add('hov'); paintSel(); canvas.style.cursor = id ? 'pointer' : ''; } }
-    if (env) env.tick(camera, night * night * (3 - 2 * night), xray);
+    if (env) env.tick(camera, night * night * (3 - 2 * night), xray, mdl.trueb ? mdl.trueb() : 0);
     renderer.render(scene, camera);
     // Punkte projizieren
     const W = stage.clientWidth, H = stage.clientHeight;
@@ -958,173 +961,6 @@ function modelWind(c) {
         pg.attributes.position.needsUpdate = true;
       }
       pmat.uniforms.uO.value = Math.min(0.5, 0.1 + vNow / 30) * (wind.v < 0.5 ? 0 : 1);
-    },
-  };
-}
-
-/* =====================================================================
-   Solarpark: ein Wechselrichter-Block, 13 Reihen à 2 Tische, je Tisch 2 × 13 Module (ein String).
-   x = Osten, z = Süden, Module nach Süden um 20° geneigt.
-   ===================================================================== */
-function modelPV(c) {
-  const { T, D, M, world, scene, sun, mesh, reg, span, at, flow, PARTS, V3, MOTION } = c;
-  const TILT = 20 * D, ML = 2.278, MW = 1.134, MT = 0.03, GAP = 0.02, NC = 13;
-  const TL = NC * MW + (NC - 1) * GAP, SL = 2 * ML + GAP; // Tischlänge 14,98 m, Schräglänge 4,576 m
-  const XT = [-1.5 - TL / 2, 1.5 + TL / 2]; // Tischmitten, 3 m breite Gasse in der Mitte
-  const NR = 13, PITCH = 7, Z0 = -44 + SL * Math.cos(TILT); // Unterkante Reihe 0
-  const zLow = (i) => Z0 + i * PITCH, LOW = 0.8;
-  /* Wiese im Zaun */
-  {
-    const g = new T.PlaneGeometry(44, 108, 1, 1).rotateX(-Math.PI / 2);
-    const m = c.M.paint(); m.color.set(0x2f3b26); m.roughness = 0.95; m.clearcoat = 0;
-    const w = at(new T.Mesh(g, m), 0, 0.01, -2); w.userData.noShadow = true; world.add(w);
-  }
-  /* Modul-Textur: 144 Halbzellen (6 × 24), dünne Kontaktfinger, Mittelfuge */
-  const tex = (() => {
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const g = cv.getContext('2d');
-    g.fillStyle = '#1b1f27'; g.fillRect(0, 0, 256, 512);
-    const cw = 256 / 6, chh = (512 - 6) / 24;
-    for (let r = 0; r < 24; r++) for (let k = 0; k < 6; k++) {
-      const x = k * cw + 1.2, y = r * chh + (r >= 12 ? 6 : 0) + 1.2, w = cw - 2.4, h = chh - 2.4;
-      const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#16203a'); gr.addColorStop(1, '#0d1426');
-      g.fillStyle = gr; g.fillRect(x, y, w, h);
-      g.fillStyle = 'rgba(170,180,200,.22)'; for (let f = 1; f < 8; f++) g.fillRect(x + f * w / 8, y, 0.6, h);
-    }
-    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
-  })();
-  const glass = new T.MeshPhysicalMaterial({ map: tex, roughness: 0.12, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.05, color: 0xffffff });
-  const back = new T.MeshPhysicalMaterial({ map: tex, roughness: 0.3, color: 0x9aa0aa });
-  const frame = new T.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.35, metalness: 0.85 });
-  const modGeo = new T.BoxGeometry(MW, MT, ML);
-  const modMats = [frame, frame, glass, back, frame, frame];
-  const tables = [];
-  for (let i = 0; i < NR; i++) for (const xc of XT) {
-    const g = new T.Group(); g.position.set(xc, LOW, zLow(i)); g.rotation.x = TILT; world.add(g); g.updateMatrixWorld(true);
-    tables.push({ g, i, xc });
-  }
-  // Module als Instanzen: lokal z ∈ [−SL, 0] (hangaufwärts = −z), y ∈ [0, MT]
-  const im = new T.InstancedMesh(modGeo, modMats, tables.length * NC * 2);
-  { const m4 = new T.Matrix4(), o = new T.Object3D(); let n = 0;
-    for (const tb of tables) for (let r = 0; r < 2; r++) for (let k = 0; k < NC; k++) {
-      o.position.set(-TL / 2 + MW / 2 + k * (MW + GAP), MT / 2, -ML / 2 - r * (ML + GAP)); o.updateMatrix();
-      im.setMatrixAt(n++, m4.multiplyMatrices(tb.g.matrixWorld, o.matrix));
-    } }
-  world.add(reg(im, 'modul'));
-  // Unterkonstruktion: Pfetten (längs) auf Sparren (schräg) auf Pfosten (gerammt)
-  const steel = M.steel(); steel.color.set(0xa7adb4); steel.roughness = 0.45;
-  const pfe = [], spa = [], pfo = [];
-  const PX = [-6.6, -3.3, 0, 3.3, 6.6];
-  for (const tb of tables) {
-    for (const z of [-0.45, -ML + 0.45, -ML - GAP - 0.45, -SL + 0.45]) pfe.push([tb, 0, -0.07, 0, z]);
-    for (const x of PX) {
-      spa.push([tb, x]);
-      for (const zl of [-0.75, -3.75]) {
-        const top = tb.g.localToWorld(V3(x, -0.21, zl));
-        pfo.push([tb.xc + x, top.y, top.z]);
-      }
-    }
-  }
-  const inst = (geo, list, place) => { const m = new T.InstancedMesh(geo, steel, list.length), m4 = new T.Matrix4(), o = new T.Object3D(); list.forEach((e, n) => { place(o, e); o.updateMatrix(); m.setMatrixAt(n, e[0] && e[0].g ? m4.multiplyMatrices(e[0].g.matrixWorld, o.matrix) : o.matrix); }); world.add(reg(m, 'gestell')); };
-  inst(new T.BoxGeometry(TL + 0.1, 0.07, 0.05), pfe, (o, e) => { o.position.set(0, -0.035, e[4]); o.rotation.set(0, 0, 0); });
-  inst(new T.BoxGeometry(0.08, 0.14, SL - 0.3), spa, (o, e) => { o.position.set(e[1], -0.07 - 0.07, -SL / 2); });
-  { // Pfosten: vom Boden (etwas eingegraben) bis unter den Sparren
-    const geo = new T.BoxGeometry(0.1, 1, 0.07), m = new T.InstancedMesh(geo, steel, pfo.length), m4 = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
-    pfo.forEach(([x, y, z], n) => { p.set(x, (y - 0.2) / 2, z); s.set(1, y + 0.2, 1); m.setMatrixAt(n, m4.compose(p, q, s)); });
-    world.add(reg(m, 'gestell'));
-  }
-  /* Strings: je Tisch ein Kabel unter der oberen Pfette zur Gasse, dort in die Kabelrinne zum Wechselrichter */
-  const INV = V3(0, 0, (zLow(6) + zLow(7) - SL * Math.cos(TILT)) / 2);
-  span(-0.25, 0.25, 0, 0.14, zLow(0) - 3.5, zLow(NR - 1) - 0.5, M.dark(), 'string', world); // Kabelrinne in der Gasse
-  const cab = M.dark(); cab.color.set(0x15161a);
-  const flows = [];
-  for (const tb of tables) {
-    const side = Math.sign(tb.xc), a = tb.g.localToWorld(V3(-side * (TL / 2 - 0.6), -0.12, -SL / 2)), b = tb.g.localToWorld(V3(-side * (TL / 2 - 0.05), -0.12, -SL / 2));
-    const zz = b.z, pts = [[side * 1.48, b.y, zz], [side * 0.6, 0.6, zz], [side * 0.15, 0.16, zz]];
-    const tube = new T.TubeGeometry(new T.CatmullRomCurve3([a, b, ...pts.map((q) => V3(...q))]), 16, 0.012, 5);
-    world.add(mesh(tube, cab, 'string'));
-  }
-  // Fluss in der Rinne: von beiden Enden zum Wechselrichter
-  flows.push(flow([[0, 0.17, zLow(0) - 3.3], [0, 0.17, INV.z - 0.6]], 0.05, 0xffc23a, world, 16));
-  flows.push(flow([[0, 0.17, zLow(NR - 1) - 0.7], [0, 0.17, INV.z + 0.6]], 0.05, 0xffc23a, world, 16));
-  /* Wechselrichter auf eigenem Gestell mit Sonnendach */
-  {
-    const g = new T.Group(); g.position.copy(INV); world.add(g);
-    for (const x of [-0.45, 0.45]) span(x - 0.04, x + 0.04, 0, 1.95, -0.035, 0.035, steel, 'wechselrichter', g);
-    span(-0.55, 0.55, 1.95, 1.99, -0.6, 0.6, steel, 'wechselrichter', g); // Dach
-    span(-0.5, 0.5, 0.62, 0.68, 0.035, 0.1, steel, 'wechselrichter', g); // Montageplatte
-    span(-0.524, 0.524, 0.55, 1.282, 0.1, 0.495, M.cab(), 'wechselrichter', g, 0.03);
-    for (let k = 0; k < 6; k++) g.add(at(mesh(new T.CylinderGeometry(0.025, 0.025, 0.05, 10), M.dark(), 'wechselrichter'), -0.38 + k * 0.15, 0.525, 0.3));
-    span(-0.3, 0.3, 1.05, 1.12, 0.495, 0.5, M.dark(), 'wechselrichter', g); // Typenschild/Anzeige
-  }
-  /* AC-Kabel nach Norden zur Trafostation, im Boden (Kabelrinne) */
-  const ST = V3(0, 0, -58);
-  span(-0.2, 0.2, 0, 0.1, ST.z + 1.5, INV.z - 0.7, M.dark(), 'string', world);
-  flows.push(flow([[0.0, 0.13, INV.z - 0.6], [0, 0.13, ST.z + 1.6]], 0.04, 0xffffff, world, 8));
-  /* Trafostation (Beton-Fertigteil) */
-  {
-    const g = new T.Group(); g.position.copy(ST); world.add(g);
-    const con = M.concrete(); con.vertexColors = false; con.color.set(0xb8b4ac);
-    span(-2.1, 2.1, 0, 2.6, -1.3, 1.3, con, 'trafostation', g, 0.04);
-    span(-2.25, 2.25, 2.6, 2.75, -1.45, 1.45, con, 'trafostation', g, 0.03);
-    for (const x of [-1.4, 0, 1.4]) span(x - 0.5, x + 0.5, 0.15, 2.2, 1.3, 1.34, M.cab(), 'trafostation', g); // Türen Richtung Park
-    for (const x of [-1.4, 0, 1.4]) for (let k = 0; k < 6; k++) span(x - 0.4, x + 0.4, 1.55 + k * 0.09, 1.58 + k * 0.09, 1.34, 1.37, M.dark(), 'trafostation', g); // Lüftungsgitter
-  }
-  /* Wetterstation am Rand */
-  {
-    const g = new T.Group(); g.position.set(-18.5, 0, -46); world.add(g);
-    g.add(at(mesh(new T.CylinderGeometry(0.04, 0.05, 3, 10), steel, 'wetter'), 0, 1.5, 0));
-    span(-0.02, 0.9, 2.6, 2.64, -0.02, 0.02, steel, 'wetter', g);
-    for (const [x, tilt] of [[0.45, 0], [0.85, 20]]) {
-      const p = new T.Group(); p.position.set(x, 2.64, 0); p.rotation.x = tilt * D; g.add(p);
-      span(-0.1, 0.1, 0, 0.04, -0.1, 0.1, M.cab(), 'wetter', p);
-      p.add(at(mesh(new T.SphereGeometry(0.05, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55 }), 'wetter'), 0, 0.04, 0));
-    }
-    span(-0.2, 0.2, 1.0, 1.45, 0.05, 0.3, M.cab(), 'wetter', g, 0.02); // Datenlogger
-  }
-  /* Zaun: Pfosten alle 3 m, Maschendraht als Textur, Bodenabstand für Kleintiere */
-  {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g2 = cv.getContext('2d');
-    g2.strokeStyle = 'rgba(200,205,210,.9)'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(0, 32); g2.lineTo(32, 0); g2.lineTo(64, 32); g2.lineTo(32, 64); g2.closePath(); g2.stroke();
-    const mt = new T.CanvasTexture(cv); mt.wrapS = mt.wrapT = T.RepeatWrapping;
-    const X0 = -21, X1 = 21, Za = -52, Zb = 47;
-    const side = (x0, z0, x1, z1, skip) => {
-      const L = Math.hypot(x1 - x0, z1 - z0), t = mt.clone(); t.needsUpdate = true; t.repeat.set(L / 0.12, 1.85 / 0.12);
-      const m = new T.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, side: T.DoubleSide, metalness: 0.6, roughness: 0.4 });
-      const p = mesh(new T.PlaneGeometry(L, 1.85), m, 'zaun'); p.position.set((x0 + x1) / 2, 0.15 + 0.925, (z0 + z1) / 2); p.rotation.y = -Math.atan2(z1 - z0, x1 - x0); world.add(p); p.userData.noShadow = true;
-      const n = Math.round(L / 3); for (let k = 0; k <= n; k++) { const f = k / n; world.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 2.1, 6), steel, 'zaun'), x0 + (x1 - x0) * f, 1.05, z0 + (z1 - z0) * f)); }
-    };
-    side(X0, Za, -2.5, Za); side(2.5, Za, X1, Za); side(X1, Za, X1, Zb); side(X1, Zb, X0, Zb); side(X0, Zb, X0, Za);
-    // Tor zur Station
-    for (const x of [-2.5, 2.5]) world.add(at(mesh(new T.CylinderGeometry(0.05, 0.05, 2.2, 8), steel, 'zaun'), x, 1.1, Za));
-  }
-  /* Netzanschluss: Kabel aus der Station in den Boden, Kabelmerkstein und Kabelweg zum Umspannwerk */
-  {
-    const cab2 = M.copper(); const curve = new T.CatmullRomCurve3([V3(1.2, 0.3, ST.z - 1.3), V3(1.2, -0.3, ST.z - 2.2), V3(3, -0.6, ST.z - 30), V3(8, -0.6, ST.z - 140)]);
-    world.add(mesh(new T.TubeGeometry(curve, 40, 0.07, 8), cab2, 'netz'));
-    span(1.0, 1.4, 0, 0.5, ST.z - 1.45, ST.z - 1.3, M.cab(), 'netz', world); // Kabelendverschluss außen
-    for (let k = 1; k < 6; k++) world.add(at(mesh(new T.CylinderGeometry(0.08, 0.1, 0.35, 8), new T.MeshStandardMaterial({ color: 0xd0d4d8, roughness: 0.6 }), 'netz'), 2.6 + k * 0.9, 0.17, ST.z - 8 - k * 18));
-    flows.push(flow([[1.2, 0.3, ST.z - 1.3], [1.2, 0.05, ST.z - 2.2], [3, 0.04, ST.z - 30], [8, 0.04, ST.z - 140]], 0.1, 0xffffff, world, 14));
-  }
-  let st = pvBetrieb(700), pNow = 0;
-  const modP = V3(XT[0] + 2, LOW + 1, zLow(NR - 1) - 1);
-  return {
-    HOME: { t: V3(0, 1, -4), p: V3(-62, 42, 92) }, maxDist: 420,
-    VIEW: {
-      modul: { c: () => V3(XT[0] + 3, 1.6, zLow(NR - 1) - 2), dir: [0.2, 0.55, 1], d: 15 },
-      gestell: { c: () => V3(XT[1], 1.0, zLow(NR - 1) - 2.1), dir: [0.35, 0.3, -1], d: 6.5 },
-      string: { c: () => V3(0, 0.6, INV.z + 6), dir: [0.55, 0.75, 1], d: 14 },
-      wechselrichter: { c: () => V3(0, 1.0, INV.z + 0.3), dir: [0.35, 0.25, 1], d: 5.5 },
-      trafostation: { c: () => V3(0, 1.4, ST.z), dir: [0.7, 0.45, 1], d: 14 },
-      wetter: { c: () => V3(-18.1, 2.2, -46), dir: [-0.4, 0.35, 1], d: 5.5 },
-      zaun: { c: () => V3(-21, 1, 47), dir: [-0.8, 0.45, 0.9], d: 22 },
-      netz: { c: () => V3(2, 0.5, ST.z - 8), dir: [0.9, 0.7, -0.5], d: 24 },
-    },
-    anchor: { modul: modP, gestell: V3(XT[1] + TL / 2 - 0.4, 0.5, zLow(NR - 1) - 1.6), string: V3(0, 0.3, INV.z + 9), zaun: V3(-21, 1.6, 20), netz: V3(1.2, 0.6, ST.z - 1.4), wechselrichter: V3(0, 1.4, INV.z + 0.3), trafostation: V3(0, 2.9, ST.z) },
-    set(b) { st = b; },
-    tick(dt) {
-      const k = st.dc / 392; pNow += (k - pNow) * Math.min(1, dt * 3);
-      sun.intensity = 0.25 + 2.5 * Math.min(1, st.G / 1000); scene.environmentIntensity = 0.25 + 0.55 * Math.min(1, st.G / 1000);
-      flows.forEach((u, n) => { if (MOTION) u.uPh.value += dt * (0.4 + 1.2 * pNow) * (n < 2 ? 1 : 0.8); u.uA.value = Math.min(1, pNow * 1.4); });
     },
   };
 }
@@ -2108,7 +1944,7 @@ const CHEV_L = '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0
 const CHEV_R = '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>';
 const TILES = [
   { A: WIND, ic: 'wind', col: '#3a6fd8', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
-  { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['676', 'Module'], ['300', 'kW']], sub: 'Vom Modul über Strings und Wechselrichter bis ins Netz.' },
+  { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['6.760', 'Module'], ['3,9', 'MWp']], sub: 'Von der Zelle über Modul und Wechselrichter bis ins Netz.' },
   { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
   { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['604', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#a9713f', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
