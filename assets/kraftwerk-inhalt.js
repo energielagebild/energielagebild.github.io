@@ -8,6 +8,12 @@ export const QUELLEN = {
   fd: ['Nordex, Fundament N163/5.X auf Hybridturm TCS164', 'https://www.uvp-verbund.de/documents-ige-ng/igc_mv/FCDB0945-7717-45D7-90E9-CA731F5CADEB/3.7.3%20Fundament_D4k_5.X_TCS164.pdf'],
   avv: ['Nordex, Tages- und Nachtkennzeichnung nach AVV', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.8.1_AVV_Nordex_N163.PDF'],
   bnk: ['BWE, Faktencheck Bedarfsgesteuerte Nachtkennzeichnung (2026)', 'https://www.wind-energie.de/fileadmin/redaktion/dokumente/publikationen-oeffentlich/themen/02-technik-und-netze/06-betrieb/20260213_Faktencheck_BNK.pdf'],
+  ksf: ['Nordex, Transport, Zuwegung und Krananforderungen N163', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.3_Anforderung_KSF_Transport_N163.pdf'],
+  hyb: ['Beschreibung eines Hybridturms (Bauart mit externer Vorspannung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/425629f8-135e-43e3-9108-6eeacf30a406/2.3.g_Beschreibung_Hybridturm_sw.pdf'],
+  wl: ['Windletter, Nordex N175/6.X Delta4000: Triebstrang', 'https://windletteren.substack.com/p/nordex-n175-6x-wind-turbine'],
+  pa: ['Porté-Agel u. a., Wind-Turbine and Wind-Farm Flows: A Review (2020)', 'https://link.springer.com/article/10.1007/s10546-019-00473-0'],
+  dlrn: ['DLR, Naher Nachlauf von Windturbinen (2025)', 'https://www.dlr.de/de/aktuelles/nachrichten/2025/dlr-erforscht-den-nahen-nachlauf-von-windturbinen'],
+  wdb: ['Wissenschaftliche Dienste des Bundestags, Nachlaufströmung von Windenergieanlagen (2022)', 'https://bundestag.de/resource/blob/919868/18b8e759ff8a4b782befd451138d4003/WD-8-007-22-pdf-data.pdf'],
   swd: ['Stadtwerke Düsseldorf, Datenblatt Block Fortuna (2017)', 'https://www.swd-ag.de/medien/dokumente/ueber-uns/erzeugung-standorte/datenblatt-fortuna-2017.pdf'],
   sie: ['Siemens, Broschüre Kraftwerk Lausward', 'https://assets.new.siemens.com/siemens/assets/api/uuid:ea476657-06f0-49a5-a6ff-10669c6b3dc4/lausward-broschuere.pdf'],
   kwa: ['kadawittfeldarchitektur, Kraftwerk Lausward (Lageplan, Schnitt, Fotos Jens Kirchner)', 'https://www.archdaily.com/789269/lausward-power-plant-kadawittfeldarchitektur'],
@@ -23,7 +29,7 @@ export const WIND = {
   id: 'wind',
   name: 'Windenergieanlage an Land',
   modell: 'Nordex N163/5.X · Hybridturm 164 m',
-  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Klick auf ein Bauteil oder einen Punkt.',
+  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Farbe der Streifen zeigt, wie schnell der Wind gerade ist: rot schnell, blau langsam. Klick auf ein Bauteil oder einen Punkt.',
   kpi: [['5,7', 'MW', 'Nennleistung'], ['163', 'm', 'Rotordurchmesser'], ['164', 'm', 'Nabenhöhe'], ['245,5', 'm', 'Gesamthöhe']],
   fakten: [
     ['Überstrichene Fläche', '20.867 m² (fast drei Fußballfelder)'],
@@ -37,17 +43,38 @@ export const WIND = {
       t: 'Rotorblätter', k: 'Wandeln die Bewegungsenergie des Windes in ein Drehmoment um.',
       p: [
         'Jedes Blatt arbeitet wie ein Flugzeugflügel. Am Profil entsteht Auftrieb, der das Blatt in Drehrichtung zieht. Angeströmt wird es nicht nur vom Wind, sondern auch vom Fahrtwind der eigenen Drehung. Außen ist der viel größer, deshalb ist das Blatt verwunden: an der Wurzel steil angestellt, an der Spitze fast flach.',
-        'Die Blätter sind um knapp 4 m vorgebogen und um 4° nach vorn geneigt (Konus). Unter Last biegen sie sich zum Turm hin, und so bleibt genug Abstand.',
+        'Die Blätter sind um knapp 4 m vorgebogen und um 4° nach vorn geneigt (Konus). Unter Last biegen sie sich zum Turm hin, und so bleibt genug Abstand. Im Modell ist die Durchbiegung geschätzt.',
         'Die rot-grau-roten Felder an den Spitzen (je 6 m) sind vorgeschrieben, weil die Anlage höher als 150 m ist.',
       ],
       z: [['Länge', '79,7 m'], ['Material', 'Glas- und kohlefaserverstärkter Kunststoff'], ['Masse', 'bis 26,9 t je Blatt'], ['Größte Blatttiefe', 'ca. 4,15 m (bei 10,3 m Radius)'], ['Blatttiefe bei 90 % Radius', '1,11 m'], ['Vorbiegung', 'ca. 3,95 m'], ['Spitzengeschwindigkeit', 'ca. 320 km/h bei 10,4 U/min (berechnet)'], ['Option', 'Hinterkantenkämme 0,3 bis 0,5 m gegen Schall']],
       q: ['tb', 'dim', 'tr', 'avv'],
     },
+    nachlauf: {
+      t: 'Wind und Nachlauf', k: 'Hinter dem Rotor ist die Luft langsamer und verwirbelt.',
+      p: [
+        'Die Farbe zeigt die Windgeschwindigkeit an jeder Stelle. Der Rotor nimmt dem Wind Energie ab, deshalb wird die Luft schon kurz davor und vor allem dahinter langsamer. Der Luftschlauch wird dabei breiter und dreht sich gegen die Laufrichtung des Rotors. Ganz abbremsen kann man den Wind nicht, sonst käme keine Luft nach. Mehr als 59 % der Energie sind darum nicht zu holen (Betz-Grenze).',
+        'Jede Blattspitze zieht einen Wirbel hinter sich her, weil dort Luft von der Druckseite zur Saugseite strömt. Die drei Wirbel bilden eine Schraube um den Nachlauf. Weiter hinten stören sie sich gegenseitig und zerfallen in ungeordnete Turbulenz.',
+        'Diese Turbulenz mischt schnelle Luft von außen in den Nachlauf. So erholt sich der Wind langsam wieder, aus Blau wird Grün und Gelb. Steht dort schon die nächste Anlage, erntet sie weniger Strom, und die Böen belasten ihre Blätter. Deshalb halten Windparks Abstand.',
+        'Oben ist der Wind schneller als am Boden, weil Bewuchs und Gebäude ihn bremsen. Bei starkem Wind drehen die Blätter aus dem Wind und lassen mehr Luft durch. Dann ist der Nachlauf kaum noch zu sehen.',
+      ],
+      z: [['Naher Nachlauf', '2 bis 4 Rotordurchmesser, hier ca. 330 bis 650 m'], ['Üblicher Abstand im Windpark', '3 bis 10 Rotordurchmesser'], ['Farbskala', '48 bis 110 % des Windes auf Nabenhöhe'], ['Berechnung', 'Strahltheorie, Jensen-Modell und Höhenprofil, vereinfacht'], ['Wirbel', 'Größe und Zerfall anschaulich, nicht gemessen']],
+      q: ['pa', 'dlrn', 'wdb'],
+    },
+    blattbau: {
+      t: 'Blatt im Schnitt', k: 'Innen ist das Blatt hohl. Zwei Gurte und zwei Stege tragen fast die ganze Last.',
+      p: [
+        'Zum Hineinsehen liegt hier ein zweites Blatt auf der Lagerfläche. Es ist 22 m hinter der Wurzel durchgesägt und davor von oben geöffnet. Während des Betriebs läge dort keines.',
+        'Der Wind will das Blatt wie einen Balken biegen. Dagegen wirken zwei Gurte (schwarz), einer in jeder Schale. Zwei Stege (hell) halten sie auf Abstand, zusammen bilden sie einen Kastenträger. Kohlefaser ist dafür beliebt, weil sie bei gleichem Gewicht viel steifer ist als Glasfaser.',
+        'Die Schalen davor und dahinter geben nur die Form. Sie bestehen aus Glasfaser mit einem leichten Kern, zum Beispiel Balsaholz oder Schaum, damit sie nicht beulen. Ein Kupferseil leitet Blitze von den Fangpunkten in der Schale (Rezeptoren) zur Nabe und weiter in den Boden.',
+      ],
+      z: [['Länge / Masse', '79,7 m / bis 26,9 t'], ['Material', 'Glas- und kohlefaserverstärkter Kunststoff'], ['Lagerfläche beim Bau', '15 × 83 m'], ['Durchmesser an der Wurzel', 'ca. 3 m (Annahme)'], ['Innerer Aufbau', 'übliche Bauart, vereinfacht dargestellt']],
+      q: ['tb', 'tr', 'ksf'],
+    },
     nabe: {
       t: 'Nabe und Pitchsystem', k: 'Trägt die Blätter und dreht jedes einzeln in den passenden Winkel.',
       p: [
         'Die Nabe ist ein Gussteil. Jedes Blatt sitzt auf einem eigenen Drehlager und hat einen Elektromotor mit Planetengetriebe, der es um seine Längsachse dreht. Das heißt Pitch.',
-        'Unterhalb des Nennwinds stehen die Blätter im Winkel mit dem besten Wirkungsgrad. Darüber drehen sie aus dem Wind und begrenzen die Leistung auf 5,7 MW. Zum Anhalten fahren sie auf 90° in die Fahnenstellung. Das ist die eigentliche Bremse der Anlage. Weil jedes Blatt einen eigenen Antrieb hat, ist sie dreifach vorhanden. Fällt der Strom aus, liefern Batterien in der Nabe die Energie.',
+        'Unterhalb des Nennwinds stehen die Blätter im Winkel mit dem besten Wirkungsgrad. Darüber drehen sie aus dem Wind und begrenzen die Leistung auf 5,7 MW. Zum Anhalten fahren sie auf 90° in die Fahnenstellung. Das ist die eigentliche Bremse der Anlage. Weil jedes Blatt einen eigenen Antrieb hat, ist sie dreifach vorhanden. Fällt der Strom aus, liefern Batterien in der Nabe die Energie. Stell den Wind auf über 12 m/s, dann siehst du, wie sich die Blätter drehen.',
         'Die Rotorachse ist um 5° nach oben geneigt, damit die Blätter auch beim Durchbiegen am Turm vorbeikommen.',
       ],
       z: [['Pitchlager', 'zweireihiges Vierpunktlager je Blatt'], ['Pitchantrieb', 'Elektromotor, Federdruckbremse, Planetengetriebe'], ['Notversorgung', 'Batterien'], ['Nabe ohne Spinner', 'max. 57 t, 5,25 × 4,64 × 4,0 m'], ['Spinner', 'ca. 5,7 m breit'], ['Achsneigung / Konus', '5° / 4°']],
@@ -65,11 +92,12 @@ export const WIND = {
     getriebe: {
       t: 'Getriebe', k: 'Macht aus etwa 10 Umdrehungen pro Minute rund 1.250.',
       p: [
-        'Ein Generator für 50 Hz braucht hohe Drehzahlen, der Rotor dreht aber langsam. Das Getriebe übersetzt deshalb um den Faktor 121,5: mehrere Planetenstufen, in denen sich Planetenräder um ein Sonnenrad drehen, und am Ende eine Stirnradstufe. Das Drehmoment sinkt dabei im selben Verhältnis.',
+        'Ein Generator für 50 Hz braucht hohe Drehzahlen, der Rotor dreht aber langsam. Das Getriebe übersetzt deshalb um den Faktor 121,5: zwei Planetenstufen, in denen sich Planetenräder um ein Sonnenrad drehen, und am Ende eine Stirnradstufe. Das Drehmoment sinkt dabei im selben Verhältnis.',
+        'So läuft es: Die Rotorwelle dreht den blauen Träger mit den Planetenrädern. Die rollen im feststehenden Hohlrad ab und treiben das Sonnenrad in der Mitte schneller an. Das ist zugleich der Antrieb der zweiten Stufe. Das große Stirnrad am Ende treibt dann das kleine Ritzel auf der schnellen Welle. Aus der Nähe läuft das Modell in zehnfacher Zeitlupe, sonst würde man die Zähne nicht erkennen.',
         'Das Getriebe ist das schwerste und wartungsintensivste Teil im Triebstrang. Bis zu 650 Liter Öl schmieren und kühlen es, und drei Filterstufen bis unter 5 µm halten Abrieb fern. Manche Hersteller, etwa Enercon, verzichten ganz darauf und bauen einen großen, langsam drehenden Ringgenerator ein.',
       ],
-      z: [['Bauart', 'mehrstufiges Planetengetriebe plus Stirnradstufe'], ['Übersetzung', '1 : 121,5 (50-Hz-Netz)'], ['Öl', 'VG 320, max. 650 l mit Kühlkreis'], ['Filter', '50 µm, 10 µm, unter 5 µm'], ['Öltemperatur', 'max. ca. 77 °C']],
-      q: ['tb'],
+      z: [['Bauart', 'zwei Planetenstufen plus Stirnradstufe'], ['Übersetzung', '1 : 121,5 (50-Hz-Netz)'], ['Stufen im Modell', '5,4 × 6 × 3,75 (Zähnezahlen angenommen)'], ['Öl', 'VG 320, max. 650 l mit Kühlkreis'], ['Filter', '50 µm, 10 µm, unter 5 µm'], ['Öltemperatur', 'max. ca. 77 °C']],
+      q: ['tb', 'wl'],
     },
     bremse: {
       t: 'Bremse und Kupplung', k: 'Hält den Rotor fest, wenn er schon fast steht.',
@@ -85,6 +113,7 @@ export const WIND = {
       p: [
         'Es ist ein doppelt gespeister Asynchrongenerator mit sechs Polen. Der Stator hängt direkt am Netz. Der Läufer bekommt über Schleifringe einen Strom mit einstellbarer Frequenz aus dem Umrichter. So liefert der Generator immer 50 Hz, obwohl er zwischen 650 und 1.500 U/min dreht, also bis zu 35 % langsamer oder 50 % schneller als die synchronen 1.000 U/min.',
         'Der Vorteil: Nur der Schlupfanteil der Leistung, grob ein Drittel, läuft über den Umrichter. Der kann deshalb kleiner und billiger sein als bei einem Vollumrichter.',
+        'Im Schnitt siehst du außen den Ständer mit Blechpaket und Kupferwicklung, innen den Läufer und ganz hinten die drei Schleifringe mit den Bürsten.',
       ],
       z: [['Typ', 'doppelt gespeiste Asynchronmaschine, 6-polig, Schleifringe'], ['Spannung', '750 V'], ['Drehzahl', '650 bis 1.500 U/min'], ['Masse', 'ca. 10,6 t'], ['Schutzart', 'IP54'], ['Kühlung', 'Wasser/Luft']],
       q: ['tb'],
@@ -93,6 +122,7 @@ export const WIND = {
       t: 'Umrichter', k: 'Leistungselektronik, die Drehzahl und Netzverhalten regelt.',
       p: [
         'Der Umrichter speist den Läufer des Generators und steuert damit Drehzahl, Wirkleistung und Blindleistung. So kann die Anlage dem Netz Spannung stützen: Der Leistungsfaktor lässt sich zwischen 0,90 untererregt und 0,90 übererregt einstellen.',
+        'Achte auf die Streifen an den Läuferkabeln: Unter 1.000 U/min fließt Leistung aus dem Netz in den Läufer hinein, darüber liefert auch der Läufer Strom. Im Modell kippt die Richtung bei gut 8 m/s Wind.',
         'Bei Netzfehlern muss die Anlage am Netz bleiben und Blindstrom liefern, statt abzuschalten. Das verlangen die Netzanschlussregeln.',
       ],
       z: [['Anordnung', 'rotorseitig, zum Mittelspannungstrafo verbunden'], ['Kühlung', 'Wasser'], ['Leistungsfaktor', '0,90 untererregt bis 0,90 übererregt'], ['Nennstrom bei voller Blindleistung', '4.876 A bei 750 V']],
@@ -102,7 +132,7 @@ export const WIND = {
       t: 'Transformator', k: 'Hebt 750 V auf 20 bis 34 kV, schon oben in der Gondel.',
       p: [
         'Bei 750 V fließen fast 5.000 A. Dafür bräuchte man dicke Kupferkabel durch den ganzen Turm. Deshalb sitzt der Trafo in der Gondel und schickt den Strom mit 20, 30 oder 34 kV hinunter, bei einem Vierzigstel des Stroms.',
-        'Statt Mineralöl ist er mit Ester gefüllt. Das ist biologisch abbaubar und brennt schwerer. Die Wärme gibt er über einen Ester/Wasser-Tauscher an den Kühler auf dem Dach ab.',
+        'Statt Mineralöl ist er mit Ester gefüllt. Das ist biologisch abbaubar und brennt schwerer. Im Kessel stecken ein Eisenkern und drei Wicklungen, für jede Phase eine. Die Wärme gibt er über einen Ester/Wasser-Tauscher an den Kühler auf dem Dach ab.',
       ],
       z: [['Bemessungsleistung', '6.350 kVA'], ['Spannung', '750 V auf 20, 30 oder 34 kV'], ['Schaltgruppe', 'Dy5'], ['Wirkungsgrad', 'mind. 99,571 %'], ['Verluste', '3 kW Leerlauf, 70 kW Kurzschluss'], ['Masse', 'ca. 9 t']],
       q: ['tb'],
@@ -110,7 +140,7 @@ export const WIND = {
     kuehlung: {
       t: 'Kühlung', k: 'Führt die Abwärme von Getriebe, Generator, Umrichter und Trafo ab.',
       p: [
-        'Auch bei hohem Wirkungsgrad gehen einige Prozent der Leistung als Wärme verloren, bei Volllast also Hunderte Kilowatt. Ein Glykol-Wasser-Kreislauf sammelt sie ein und gibt sie über einen passiven Kühler auf dem Dach an den Wind ab, ohne eigene Lüfter.',
+        'Auch bei hohem Wirkungsgrad gehen einige Prozent der Leistung als Wärme verloren, bei Volllast also Hunderte Kilowatt. Ein Glykol-Wasser-Kreislauf sammelt sie ein und gibt sie über einen passiven Kühler auf dem Dach an den Wind ab, ohne eigene Lüfter. Die roten Leitungen sind warm, die blauen kommen gekühlt zurück.',
         'Im Winter heizt das System: Getriebeöl, Generator und Schaltschränke werden vor dem Start gewärmt. Betrieb ist zwischen −20 °C und +40 °C möglich.',
       ],
       z: [['Kühlmittel', 'Glykol-Wasser'], ['Rückkühler', 'passiv, Wasser/Luft, auf dem Dach'], ['Getriebe', 'Öl/Wasser-Tauscher mit Bypass'], ['Betriebstemperatur', '−20 bis +40 °C'], ['Eigenverbrauch', 'ca. 15 kW im Mittel']],
@@ -129,7 +159,7 @@ export const WIND = {
       t: 'Kennzeichnung und Befeuerung', k: 'Macht die Anlage für Flugzeuge sichtbar, bei Tag und bei Nacht.',
       p: [
         'Über 150 m Gesamthöhe schreibt die AVV Kennzeichnung vor: rot-grau-rote Blattspitzen, einen 3 m breiten roten Ring am Turm bei etwa 40 m und einen mindestens 2 m hohen roten Streifen um die Gondel.',
-        'Nachts blinkt auf dem Dach das „Feuer W, rot“ (2 × 170 cd), und am Turm leuchten auf etwa 102 m sechs rote Dauerlichter. Seit 1. Januar 2025 ist die bedarfsgesteuerte Nachtkennzeichnung Pflicht: Die Lichter gehen nur an, wenn ein Flugzeug in 4 km Umkreis und bis 600 m darüber ist. Das spart bis zu 95 % der Blinkzeit.',
+        'Nachts blinkt auf dem Dach das „Feuer W, rot“ (2 × 170 cd), und am Turm leuchten auf etwa 102 m sechs rote Dauerlichter. Seit 1. Januar 2025 ist die bedarfsgesteuerte Nachtkennzeichnung Pflicht: Die Lichter gehen nur an, wenn ein Flugzeug in 4 km Umkreis und bis 600 m darüber ist. Das spart bis zu 95 % der Blinkzeit. In der Nachtansicht fliegt deshalb alle halbe Minute ein Flugzeug vorbei und schaltet die Lichter ein, viel schneller als in echt.',
       ],
       z: [['Blattspitzen', '3 Felder à 6 m, rot-grau-rot'], ['Turm', 'roter Ring, 3 m, in 40 ± 5 m'], ['Gondel', 'roter Streifen, mind. 2 m'], ['Nachts Dach', '2 × 170 cd „Feuer W, rot“, 16 h USV'], ['Nachts Turm', '6 × 10 cd rot auf ca. 102 m'], ['BNK', 'Pflicht seit 1.1.2025 (§ 9 Abs. 8 EEG)']],
       q: ['avv', 'bnk'],
@@ -137,8 +167,8 @@ export const WIND = {
     azimut: {
       t: 'Azimutsystem', k: 'Dreht die ganze Gondel in den Wind.',
       p: [
-        'Zwischen Turm und Gondel sitzt ein großes Drehlager mit Zahnkranz. Sechs Elektromotoren mit Planetengetrieben greifen darin ein und drehen die Gondel mit etwa 0,4° pro Sekunde. Eine halbe Umdrehung dauert also gut sieben Minuten.',
-        'Weil die Kabel durch den Turm laufen, darf sich die Gondel nicht beliebig oft in eine Richtung drehen. Nach einigen Umdrehungen dreht die Steuerung bei wenig Wind zurück und entdrillt die Kabel.',
+        'Zwischen Turm und Gondel sitzt ein großes Drehlager mit Zahnkranz. Sechs Elektromotoren mit Planetengetrieben greifen darin ein und drehen die Gondel mit etwa 0,4° pro Sekunde. Eine halbe Umdrehung dauert also gut sieben Minuten. Hier schwenkt die Gondel zur Ansicht deutlich schneller hin und her.',
+        'Weil die Kabel durch den Turm laufen, darf sich die Gondel nicht beliebig oft in eine Richtung drehen. Sie hängen oben frei und bilden eine Schlaufe, damit sie sich verdrehen können. Nach einigen Umdrehungen dreht die Steuerung bei wenig Wind zurück und entdrillt die Kabel.',
       ],
       z: [['Antriebe', '6, je Motor mit Federdruckbremse und 4-stufigem Planetengetriebe'], ['Lager', 'zweireihiges Vierpunktlager'], ['Geschwindigkeit', 'ca. 0,4 °/s']],
       q: ['tb'],
@@ -157,16 +187,26 @@ export const WIND = {
       p: [
         'Der untere Teil besteht aus Betonfertigteilen, die in Ringen aufeinandergestapelt und mit Stahllitzen verspannt werden. Darauf sitzen zwei Stahlrohrsektionen. Beton erlaubt unten große Durchmesser, die als Stahlrohr nicht mehr über Straßen passen würden.',
         'Höhe lohnt sich: Der Wind nimmt mit der Höhe zu. Nach einer gängigen Faustformel weht er auf 164 m rund 10 % stärker als auf 100 m. Weil die Leistung mit der dritten Potenz wächst, sind das gut 30 % mehr Energie im Wind.',
-        'Innen führen ein Aufzug und eine Leiter nach oben. Die Durchmesser im Modell sind geschätzt, der Hersteller nennt sie nicht.',
+        'Die Durchmesser im Modell sind geschätzt, der Hersteller nennt sie nicht.',
       ],
       z: [['Typ', 'TCS164, Beton-Stahl-Hybrid'], ['Nabenhöhe', '164 m'], ['Stahlsektionen', '2'], ['Max. Segmentlänge / -masse', '30 m / 80 t'], ['Höhengewinn 100 auf 164 m', 'ca. +10 % Wind, +34 % Leistung im Wind (berechnet, Exponent 0,2)']],
       q: ['tb', 'tr'],
+    },
+    turminnen: {
+      t: 'Turm von innen', k: 'Aufzug, Leiter, Stromkabel und die Stahlseile, die den Betonturm zusammendrücken.',
+      p: [
+        'Beton hält Druck gut aus, Zug kaum. Damit bei Sturm keine Fuge aufgeht, spannen Stahlseile den Betonteil dauerhaft zusammen. Sie laufen innen frei vom Übergangsstück auf rund 100 m bis ins Fundament. So lassen sie sich prüfen und nachspannen. Bei dieser Bauart sind es zum Beispiel 24 Stück.',
+        'Nach oben geht es mit einer Befahranlage, einem kleinen Aufzug, oder über die Leiter mit Fallschutz. Dazwischen liegen Plattformen zum Ausruhen und Arbeiten.',
+        'An der Wand hängen die drei Kabel für die Mittelspannung. Der Strom fließt von oben nach unten zur Schaltanlage im Turmfuß.',
+      ],
+      z: [['Aufstieg', 'Befahranlage und Steigleiter mit Fallschutz'], ['Vorspannung', '24 externe Spannglieder (vergleichbarer Turm)'], ['Übergang Beton zu Stahl', 'Stahladapter, Höhe ca. 102 m geschätzt'], ['Wandstärke Beton', 'ca. 30 cm (Annahme)'], ['Lage von Aufzug, Leiter, Plattformen', 'angenommen']],
+      q: ['tb', 'hyb'],
     },
     fundament: {
       t: 'Fundament', k: 'Ein runder Betonteller mit 24 m Durchmesser hält die Anlage aufrecht.',
       p: [
         'Das Flachfundament muss vor allem das Kippen verhindern, denn der Schub auf den Rotor greift in 164 m Höhe an. Dagegen wirken das Eigengewicht von rund 1.870 t Beton und die Erde, die darüber geschüttet wird.',
-        'Es reicht knapp einen Meter tief und ragt in der Mitte als Sockel heraus, auf dem der Turm steht. Bei weichem Boden kommen Pfähle darunter.',
+        'Es reicht knapp einen Meter tief und ragt in der Mitte als Sockel heraus, auf dem der Turm steht. Im Schnitt siehst du die Bewehrung: Stahlstäbe unten und oben, weil das Fundament unter der Kipplast wie eine dicke Platte gebogen wird. Der Korb ist vereinfacht, in echt liegen die Stäbe viel dichter. Bei weichem Boden kommen Pfähle darunter.',
       ],
       z: [['Durchmesser', '24,0 m'], ['Höhe', '2,80 m'], ['Sockel', '10,9 m Durchmesser'], ['Beton', 'ca. 748 m³ (C30/37, C40/50)'], ['Bewehrungsstahl', '101 t'], ['Einbindetiefe', '0,89 m']],
       q: ['fd'],
@@ -174,11 +214,20 @@ export const WIND = {
     netz: {
       t: 'Netzanschluss', k: 'Im Turmfuß wird geschaltet, im Boden geht es zum Umspannwerk.',
       p: [
-        'Im Turmfuß steht eine Mittelspannungsschaltanlage mit Vakuum-Leistungsschalter. Sie trennt die Anlage bei Fehlern vom Netz. Von dort läuft ein Erdkabel zum Umspannwerk des Windparks, wo der Strom meist auf 110 kV hochtransformiert wird.',
+        'Im Turmfuß steht eine Mittelspannungsschaltanlage mit Vakuum-Leistungsschalter. Sie trennt die Anlage bei Fehlern vom Netz. Von dort läuft ein Erdkabel, hier über eine kleine Übergabestation, zum Umspannwerk des Windparks, wo der Strom meist auf 110 kV hochtransformiert wird.',
         'Die Anlage braucht auch selbst Strom für Steuerung, Heizung, Pitch und Azimut: im Mittel rund 15 kW, an einem Standort mit 6,5 m/s mittlerem Wind etwa 10 MWh im Jahr.',
       ],
       z: [['Schaltanlage', '24, 36 oder 40,5 kV, 630 A, SF₆-isoliert'], ['Leistungsschalter', 'Vakuum'], ['Eigenverbrauch', 'ca. 15 kW, ca. 10 MWh/Jahr']],
       q: ['tb'],
+    },
+    kranplatz: {
+      t: 'Kranplatz und Zuwegung', k: 'Eine geschotterte Fläche für den Kran, die nach dem Bau liegen bleibt.',
+      p: [
+        'Zum Aufbau braucht es einen Großkran, der Turmteile, Gondel und Blätter auf 164 m hebt. Er steht auf einer ebenen, verdichteten Schotterfläche. Sie bleibt meist für Reparaturen erhalten, etwa wenn ein Blatt oder das Getriebe getauscht werden muss.',
+        'Lagerflächen für die Blätter und den Platz zum Zusammenbau des Krans braucht man nur auf Zeit. Danach wird dort wieder geackert. Die Zufahrt muss mindestens 4,5 m breit sein.',
+      ],
+      z: [['Kranstellfläche', '45 × 35 m (Hybridturm 164 m)'], ['Tragfähigkeit', 'mind. 250 kN/m²'], ['Zuwegung', 'mind. 4,5 m breit'], ['Blattlagerfläche beim Bau', '15 × 83 m'], ['Montagefläche Kranausleger', '210 m lang'], ['Lage von Kranplatz und Weg', 'frei angeordnet']],
+      q: ['ksf'],
     },
   },
 };
@@ -200,126 +249,9 @@ export function betrieb(v) {
   return { v, P, pw, cp: P / pw, n, ng: n * iG, pitch, tip: tsr(n) * 3.6, st: P > Pr * 0.985 ? 'Volllast, Blätter regeln ab' : 'Teillast, Blätter im besten Winkel' };
 }
 
-/* ===================== Photovoltaik: Ausschnitt eines Solarparks (ein Wechselrichter-Block) ===================== */
-Object.assign(QUELLEN, {
-  jk: ['JinkoSolar, Datenblatt Tiger Neo JKM560-580N-72HL4-BDV', 'https://jinkosolar.com/uploads/JKM560-580N-72HL4-BDV-F6-EN.pdf'],
-  hw: ['Huawei, Datenblatt SUN2000-330KTL-H1', 'https://solar.huawei.com/de/products/sun2000-330ktl-h1/specs/'],
-  k2: ['K2 Systems, PV-Freilandsystem N-Rack Kit', 'https://catalogue.k2-systems.com/media/c9/d7/7a/PV-Freilandsystem%20-%20K2%20N-Rack%20Kit.pdf'],
-  zsw: ['ZSW, Flächeninanspruchnahme PV-Freiflächenanlagen, Update 2024', 'https://www.zsw-bw.de/fileadmin/user_upload/Flaecheninanspruchnahme_PV-FFA__Update_2024.pdf'],
-  uba: ['UBA, Photovoltaik-Freiflächenanlagen (2026)', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/photovoltaik/photovoltaik-freiflaechenanlagen'],
-  ise: ['Fraunhofer ISE, Aktuelle Fakten zur Photovoltaik in Deutschland (9.12.2026)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/aktuelle-fakten-zur-photovoltaik-in-deutschland.pdf'],
-});
-
-export const PV = {
-  id: 'pv',
-  name: 'Solarpark',
-  modell: 'Ein Wechselrichter-Block · 676 Module',
-  kurz: 'Ein Ausschnitt aus einer Freiflächenanlage: 26 Modultische mit je 26 Modulen, die auf einen Wechselrichter arbeiten. Große Parks bestehen aus Dutzenden solcher Blöcke. Klick auf ein Bauteil oder einen Punkt.',
-  kpi: [['392', 'kWp', 'Modulleistung'], ['300', 'kW', 'Wechselrichter'], ['676', '', 'Module'], ['ca. 0,35', 'ha', 'Fläche']],
-  fakten: [
-    ['Flächenbedarf neuer Parks', '0,88 ha je MW (2024), 2006 noch rund 4 ha'],
-    ['Ertrag neuer Anlagen', 'ca. 900 bis 1.100 kWh je kWp und Jahr'],
-    ['Dieser Block im Jahr', 'ca. 370 MWh, Strom für gut 100 Haushalte (berechnet)'],
-    ['Verhältnis DC zu AC', '1,31: mehr Module als Wechselrichterleistung'],
-    ['Freiflächen-PV in Deutschland', 'knapp 40 GW auf rund 52.000 ha (Ende 2025)'],
-  ],
-  order: ['modul', 'gestell', 'string', 'wechselrichter', 'trafostation', 'wetter', 'zaun', 'netz'],
-  inner: [],
-  teile: {
-    modul: {
-      t: 'Solarmodul', k: 'Wandelt Licht direkt in Gleichstrom, ohne bewegliche Teile.',
-      p: [
-        'In jeder Zelle liegen zwei unterschiedlich dotierte Siliziumschichten aufeinander. An der Grenze entsteht ein elektrisches Feld. Trifft ein Photon mit genug Energie auf das Silizium (ab 1,12 eV Bandlücke), löst es ein Elektron. Das Feld trennt Elektron und Loch, und über die feinen Silberkontakte fließt Strom.',
-        'Das Modul hat 144 halbe Zellen statt 72 ganzer. Halber Strom je Zellstreifen bedeutet ein Viertel der Leitungsverluste, denn die wachsen mit dem Quadrat des Stroms. Die Zellen sind N-Typ mit TOPCon-Rückseite, einer hauchdünnen Oxidschicht, die Ladungen weniger verloren gehen lässt.',
-        'Es ist bifazial: Vorn und hinten sitzt Glas, auch die Rückseite fängt Licht, das vom Boden zurückgeworfen wird. Wärme kostet Leistung: pro Grad über 25 °C knapp 0,3 %. An einem Sommertag mit 60 °C heißen Zellen fehlen so rund 10 %.',
-      ],
-      z: [['Leistung', '580 Wp (Standard-Testbedingungen)'], ['Wirkungsgrad', '22,45 %'], ['Maße', '2.278 × 1.134 × 30 mm'], ['Masse', '32 kg'], ['Zellen', '144 Halbzellen, N-Typ monokristallin'], ['MPP-Spannung / -Strom', '42,59 V / 13,62 A'], ['Leerlaufspannung', '51,47 V'], ['Temperaturkoeffizient Leistung', '−0,29 % je K'], ['Rückseite', '80 ± 5 % der Vorderseite'], ['Glas', 'je 2,0 mm vorn und hinten'], ['Garantie', '30 Jahre, höchstens 0,4 % Verlust pro Jahr']],
-      q: ['jk', 'ise'],
-    },
-    gestell: {
-      t: 'Unterkonstruktion', k: 'Hält die Module im besten Winkel zur Sonne, ganz ohne Beton.',
-      p: [
-        'Zwei Module stehen hochkant übereinander auf einem Tisch, nach Süden geneigt um 20°. Das ist flacher als der Winkel mit dem höchsten Jahresertrag (gut 30°), aber die Reihen werfen kürzere Schatten und dürfen enger stehen. So passt mehr Leistung auf den Hektar.',
-        'Die Pfosten aus verzinktem Stahl werden mit einer Ramme in den Boden getrieben. Nach 30 Jahren zieht man sie wieder heraus, die Fläche bleibt fast unversiegelt.',
-        'Der Reihenabstand ist ein Kompromiss: Im Winter steht die Sonne mittags nur rund 15° hoch, dann schattet jede Reihe die nächste unten etwas ab. Mehr Abstand heißt weniger Verlust, aber mehr Fläche.',
-      ],
-      z: [['Anordnung', '2 Module hochkant übereinander (2P), 13 nebeneinander'], ['Neigung', '20° nach Süden'], ['Tischlänge', 'ca. 15 m'], ['Unterkante', 'ca. 0,8 m über dem Boden (Modell)'], ['Reihenabstand', 'ca. 7 m (Modell)'], ['Pfosten', 'verzinkter Stahl, gerammt, ca. 1,5 bis 2 m tief']],
-      q: ['k2', 'zsw'],
-    },
-    string: {
-      t: 'Strings und Solarkabel', k: '26 Module in Reihe ergeben gut 1.100 Volt Gleichspannung.',
-      p: [
-        'In Reihe addieren sich die Spannungen, der Strom bleibt gleich. Ein String aus 26 Modulen liefert im Bestpunkt rund 1.107 V und 13,6 A, also etwa 15 kW. Mehr Module gehen nicht: An einem kalten, klaren Wintermorgen steigt die Leerlaufspannung, und die 1.500 V, für die Module und Wechselrichter ausgelegt sind, dürfen nie überschritten werden.',
-        'Jedes Modul hat in seiner Anschlussdose Bypass-Dioden. Wird ein Teil verschattet, leiten sie den Strom daran vorbei, statt dass der ganze String einbricht.',
-        'Die Kabel sind doppelt isoliert und UV-fest. Sie laufen in Kabelrinnen unter den Tischen zum Wechselrichter, gesteckt mit wasserdichten Steckverbindern.',
-      ],
-      z: [['Module je String', '26 (ein String je Tisch)'], ['Strings je Wechselrichter', '26'], ['Spannung im Bestpunkt', 'ca. 1.107 V (berechnet)'], ['Leerlauf bei −10 °C', 'ca. 1.455 V, unter der Grenze von 1.500 V (berechnet)'], ['Strom', '13,6 A bei voller Sonne'], ['Kabel', 'Solarkabel 1 × 4 mm² (am Modul), meist 6 mm² weiter']],
-      q: ['jk', 'hw'],
-    },
-    wechselrichter: {
-      t: 'Wechselrichter', k: 'Macht aus Gleichstrom netzfähigen Wechselstrom.',
-      p: [
-        'Schnelle Leistungshalbleiter schalten die Gleichspannung tausende Male pro Sekunde um. Filter glätten daraus eine saubere Sinuskurve mit 50 Hz. Dabei geht nur gut ein Prozent verloren.',
-        'Sechs MPP-Tracker suchen ständig den Punkt, an dem Spannung mal Strom am größten ist. Der verschiebt sich mit Licht und Temperatur. Der Tracker ändert die Spannung ein wenig und schaut, ob die Leistung steigt oder fällt.',
-        'Der Wechselrichter ist bewusst kleiner als die Module. In der Mittagsspitze im Sommer regelt er ab (Clipping), dafür arbeitet er den Rest des Jahres näher an seiner Nennleistung. Er hält außerdem die Netzregeln ein: Er liefert Blindleistung zur Spannungshaltung und bleibt bei kurzen Netzfehlern am Netz.',
-      ],
-      z: [['Leistung', '300 kW, max. 330 kVA'], ['Wirkungsgrad', 'max. 99,0 %, europäisch gewichtet 98,8 %'], ['MPP-Tracker / Eingänge', '6 / 28'], ['DC-Spannung', '500 bis 1.500 V'], ['AC-Spannung', '800 V, dreiphasig'], ['Maße / Masse', '1.048 × 732 × 395 mm / 112 kg'], ['Schutzart / Kühlung', 'IP66 / Lüfter']],
-      q: ['hw'],
-    },
-    trafostation: {
-      t: 'Trafostation', k: 'Hebt 800 V auf Mittelspannung, damit der Strom weit kommt.',
-      p: [
-        'Bei gleicher Leistung sinkt der Strom, wenn die Spannung steigt, und mit ihm die Verluste im Kabel. Die Station setzt deshalb die 800 V der Wechselrichter auf 20 oder 30 kV hoch.',
-        'Sie enthält eine Niederspannungsverteilung, in der die Kabel mehrerer Wechselrichter zusammenkommen, den Transformator und eine Mittelspannungsschaltanlage. Eine Station versorgt meist rund zehn Wechselrichter, im Modell ist es einer.',
-      ],
-      z: [['Spannung', '800 V auf 20 oder 30 kV'], ['Leistung', 'typisch 2,5 bis 3,5 MVA (Annahme)'], ['Bauform', 'Fertigteil aus Beton oder Stahl']],
-      q: ['hw'],
-    },
-    wetter: {
-      t: 'Wetterstation', k: 'Misst, wie viel Sonne ankommt, und prüft so die Anlage.',
-      p: [
-        'Ein Pyranometer in Modulneigung misst die Einstrahlung in W/m², ein Fühler hinten am Modul die Zelltemperatur. Daraus rechnet die Überwachung, was die Anlage liefern müsste.',
-        'Das Verhältnis aus tatsächlichem und theoretischem Ertrag heißt Performance Ratio. Gute Anlagen schaffen im Jahresmittel 80 bis 90 %. Fällt der Wert in einem Block plötzlich ab, ist meist ein String gestört, ein Wechselrichter ausgefallen oder Schmutz und Schnee liegen auf den Modulen.',
-      ],
-      z: [['Messgrößen', 'Einstrahlung, Modul- und Lufttemperatur, Wind'], ['Performance Ratio', '80 bis 90 % im Jahresmittel'], ['Standard-Testbedingungen', '1.000 W/m², 25 °C Zelle']],
-      q: ['ise'],
-    },
-    zaun: {
-      t: 'Fläche und Zaun', k: 'Unter den Modulen wächst Wiese, oft artenreicher als vorher.',
-      p: [
-        'Ein Solarpark braucht heute weniger als einen Hektar je Megawatt, 2006 waren es noch rund vier. Grund sind bessere Module und engere Reihen.',
-        'Zwischen und unter den Reihen wird meist Grünland angelegt und gemäht oder mit Schafen beweidet. Wird ein Acker zur extensiven Wiese, profitieren Insekten und Vögel. Der Zaun schützt vor Diebstahl, Durchlässe lassen Kleintiere passieren.',
-      ],
-      z: [['Flächenbedarf', '0,88 ha je MW (neue Parks 2024)'], ['In Deutschland', 'knapp 40 GW auf rund 52.000 ha, 0,15 % der Landesfläche'], ['Davon auf Acker', 'rund 55 %']],
-      q: ['zsw', 'uba'],
-    },
-    netz: {
-      t: 'Netzanschluss', k: 'Ein Erdkabel bringt den Strom zum Umspannwerk.',
-      p: [
-        'Von der Trafostation läuft ein Mittelspannungskabel zum Übergabepunkt. Große Parks haben ein eigenes Umspannwerk, das auf 110 kV hochtransformiert.',
-        'Der Netzanschluss ist heute oft der Engpass: Viele Parks warten nicht auf Genehmigung oder Module, sondern auf einen freien Anschlusspunkt. Deshalb werden Solarparks immer öfter mit Batteriespeichern kombiniert, die den Mittagsstrom in den Abend verschieben.',
-      ],
-      z: [['Spannung', '20 oder 30 kV, im Umspannwerk 110 kV'], ['Stromgestehungskosten', 'ca. 4 bis 7 ct/kWh (neue Parks)']],
-      q: ['ise'],
-    },
-  },
-};
-
-/* Vereinfachtes Betriebsmodell des PV-Blocks bei 20 °C Luft: Zelltemperatur über NOCT, Temperaturkoeffizient,
-   3 % Verluste im DC-Teil, Wechselrichter 98,8 %, Begrenzung auf 300 kW. Modell, keine Ertragsrechnung. */
-export function pvBetrieb(G) {
-  const Ta = 20, kWp = 676 * 0.58, Tc = Ta + (45 - 20) / 800 * G;
-  const fT = 1 - 0.0029 * (Tc - 25);
-  const dc = G < 8 ? 0 : kWp * G / 1000 * fT * 0.97;
-  const ac0 = dc * 0.988, clip = ac0 > 300, ac = G < 25 ? 0 : Math.min(300, ac0);
-  const Ui = 26 * 42.59 * (1 - 0.0025 * (Tc - 25)), I = 13.62 * G / 1000;
-  return { G, Tc, dc, ac, clip, eta: 22.45 * fT, U: G < 8 ? 0 : Ui, I, hh: ac / 0.4,
-    st: G < 8 ? 'Nacht, Wechselrichter schläft' : G < 25 ? 'Zu wenig Licht, Wechselrichter wartet' : clip ? 'Wechselrichter begrenzt (Clipping)' : 'MPP-Tracking' };
-}
-
-WIND.order = ['blatt', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'fundament', 'netz'];
-WIND.inner = ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut'];
-WIND.src = ['tb', 'dim']; PV.src = ['jk', 'hw', 'zsw'];
+WIND.order = ['blatt', 'nachlauf', 'blattbau', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'turminnen', 'fundament', 'netz', 'kranplatz'];
+WIND.inner = ['nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'azimut'];
+WIND.src = ['tb', 'dim'];
 
 /* ===================== Gaskraftwerk: GuD-Block in Einwellenanordnung (Vorbild Düsseldorf-Lausward, Block Fortuna) ===================== */
 export const GAS = {
@@ -336,8 +268,8 @@ export const GAS = {
     ['Mindestlast', 'ca. 325 MW (laut Siemens)'],
     ['In Betrieb seit', '2016'],
   ],
-  order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'gas', 'netz'],
-  inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator'],
+  order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'eigen', 'gas', 'netz'],
+  inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'eigen'],
   // Führung: in Reihenfolge des Energieflusses, gesprochen und als Untertitel
   tour: [
     { p: null, t: 'Überblick', s: 'Das Kraftwerk Lausward steht am Rheinhafen in Düsseldorf. Block Fortuna ist ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf und seit Anfang 2016 in Betrieb. Er liefert gut 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Das Prinzip: Eine Gasturbine erzeugt Strom, und ihre heißen Abgase erzeugen Dampf für eine zweite Turbine.' },
@@ -363,7 +295,7 @@ export const GAS = {
         'Die Gebäude stehen in einer Reihe: im Westen das Mehrzweckgebäude mit der Fernwärmestation, dann die gut 30 Meter hohe Maschinenhalle mit der ganzen Wellenlinie, dahinter das rund 42 Meter hohe Kesselhaus und am Ende der 58 Meter hohe Glasturm. Auf der Rückseite liegen ein schwarzer Sockelbau mit abgerundeter Ecke, auf ihm das weiße Ansaughaus, und davor die Gasstation.',
         'Gasturbine, Generator und Dampfturbine stehen hintereinander auf einem massiven Betontisch. Er ist vom Hallenboden entkoppelt, damit sich Schwingungen der Maschinen nicht ins Gebäude übertragen.',
         'Unter dem Dach läuft ein Brückenkran. Bei einer Revision hebt er Gehäusehälften und Läufer heraus, die einzelnen Teile wiegen bis zu einigen hundert Tonnen.',
-        'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
+        'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Mit dem Knopf für das Innenleben verschwindet im Modell die vordere Hälfte der Halle.',
       ],
       z: [['Wellenstrang', 'ca. 50 m'], ['Gesamtgewicht Turbinen und Generator', 'ca. 1.450 t'], ['Halle (Modell)', 'ca. 64 × 34 m, 33 m hoch']],
       q: ['kwa', 'ing', 'sie', 'pm'],
@@ -461,6 +393,7 @@ export const GAS = {
       p: [
         'Was übrig bleibt, ist vor allem Stickstoff, Sauerstoff, Wasserdampf und CO₂. Ruß, Schwefel und Staub entstehen beim Erdgas praktisch nicht. Bei Volllast sind es gut 300 Gramm CO₂ pro Kilowattstunde Strom, mit Fernwärme gerechnet etwa 230.',
         'Das Abgas ist nur noch knapp 80 °C warm. Kälter geht kaum: Sonst kondensiert Wasser im Kamin.',
+        'Die weiße Fahne über dem Schornstein ist Wasserdampf, der an der kalten Luft zu feinen Tröpfchen kondensiert. An warmen Tagen ist sie kaum zu sehen, das Abgas selbst ist farblos.',
         'In Düsseldorf steht der Stahlschornstein (gut 8 Meter dick) in einem 58 Meter hohen Turm, dem „Stadtfenster“. Nach Osten und Westen ist er verglast, man schaut also durch ihn hindurch. Die Seiten sind geschlossen, im Südteil liegen Treppen, Aufzug und Technikräume. Unten umschließt ein Kasten den Abgaseintritt, oben ragt der Schornstein mit einer runden Plattform über das Dach. Auf 45 Metern liegt die Besucherebene, abends leuchtet der Turm grün.',
         'Messgeräte im Schornstein überwachen ständig Stickoxide und Kohlenmonoxid für die Behörde.',
       ],
@@ -482,12 +415,23 @@ export const GAS = {
       t: 'Blocktransformatoren', k: 'Heben die Generatorspannung auf Höchstspannung.',
       p: [
         'Der Generator liefert Strom bei einigen zehntausend Volt. Für den Weg ins Netz setzt der Transformator die Spannung um mehr als das Zehnfache hinauf. Bei gleicher Leistung fließt dann nur ein Bruchteil des Stroms, und die Leitungsverluste sinken mit dem Quadrat.',
-        'Neben dem großen Blocktransformator steht ein kleinerer Eigenbedarfstransformator. Er versorgt Pumpen, Lüfter und Leittechnik des Kraftwerks selbst, rund 10 MW bei Volllast.',
         'Zwischen Generator und Trafo laufen gekapselte Stromschienen: drei dicke Aluminiumrohre, je eins pro Phase, jedes in einem eigenen Mantel. Im Trafo selbst kühlt Öl Wicklung und Kern, außen geben Radiatoren die Wärme ab.',
       ],
       z: [['Leistung', 'ca. 700 MVA (angenommen)'], ['Spannung', 'ca. 21 kV auf Höchstspannung (typisch)'], ['Kühlung', 'Öl, Radiatoren mit Lüftern']],
       q: ['sie', 'swd'],
     },
+    eigen: {
+      t: 'Eigenbedarf', k: 'Rund 10 MW verbraucht der Block bei Volllast selbst.',
+      p: [
+        'Auch ein Kraftwerk braucht Strom: für Speisewasser-, Kondensat- und Kühlwasserpumpen, für die Umwälzpumpen der Fernwärme, für Lüfter, Ölpumpen und die Leittechnik. Bei Volllast sind das rund 10 MW, also etwa 1,7 % der Leistung.',
+        'Der Strom wird direkt hinter dem Generator abgezweigt. Ein eigener, kleinerer Transformator senkt die Spannung, eine Schaltanlage verteilt den Strom über Kabeltrassen an die Verbraucher. Die gelben Pfeile zeigen den Weg.',
+        'Zum Vergleich: Ein Braunkohleblock braucht mehrere Prozent seiner Leistung selbst, weil dort Kohlemühlen, Gebläse und Rauchgasreinigung dazukommen. Beim Gas entfällt das.',
+        'Die 10 MW nennt das Datenblatt der Stadtwerke. Standort der Schaltanlage und Kabelwege sind im Modell angenommen, gezeigt sind nur die größten Verbraucher.',
+      ],
+      z: [['Eigenbedarf bei Volllast', 'ca. 10 MW'], ['Anteil', 'ca. 1,7 % (berechnet)']],
+      q: ['swd'],
+    },
+
     gas: {
       t: 'Gasversorgung', k: 'Erdgas kommt mit 42 bar aus der Fernleitung.',
       p: [

@@ -1,0 +1,565 @@
+/* Windenergieanlage nach Vorbild Nordex N163/5.X auf Hybridturm TCS164: 3D-Modell für „Kraftwerke von innen“.
+   Maße in Metern, Nullpunkt = Turmachse auf Geländehöhe. Der Wind kommt aus −x, x = Osten, z = Süden.
+   Aufbau: Gelände und Fundament, Turm (innen begehbar), Gondel, Triebstrang, Rotor, Blatt im Schnitt, Strömung, Betrieb.
+   Schnitte: Hüllen bekommen per sek() einen Sektor, der sich um die Achse öffnet, die Schnittflächen drehen mit. */
+import { betrieb } from './kraftwerk-inhalt.js';
+
+const TAU = Math.PI * 2;
+
+/* ---------- Rotorblatt: Profilpunkte und Netz ---------- */
+const BL = 79.7; // Blattlänge
+const tab = (t, r) => { for (let i = 1; i < t.length; i++) if (r <= t[i][0]) { const [a, va] = t[i - 1], [b, vb] = t[i], f = (r - a) / (b - a), s = f * f * (3 - 2 * f); return va + (vb - va) * (i === 1 || i === t.length - 1 ? f : (s + f) / 2); } return t[t.length - 1][1]; };
+const TIEFE = [[0, 3.0], [1.6, 3.0], [8.2, 4.15], [18, 3.6], [33, 2.75], [48, 2.0], [60, 1.5], [69.45, 1.11], [76.5, 0.7], [79.2, 0.32], [79.7, 0.08]];
+const DICKE = [[0, 1.0], [1.6, 1.0], [8.2, 0.42], [18, 0.3], [33, 0.24], [48, 0.21], [79.7, 0.18]];
+const DREH = [[0, 14], [8.2, 13], [18, 8], [33, 4], [48, 1.8], [79.7, -1]];
+/* Punkt auf der Blattoberfläche: r = Abstand von der Wurzel, ph = 0..2π um das Profil (0 = Vorderkante, bis π Saugseite), ein = Versatz nach innen.
+   Lokal: y = Blattachse, +z = Vorderkante, −x = gegen den Wind (Druckseite, dorthin ist das Blatt vorgebogen). */
+function blattPunkt(r, ph, ein = 0) {
+  const c = tab(TIEFE, r), t = tab(DICKE, r), tw = tab(DREH, r) * Math.PI / 180, bend = 3.95 * (r / BL) ** 2;
+  const k = Math.min(1, Math.max(0, (t - 0.45) / 0.55)), cb = k * k * (3 - 2 * k); // 1 = Kreis an der Wurzel, 0 = Tragflügelprofil
+  const u = (1 - Math.cos(ph)) / 2, up = ph <= Math.PI ? 1 : -1;
+  const yt = 5 * t * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4), w = 0.022 * 4 * u * (1 - u) * (1 - cb);
+  const zA = (u - 0.32) * c, xA = (up * yt + w) * c, zC = -Math.cos(ph) * c / 2, xC = Math.sin(ph) * c / 2;
+  const z = zA + (zC - zA) * cb, x = xA + (xC - xA) * cb - up * ein, cs = Math.cos(tw), sn = Math.sin(tw);
+  return [x * cs + z * sn - bend, r, x * sn - z * cs];
+}
+function blattNetz(T, offen, von = 0, bis = BL) { // offen: [r0, r1] = Druckseite dort weglassen, damit man hineinsieht; von, bis: nur dieses Stück
+  let st = []; for (let r = 0; r < BL; r += r < 10 || r > 72 ? 0.5 : 1.5) st.push(r); st.push(BL);
+  for (const b of [BL - 18, BL - 12, BL - 6]) st.push(b - 1e-4, b + 1e-4); // harte Farbkanten
+  if (offen) st.push(...offen); if (von || bis < BL) st = [von, bis, ...st.filter((x) => x > von + 0.01 && x < bis - 0.01)]; st.sort((a, b) => a - b);
+  const N = 56, pos = [], col = [], idx = [], rot = [0.78, 0.06, 0.14], grau = [0.78, 0.79, 0.78], weiss = [0.91, 0.92, 0.9];
+  st.forEach((r) => { const d = BL - r, c = d < 6 ? rot : d < 12 ? grau : d < 18 ? rot : weiss; for (let k = 0; k < N; k++) { pos.push(...blattPunkt(r, k / N * TAU)); col.push(...c); } });
+  for (let i = 0; i < st.length - 1; i++) for (let k = 0; k < N; k++) {
+    if (offen && st[i] >= offen[0] && st[i + 1] <= offen[1] && k > N / 2 + 5 && k < N - 6) continue;
+    const a = i * N + k, b = i * N + (k + 1) % N, c = a + N, d = b + N; idx.push(a, b, c, b, d, c);
+  }
+  if (bis === BL) { const l = (st.length - 1) * N, m = pos.length / 3; pos.push(...blattPunkt(BL, Math.PI / 2)); pos[pos.length - 2] += 0.02; col.push(...rot);
+  for (let k = 0; k < N; k++) idx.push(l + k, l + (k + 1) % N, m); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+export function modelWind(c) {
+  const { T, D, M, world, reg, annulus, instRing, flow, V3, MOTION } = c, UP = V3(0, 1, 0);
+
+  /* ---------- Werkzeug ----------
+     Feste Teile werden gesammelt und je Gruppe, Material und Bauteil zu einem Netz verschmolzen: viel Detail, wenige Zeichenaufrufe. */
+  const mats = new Map(), sammel = new Map();
+  const std = (color, roughness = 0.5, metalness = 0.1, o = {}) => () => new T.MeshStandardMaterial({ color, roughness, metalness, ...o });
+  const F = { // eigene Farben neben den gemeinsamen Materialien M
+    zahn: std(0xb9c0c8, 0.3, 0.8), zahn2: std(0x97a1ad, 0.32, 0.8), traeger: std(0x3f7fb8, 0.5, 0.3), schnitt: std(0x9c3b30, 0.7, 0, { side: T.DoubleSide }), gelb: std(0xd9b021, 0.5), blech: std(0x24303a, 0.55, 0.4),
+    beton: std(0xbdb8ad, 0.92, 0), innen: std(0xb3aea4, 0.95, 0, { side: T.DoubleSide }), innenStahl: std(0xd5d7d4, 0.7, 0.1, { side: T.DoubleSide }), seil: std(0x30363d, 0.45, 0.5), rost: std(0x5d666f, 0.6, 0.5, { side: T.DoubleSide }),
+    stab: std(0x8a5a3c, 0.75, 0.4), erde: std(0x6b5138, 1, 0, { side: T.DoubleSide }), harz: std(0xc9a26a, 0.6), warm: std(0xc25a3a, 0.45, 0.2), kalt: std(0x3f7fc4, 0.45, 0.2), oel: std(0x6b4a22, 0.45, 0.3), gruen: std(0x3f6b4c, 0.6), glas: std(0x16202a, 0.15, 0.4),
+    ph0: std(0xc4483a, 0.5), ph1: std(0xc9a23a, 0.5), ph2: std(0x3f78bd, 0.5), carbon: std(0x23272c, 0.45, 0.2, { side: T.DoubleSide }), steg: std(0xf0ede0, 0.7, 0, { side: T.DoubleSide }), gfk: std(0xb9c4a0, 0.7, 0, { side: T.DoubleSide }), balsa: std(0xd2a96c, 0.85, 0, { side: T.DoubleSide }), weiss: std(0xe9eae6, 0.45),
+  };
+  const PHC = [0xff6a5a, 0xffe08a, 0x8ac6ff]; // Leuchtfarben der drei Phasen
+  const stoff = (k, part, U) => { const id = k + '|' + part + (U ? '|' + U.id : ''); let m = mats.get(id); if (!m) { m = (M[k] || F[k])(); if (U) sek(m, U); mats.set(id, m); } return m; };
+  const add = (parent, g, k, part, x = 0, y = 0, z = 0, U) => {
+    if (x || y || z) g.translate(x, y, z); const mat = stoff(k, part, U); let l = sammel.get(parent); if (!l) sammel.set(parent, l = new Map());
+    let e = l.get(mat); if (!e) l.set(mat, e = { part, g: [], U }); if (g.index) g = g.toNonIndexed(); for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n); e.g.push(g);
+  };
+  const fertig = () => { for (const [p, l] of sammel) for (const [mat, e] of l) { const m = reg(new T.Mesh(e.g.length > 1 ? T.mergeGeometries(e.g) : e.g[0], mat), e.part); if (e.U) e.U.netze.push(m); p.add(m); } sammel.clear(); };
+  const quader = (p, x0, x1, y0, y1, z0, z1, k, part, r = 0, U) => add(p, r ? new T.RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 2, r) : new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), k, part, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, U);
+  const zyl = (p, r, y0, y1, x, z, k, part, seg = 16, r2 = r) => add(p, new T.CylinderGeometry(r2, r, y1 - y0, seg), k, part, x, (y0 + y1) / 2, z); // stehend
+  const walze = (p, r, x0, x1, y, z, k, part, seg = 32, r2 = r, U) => add(p, new T.CylinderGeometry(r2, r, x1 - x0, seg).rotateZ(-Math.PI / 2), k, part, (x0 + x1) / 2, y, z, U); // liegend entlang x
+  const stange = (p, a, b, r, k, part, seg = 6, U) => { const A = V3(...a), d = V3(...b).sub(A), L = d.length(); add(p, new T.CylinderGeometry(r, r, L, seg).applyQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())), k, part, ...A.addScaledVector(d, L / 2).toArray(), U); };
+  // Rohrweg: gerade Strecken, Ecken als Bögen
+  const weg = (pts, R) => { const q = pts.map((v) => V3(...v)), w = new T.CurvePath(); let a = q[0]; for (let i = 1; i < q.length - 1; i++) { const d1 = q[i].clone().sub(q[i - 1]), d2 = q[i + 1].clone().sub(q[i]), h = Math.min(R, d1.length() * 0.45, d2.length() * 0.45), e = q[i].clone().addScaledVector(d1.normalize(), -h), f = q[i].clone().addScaledVector(d2.normalize(), h); w.add(new T.LineCurve3(a, e)); w.add(new T.QuadraticBezierCurve3(e, q[i], f)); a = f; } w.add(new T.LineCurve3(a, q[q.length - 1])); return w; };
+  const rohr = (p, pts, r, k, part, seg = 8) => { const w = weg(pts, Math.max(0.12, r * 3)); add(p, new T.TubeGeometry(w, pts.length * 14, r, seg), k, part); return w; };
+  const pfeile = (p, pts, q, color, gap) => { const l = []; for (let i = 0; i < pts.length - 1; i++) { const a = V3(...pts[i]), d = V3(...pts[i + 1]).sub(a), L = d.length(); if (L < q * 9) continue; const n = Math.max(1, Math.round(L / gap)); for (let j = 0; j < n; j++) l.push([a.clone().addScaledVector(d, (j + 0.5) / n), d.clone().normalize()]); }
+    const im = new T.InstancedMesh(new T.ConeGeometry(q * 2.1, q * 5, 14), new T.MeshStandardMaterial({ color, roughness: 0.6, emissive: color, emissiveIntensity: 0.35 }), l.length), m4 = new T.Matrix4(), o = new T.Quaternion(), e = V3(1, 1, 1); l.forEach(([s, d], i) => im.setMatrixAt(i, m4.compose(s, o.setFromUnitVectors(UP, d), e))); im.computeBoundingSphere(); im.userData.noShadow = true; p.add(im); };
+
+  /* Schnitt: U.o = halber Öffnungswinkel, dir = Mitte des Sektors, Achse x (Winkel von y nach z) oder y (Winkel von x nach z) */
+  const SEK = {};
+  const schnitt = (id, achse, dir, halb) => (SEK[id] = { id, achse, dir, halb, ziel: 0, v: 0, uO: { value: 0 }, uD: { value: dir }, netze: [], flaechen: [] });
+  function sek(m, U) {
+    const alt = m.onBeforeCompile, key = m.customProgramCacheKey(); m.side = T.DoubleSide;
+    m.onBeforeCompile = (sh, r) => { alt.call(m, sh, r); sh.uniforms.uO = U.uO; sh.uniforms.uSd = U.uD;
+      sh.vertexShader = 'varying vec3 vLo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLo = position;');
+      sh.fragmentShader = 'varying vec3 vLo; uniform float uO, uSd;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        { float w = ${U.achse === 'x' ? 'atan(vLo.z, vLo.y)' : 'atan(vLo.z, vLo.x)'} - uSd; w = abs(mod(w + 3.14159265, 6.2831853) - 3.14159265); if (w < uO) discard; }`); };
+    m.customProgramCacheKey = () => 'sek' + U.achse + key; return m;
+  }
+  // Drehkörper mit Wandstärke aus einem geschlossenen Querschnitt [[Radius, Lage auf der Achse]], samt Schnittflächen
+  const dreh = (p, poly, U, k, part, seg = 64, kante = 'schnitt') => {
+    poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length]; if (a[0] < 1e-3 && b[0] < 1e-3) return; const g = new T.LatheGeometry([new T.Vector2(...a), new T.Vector2(...b)], seg); if (U.achse === 'x') g.rotateZ(-Math.PI / 2); add(p, g, k, part, 0, 0, 0, U); });
+    flaeche(p, poly, U, kante, part);
+  };
+  const flaeche = (p, poly, U, k, part) => { const g = new T.ShapeGeometry(new T.Shape(poly.map(([r, a]) => (U.achse === 'x' ? new T.Vector2(a, r) : new T.Vector2(r, a)))));
+    for (const s of [-1, 1]) { const m = reg(new T.Mesh(g, stoff(k, part)), part); m.visible = false; p.add(m); U.flaechen.push([m, s]); } };
+  const inSek = (U, a, b) => { if (U.v < 0.05) return false; const w = Math.atan2(b, a) - U.dir; return Math.abs(((w + Math.PI) % TAU + TAU) % TAU - Math.PI) < U.v; };
+  const uTurm = schnitt('turm', 'y', 0.75 * Math.PI, 0.25 * Math.PI), uFund = schnitt('fund', 'y', 0.75 * Math.PI, 0.25 * Math.PI);
+  const uTrieb = schnitt('trieb', 'x', -63 * D, 62 * D), uGen = schnitt('gen', 'x', -63 * D, 62 * D);
+
+  /* =====================================================================
+     Gelände: Kranstellfläche 45 × 35 m, Zuwegung 4,5 m, Übergabestation
+     ===================================================================== */
+  const FELD = [-70, -60, 85, 60], KR = [21, -19, 66, 16];
+  const platte = (() => {
+    const [x0, z0, x1, z1] = FELD, S = 10, cv = document.createElement('canvas'); cv.width = (x1 - x0) * S; cv.height = (z1 - z0) * S; const g = cv.getContext('2d'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const X = (x) => (x - x0) * S, Z = (z) => (z - z0) * S, K = '#a39b8b';
+    g.fillStyle = K; g.beginPath(); g.roundRect(X(KR[0]), Z(KR[1]), (KR[2] - KR[0]) * S, (KR[3] - KR[1]) * S, 12); g.fill();
+    g.beginPath(); g.moveTo(X(66), Z(2)); g.lineTo(X(72), Z(7.75)); g.lineTo(X(85), Z(7.75)); g.lineTo(X(85), Z(12.25)); g.lineTo(X(72), Z(12.25)); g.lineTo(X(66), Z(16)); g.closePath(); g.fill(); // Zuwegung
+    g.fillRect(X(17), Z(-1.4), 5 * S, 2.8 * S); // Fußweg zur Tür
+    g.fillRect(X(54.5), Z(-27.5), 11 * S, 9 * S); // Platz der Übergabestation
+    g.globalCompositeOperation = 'source-atop'; // Schotter: Körnung und Fahrspuren nur auf den befestigten Flächen
+    for (let i = 0; i < 26000; i++) { const v = 118 + rnd() * 80; g.fillStyle = `rgba(${v},${v - 6},${v - 18},.5)`; const r = 1 + rnd() * 2; g.fillRect(rnd() * cv.width, rnd() * cv.height, r, r); }
+    g.fillStyle = 'rgba(92,84,72,.22)'; for (const z of [9, 11]) g.fillRect(X(40), Z(z) - 3, 45 * S, 6);
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    const m = new T.Mesh(new T.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: t })); m.position.set((x0 + x1) / 2, 0.03, (z0 + z1) / 2); m.userData.noShadow = true; reg(m, 'kranplatz'); world.add(m); return m;
+  })();
+  { // Übergabestation: Betonkompaktstation mit Türen, Lüftungsgittern und Dachüberstand
+    quader(world, 57, 63, 0, 2.7, -25.5, -22.5, 'beton', 'netz'); quader(world, 56.8, 63.2, 2.7, 2.9, -25.7, -22.3, 'blech', 'netz');
+    for (const x of [57.5, 59.1, 61.1]) { quader(world, x, x + 1.45, 0.15, 2.35, -22.5, -22.44, 'gruen', 'netz'); for (let k = 0; k < 5; k++) quader(world, x + 0.2, x + 1.25, 1.6 + k * 0.12, 1.66 + k * 0.12, -22.44, -22.41, 'blech', 'netz'); }
+    // Servicewagen auf dem Kranplatz
+    const V = new T.Group(); V.position.set(30, 0, 8); V.rotation.y = 0.12; world.add(V);
+    quader(V, -2.9, 1.7, 0.45, 2.5, -1, 1, 'weiss', 'kranplatz', 0.12); quader(V, 1.5, 2.9, 0.45, 1.35, -0.98, 0.98, 'weiss', 'kranplatz', 0.12);
+    add(V, new T.BoxGeometry(0.06, 1.15, 1.75).rotateZ(0.55), 'glas', 'kranplatz', 2.02, 1.85, 0); quader(V, 0.5, 1.45, 1.45, 2.15, -1.01, 1.01, 'glas', 'kranplatz');
+    for (const x of [-1.9, 2]) for (const z of [-0.92, 0.92]) add(V, new T.CylinderGeometry(0.36, 0.36, 0.25, 20).rotateX(Math.PI / 2), 'seil', 'kranplatz', x, 0.36, z);
+  }
+
+  /* =====================================================================
+     Fundament Ø 24 m mit Erdüberschüttung, im Schnitt mit Bewehrung
+     ===================================================================== */
+  const oben = (r) => 1.31 - (r - 5.45) * (1.5 / 6.55); // Oberseite des Sporns
+  {
+    const fp = [[0, -0.89], [12, -0.89], [12, -0.19], [5.45, 1.31], [5.45, 1.91], [0, 1.91]]; dreh(world, fp, uFund, 'beton', 'fundament', 96, 'innen');
+    const hp = [[5.47, 1.34], [12.02, -0.17], [12.02, -1], [13.05, -1], [13.05, 0], [18.5, 0], [12.5, 0.72], [7, 1.52], [5.47, 1.56]]; flaeche(world, hp, uFund, 'erde', 'fundament');
+    // Überschüttung als Wiese, mit Schotterweg zur Tür
+    const g = new T.LatheGeometry([[5.45, 1.56], [7, 1.52], [9.5, 1.18], [12.5, 0.72], [15.5, 0.27], [18.5, 0.02]].map(([r, y]) => new T.Vector2(r, y)), 120), P = g.attributes.position, col = new Float32Array(P.count * 3), w = new T.Color(), a = new T.Color(0x7a9058), b = new T.Color(0xa39b8b);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); w.copy(x > 0 && Math.abs(z) < 1.5 ? b : a); col.set([w.r, w.g, w.b], i * 3); } g.setAttribute('color', new T.BufferAttribute(col, 3));
+    // Halme und Körner als feine Körnung, damit die Wiese an die Umgebung anschließt
+    const kv = document.createElement('canvas'); kv.width = kv.height = 256; { const q = kv.getContext('2d'); let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; q.fillStyle = '#dcdcdc'; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 9000; i++) { const v = Math.floor(170 + rnd() * 85); q.fillStyle = `rgba(${v},${v},${v},.55)`; q.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 2, 2 + rnd() * 2); } }
+    const kt = new T.CanvasTexture(kv); kt.wrapS = kt.wrapT = T.RepeatWrapping; kt.anisotropy = 8; const uv = g.attributes.uv; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / 34, P.getZ(i) / 34);
+    const hm = sek(new T.MeshLambertMaterial({ vertexColors: true, map: kt }), uFund); hm.userData.lampMat = true; const h = reg(new T.Mesh(g, hm), 'fundament'); uFund.netze.push(h); world.add(h);
+    // Baugrube im geöffneten Viertel
+    quader(world, -13, 0, -1.05, -0.95, 0, 13, 'erde', 'fundament'); quader(world, -13.1, -13, -1.05, 0, 0, 13, 'erde', 'fundament'); quader(world, -13.1, 0, -1.05, 0, 13, 13.1, 'erde', 'fundament');
+    // Bewehrungskorb: radiale Stäbe unten und oben, Ringe, Bügel
+    const rad = (n, f) => { for (let k = 0; k <= n; k++) f((90 + k / n * 90) * D); }, ring = (r, y) => { const pts = []; for (let k = 0; k <= 10; k++) { const w = (90.5 + k * 8.9) * D; pts.push(V3(Math.cos(w) * r, y, Math.sin(w) * r)); } add(world, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 20, 0.03, 5), 'stab', 'fundament'); };
+    rad(26, (w) => { const cx = Math.cos(w), sz = Math.sin(w), q = (r, y) => [cx * r, y, sz * r]; stange(world, q(2.2, -0.8), q(11.85, -0.8), 0.028, 'stab', 'fundament', 5); stange(world, q(5.3, 1.22), q(11.85, oben(11.85) - 0.09), 0.028, 'stab', 'fundament', 5); for (const r of [6, 7.5, 9, 10.5, 11.8]) stange(world, q(r, -0.8), q(r, oben(r) - 0.09), 0.018, 'stab', 'fundament', 4); stange(world, q(5.3, -0.8), q(5.3, 1.82), 0.03, 'stab', 'fundament', 5); });
+    for (let r = 2.6; r < 11.9; r += 0.72) ring(r, -0.75); for (let r = 5.8; r < 11.9; r += 0.72) ring(r, oben(r) - 0.13); for (const y of [0, 0.5, 1, 1.5]) ring(5.33, y);
+  }
+
+  /* =====================================================================
+     Turm: Betonringe bis 102 m, Adapter, zwei Stahlsektionen, innen Aufzug, Leiter, Spannglieder, Kabel
+     ===================================================================== */
+  const TT = 161.1; // Turmkopf (Oberkante Flansch), Nabe dann auf 164 m
+  const rAt = (y) => (y <= 102 ? 4.75 + (2.25 - 4.75) * Math.pow((y - 1.91) / (102 - 1.91), 0.85) : 2.2 + (1.78 - 2.2) * (y - 102) / (TT - 102)), wand = (y) => (y <= 102 ? 0.3 : 0.05);
+  {
+    const cuts = new Set([1.91, 38.5, 41.5, 102, 131.5, TT]); for (let y = 1.91 + 3.85; y < 102; y += 3.85) cuts.add(+y.toFixed(2)); const ys = [...cuts].sort((a, b) => a - b), prof = [], tag = [];
+    ys.forEach((y, i) => { const r = rAt(y); if (i > 0) { prof.push(new T.Vector2(r, y)); tag.push(ys[i - 1]); } if (i < ys.length - 1) { prof.push(new T.Vector2(r, y)); tag.push(y); } });
+    const g = new T.LatheGeometry(prof, 96), n = g.attributes.position.count, col = new Float32Array(n * 3), pc = prof.length;
+    for (let i = 0; i < n; i++) { const y0 = tag[i % pc], k = Math.round((y0 - 1.91) / 3.85) % 2 ? 0.015 : -0.015; col.set(y0 >= 38.5 && y0 < 41.5 ? [0.78, 0.06, 0.14] : y0 < 102 ? [0.76 + k, 0.745 + k, 0.71 + k] : [0.88, 0.89, 0.875], i * 3); }
+    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.computeVertexNormals();
+    const tm = reg(new T.Mesh(g, sek(M.concrete(), uTurm)), 'turm'); uTurm.netze.push(tm); world.add(tm);
+    const yb = ys.filter((y) => y <= 102), yi = [102.001, 131.5, TT - 0.06];
+    const inn = (l, k) => { const q = new T.LatheGeometry(l.map((y) => new T.Vector2(rAt(y) - wand(y), y)), 72); add(world, q, k, 'turminnen', 0, 0, 0, uTurm); }; inn(yb, 'innen'); inn(yi, 'innenStahl');
+    flaeche(world, [...yb.map((y) => [rAt(y), y]), ...[...yb].reverse().map((y) => [rAt(y) - 0.3, y])], uTurm, 'schnitt', 'turm'); flaeche(world, [...yi.map((y) => [rAt(y), y]), ...[...yi].reverse().map((y) => [rAt(y) - 0.05, y])], uTurm, 'schnitt', 'turm');
+    // Fugen der Betonringe außen, Flansche der Stahlsektionen innen
+    for (const y of yb.slice(1, -1)) if (Math.abs(y - 40) > 1.6) { const r = rAt(y) + 0.004, q = new T.CylinderGeometry(r, r, 0.035, 72, 1, true); add(world, q, 'innen', 'turm', 0, y, 0, uTurm); }
+    for (const y of [102.2, 131.5]) add(world, annulus(rAt(y) - 0.32, rAt(y) - 0.05, y - 0.09, y + 0.09, 72), 'steel', 'turminnen', 0, 0, 0, uTurm);
+    add(world, annulus(1.45, rAt(TT), TT - 0.06, TT), 'steel', 'turm');
+    // Adapter: hier sind die Spannglieder verankert
+    add(world, annulus(1.42, 1.94, 101.2, 101.75, 72), 'dark', 'turminnen');
+    for (let k = 0; k < 24; k++) { const a = (k + 0.5) / 24 * TAU, cs = Math.cos(a), sn = Math.sin(a); stange(world, [cs * 4.02, -0.4, sn * 4.02], [cs * 1.68, 101.2, sn * 1.68], 0.055, 'seil', 'turminnen', 6, uTurm); add(world, new T.CylinderGeometry(0.1, 0.1, 0.3, 10), 'gelb', 'turminnen', cs * 1.66, 101.05, sn * 1.66, uTurm); add(world, new T.CylinderGeometry(0.12, 0.12, 0.14, 10), 'steel', 'turminnen', cs * 3.97, 1.98, sn * 3.97); }
+    // Boden und Plattformen mit Durchstieg für Aufzug, Leiter und Kabel
+    for (const y of [26, 51, 76, 99.6, 130.2, 156]) {
+      const r = y < 102 ? Math.min(rAt(y) - 0.42, 4.02 - 2.34 * (y + 0.4) / 101.6 - 0.12) : rAt(y) - 0.15, s = new T.Shape(); s.absarc(0, 0, r, 0, TAU);
+      const h = new T.Path(); h.moveTo(-1.02, 0.28); h.lineTo(-1.02, 1.2); h.lineTo(0.86, 1.2); h.lineTo(0.86, 0.28); h.closePath(); s.holes.push(h); // Form liegt in x/−z
+      const h1 = new T.Path(); if (y > 150) h1.absarc(0, 0, 0.2, 0, TAU, true); else { h1.moveTo(1.06, -0.42); h1.lineTo(1.24, -0.42); h1.lineTo(1.24, 0.2); h1.lineTo(1.06, 0.2); h1.closePath(); } s.holes.push(h1); // Kabel: oben frei in der Mitte, darunter an der Trasse
+      add(world, new T.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false, curveSegments: 40 }).rotateX(-Math.PI / 2), 'rost', 'turminnen', 0, y, 0);
+      for (const h2 of [0.55, 1.1]) stange(world, [-1.06, y + h2, -0.24], [0.9, y + h2, -0.24], 0.02, 'gelb', 'turminnen'); for (const x of [-1.06, -0.08, 0.9]) stange(world, [x, y, -0.24], [x, y + 1.1, -0.24], 0.02, 'gelb', 'turminnen');
+    }
+    // Leiter mit Fallschutzschiene, Führungsseile des Aufzugs
+    for (const x of [-0.95, -0.55]) stange(world, [x, 1.95, -0.98], [x, 158.5, -0.98], 0.025, 'gelb', 'turminnen', 5);
+    { const n = 500, im = new T.InstancedMesh(new T.CylinderGeometry(0.014, 0.014, 0.4, 5).rotateZ(Math.PI / 2), stoff('gelb', 'turminnen'), n), m4 = new T.Matrix4(); for (let k = 0; k < n; k++) im.setMatrixAt(k, m4.makeTranslation(-0.75, 2.2 + k * 0.312, -0.98)); reg(im, 'turminnen'); world.add(im); }
+    for (const x of [-0.08, 0.78]) stange(world, [x, 1.95, -0.72], [x, 155.8, -0.72], 0.012, 'steel', 'turminnen', 5);
+    // Kabeltrasse
+    quader(world, 1.16, 1.2, 4.8, 148, -0.12, 0.32, 'steel', 'turminnen');
+    // Turmfuß: Schaltanlage (3 Felder), Steuerschrank
+    for (let k = 0; k < 3; k++) { const x = -1.2 + k * 0.8; quader(world, x, x + 0.78, 1.93, 4.1, -3.2, -2.35, 'cab', 'netz'); quader(world, x + 0.08, x + 0.7, 2.9, 3.95, -2.35, -2.33, 'dark', 'netz'); quader(world, x + 0.08, x + 0.7, 2.05, 2.8, -2.35, -2.335, 'weiss', 'netz'); add(world, new T.CylinderGeometry(0.07, 0.07, 0.05, 14).rotateX(Math.PI / 2), k ? 'gelb' : 'red', 'netz', x + 0.39, 3.45, -2.31); quader(world, x + 0.3, x + 0.48, 3.7, 3.82, -2.33, -2.32, 'ph2', 'netz'); }
+    quader(world, 1.85, 2.75, 1.93, 3.95, -2.6, -1.95, 'cab', 'netz'); quader(world, 1.95, 2.65, 3.2, 3.6, -1.95, -1.935, 'glas', 'netz');
+    // Tür auf der Ostseite mit Podest und Treppe
+    const r = rAt(1.95); quader(world, r - 0.3, r + 0.03, 2.0, 4.3, -0.55, 0.55, 'gruen', 'turm'); for (const z of [-0.68, 0.55]) quader(world, r - 0.3, r + 0.08, 2.0, 4.43, z, z + 0.13, 'steel', 'turm'); quader(world, r - 0.3, r + 0.45, 4.43, 4.5, -0.75, 0.75, 'steel', 'turm');
+    quader(world, 4.8, 6.2, 1.93, 2.0, -0.85, 0.85, 'rost', 'turm'); for (let k = 0; k < 2; k++) quader(world, 6.2 + k * 0.32, 6.52 + k * 0.32, 1.78 - k * 0.16, 1.83 - k * 0.16, -0.85, 0.85, 'rost', 'turm');
+    for (const z of [-0.85, 0.85]) { stange(world, [5.5, 3.05, z], [6.2, 3.05, z], 0.025, 'gelb', 'turm'); stange(world, [6.2, 3.05, z], [6.95, 2.6, z], 0.025, 'gelb', 'turm'); for (const [x, y0, y1] of [[5.5, 1.95, 3.05], [6.2, 1.95, 3.05], [6.95, 1.5, 2.6]]) stange(world, [x, y0, z], [x, y1, z], 0.025, 'gelb', 'turm'); }
+  }
+  const lift = new T.Group(); world.add(lift); // Kabine der Befahranlage
+  quader(lift, -0.04, 0.74, 0, 0.06, -1.14, -0.32, 'blech', 'turminnen'); quader(lift, -0.04, 0.74, 2.1, 2.16, -1.14, -0.32, 'blech', 'turminnen'); quader(lift, -0.04, 0.74, 0.06, 2.1, -1.14, -1.11, 'gelb', 'turminnen'); for (const x of [-0.04, 0.71]) quader(lift, x, x + 0.03, 0.06, 2.1, -1.11, -0.32, 'gelb', 'turminnen'); quader(lift, -0.01, 0.71, 0.06, 1.0, -0.35, -0.32, 'gelb', 'turminnen');
+  // Turmbefeuerung: sechs rote Dauerlichter auf ca. 102 m
+  const lampen = { dach: [], turm: [] };
+  const lampe = (p, r, x, y, z, art) => { const l = reg(new T.Mesh(new T.SphereGeometry(r, 14, 10), M.lamp()), 'befeuerung'); l.position.set(x, y, z); l.userData.lamp = art; p.add(l); lampen[art].push(l); };
+  for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, r = rAt(102.6); stange(world, [Math.cos(a) * (r - 0.02), 102.6, Math.sin(a) * (r - 0.02)], [Math.cos(a) * (r + 0.3), 102.6, Math.sin(a) * (r + 0.3)], 0.04, 'steel', 'befeuerung'); lampe(world, 0.14, Math.cos(a) * (r + 0.42), 102.6, Math.sin(a) * (r + 0.42), 'turm'); }
+
+  /* =====================================================================
+     Gondel. Ursprung = Turmachse auf Flanschoberkante, x zeigt mit dem Wind nach hinten.
+     ===================================================================== */
+  const yaw = new T.Group(); yaw.position.y = TT; world.add(yaw);
+  const NL = -4.6, NR = 8.2, NH = 4.0, NW = 4.3; // Maschinenhaus 12,8 × 4,3 × 4,0 m
+  const TH = -5 * D, cT = Math.cos(TH), sT = Math.sin(TH), T2Y = (x, y) => [0.5 + x * cT - y * sT, 2.2 + x * sT + y * cT]; // Triebstrang → Gondel
+  {
+    // Hülle: Boden offen (Turmdurchgang), Front mit Öffnung für die Rotorwelle, roter Streifen per Shader
+    const hb = new T.RoundedBoxGeometry(NR - NL, NH, NW, 4, 0.5), hn = hb.index ? hb.toNonIndexed() : hb, P = hn.attributes.position, keep = [], hx = (NR - NL) / 2, hy = NH / 2;
+    for (let i = 0; i < P.count; i += 3) { let boden = true, front = true; for (let j = 0; j < 3; j++) { if (Math.abs(P.getY(i + j) + hy) > 1e-3) boden = false; if (Math.abs(P.getX(i + j) + hx) > 1e-3) front = false; } if (!boden && !front) keep.push(i); }
+    const cut = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = hn.attributes[k], q = 3 * a.itemSize, arr = new Float32Array(keep.length * q); keep.forEach((i, n) => arr.set(a.array.subarray(i * a.itemSize, i * a.itemSize + q), n * q)); cut.setAttribute(k, new T.BufferAttribute(arr, a.itemSize)); }
+    const fs = new T.Shape(); fs.moveTo(-NW / 2 + 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, -hy + 0.5); fs.lineTo(NW / 2 - 0.5, hy - 0.5); fs.lineTo(-NW / 2 + 0.5, hy - 0.5);
+    const loch = new T.Path(); loch.absarc(0, T2Y(-5.1, 0)[1] - hy, 0.85, 0, TAU, true); fs.holes.push(loch); const fg = new T.ShapeGeometry(fs, 24).rotateY(-Math.PI / 2).toNonIndexed(); fg.translate(-hx, 0, 0);
+    const hg = T.mergeGeometries([cut, fg]), h = reg(new T.Mesh(hg, M.shell(0xe6e7e3, 1.0)), 'gondel', { shell: true }); h.position.set((NL + NR) / 2, hy, 0); yaw.add(h);
+    const kante = new T.LineSegments(new T.EdgesGeometry(hg, 25), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); h.add(kante); h.userData.edges = kante;
+    // Plattenstöße, Lüftungslamellen und Heckluke auf der Hülle, werden mit ihr durchsichtig
+    const fug = [], hb2 = (x0, x1, y0, y1, z0, z1) => fug.push(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
+    for (const x of [-1.6, 5.0]) { for (const s of [-1, 1]) hb2(x, x + 0.03, 0.5, NH - 0.5, s * 2.15 - 0.012, s * 2.15 + 0.012); hb2(x, x + 0.03, NH - 0.012, NH + 0.012, -1.65, 1.65); }
+    for (const s of [-1, 1]) for (let k = 0; k < 9; k++) hb2(5.6, 7.4, 1.0 + k * 0.17, 1.07 + k * 0.17, s * 2.165 - 0.02, s * 2.165 + 0.02); for (let k = 0; k < 7; k++) hb2(8.18, 8.225, 2.0 + k * 0.17, 2.07 + k * 0.17, -1.2, 1.2);
+    const fm = reg(new T.Mesh(T.mergeGeometries(fug), M.shell(0x59616a)), 'gondel', { shell: true }); yaw.add(fm);
+
+    // Azimut: Drehlager auf dem Turmflansch, Zahnkranz fest am Turm, sechs Antriebe drehen mit der Gondel
+    add(world, annulus(1.45, 1.95, 0.0, 0.25), 'steel', 'azimut', 0, TT, 0);
+    world.add(reg(instRing(new T.BoxGeometry(0.08, 0.2, 0.055), stoff('steel', 'azimut'), 140, (k, p, q) => { const a = k / 140 * TAU; p.set(Math.cos(a) * 1.41, TT + 0.125, Math.sin(a) * 1.41); q.setFromEuler(new T.Euler(0, -a, 0)); }), 'azimut'));
+  }
+  const ritzel = [], wange = new T.Group(); yaw.add(wange); // Wange auf der Schnittseite, beim Azimutsystem ausgeblendet
+  [-75, -45, -15, 15, 45, 75].forEach((w) => { const a = w * D, x = Math.cos(a) * 1.23, z = Math.sin(a) * 1.23, g = new T.Group(); g.position.set(x, 0, z); yaw.add(g); ritzel.push(g);
+    add(g, zahnrad(12, 0.13, 0.2, 'y'), 'zahn', 'azimut', 0, 0.02, 0); zyl(yaw, 0.2, 0.66, 1.06, x, z, 'gelb', 'azimut', 20); for (const y of [0.76, 0.9]) zyl(yaw, 0.215, y, y + 0.05, x, z, 'gelb', 'azimut', 20); zyl(yaw, 0.17, 1.06, 1.36, x, z, 'dark', 'azimut', 18); zyl(yaw, 0.13, 1.36, 1.44, x, z, 'steel', 'azimut', 14); zyl(yaw, 0.06, 0.22, 0.66, x, z, 'steel', 'azimut', 10); });
+  {
+    // Maschinenträger (Guss) mit Durchstieg zum Turm, Lagerbock vorn, Seitenwangen für die Getriebestützen
+    // Zwei Hälften: Die vordere verschwindet beim Azimutsystem, damit man Zahnkranz und Ritzel sieht
+    for (const h of [-1, 1]) { const p = h < 0 ? wange : yaw, s = new T.Shape(); s.moveTo(-4.5, 0); s.lineTo(-1, 0); s.absarc(-0.05, 0, 0.95, Math.PI, 0, h < 0); s.lineTo(1.4, 0); s.lineTo(1.4, -h * 1.9); s.lineTo(-4.5, -h * 1.9); s.closePath();
+      for (const w of [15, 45, 75]) { const q = new T.Path(); q.absarc(Math.cos(w * D) * 1.23, -h * Math.sin(w * D) * 1.23, 0.1, 0, TAU, true); if (Math.hypot(Math.cos(w * D) * 1.23 + 0.05, Math.sin(w * D) * 1.23) > 1.06) s.holes.push(q); }
+      add(p, new T.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: false, curveSegments: 24 }).rotateX(-Math.PI / 2), 'cast', 'gondel', 0, 0.25, 0);
+      for (let k = 0; k < 30; k++) { const a = (k + 0.5) / 30 * Math.PI, x = Math.cos(a) * 1.78, z = h * Math.sin(a) * 1.78; if (x < 1.3 && Math.abs(z) < 1.5) zyl(p, 0.045, 0.65, 0.71, x, z, 'steel', 'azimut', 6); } }
+    const [, bu] = T2Y(-4.4, -1.1); quader(yaw, -4.45, -3.45, 0.65, bu + 0.12, -0.95, 0.95, 'cast', 'gondel', 0.08);
+    for (const z of [-1, 1]) { quader(z < 0 ? wange : yaw, -3.45, 1.4, 0.65, 1.7, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, 'cast', 'gondel', 0.06); quader(yaw, 1.4, 8.0, 0.35, 0.65, z < 0 ? -1.9 : 1.55, z < 0 ? -1.55 : 1.9, 'cast', 'gondel'); }
+    for (const x of [4.0, 7.8]) quader(yaw, x, x + 0.2, 0.35, 0.65, -1.55, 1.55, 'cast', 'gondel'); quader(yaw, 1.4, 8.0, 0.65, 0.69, -1.55, 1.55, 'rost', 'gondel');
+    // Brückentraverse mit Laufkatze und Kettenzug
+    for (const z of [-1.62, 1.12]) quader(yaw, 1.6, 7.9, 3.8, 3.9, z - 0.05, z + 0.05, 'gelb', 'gondel'); quader(yaw, 7.45, 7.6, 3.68, 3.8, -1.7, 1.2, 'gelb', 'gondel'); quader(yaw, 7.38, 7.67, 3.42, 3.66, -1.55, -1.2, 'red', 'gondel'); stange(yaw, [7.52, 3.42, -1.38], [7.52, 2.9, -1.38], 0.015, 'steel', 'gondel');
+    // Dach: Luke, gelbes Geländer mit Knieleiste, Trittfläche
+    quader(yaw, 0.6, 1.6, NH, NH + 0.12, -0.45, 0.45, 'paint', 'gondel'); quader(yaw, 1.7, 5.0, NH, NH + 0.02, -0.5, 0.5, 'rost', 'gondel');
+    for (const z of [-1.55, 1.55]) { for (const y of [0.55, 1.02]) stange(yaw, [0.2, NH + y, z], [4.2, NH + y, z], 0.022, 'gelb', 'gondel'); for (let k = 0; k < 5; k++) stange(yaw, [0.2 + k, NH, z], [0.2 + k, NH + 1.02, z], 0.022, 'gelb', 'gondel'); } for (const y of [0.55, 1.02]) stange(yaw, [0.2, NH + y, -1.55], [0.2, NH + y, 1.55], 0.022, 'gelb', 'gondel');
+  }
+
+  /* ---------- Umrichter: drei Schränke, der mittlere und vordere mit offenen Türen ---------- */
+  const tueren = [];
+  for (let k = 0; k < 3; k++) {
+    const x = 3.3 + k * 0.8, U = 'umrichter'; quader(yaw, x, x + 0.78, 0.69, 0.79, 1.25, 1.95, 'cab', U); quader(yaw, x, x + 0.78, 2.8, 2.89, 1.25, 1.95, 'cab', U); quader(yaw, x, x + 0.03, 0.79, 2.8, 1.25, 1.95, 'cab', U); quader(yaw, x + 0.75, x + 0.78, 0.79, 2.8, 1.25, 1.95, 'cab', U); quader(yaw, x + 0.03, x + 0.75, 0.79, 2.8, 1.25, 1.28, 'cab', U);
+    if (k < 2) for (let j = 0; j < 3; j++) { const y = 0.95 + j * 0.6; // je Phase: Kühlplatte, zwei IGBT-Module, Kondensatoren, Schiene in Phasenfarbe
+      quader(yaw, x + 0.08, x + 0.7, y, y + 0.42, 1.34, 1.42, 'steel', U); for (const q of [0.12, 0.42]) { quader(yaw, x + q, x + q + 0.24, y + 0.06, y + 0.36, 1.42, 1.5, 'weiss', U); quader(yaw, x + q + 0.05, x + q + 0.19, y + 0.17, y + 0.25, 1.5, 1.53, 'dark', U); } for (let i = 0; i < 4; i++) zyl(yaw, 0.055, y - 0.03, y + 0.17, x + 0.15 + i * 0.16, 1.68, 'blech', U, 14); quader(yaw, x + 0.06, x + 0.72, y + 0.44, y + 0.49, 1.42, 1.6, 'ph' + j, U); }
+    else for (let j = 0; j < 5; j++) quader(yaw, x + 0.1, x + 0.68, 0.9 + j * 0.36, 1.16 + j * 0.36, 1.3, 1.7, j % 2 ? 'blech' : 'gruen', U); // Steuerung und Schütze
+    const t = new T.Group(); t.position.set(x + 0.01, 0, 1.955); yaw.add(t); tueren.push(t); quader(t, 0, 0.76, 0.8, 2.79, 0, 0.03, 'cab', U); for (let j = 0; j < 5; j++) quader(t, 0.15, 0.6, 1.0 + j * 0.08, 1.04 + j * 0.08, 0.03, 0.04, 'dark', U); quader(t, 0.66, 0.7, 1.7, 1.95, 0.03, 0.06, 'dark', U); quader(t, 0.2, 0.55, 2.2, 2.45, 0.03, 0.036, 'glas', U);
+  }
+
+  /* ---------- Transformator: Kessel mit Kühlrippen, vorn geöffnet mit Kern und drei Wicklungen ---------- */
+  const deckel = new T.Group(); yaw.add(deckel);
+  {
+    const U = 'trafo'; quader(yaw, 6.3, 7.9, 0.69, 0.79, -1.0, 1.0, 'dark', U); quader(yaw, 6.3, 7.9, 2.5, 2.59, -1.0, 1.0, 'dark', U); quader(yaw, 6.3, 6.35, 0.79, 2.5, -1.0, 1.0, 'dark', U); quader(yaw, 7.85, 7.9, 0.79, 2.5, -1.0, 1.0, 'dark', U); quader(yaw, 6.35, 7.85, 0.79, 2.5, 0.95, 1.0, 'dark', U); quader(deckel, 6.35, 7.85, 0.79, 2.5, -1.0, -0.95, 'dark', U);
+    for (let k = 0; k < 14; k++) for (const z of [-1, 1]) quader(z < 0 ? deckel : yaw, 6.42 + k * 0.105, 6.44 + k * 0.105, 0.95, 2.35, z < 0 ? -1.25 : 1.0, z < 0 ? -1.0 : 1.25, 'dark', U);
+    for (const y of [0.88, 2.16]) quader(yaw, 6.42, 7.78, y, y + 0.22, -0.18, 0.18, 'steel', U); [6.62, 7.1, 7.58].forEach((x, k) => { quader(yaw, x - 0.11, x + 0.11, 1.1, 2.16, -0.16, 0.16, 'steel', U); zyl(yaw, 0.17, 1.15, 2.1, x, 0, 'copper', U, 28); for (let j = 0; j < 6; j++) zyl(yaw, 0.225, 1.17 + j * 0.155, 1.3 + j * 0.155, x, 0, 'ph' + k, U, 28); });
+    for (const k of [0, 1, 2]) { zyl(yaw, 0.06, 2.59, 2.95, 6.55, -0.5 + k * 0.5, 'cab', U, 12); for (const y of [2.65, 2.75, 2.85]) zyl(yaw, 0.1, y, y + 0.03, 6.55, -0.5 + k * 0.5, 'cab', U, 14); }
+  }
+
+  /* ---------- Kühlung: Rückkühler auf dem Dach, warmer Vorlauf und kalter Rücklauf rechtwinklig ---------- */
+  {
+    const U = 'kuehlung', k0 = new T.Group(); k0.position.set(6.6, NH, 0); yaw.add(k0);
+    for (const z of [-1.6, 1.5]) { quader(k0, -1.3, 1.3, 0, 0.12, z, z + 0.1, 'steel', U); for (const x of [-1.3, 1.2]) quader(k0, x, x + 0.1, 0.12, 2.67, z, z + 0.1, 'paint', U); for (const s of [-1, 1]) stange(k0, [-1.22, s > 0 ? 0.2 : 2.6, z + 0.05], [1.22, s > 0 ? 2.6 : 0.2, z + 0.05], 0.025, 'steel', U); } quader(k0, -1.3, 1.3, 2.67, 2.77, -1.6, 1.6, 'paint', U);
+    for (const x of [-0.55, 0.55]) { quader(k0, x - 0.12, x + 0.12, 0.2, 0.36, -1.45, 1.45, 'kalt', U); quader(k0, x - 0.12, x + 0.12, 2.42, 2.58, -1.45, 1.45, 'warm', U); for (let i = 0; i < 24; i++) quader(k0, x - 0.09, x + 0.09, 0.36, 2.42, -1.42 + i * 0.1225, -1.4 + i * 0.1225, 'steel', U); }
+    // Wärmetauscher Getriebeöl/Wasser und Pumpe
+    quader(yaw, 1.75, 2.35, 0.78, 1.7, -1.5, -1.12, 'steel', U); for (let i = 0; i < 9; i++) quader(yaw, 1.8 + i * 0.06, 1.82 + i * 0.06, 0.85, 1.63, -1.52, -1.1, 'dark', U); quader(yaw, 1.68, 1.75, 0.69, 1.78, -1.54, -1.08, 'kalt', U); quader(yaw, 2.35, 2.42, 0.69, 1.78, -1.54, -1.08, 'kalt', U);
+    const warm = [[2.55, 1.5, -1.3], [2.75, 1.5, -1.3], [2.75, 3.6, -1.3], [5.08, 3.6, -1.3], [5.08, NH + 2.5, -1.3], [6.0, NH + 2.5, -1.3]], kalt = [[6.0, NH + 0.28, -1.0], [5.08, NH + 0.28, -1.0], [5.08, 3.4, -1.0], [5.08, 3.4, -1.55], [2.95, 3.4, -1.55], [2.95, 1.0, -1.55], [2.95, 1.0, -1.3], [2.42, 1.0, -1.3]];
+    rohr(yaw, [[2.42, 1.5, -1.3], ...warm.slice(1)], 0.055, 'warm', U); rohr(yaw, kalt, 0.055, 'kalt', U); pfeile(yaw, warm, 0.055, 0xff8a5a, 1.1); pfeile(yaw, kalt, 0.055, 0x7ec8ff, 1.1);
+    rohr(yaw, [[4.7, 2.6, -0.98], [4.7, 2.6, -1.3], [4.7, 3.6, -1.3]], 0.045, 'warm', U); rohr(yaw, [[3.7, 3.4, -1.55], [3.7, 2.7, -1.55], [3.7, 2.7, -0.98]], 0.045, 'kalt', U); // Mantel des Generators
+    const o1 = [[0.95, 1.55, -1.02], [0.95, 1.55, -1.3], [1.68, 1.55, -1.3]], o2 = [[1.68, 0.95, -1.3], [0.6, 0.95, -1.3], [0.6, 1.55, -1.3], [0.6, 1.55, -1.02]]; rohr(yaw, o1, 0.045, 'oel', U); rohr(yaw, o2, 0.045, 'oel', U);
+  }
+
+  /* ---------- Windmessung und Gefahrenfeuer ---------- */
+  const schalen = new T.Group();
+  {
+    const U = 'messung'; for (const [z, art] of [[-1.2, 0], [1.2, 1]]) { const g = new T.Group(); g.position.set(4.6, NH, z); yaw.add(g); zyl(g, 0.07, 0, 3, 0, 0, 'paint', U, 10, 0.05);
+      if (!art) { zyl(g, 0.03, 3, 3.12, 0, 0, 'steel', U, 8); schalen.position.y = 3.14; g.add(schalen); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; stange(schalen, [0, 0, 0], [Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32], 0.012, 'steel', U, 5); add(schalen, new T.SphereGeometry(0.07, 12, 8, 0, TAU, 0, Math.PI / 2).rotateZ(Math.PI / 2).rotateY(-a - Math.PI / 2), 'dark', U, Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36); }
+        quader(g, -0.02, 0.5, 2.7, 2.73, -0.015, 0.015, 'steel', U); quader(g, 0.5, 0.9, 2.62, 2.9, -0.008, 0.008, 'red', U); }
+      else { zyl(g, 0.12, 3, 3.08, 0, 0, 'paint', U); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; zyl(g, 0.015, 3.08, 3.38, Math.cos(a) * 0.09, Math.sin(a) * 0.09, 'dark', U, 6); } zyl(g, 0.12, 3.38, 3.44, 0, 0, 'paint', U); } }
+    for (const z of [-1.3, 1.3]) { zyl(yaw, 0.05, NH + 2.77, NH + 3.32, 7.6, z, 'paint', 'befeuerung', 8); lampe(yaw, 0.15, 7.6, NH + 3.45, z, 'dach'); }
+  }
+
+  /* =====================================================================
+     Triebstrang, um 5° geneigt, Achse = x. Dreipunktlagerung: Hauptlager vorn, Getriebe hinten auf zwei Stützen.
+     ===================================================================== */
+  /* Zahnrad mit z Zähnen, Teilkreis r, Breite b. Zahn 0 zeigt auf Winkel 0. innen: Hohlrad mit Außenradius innen. */
+  function zahnrad(z, r, b, achse = 'x', innen = 0, bohr = 0) {
+    const m = 2 * r / z, pts = [], zahn = innen ? [[-0.36, 1.2], [-0.2, -0.95], [0.2, -0.95], [0.36, 1.2]] : [[-0.36, -1.2], [-0.16, 0.95], [0.16, 0.95], [0.36, -1.2]];
+    for (let k = 0; k < z; k++) for (const [w, h] of zahn) { const a = (k + w) / z * TAU, q = r + h * m; pts.push(new T.Vector2(Math.cos(a) * q, Math.sin(a) * q)); }
+    let s; if (innen) { s = new T.Shape(); s.absarc(0, 0, innen, 0, TAU); s.holes.push(new T.Path(pts)); } else { s = new T.Shape(pts); if (bohr) { const h = new T.Path(); h.absarc(0, 0, bohr, 0, TAU, true); s.holes.push(h); } }
+    const g = new T.ExtrudeGeometry(s, { depth: b, bevelEnabled: false, curveSegments: 48 }); g.applyMatrix4(achse === 'x' ? new T.Matrix4().makeBasis(V3(0, 1, 0), V3(0, 0, 1), V3(1, 0, 0)) : new T.Matrix4().makeBasis(V3(1, 0, 0), V3(0, 0, -1), V3(0, 1, 0))); return g;
+  }
+  const tilt = new T.Group(); tilt.position.set(0.5, 2.2, 0); tilt.rotation.z = TH; yaw.add(tilt);
+  const HX = -8.1, dreher = (y = 0) => { const g = new T.Group(); g.position.y = y; tilt.add(g); return g; }; // Nabenmitte auf der Wellenachse
+  const langsam = dreher(), kaefig = dreher(), sonne1 = dreher(), sonne2 = dreher(), schnell = dreher(0.9), planeten = [];
+  // Getriebestufen: Zähnezahlen selbst gewählt, sodass genau 1 : 121,5 herauskommt: (1 + 88/20) · (1 + 90/18) · 90/24
+  const ST = [{ zs: 20, zp: 34, zr: 88, n: 4, m: 0.0268, x: -1.98, b: 0.5, auf: 1.36 }, { zs: 18, zp: 36, zr: 90, n: 3, m: 0.0216, x: -0.78, b: 0.36, auf: 1.1 }];
+  const I1 = 5.4, I2 = 32.4, IG = 121.5;
+  {
+    const U = 'welle'; walze(langsam, 0.62, -5.7, -5.4, 0, 0, 'steel', U, 48); walze(langsam, 1.24, -5.7, -5.5, 0, 0, 'steel', U, 64); walze(langsam, 0.6, -5.4, -2.6, 0, 0, 'steel', U, 48, 0.5); walze(langsam, 0.72, -2.75, -2.42, 0, 0, 'steel', U, 48); // Hohlwelle mit Flanschen, Schrumpfscheibe
+    langsam.add(reg(instRing(new T.CylinderGeometry(0.04, 0.04, 0.1, 6).rotateZ(Math.PI / 2), stoff('dark', U), 40, (k, p) => { const a = k / 40 * TAU; p.set(-5.46, Math.cos(a) * 1.12, Math.sin(a) * 1.12); }), U)); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; walze(langsam, 0.05, -2.42, -2.36, Math.cos(a) * 0.62, Math.sin(a) * 0.62, 'dark', U, 6); }
+    // Hauptlager: Gehäuse im Schnitt, zweireihiges Pendelrollenlager
+    dreh(tilt, [[0.94, -4.95], [1.1, -4.95], [1.1, -3.85], [0.94, -3.85]], uTrieb, 'cast', U, 72); for (const [a, b] of [[-5.0, -4.9], [-3.9, -3.8]]) dreh(tilt, [[0.64, a], [1.1, a], [1.1, b], [0.64, b]], uTrieb, 'cast', U, 72);
+    dreh(tilt, [[0.88, -4.72], [0.94, -4.72], [0.94, -4.08], [0.88, -4.08]], uTrieb, 'steel', U, 72); walze(langsam, 0.66, -4.72, -4.08, 0, 0, 'zahn', U, 56);
+    const rollen = instRing(new T.CapsuleGeometry(0.095, 0.1, 4, 14).rotateZ(Math.PI / 2), stoff('zahn', U), 44, (k, p, q) => { const a = (k + (k > 21 ? 0.5 : 0)) / 22 * TAU, s = k > 21 ? 1 : -1; p.set(-4.4 + s * 0.16, Math.cos(a) * 0.775, Math.sin(a) * 0.775); q.setFromEuler(new T.Euler(a, 0, 0)); }); kaefig.add(reg(rollen, U));
+  }
+  {
+    const U = 'getriebe';
+    dreh(tilt, [[1.36, -2.25], [1.45, -2.25], [1.45, -1.02], [1.36, -1.02]], uTrieb, 'steel', U, 72); dreh(tilt, [[0.76, -2.32], [1.45, -2.32], [1.45, -2.25], [0.76, -2.25]], uTrieb, 'steel', U, 72);
+    dreh(tilt, [[1.1, -1.02], [1.2, -1.02], [1.2, -0.1], [1.1, -0.1]], uTrieb, 'steel', U, 72); dreh(tilt, [[1.12, -1.09], [1.52, -1.09], [1.52, -0.97], [1.12, -0.97]], uTrieb, 'dark', U, 72); dreh(tilt, [[1.36, -2.36], [1.52, -2.36], [1.52, -2.24], [1.36, -2.24]], uTrieb, 'dark', U, 72);
+    quader(tilt, -0.08, 1.05, -0.9, 1.35, -0.92, 0.92, 'steel', U, 0.12, uTrieb);
+    ST.forEach((s, i) => { const P = i ? sonne1 : langsam, S = i ? sonne2 : sonne1, rs = s.m * s.zs / 2, rp = s.m * s.zp / 2, rr = s.m * s.zr / 2, A = rs + rp; s.A = A;
+      const ring = new T.Group(); tilt.add(ring); // Hohlrad steht fest, Zahnlücken passend zum ersten Planeten gedreht
+      const u0 = 0, tp = Math.PI - (0.5 - u0) * TAU / s.zp, xx = -tp * s.zp / TAU; add(tilt, zahnrad(s.zr, rr, s.b, 'x', s.auf).rotateX(-(xx - 0.5) * TAU / s.zr), 'zahn2', U, s.x, 0, 0, uTrieb);
+      walze(P, A + rp * 0.55, s.x - 0.13, s.x - 0.05, 0, 0, 'traeger', U, 48); add(P, annulus(rs + 0.05, A + rp * 0.55, s.x + s.b + 0.05, s.x + s.b + 0.12, 48).rotateZ(-Math.PI / 2), 'traeger', U); if (i) walze(P, 0.12, -1.42, s.x - 0.13, 0, 0, 'zahn', U, 24); else walze(P, 0.5, -2.42, s.x - 0.13, 0, 0, 'steel', U, 40);
+      add(S, zahnrad(s.zs, rs, s.b + 0.02, 'x'), 'zahn', U, s.x - 0.01, 0, 0); walze(S, 0.12, s.x + s.b, i ? 0.95 : s.x + s.b + 0.2, 0, 0, 'zahn', U, 24);
+      for (let k = 0; k < s.n; k++) { const a = k / s.n * TAU, g = new T.Group(); g.position.set(0, Math.cos(a) * A, Math.sin(a) * A); P.add(g); planeten.push({ g, s, a }); add(g, zahnrad(s.zp, rp, s.b, 'x', 0, rp * 0.45), 'zahn', U, s.x, 0, 0); walze(P, rp * 0.4, s.x - 0.05, s.x + s.b + 0.16, Math.cos(a) * A, Math.sin(a) * A, 'traeger', U, 24); } });
+    add(sonne2, zahnrad(90, 0.7105, 0.34), 'zahn', U, 0.3, 0, 0); walze(sonne2, 0.2, 0.2, 0.74, 0, 0, 'zahn2', U, 28); add(schnell, zahnrad(24, 0.1895, 0.36), 'zahn', U, 0.29, 0, 0); walze(schnell, 0.1, 0.05, 1.05, 0, 0, 'zahn', U, 20); for (const x of [0.02, 0.86]) { walze(tilt, 0.2, x, x + 0.1, 0.9, 0, 'dark', U, 28); walze(tilt, 0.24, x, x + 0.1, 0, 0, 'dark', U, 28); }
+    // Drehmomentstützen: Gussarme ruhen über Elastomerlager auf den Seitenwangen
+    const aY = (1.76 - 2.2 + 1.625 * sT) / cT; for (const z of [-1, 1]) { quader(tilt, -2.0, -1.25, aY, aY + 0.48, z < 0 ? -1.85 : 1.38, z < 0 ? -1.38 : 1.85, 'cast', U, 0.05); const [px, py] = T2Y(-1.625, aY); quader(yaw, px - 0.32, px + 0.32, 1.7, py, z < 0 ? -1.85 : 1.55, z < 0 ? -1.55 : 1.85, 'dark', U); }
+  }
+  {
+    const U = 'bremse'; walze(schnell, 0.11, 1.05, 2.42, 0, 0, 'steel', U, 24); walze(schnell, 0.6, 1.37, 1.44, 0, 0, 'steel', U, 56); for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; walze(schnell, 0.045, 1.365, 1.445, Math.cos(a) * 0.4, Math.sin(a) * 0.4, 'dark', U, 12); } // Bremsscheibe mit Bohrungen
+    for (const x of [1.85, 2.13]) walze(schnell, 0.26, x, x + 0.1, 0, 0, 'gelb', U, 32); walze(schnell, 0.16, 1.95, 2.13, 0, 0, 'dark', U, 24); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; walze(schnell, 0.025, 1.82, 2.26, Math.cos(a) * 0.21, Math.sin(a) * 0.21, 'steel', U, 8); } // Kupplung
+    quader(tilt, 1.24, 1.355, 1.18, 1.6, -0.2, 0.2, 'red', U); quader(tilt, 1.455, 1.57, 1.18, 1.6, -0.2, 0.2, 'red', U); quader(tilt, 1.24, 1.57, 1.53, 1.62, -0.2, 0.2, 'red', U); quader(tilt, 1.03, 1.24, 1.2, 1.33, -0.12, 0.12, 'steel', U);
+  }
+  const gen = new T.Group(); gen.position.set(3.7, 0.9, 0); tilt.add(gen); const laeufer = new T.Group(); gen.add(laeufer);
+  {
+    const U = 'generator'; dreh(gen, [[0.86, -1.2], [0.94, -1.2], [0.94, 1.2], [0.86, 1.2]], uGen, 'blech', U, 72); for (const x of [-1.2, 1.12]) dreh(gen, [[0.16, x], [0.94, x], [0.94, x + 0.08], [0.16, x + 0.08]], uGen, 'cast', U, 72);
+    for (let k = 0; k < 28; k++) { const a = k / 28 * TAU; add(gen, new T.BoxGeometry(2.0, 0.1, 0.03).translate(0, 0.98, 0).rotateX(a), 'blech', U, 0, 0, 0, uGen); }
+    dreh(gen, [[0.57, -0.75], [0.86, -0.75], [0.86, 0.75], [0.57, 0.75]], uGen, 'zahn2', U, 72); for (let k = 0; k < 54; k++) { const a = k / 54 * TAU; add(gen, new T.BoxGeometry(1.86, 0.1, 0.034).translate(0, 0.625, 0).rotateX(a), 'copper', U, 0, 0, 0, uGen); } // Ständer: Blechpaket mit Wicklung
+    for (const s of [-1, 1]) add(gen, new T.TorusGeometry(0.66, 0.1, 12, 72).rotateY(Math.PI / 2), 'copper', U, s * 0.9, 0, 0, uGen);
+    walze(laeufer, 0.53, -0.75, 0.75, 0, 0, 'zahn2', U, 60); for (let k = 0; k < 48; k++) { const a = k / 48 * TAU; add(laeufer, new T.BoxGeometry(1.72, 0.03, 0.03).translate(0, 0.535, 0).rotateX(a), 'copper', U); } for (const s of [-1, 1]) add(laeufer, new T.TorusGeometry(0.45, 0.075, 10, 60).rotateY(Math.PI / 2), 'copper', U, s * 0.84, 0, 0);
+    walze(laeufer, 0.13, -1.3, 1.78, 0, 0, 'steel', U, 28); // Welle mit drei Schleifringen und Bürsten
+    dreh(gen, [[0.36, 1.2], [0.42, 1.2], [0.42, 1.85], [0.36, 1.85]], uGen, 'cab', U, 40); dreh(gen, [[0.0, 1.8], [0.42, 1.8], [0.42, 1.85], [0.0, 1.85]], uGen, 'cab', U, 40);
+    for (let k = 0; k < 3; k++) { const x = 1.34 + k * 0.15; walze(laeufer, 0.21, x, x + 0.08, 0, 0, 'ph' + k, U, 32); quader(gen, x + 0.005, x + 0.075, 0.21, 0.35, -0.04, 0.04, 'dark', U); }
+    quader(gen, -1.0, 1.0, -1.35, -1.03, -0.8, 0.8, 'cast', U, 0.04); for (const lx of [-0.65, 0.65]) { const [px, py] = T2Y(3.7 + lx, -0.45); quader(yaw, px - 0.2, px + 0.2, 0.69, py - 0.06, -0.7, 0.7, 'cast', U); quader(yaw, px - 0.2, px + 0.2, py - 0.06, py + 0.01, -0.7, 0.7, 'dark', U); }
+    quader(yaw, 4.55, 5.2, 3.62, 3.86, -0.62, 0.62, 'cab', U); // Klemmenkasten des Ständers
+  }
+
+  /* =====================================================================
+     Rotor: Nabe, Pitchantriebe, Blätter
+     ===================================================================== */
+  const rotor = new T.Group(); rotor.position.set(HX, 0, 0); tilt.add(rotor);
+  const pitchG = [], pitchR = [], blattG = blattNetz(T), blattB = blattG.attributes.position.array.slice(); let blattL = null;
+  {
+    const U = 'nabe', axes = [0, 1, 2].map((k) => V3(-Math.sin(4 * D), Math.cos(4 * D), 0).applyAxisAngle(V3(1, 0, 0), -k * TAU / 3)); // 4° Konus gegen den Wind
+    const sp = []; for (let i = 0; i <= 28; i++) { const x = -3.05 + i / 28 * 5.47, r = x < 0.8 ? 2.85 * Math.sqrt(Math.max(0, 1 - ((x - 0.8) / 3.85) ** 2)) : 2.85; sp.push(new T.Vector2(Math.max(r, 0.001), x)); }
+    const sg0 = new T.LatheGeometry(sp, 128).rotateZ(-Math.PI / 2).toNonIndexed(), P = sg0.attributes.position, keep = [], m = V3(), v = V3();
+    for (let i = 0; i < P.count; i += 3) { m.set(0, 0, 0); for (let j = 0; j < 3; j++) m.add(v.fromBufferAttribute(P, i + j)); m.multiplyScalar(1 / 3); if (!axes.some((d) => { const t = m.dot(d); return t > 0 && m.clone().addScaledVector(d, -t).length() < 1.68; })) keep.push(i); }
+    const sg = new T.BufferGeometry(); for (const k of ['position', 'normal', 'uv']) { const a = sg0.attributes[k], q = 3 * a.itemSize, arr = new Float32Array(keep.length * q); keep.forEach((i, n) => arr.set(a.array.subarray(i * a.itemSize, i * a.itemSize + q), n * q)); sg.setAttribute(k, new T.BufferAttribute(arr, a.itemSize)); }
+    const spin = reg(new T.Mesh(sg, M.shell()), U, { shell: true }); rotor.add(spin); const ed = new T.LineSegments(new T.EdgesGeometry(sg, 30), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); spin.add(ed); spin.userData.edges = ed;
+    add(rotor, new T.SphereGeometry(1.8, 48, 32), 'cast', U); walze(rotor, 1.25, 1.2, 2.4, 0, 0, 'cast', U, 64);
+    for (let k = 0; k < 3; k++) {
+      const a = k * TAU / 3 + Math.PI / 3, g = new T.Group(); g.rotation.x = a; rotor.add(g); quader(g, -2.37, -1.93, 0.62, 1.18, -0.24, 0.24, 'cab', U, 0.03); walze(g, 0.06, -1.93, -1.53, 0.9, 0, 'steel', U, 10); // Pitchschrank mit Batterien
+      const arm = new T.Group(); arm.rotation.x = -k * TAU / 3; rotor.add(arm); const kon = new T.Group(); kon.rotation.z = 4 * D; arm.add(kon);
+      zyl(kon, 1.5, 0.8, 1.75, 0, 0, 'cast', U, 64); zyl(kon, 1.52, 1.75, 1.84, 0, 0, 'steel', U, 64);
+      // Pitchantrieb: Motor mit Getriebe hinten am Hals, Ritzel greift in den Zahnkranz des Blattlagers
+      zyl(kon, 0.15, 1.35, 1.6, 1.78, 0, 'dark', U, 18); zyl(kon, 0.18, 1.6, 1.78, 1.78, 0, 'gelb', U, 18); quader(kon, 1.4, 1.95, 1.72, 1.79, -0.22, 0.22, 'cast', U);
+      const rz = new T.Group(); rz.position.set(1.78, 0, 0); kon.add(rz); add(rz, zahnrad(16, 0.18, 0.16, 'y'), 'zahn', U, 0, 1.87, 0); pitchR.push(rz);
+      const pg = new T.Group(); pg.position.y = 2.1; kon.add(pg); pitchG.push(pg); add(pg, zahnrad(142, 1.6, 0.2, 'y', 0, 1.2), 'zahn2', U, 0, -0.25, 0); zyl(pg, 1.5, -0.05, 0, 0, 0, 'steel', U, 64);
+      const b = reg(new T.Mesh(blattG, blattL || (blattL = M.blade())), 'blatt'); pg.add(b);
+    }
+  }
+
+  /* =====================================================================
+     Blatt im Schnitt: ein zweites Blatt liegt auf der Lagerfläche. Oben (Druckseite) ist es zwischen 12 und 19 m geöffnet,
+     bei 22 m durchgesägt. Bei Auswahl rückt der vordere Teil weg und gibt den Querschnitt frei.
+     ===================================================================== */
+  const bl = new T.Group(), blVorn = new T.Group(); world.add(blVorn);
+  {
+    const U = 'blattbau', R0 = 12, R1 = 19, E = 22, N = 16, bv = new T.Group(); world.add(bl); blVorn.add(bv); for (const g of [bl, bv]) { g.position.set(-38, 2.55, 36); g.rotation.z = -Math.PI / 2; }
+    bl.add(reg(new T.Mesh(blattNetz(T, [R0, R1], 0, E), M.blade()), U)); bv.add(reg(new T.Mesh(blattNetz(T, null, E, BL), M.blade()), U));
+    const netz = (p, pos, idx, k) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(p, g, k, U); };
+    // Fläche zwischen zwei Kurven a(r), b(r) entlang des Blatts
+    const band = (r0, r1, n, a, b, k) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n; pos.push(...a(r), ...b(r)); if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); } } netz(bl, pos, idx, k); };
+    const W = (u) => Math.acos(1 - 2 * u), S = (u, e) => (r) => blattPunkt(r, W(u), e), DS = (u, e) => (r) => blattPunkt(r, TAU - W(u), e); // u = Lage auf der Profiltiefe, S Saugseite, DS Druckseite
+    // Innenseiten der Schalen: Balsakern vorn und hinten, dazwischen der tragende Gurt aus Kohlefaser. Die Druckschale ist nur vor dem Querschnitt geschlossen.
+    const G0 = 0.2, G1 = 0.42, D1 = 0.07, D2 = 0.13;
+    const teile = (F, r0, u0, u1, n, e, k) => { for (let i = 0; i < n; i++) band(r0, E, N, F(u0 + (u1 - u0) * i / n, e), F(u0 + (u1 - u0) * (i + 1) / n, e), k); };
+    for (const [F, r0] of [[S, R0 - 0.4], [DS, R1]]) { teile(F, r0, 0.03, G0, 5, D1, 'balsa'); teile(F, r0, G0, G1, 5, D2, 'carbon'); teile(F, r0, G1, 0.9, 9, D1, 'balsa'); for (const u of [G0, G1]) band(r0, E, N, F(u, D1), F(u, D2), 'carbon'); }
+    // Gurt der Druckseite ragt als Streifen in die Öffnung hinein
+    teile(DS, 16, G0, G1, 5, 0.02, 'carbon'); teile(DS, 16, G0, G1, 5, D2, 'carbon'); for (const u of [G0, G1]) band(16, E, N, DS(u, 0.02), DS(u, D2), 'carbon'); netz(bl, [...DS(G0, 0.02)(16), ...DS(G1, 0.02)(16), ...DS(G0, D2)(16), ...DS(G1, D2)(16)], [0, 1, 2, 1, 3, 2], 'carbon');
+    // zwei Stege zwischen den Gurten, je mit Dicke
+    const STEG = [0.23, 0.375], SB = 0.016, hoch = (u) => (r) => { const a = S(u, D2)(r), b = DS(u, D2)(r), f = 0.3 + 0.7 * Math.min(1, Math.max(0, (r - 12.5) / 3)); return a.map((v, i) => v + (b[i] - v) * f); };
+    for (const u of STEG) { for (const d of [0, SB]) band(R0 - 0.4, E, 24, S(u + d, D2), hoch(u + d), 'steg'); band(R0 - 0.4, E, 24, hoch(u), hoch(u + SB), 'steg'); }
+    // Schnittkanten der Öffnung: Sandwich aus Glasfaser und Balsa
+    for (const k of [33, 50]) { const ph = k / 56 * TAU; band(R0, R1, N, (r) => blattPunkt(r, ph, 0), (r) => blattPunkt(r, ph, D1), 'balsa'); }
+    for (const r of [R0, R1]) for (let k = 33; k < 50; k++) { const q = (i, e) => blattPunkt(r, i / 56 * TAU, e); netz(bl, [...q(k, 0), ...q(k + 1, 0), ...q(k, D1), ...q(k + 1, D1)], [0, 1, 2, 1, 3, 2], 'balsa'); }
+    // Querschnitt an der Sägestelle, auf beiden Seiten: Glasfaserhaut, Balsakern, Gurte, Stege. An Vorder- und Hinterkante laufen die Schalen zusammen.
+    for (const [p, r] of [[bl, E + 0.004], [bv, E - 0.004]]) {
+      const dick = (u) => Math.hypot(...S(u, 0)(r).map((v, i) => v - DS(u, 0)(r)[i])), ring = (F, u0, u1, n, e0, e1, k) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n, m = dick(u) * 0.5; pos.push(...F(u, Math.min(e0, m))(r), ...F(u, Math.min(e1, m))(r)); if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); } } netz(p, pos, idx, k); };
+      for (const F of [S, DS]) { ring(F, 0, 1, 60, 0, 0.018, 'gfk'); ring(F, 0.001, G0, 24, 0.018, 0.055, 'balsa'); ring(F, G1, 0.99, 24, 0.018, 0.055, 'balsa'); ring(F, 0.001, G0, 24, 0.055, D1, 'gfk'); ring(F, G1, 0.99, 24, 0.055, D1, 'gfk'); ring(F, G0, G1, 12, 0.018, D2, 'carbon'); }
+      for (const u of STEG) netz(p, [...S(u, D2)(r), ...S(u + SB, D2)(r), ...DS(u, D2)(r), ...DS(u + SB, D2)(r)], [0, 1, 2, 1, 3, 2], 'steg');
+    }
+    // Blitzableiter: Kupferseil am hinteren Steg, Rezeptoren an der Schale
+    { const q = []; for (let r = R0 - 0.4; r <= E + 0.3; r += 1.09) q.push(V3(...S(0.44, 0.13)(r))); add(bl, new T.TubeGeometry(new T.CatmullRomCurve3(q), 40, 0.035, 8), 'copper', U); }
+    for (const r of [36, 52, 66, 78.4]) { const [x, y, z] = blattPunkt(r, TAU - W(0.35)); add(bv, new T.CylinderGeometry(0.07, 0.07, 0.03, 16).rotateZ(Math.PI / 2), 'copper', U, x - 0.012, y, z); }
+    add(bl, annulus(1.38, 1.5, -0.02, 0.0, 64), 'steel', U); bl.add(reg(instRing(new T.CylinderGeometry(0.03, 0.03, 0.16, 8), stoff('steel', U), 60, (k, p) => { const a = k / 60 * TAU; p.set(Math.cos(a) * 1.44, -0.1, Math.sin(a) * 1.44); }), U));
+    // Lagerböcke
+    for (const [r, g] of [[0.8, world], [20.4, world], [50, blVorn]]) { let u = 9; for (let k = 0; k <= 56; k++) u = Math.min(u, 2.55 - blattPunkt(r, k / 56 * TAU)[0]); const x = -38 + r; quader(g, x - 0.45, x + 0.45, u - 0.25, u, 34.6, 37.4, 'blech', U); for (const z of [34.7, 37.1]) quader(g, x - 0.35, x + 0.35, 0.12, u - 0.25, z, z + 0.2, 'gelb', U); quader(g, x - 0.8, x + 0.8, 0, 0.12, 34.2, 37.8, 'beton', U); }
+  }
+
+  /* =====================================================================
+     Stromweg: Ständer direkt zum Trafo, Läufer über den Umrichter, dann mit Mittelspannung durch den Turm
+     ===================================================================== */
+  const strom = { netz: [], laeufer: [], ms: [], erde: [] };
+  const kabel = (p, pts, r, k, part, ziel, L = 0.9, tief) => { const w = Array.isArray(pts) ? rohr(p, pts, r, 'seil', part, 7) : (add(p, new T.TubeGeometry(pts, 60, r, 7), 'seil', part), pts); const u = flow(w, r * 1.25, PHC[k], p, Math.max(1, w.getLength() / L), { deck: true, amp: 0.95 }); u.off = k / 3; ziel.push(u); if (tief) { const m = p.children[p.children.length - 1]; m.material.depthTest = false; m.renderOrder = 8; m.visible = false; return m; } };
+  const erdkabel = [];
+  for (let k = 0; k < 3; k++) {
+    const d = k - 1;
+    kabel(yaw, [[5.2, 3.79, d * 0.5], [6.55, 3.79, d * 0.5], [6.55, 2.95, d * 0.5]], 0.045, k, 'generator', strom.netz);
+    { const x = 5.62 + k * 0.15, y = 3.02 + k * 0.1, t = 5.58 - k * 0.15; kabel(yaw, [[x, 2.7, 0.42], [x, 2.7, 1.05], [x, y, 1.05], [x, y, 1.35], ...(k ? [[t, y, 1.35]] : []), [k ? t : x, 2.89, 1.35]], 0.03, k, 'umrichter', strom.laeufer, 0.5); }
+    kabel(yaw, [[5.35 - k * 0.15, 2.89, 1.72], [5.35 - k * 0.15, 3.1 + k * 0.12, 1.72], [7.0 + k * 0.2, 3.1 + k * 0.12, 1.72], [7.0 + k * 0.2, 3.1 + k * 0.12, 0.78], [7.0 + k * 0.2, 2.59, 0.78]], 0.03, k, 'umrichter', strom.laeufer, 0.5);
+    // Mittelspannung: am Boden nach vorn, durch die Turmachse nach unten, Schlaufe zum Verdrehen, dann an der Trasse
+    kabel(yaw, [[6.3, 0.85, 0.82 + k * 0.1], [2.95 - k * 0.1, 0.85, 0.82 + k * 0.1], [2.95 - k * 0.1, 0.85, d * 0.07], [0, 0.85, d * 0.07], [0, -7, d * 0.07]], 0.03, k, 'trafo', strom.ms);
+    const z = k * 0.12 - 0.02; kabel(world, new T.CatmullRomCurve3([V3(0, TT - 7, d * 0.07), V3(0, TT - 11, d * 0.07), V3(0.1, TT - 14.2, d * 0.09), V3(0.62, TT - 15.2, z), V3(1.08, TT - 14, z), V3(1.13, TT - 14.8, z), V3(1.13, TT - 18, z)]), 0.03, k, 'turminnen', strom.ms, 1.2);
+    kabel(world, [[1.13, TT - 18, z], [1.13, 9, z]], 0.03, k, 'turminnen', strom.ms, 1.2);
+    kabel(world, [[1.13, 9, z], [1.13, 4.75 - k * 0.1, z], [1.13, 4.75 - k * 0.1, -2.75], [-0.81 + k * 0.8, 4.75 - k * 0.1, -2.75], [-0.81 + k * 0.8, 4.1, -2.75]], 0.03, k, 'turminnen', strom.ms, 1.2);
+    // Erdkabel zur Übergabestation und weiter zum Umspannwerk, nur bei Auswahl durch den Boden sichtbar
+    erdkabel.push(kabel(world, [[-0.3 + k * 0.3, 1.9, -2.9], [-0.3 + k * 0.3, -1.2, -2.9], [-0.3 + k * 0.3, -1.2, -24 + d * 0.3], [58.5, -1.2, -24 + d * 0.3]], 0.09, k, 'netz', strom.erde, 4, true), kabel(world, [[61.5, -1.2, -24 + d * 0.3], [82 - k * 0.3, -1.2, -24 + d * 0.3], [82 - k * 0.3, -1.2, 5 + d * 0.3], [420, -1.2, 5 + d * 0.3]], 0.09, k, 'netz', strom.erde, 4, true));
+  }
+  fertig();
+
+  const U0 = 0.48, U1 = 1.1; // Farbskala: Anteil der Windgeschwindigkeit auf Nabenhöhe, blau bis rot
+  /* =====================================================================
+     Strömung. Farbe = Windgeschwindigkeit an dieser Stelle (blau langsam, rot schnell), gerechnet aus drei Teilen:
+     Strahltheorie (der Rotor bremst, der Schlauch weitet sich), Jensen-Nachlauf (weiter hinten mischt sich schnelle Luft von außen ein)
+     und Höhenprofil (am Boden weht es schwächer, Potenzgesetz mit 0,2).
+     Gezeichnet werden Fäden, die Wirbelzöpfe der drei Blattspitzen und die Wirbel, in die sie zerfallen.
+     ===================================================================== */
+  const lu = { uA: { value: 0.27 }, uS: { value: 0 }, uO: { value: 0 }, uN: { value: 0 }, uH: { value: V3(HX, 164, 0) }, uW: { value: 0 }, uTip: { value: 0 }, uOm: { value: 0.1 }, uZopf: { value: 0 } };
+  {
+    const LUFT = `uniform float uA, uS, uW, uTip, uOm; uniform vec3 uH; varying float vT, vU, vE; const float R = 81.5, D = 163.;
+      float bremse(float s){ return uA * (1. + tanh(s / 38.)); } // Anteil, um den die Luft im Schlauch langsamer ist
+      float weite(float s){ return sqrt((1. - uA) / (1. - bremse(s))) + .00035 * max(0., s); } // Aufweitung des Schlauchs
+      float weg(float s){ float c = 1. - uA, y = min(s / 38., 20.); return 38. * (c * y + uA * log(max(1e-4, c * cosh(y) - uA * sinh(y)))) / (1. - 2. * uA) + (s / 38. - y) * 38. / (1. - 2. * uA); } // Laufzeit ab Rotor mal Windgeschwindigkeit
+      vec3 wirbel(vec3 p){ p.x -= uS * .7; return vec3(sin(p.y * .043 + p.x * .031 + 1.3) + .6 * sin(p.x * .083 - p.z * .07) + .3 * sin(p.x * .19 + p.y * .13),
+        sin(p.x * .052 + p.z * .037) + .6 * sin(p.x * .11 + p.y * .06 + 2.) + .3 * sin(p.x * .21 - p.z * .12), sin(p.x * .047 - p.y * .041 + 4.) + .6 * sin(p.x * .097 + p.z * .05 + .7) + .3 * sin(p.x * .17 + p.y * .16)) / 1.6; }
+      float unruhe(float s, float q){ return smoothstep(90., 420., s) * (1. - smoothstep(1., 1.6, q)) * min(1., uA * 5.); } // Stärke der Turbulenz, q = Abstand von der Achse
+      float tempo(vec3 p){ float s = p.x - uH.x, q = length(p.yz - uH.yz) / (R * weite(s)), m = smoothstep(0., 480., s);
+        float k = (1. - smoothstep(mix(.98, .45, m), mix(1.04, 1.5, m), q)) * pow(D / (D + .15 * max(0., s - 120.)), 2.);
+        return pow(clamp(p.y, 8., 400.) / 164., .2) * (1. - bremse(s) * k) + .15 * unruhe(s, q) * wirbel(p * 1.3 + 40.).x; }
+      vec4 band(vec3 p, vec3 d, float seite, float b){ vec3 s = normalize(cross(d, cameraPosition - p)); return projectionMatrix * viewMatrix * vec4(p + s * seite * max(b, length(cameraPosition - p) * b * .0065), 1.); }`;
+    const FARBE = `uniform float uO, uN; varying float vT, vU, vE;
+      vec3 farbe(float u){ float t = clamp((u - ${U0.toFixed(2)}) / ${(U1 - U0).toFixed(2)}, 0., 1.) * 5.; vec3 a = mix(vec3(.12, .36, .94), vec3(.10, .74, .86), clamp(t, 0., 1.)); a = mix(a, vec3(.34, .84, .42), clamp(t - 1., 0., 1.)); a = mix(a, vec3(.96, .86, .16), clamp(t - 2., 0., 1.)); a = mix(a, vec3(1., .45, .08), clamp(t - 3., 0., 1.)); return mix(a, vec3(.92, .10, .14), clamp(t - 4., 0., 1.)); }`;
+    const fx = (g, vs, fs) => { const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: lu, vertexShader: LUFT + vs, fragmentShader: FARBE + fs })); m.frustumCulled = false; m.renderOrder = 6; m.userData.fx = true; world.add(m); return m; };
+    // Bänder: je Linie S+1 Stützstellen, a = (Lage 0..1, Seite), b = Kennwerte der Linie
+    const linien = (l, S) => { const pos = [], a = [], idx = []; for (const w of l) for (let j = 0; j <= S; j++) for (const s of [-1, 1]) { pos.push(...w); a.push(j / S, s); if (j && s > 0) { const q = a.length / 2 - 1; idx.push(q - 3, q - 2, q - 1, q - 2, q, q - 1); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('a', new T.Float32BufferAttribute(a, 2)); g.setIndex(idx); return g; };
+    // Fäden: Kennwerte Radius am Rotor (Anteil), Winkel, Versatz der Striche
+    const fd = []; for (const [f, k] of [[0.2, 4], [0.48, 8], [0.74, 11], [0.97, 14], [1.34, 13]]) for (let i = 0; i < k; i++) fd.push([f, (i + (fd.length % 3) * 0.33) / k * TAU, (fd.length * 0.618) % 1]);
+    fx(linien(fd, 180), `attribute vec2 a;
+      vec3 bahn(float x){ float s = x - uH.x, r = position.x, w = position.y, k = pow(weite(s), 2.), q = r < 1. ? r * weite(s) : sqrt(r * r + k - 1.);
+        if (r < 1.) w -= uA * 1.1 * (1.15 - r) * (1. - exp(-max(0., s) / 160.)) * smoothstep(0., 60., s); // Nachlauf dreht sich gegen den Rotor
+        vec3 p = vec3(x, uH.y + cos(w) * q * R, uH.z + sin(w) * q * R); return p + wirbel(p) * 11. * unruhe(s, q / weite(s)); }
+      void main(){ float x = mix(-230., 720., a.x); vec3 p = bahn(x); float s = x - uH.x; vU = tempo(p); vT = (position.x < 1. ? weg(s) : s) / 62. + position.z - uS / 62.;
+        vE = smoothstep(-230., -120., x) * (1. - smoothstep(430., 720., x)) * (position.x < 1. ? 1. : .8); gl_Position = band(p, normalize(bahn(x + 2.) - p), a.y, .3); }`,
+    'void main(){ float f = fract(vT), k = smoothstep(0., .5, f) * (1. - smoothstep(.56, .62, f)); gl_FragColor = vec4(farbe(vU), (.13 + .82 * k) * vE * uO); }');
+    // Wirbelzöpfe: Jede Blattspitze zieht einen Wirbel hinter sich her, zusammen bilden sie eine Schraube. In der Gesamtansicht nur kurz angedeutet.
+    fx(linien([0, 1, 2].map((k) => [k * TAU / 3, 0, 0]), 420), `attribute vec2 a; uniform float uZopf;
+      vec3 kern(float s){ float w = uW - position.x - uOm * weg(s), q = R * weite(s); vec3 p = vec3(uH.x + (uTip + cos(w) * 7.1) * exp(-s / 90.) + s, uH.y + cos(w) * q, uH.z + sin(w) * q); return p + wirbel(p) * 15. * smoothstep(70., 300., s); }
+      void main(){ float L = mix(120., 270., uZopf), s = a.x * L; vec3 p = kern(s); vT = 0.; vU = 0.; vE = smoothstep(0., 2., s) * (1. - smoothstep(L * .25, L, s)) * smoothstep(.04, .2, uA) * mix(.55, .8, uZopf); gl_Position = band(p, normalize(kern(s + .3) - p), a.y, .16); }`,
+    'void main(){ gl_FragColor = vec4(mix(vec3(1.), vec3(.8, .88, 1.), uN), vE * uO); }');
+    // Zerfallende Wirbel: kurze Spiralen, die mit der Luft davontreiben, sich drehen, wachsen und vergehen
+    const wb = []; for (let i = 0; i < 64; i++) wb.push([(i * 0.618034) % 1, (i * 0.754878) % 1, (i * 0.569840) % 1]);
+    fx(linien(wb, 34), `attribute vec2 a;
+      vec3 ort(float t, vec3 m, vec3 e1, vec3 e2, float r, float h){ return m + (e1 * cos(h + t * 8.2) + e2 * sin(h + t * 8.2)) * r * (1. - .78 * t); }
+      void main(){ vec3 z = position; float L = 560., u = fract(z.x + uS * .7 / L), s = 130. + u * L, w = z.y * 6.2832, q = mix(.98, .25 + .85 * z.z, smoothstep(0., .5, u));
+        vec3 m = vec3(uH.x + s, uH.y + cos(w) * q * R * weite(s), uH.z + sin(w) * q * R * weite(s)); m += wirbel(m) * 9. * unruhe(s, q); m.y = max(m.y, 24.);
+        float r = mix(4., 15., smoothstep(0., .8, u)) * (.7 + .6 * fract(z.z * 7.3)), dreh = z.y > .5 ? 1. : -1., h = -dreh * uS * .9 / r + z.x * 40.;
+        vec3 ax = normalize(vec3(.5 * sin(z.x * 50.), sin(z.y * 90.), 1.6 * cos(z.z * 70.))), e1 = normalize(cross(ax, vec3(.31, .9, .17))), e2 = cross(ax, e1) * dreh;
+        vec3 p = ort(a.x, m, e1, e2, r, h * dreh), p2 = ort(a.x + .02, m, e1, e2, r, h * dreh); vec3 d = normalize(p2 - p);
+        vU = tempo(p) - .2 * d.x; vT = a.x; vE = smoothstep(0., .14, u) * (1. - smoothstep(.55, 1., u)) * smoothstep(.04, .2, uA); gl_Position = band(p, d, a.y, .26); }`,
+    'void main(){ gl_FragColor = vec4(farbe(vU), smoothstep(1., .55, vT) * smoothstep(0., .08, vT) * .9 * vE * uO); }');
+  }
+
+  /* ---------- Windpark, rote Lichter, Flugzeug für die bedarfsgesteuerte Befeuerung ---------- */
+  const PARK = [[160, -640], [860, -290], [720, -980], [1120, 330], [-420, 760], [1650, -760]], park = { orte: PARK, dreh: 0 };
+  const rl = { uDach: { value: 0 }, uTurm: { value: 0 } };
+  { const pos = [], art = []; for (const [x, z] of [[0, 0], ...PARK]) { for (const s of [-1.3, 1.3]) { pos.push(x + 7.6, TT + NH + 3.45, z + s); art.push(0); } for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; pos.push(x + Math.cos(a) * 2.75, 102.6, z + Math.sin(a) * 2.75); art.push(1); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('t', new T.Float32BufferAttribute(art, 1));
+    const p = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: rl, vertexShader: 'attribute float t; uniform float uDach, uTurm; varying float vI; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); q.xyz *= 1. - 1.2 / length(q.xyz); gl_Position = projectionMatrix * q; float d = -q.z; vI = (t < .5 ? uDach : uTurm * .7) * clamp(1.2 - d / 5000., .3, 1.); gl_PointSize = clamp((t < .5 ? 9000. : 4200.) / d, t < .5 ? 9. : 5., 46.); }',
+      fragmentShader: 'varying float vI; void main(){ float r = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(1., .10, .06) * (pow(max(0., 1. - r), 2.2) * 1.3 + smoothstep(.3, .1, r)) * vI, 1.); }' })); p.frustumCulled = false; p.renderOrder = 9; p.userData.fx = true; world.add(p); }
+  const flieger = new T.Group(); flieger.visible = false; world.add(flieger); const flGlow = [];
+  { const m = new T.MeshLambertMaterial({ color: 0x9aa4b4 }); for (const [w, h, d, x, y] of [[11, 1.4, 1.3, 0, 0], [1.7, 0.18, 14, 1, 0.8], [1.2, 0.15, 4.4, -5, 0.4], [1.4, 1.9, 0.16, -5, 1]]) { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, 0); q.userData.noShadow = true; flieger.add(q); }
+    for (const [x, y, z, f, b] of [[1, 0.8, -7.2, 0xff2a1a, 0], [1, 0.8, 7.2, 0x22ff66, 0], [-5.6, 1, 0, 0xffffff, 1]]) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([x, y, z], 3)); const q = new T.Points(g, new T.PointsMaterial({ color: f, size: 5, sizeAttenuation: false, transparent: true, depthWrite: false })); q.userData.fx = true; q.frustumCulled = false; flieger.add(q); if (b) flGlow.push(q); } }
+
+  /* =====================================================================
+     Betrieb
+     ===================================================================== */
+  let wind = betrieb(9), nNow = 0, pitchNow = 0, ang = 0, vNow = wind.v, aInd = 0.25, biegt = 0, biegZ = 0, wahl = null, nah = 0, lupe = 1, nacht = 0, tFlug = 0, schwenk = 0, tSch = 0, tLift = 0, tuer = 0, innen = 0, luft = false;
+  let SX = 0, SY = 0; for (let i = 0; i < blattB.length; i += 3) if (blattB[i + 1] > SY) { SX = blattB[i]; SY = blattB[i + 1]; }
+  const hubW = V3(), nacC = V3(), LUPE = new Set(['nabe', 'welle', 'getriebe', 'bremse', 'generator']), TURMAUF = new Set(['turminnen', 'netz']);
+  const biegen = (b) => { const p = blattG.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) a[i] = blattB[i] + b * Math.max(0, blattB[i + 1] / BL) ** 2.3; p.needsUpdate = true; }; // Schub biegt die Blätter zum Turm
+  // Punkte der Bauteile in der Gondel wandern mit, wenn sie sich dreht
+  const mit = {}; world.updateMatrixWorld(true); for (const id of ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut']) { const b = new T.Box3(); for (const m of c.PARTS[id].meshes) if (m.visible) b.expandByObject(m); const q = yaw.worldToLocal(b.getCenter(V3())); mit[id] = (v) => yaw.localToWorld(v.copy(q)); }
+  mit.trafo = (v) => yaw.localToWorld(v.set(6.6, 1.9, 0)); // die Kabel des Trafos reichen bis in den Turm
+  const naheTeile = {}; ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut'].forEach((id) => { naheTeile[id] = 70; });
+  return {
+    HOME: { t: V3(34, 114, 0), p: V3(-262, 134, 420) }, maxDist: 1500, shadowMax: 210, near: 0.6, keepColors: true,
+    umgebung: { feld: FELD, seed: 53, mond: [0.52, 0.16, -0.84], platten: [platte], loch: [-13, 0, 0, 13], einzel: 26, windpark: park,
+      wege: [{ b: 4.5, kies: true, p: [[85, 10], [190, 10], [330, 60], [480, 196]] }, { b: 6, p: [[-2600, 330], [-900, 300], [-200, 236], [480, 200], [1200, 120], [2700, 260]] }, { b: 4.5, kies: true, p: [[480, 204], [700, 60], [860, -250]] }],
+      haine: [[-460, -420, 150, 80], [380, -430, 120, 60], [560, 560, 170, 80], [-760, 40, 90, 130], [-300, 520, 110, 55], [1000, -640, 200, 110], [-1200, -700, 260, 130], [200, -1250, 280, 100], [1500, 500, 240, 130], [-900, 1000, 220, 100], [300, 1150, 240, 90]],
+      orte: [[1500, 40, 210, 80], [-1250, 420, 220, 90], [-350, -1350, 230, 90], [900, 1300, 240, 80]], leitung: { x: 420, z: 420, dz: 330, n: 8 } },
+    // Farbskala der Strömung in m/s, wird unten links eingeblendet
+    legende: { titel: 'Wind', werte: () => (luft ? [U0 * wind.v, U1 * wind.v] : null) },
+    VIEW: {
+      nachlauf: { c: () => V3(170, 140, 0), dir: [-0.42, 0.2, 1], d: 560 },
+      blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 290 }, blattbau: { c: () => V3(-17.1, 2.75, 36.0), dir: [0.98, 0.56, 0.3], d: 7.4 },
+      nabe: { dir: [-1, 0.3, -0.3], d: 24 }, welle: { c: () => yaw.localToWorld(V3(-3.4, 2.5, 0)), dir: [0.22, 0.4, -1], d: 9 }, getriebe: { c: () => yaw.localToWorld(V3(-0.35, 2.4, 0)), dir: [-0.12, 0.34, -1], d: 9.5 }, bremse: { dir: [0.15, 0.25, -1], d: 7 }, generator: { c: () => yaw.localToWorld(V3(4.4, 2.7, 0)), dir: [0.12, 0.3, -1], d: 9 },
+      umrichter: { dir: [0.18, 0.3, 1], d: 10 }, trafo: { c: () => yaw.localToWorld(V3(6.9, 1.9, 0)), dir: [0.35, 0.28, -1], d: 9.5 }, kuehlung: { c: () => yaw.localToWorld(V3(4.6, 3.6, -0.6)), dir: [-0.25, 0.42, -1], d: 16 }, messung: { c: () => yaw.localToWorld(V3(4.7, NH + 2.7, -0.2)), dir: [-1, 0.22, -0.75], d: 6.5 },
+      befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 320 }, azimut: { c: () => V3(0.4, TT + 0.6, 0), dir: [0.2, 0.42, -1], d: 9 }, gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
+      turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 380 }, turminnen: { c: () => V3(0, 9, 0), dir: [-1, 0.16, 1], d: 34 }, fundament: { c: () => V3(-3, 0.4, 3), dir: [-0.8, 0.75, 1], d: 40 }, netz: { c: () => V3(22, 0, -8), dir: [-0.75, 0.8, 0.7], d: 82 }, kranplatz: { c: () => V3(38, 0, -2), dir: [-0.55, 0.75, 1], d: 105 },
+    },
+    anchor: { nachlauf: V3(150, 178, 0), turm: V3(0, 70, 0), turminnen: V3(0.35, 14, -0.7), fundament: V3(-3.4, 1.0, 6.6), netz: V3(60, 3, -24), kranplatz: V3(42, 0.4, 4), blattbau: V3(-17.6, 3.25, 36.4) },
+    dyn: { ...mit, blatt: (v) => pitchG[0].localToWorld(v.set(0, 46, 0)), nabe: (v) => rotor.localToWorld(v.set(-2.2, 0, 0)), gondel: (v) => yaw.localToWorld(v.set(1.8, NH + 0.1, NW / 2)), befeuerung: (v) => lampen.dach[1].getWorldPosition(v) },
+    DOTR: { ...naheTeile, gondel: 170, befeuerung: 170, netz: 330, kranplatz: 330, fundament: 330, blattbau: 330, turminnen: 110 },
+    // Punkte im weggeschnittenen Sektor zählen beim Anklicken nicht
+    hidden(p) {
+      if (inSek(uFund, p.x, p.z) && p.y < 1.92 && p.y > -0.9 && Math.hypot(p.x, p.z) < 18.5) return true; if (p.y > 1.92 && p.y < TT && inSek(uTurm, p.x, p.z) && Math.hypot(p.x, p.z) > rAt(p.y) - wand(p.y) - 0.02) return true;
+      if (p.y > TT) { const q = tilt.worldToLocal(p.clone()); if (q.x > -5.05 && q.x < 1.06 && inSek(uTrieb, q.y, q.z)) return Math.hypot(q.y, q.z) > 1.08; q.y -= 0.9; if (q.x > 2.4 && q.x < 5.6 && inSek(uGen, q.y, q.z)) return Math.hypot(q.y, q.z) > 0.56; } return false;
+    },
+    set(b) {
+      wind = b; const cp = Math.min(0.5926, b.cp / 0.82); // Axialer Induktionsfaktor aus cP = 4a(1−a)² (Strahltheorie), kleine Lösung. 0,82: Verluste an Blättern, Getriebe und Generator (Annahme)
+      let lo = 0, hi = 1 / 3; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (4 * m * (1 - m) ** 2 < cp) lo = m; else hi = m; } aInd = lo; biegZ = 8 * Math.min(1, b.v ** 2 * 4 * aInd * (1 - aInd) / 88);
+    },
+    xray(camera, sel, INNER, alles) {
+      wahl = sel; yaw.localToWorld(nacC.set(1.8, 2, 0)); nah = camera.position.distanceTo(nacC);
+      const an = alles || nah < 75 || (sel && INNER.has(sel)) ? 1 : 0; innen = an;
+      uTrieb.ziel = uGen.ziel = an; uTurm.ziel = alles || TURMAUF.has(sel) ? 1 : 0; uFund.ziel = alles || sel === 'fundament' ? 1 : 0; return an;
+    },
+    night(n) { nacht = n; lu.uN.value = n; },
+    tick(dt, now) {
+      // Zeitlupe, sobald man den Triebstrang aus der Nähe ansieht: sonst verschwimmen die schnellen Zahnräder
+      const zl = LUPE.has(wahl) || nah < 26 ? 0.1 : 1; lupe += (zl - lupe) * Math.min(1, dt * 3);
+      nNow += (wind.n - nNow) * Math.min(1, dt * 0.6); const pv = pitchNow; pitchNow += Math.sign(wind.pitch - pitchNow) * Math.min(Math.abs(wind.pitch - pitchNow), dt * 7); vNow += (wind.v - vNow) * Math.min(1, dt * 1.5);
+      if (MOTION) {
+        ang += nNow * TAU / 60 * dt * lupe; rotor.rotation.x = langsam.rotation.x = ang; sonne1.rotation.x = ang * I1; sonne2.rotation.x = ang * I2; schnell.rotation.x = laeufer.rotation.x = -ang * IG; kaefig.rotation.x = ang * 0.44; // im Uhrzeigersinn, von vorn gesehen
+        park.dreh += nNow * TAU / 60 * dt; schalen.rotation.y -= vNow * 1.6 * dt;
+        // Planeten: Stellung folgt aus Sonne und Träger, sodass die Zähne immer ineinandergreifen
+        for (const { g, s, a } of planeten) { const T0 = s === ST[0] ? ang : ang * I1, S0 = s === ST[0] ? ang * I1 : ang * I2; const u = (a + T0 - S0) * s.zs / TAU; g.rotation.x = a + Math.PI - (0.5 - u) * TAU / s.zp; }
+      }
+      if (Math.abs(pv - pitchNow) > 1e-4 || pitchG[0].rotation.y !== -pitchNow * D) { pitchG.forEach((p) => { p.rotation.y = -pitchNow * D; }); pitchR.forEach((p) => { p.rotation.y = pitchNow * D * 142 / 16; }); } // Vorderkante dreht in den Wind
+      const bz = biegt + (biegZ - biegt) * Math.min(1, dt * 1.2); if (Math.abs(bz - biegt) > 0.004) { biegt = bz; biegen(bz); }
+      // Zur Ansicht des Azimutsystems schwenkt die Gondel langsam hin und her
+      if (wahl === 'azimut') tSch += dt; else if (Math.abs(schwenk) < 0.003) tSch = 0; const sz = wahl === 'azimut' ? Math.sin(tSch * 0.22) * 14 * D : 0; schwenk += (sz - schwenk) * Math.min(1, dt * 1.2); yaw.rotation.y = schwenk; ritzel.forEach((r) => { r.rotation.y = -schwenk * 140 / 12; });
+      // Schnitte öffnen und schließen
+      for (const U of Object.values(SEK)) { if (Math.abs(U.ziel * U.halb - U.v) < 1e-3) { if (U.v === U.ziel * U.halb) continue; U.v = U.ziel * U.halb; } else U.v += (U.ziel * U.halb - U.v) * Math.min(1, dt * 4.5); U.uO.value = U.v; for (const m of U.netze) m.castShadow = U.v < 0.05; for (const [m, s] of U.flaechen) { m.visible = U.v > 0.02; m.castShadow = false; if (U.achse === 'x') m.rotation.x = U.dir + s * U.v; else m.rotation.y = -(U.dir + s * U.v); } }
+      const tz = wahl === 'umrichter' ? 1 : 0; tuer += (tz - tuer) * Math.min(1, dt * 3); tueren[0].rotation.y = -tuer * 1.9; tueren[1].visible = tuer < 0.5; deckel.visible = !innen; wange.visible = wahl !== 'azimut'; const da = innen || nah < 130; for (const g of [kaefig, sonne1, sonne2, schnell, gen]) g.visible = da; // hinter der geschlossenen Hülle nichts zeichnen
+      { const z = wahl === 'blattbau' ? 16 : 0; blVorn.position.x += (z - blVorn.position.x) * Math.min(1, dt * 2.5); }
+      // Aufzug fährt nur, wenn man in den Turm sieht
+      if (uTurm.v > 0.02) tLift += dt; lift.position.y = 2.0 + 21 * (1 - Math.cos(tLift * 0.17));
+      // Strom: Der Läuferkreis kehrt seine Richtung bei 1.000 U/min um (Schlupf)
+      const an = wind.P > 0.02 ? 1 : 0, sl = wind.ng / 1000 - 1, lauf = (l, v, a) => { for (const u of l) { u.uPh.value = u.ph = (u.ph ?? u.off) + v * dt; u.uA.value += (a - u.uA.value) * Math.min(1, dt * 3); } };
+      if (MOTION || !an) { lauf(strom.netz, 0.9, an); lauf(strom.laeufer, Math.sign(sl) * (0.25 + Math.min(0.7, Math.abs(sl) * 2.4)), an * Math.min(1, 0.35 + Math.abs(sl) * 4)); lauf(strom.ms, 0.8, an); lauf(strom.erde, 0.55, an); } for (const m of erdkabel) m.visible = wahl === 'netz';
+      // Befeuerung: nachts nur, wenn ein Flugzeug in der Nähe ist (BNK). Am Tag aus, bei Auswahl zur Ansicht an.
+      tFlug = nacht > 0.5 ? (tFlug + dt) % 34 : 2; const fx = -2600 + tFlug / 34 * 5600, fnah = Math.abs(fx) < 1250; flieger.visible = nacht > 0.5; flieger.position.set(fx, 330, -820);
+      const ph = (now / 1000) % 4, blink = ph < 1 || (ph >= 1.5 && ph < 2.5), hell = nacht > 0.5 ? (fnah ? 1 : 0) : wahl === 'befeuerung' ? 0.8 : 0; for (const q of flGlow) q.visible = (now / 1000) % 1.2 < 0.1;
+      rl.uTurm.value += (hell - rl.uTurm.value) * Math.min(1, dt * 6); rl.uDach.value += ((blink ? hell : 0) - rl.uDach.value) * Math.min(1, dt * 14);
+      for (const l of lampen.dach) l.material.emissiveIntensity = 0.05 + 1.6 * rl.uDach.value; for (const l of lampen.turm) l.material.emissiveIntensity = 0.05 + 1.2 * rl.uTurm.value;
+      // Strömung
+      rotor.getWorldPosition(hubW); lu.uH.value.copy(hubW); lu.uA.value += (aInd - lu.uA.value) * Math.min(1, dt * 1.5); if (MOTION) lu.uS.value += vNow * dt;
+      lu.uW.value = ang; lu.uOm.value = nNow * TAU / 60 / Math.max(2, vNow); lu.uTip.value = biegt + SX - 81.5 * Math.sin(4 * D); // Blattspitze gegen die Nabe: Vorbiegung, Konus, Durchbiegung
+      lu.uZopf.value += ((wahl === 'nachlauf' ? 1 : 0) - lu.uZopf.value) * Math.min(1, dt * 1.5);
+      luft = !(wind.v < 0.5 || innen || uTurm.ziel || uFund.ziel || ['kranplatz', 'blattbau'].includes(wahl)); const zo = luft ? Math.min(0.95, 0.5 + vNow / 18) : 0; lu.uO.value += (zo - lu.uO.value) * Math.min(1, dt * 4);
+    },
+  };
+}
