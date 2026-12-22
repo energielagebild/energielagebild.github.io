@@ -421,7 +421,7 @@ function build(T, { card, stage, dots, onPick, A }) {
       vertexShader: 'varying float vU; void main(){ vU = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'uniform float uPh, uA, uR; uniform vec3 uC; varying float vU; void main(){ float f = fract(vU * uR - uPh); float a = smoothstep(0., .1, f) * (1. - smoothstep(.28, .4, f)); gl_FragColor = vec4(uC * a * uA, 1.); }' });
     const c = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), false, 'catmullrom', 0.05);
-    const t = new T.Mesh(new T.TubeGeometry(c, Math.max(8, pts.length * 12), r, 6), m); t.renderOrder = 4; t.userData.fx = true; parent.add(t);
+    const t = new T.Mesh(new T.TubeGeometry(c, Math.max(8, pts.length * 12), r, r > 0.8 ? 16 : 6), m); t.renderOrder = 4; t.userData.fx = true; parent.add(t);
     return u;
   };
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -1450,10 +1450,10 @@ function modelGas(c) {
   shellBox(22, KH.x1, KH.h, -KH.z, KH.z, 'kessel');
   // niedriger Zwischenbau zwischen Halle und Kessel (Übergangsstück Gasturbine – Kessel), wie auf der Seitenansicht
   shellBox(KH.x0, 22, 19, -KH.z, MH.z, 'kessel', { base: '#5d636b' });
-  shellBox(24, 44, 34, -20, -KH.z, 'kessel', { base: '#24272c', slot: false });
+  shellBox(24, 44, 34, -20, -KH.z - 0.05, 'kessel', { base: '#24272c', slot: false });
  // schwarzer Anbau an der Nordseite
   shellBox(FW.x0, FW.x1, FW.h, FW.z0, FW.z1, 'speicher');
-  shellBox(-58, FW.x1, FW.h + 3, -6, 11, 'speicher', { base: '#24272c', slot: false });
+  shellBox(-58, FW.x1 - 0.25, FW.h + 3, -6, FW.z1 - 0.25, 'speicher', { base: '#24272c', slot: false });
   // Schwarzer Sockelbau an der Nordseite (Rückseite) der Halle mit abgerundeter Westecke, darauf das Ansaughaus
   {
     const bm = M.shell(0x1f2226); bm.roughness = 0.5; bm.metalness = 0.4;
@@ -1840,7 +1840,7 @@ function modelGas(c) {
     shellBox(GX0, GX1, GH, GC, GZ1, 'kamin', { base: '#cfd3d8', slot: false });
     shellBox(GX1, GX1 + 5.5, 32, -11.5, 9.5, 'kamin', { base: '#cfd3d8', slot: false });
     const gl = new T.MeshPhysicalMaterial({ color: 0x8fb6d0, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide });
-    const gt = at(new T.Mesh(new T.BoxGeometry(GX1 - GX0, GH, GC - GZ0), gl), (GX0 + GX1) / 2, GH / 2 + 0.1, (GZ0 + GC) / 2); gt.userData.noShadow = true; gt.renderOrder = 5; world.add(gt);
+    const gt = at(new T.Mesh(new T.BoxGeometry(GX1 - GX0 - 0.06, GH - 0.7, GC - GZ0 - 0.06), gl), (GX0 + GX1) / 2, (GH - 0.7) / 2 + 0.15, (GZ0 + GC) / 2); // knapp innerhalb von Dach, Wänden und Anbau, damit nichts flackert gt.userData.noShadow = true; gt.renderOrder = 5; world.add(gt);
     const v = [], Ln = (a, b) => v.push(...a, ...b);
     for (let z = GZ0; z <= GC + 0.01; z += (GC - GZ0) / 20) { Ln([GX1 + 0.02, 0.1, z], [GX1 + 0.02, GH + 0.1, z]); Ln([GX0 - 0.02, KH.h, z], [GX0 - 0.02, GH + 0.1, z]); }
     for (let y = 0.1; y <= GH + 0.2; y += 3.9) { Ln([GX1 + 0.02, y, GZ0], [GX1 + 0.02, y, GC]); if (y > KH.h) Ln([GX0 - 0.02, y, GZ0], [GX0 - 0.02, y, GC]); }
@@ -1916,8 +1916,8 @@ function modelGas(c) {
     dampf: flow(stm[0], 0.36, 0xffffff, world, 8),
     strom: flow([[-16, SY + 0.6, 2.9], [-16, SY + 0.6, 30.8], [-16, 6.9, 32.2], [-16, 5.2, 32.95]], 0.42, 0xffffff, world, 3),
     netz: flow(wireMid, 0.12, 0xffffff, world, 12),
-    kw: flow(KW2, 1.0, 0x56b4ff, world, 10),
-    kw2: flow([...KW1].reverse(), 1.0, 0x56b4ff, world, 10),
+    kw: flow(KW2, 1.5, 0x56b4ff, world, 10),
+    kw2: flow([...KW1].reverse(), 1.5, 0x56b4ff, world, 10),
     fw: flow([[-55, 1.6, FW.z1 + 0.2], [-55, 1.6, 12.2], [-55, 7.3, 12.2], [-55, 7.3, 28.1], [-24, 7.3, 28.1], [-24, 0.1, 28.1]], 0.62, 0xff5a3a, world, 6),
   };
 
