@@ -49,36 +49,63 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
   himmel.renderOrder = -100; himmel.frustumCulled = false; root.add(himmel);
 
   /* ---------- Dunst für alles, was draußen steht ---------- */
-  const draussen = (m, extra) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, extra ? extra.uniforms : {});
-      if (extra) sh.vertexShader = 'varying vec3 vPw;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vPw = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = dunst + (extra ? extra.kopf : '') + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (extra ? extra.farbe : ''))
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n { float dd = length(vViewPosition); float f = max(1. - exp(-pow(dd / 3600., 1.6)), smoothstep(4800., 7600., dd)); gl_FragColor.rgb = gedimmt(mix(gl_FragColor.rgb, horizont(), f)); }'); };
+  // uFeld = Werksgelände (x0, z0, x1, z1). In der Innenansicht bleibt es hell, der Rest tritt nach außen hin zurück.
+  const uFeld = { value: new T.Vector4(...cfg.feld) }, abstand = 'uniform vec4 uFeld; float abstand(vec2 p){ return length(max(max(uFeld.xy - p, p - uFeld.zw), 0.)); }\n';
+  const draussen = (m, extra) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U, { uFeld }, extra ? extra.uniforms : {});
+      sh.vertexShader = 'varying vec3 vPw;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 pw = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          pw = instanceMatrix * pw;
+        #endif
+        vPw = (modelMatrix * pw).xyz;`);
+      sh.fragmentShader = dunst + abstand + 'varying vec3 vPw;\n' + (extra ? extra.kopf : '') + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (extra ? extra.farbe : ''))
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n { float dd = length(vViewPosition); float f = max(1. - exp(-pow(dd / 3600., 1.6)), smoothstep(4800., 7600., dd)); vec3 q = mix(gl_FragColor.rgb, horizont(), f); gl_FragColor.rgb = mix(q, gedimmt(q), smoothstep(0., 260., abstand(vPw.xz))); }'); };
     m.customProgramCacheKey = () => 'draussen' + (extra ? 1 : 0); return m; };
   const matt = (color, flatShading = false) => draussen(new T.MeshLambertMaterial({ color, flatShading }));
 
   /* ---------- Landschaft: Felder, Wege, Wasser, als eine Fläche, die mit der Kamera mitwandert ---------- */
   const fuell = (l, n, k) => Array.from({ length: n }, (_, i) => new T.Vector4(...(l[i] || [1e6, 1e6, 1, 1]).slice(k || 0, (k || 0) + 4)));
-  const F = cfg.fluss, wege = cfg.wege || [], ST = cfg.stadt;
+  const F = cfg.fluss, ST = cfg.stadt;
+  const wege = (cfg.wege || []).flatMap((w) => w.p.slice(1).map((q, i) => [...w.p[i], ...q, w.b / 2])); // Teilstrecken, dort stehen keine Bäume und Häuser
   const GR = 3200, karte = backen(2048, 2048,
-    `uniform vec4 uFluss, uHain[16], uWeg[8], uBeck[4], uOrt[8]; uniform vec2 uWegB[8]; uniform vec3 uStadt; float nass = 0.;
-      float strecke(vec2 p, vec4 s){ vec2 a = p - s.xy, b = s.zw - s.xy; return length(a - b * clamp(dot(a, b) / dot(b, b), 0., 1.)); }`, `
+    `uniform vec4 uFluss, uHain[16], uBeck[4], uOrt[8]; uniform vec3 uStadt; float nass = 0.;
+      ${abstand}`, `
       vec2 p = vec2(vU.x - .5, .5 - vU.y) * 6400.; float fw = 3.2;
       vec2 q = vec2(p.x * .956 + p.y * .292, p.y * .956 - p.x * .292); q += (vv(q * .003) - .5) * 60.; float sp = floor(q.x / 210.), rb = 100. + 150. * hh(vec2(sp, 7.)), ze = floor(q.y / rb + hh(vec2(sp, 3.))), id = hh(vec2(sp, ze) + 21.);
       vec3 c = id < .30 ? vec3(.36, .45, .22) : id < .50 ? vec3(.63, .57, .35) : id < .68 ? vec3(.28, .39, .19) : id < .82 ? vec3(.44, .36, .27) : vec3(.47, .53, .28);
       c *= .90 + .20 * vv(p * .02) + .10 * vv(p * .11);
       vec2 r = vec2(fract(q.x / 210.) * 210., fract(q.y / rb + hh(vec2(sp, 3.))) * rb); float ra = min(min(r.x, 210. - r.x), min(r.y, rb - r.y)); c = mix(c, vec3(.27, .35, .19), 1. - smoothstep(1.5, 4. + fw, ra));
+      c = mix(vec3(.43, .505, .31) * (.90 + .14 * vv(p * .02) + .08 * vv(p * .09)), c, smoothstep(60., 190., abstand(p) + 90. * (vv(p * .013) - .5))); // Wiese um das Werk, läuft in die Felder aus
       for (int i = 0; i < 16; i++) { float e = length((p - uHain[i].xy) / uHain[i].zw); e += (vv(p * .035) - .5) * .35; c = mix(c, vec3(.19, .27, .13) * (.8 + .5 * vv(p * .16)), 1. - smoothstep(.95, 1.08, e)); }
       for (int i = 0; i < 8; i++) { float e = length(p - uOrt[i].xy) / uOrt[i].z; c = mix(c, vec3(.40, .44, .30) * (.85 + .4 * vv(p * .06)), (1. - smoothstep(.8, 1.1, e)) * .8); }
       { float e = length(p - uStadt.xy) / uStadt.z + (vv(p * .004) - .5) * .3; vec2 b = abs(fract(p / vec2(95., 70.)) - .5); float st = smoothstep(.40, .44, max(b.x, b.y)); c = mix(c, mix(vec3(.50, .49, .46) * (.8 + .4 * hh(floor(p / vec2(95., 70.)))), vec3(.34, .35, .37), st), 1. - smoothstep(.9, 1.05, e)); }
       { float e = dot(p, uFluss.xy) - uFluss.z + 46. * sin(dot(p, vec2(-uFluss.y, uFluss.x)) * .0016 + .6), w = uFluss.w; c = mix(c, vec3(.40, .48, .28), 1. - smoothstep(90., 130., abs(e - w * .5) - w * .5)); c = mix(c, vec3(.60, .57, .49), 1. - smoothstep(9., 13. + fw, abs(e - w * .5) - w * .5)); nass = 1. - smoothstep(0., 2. + fw, abs(e - w * .5) - w * .5); }
       for (int i = 0; i < 4; i++) { vec4 b = uBeck[i]; vec2 e = abs(p - (b.xy + b.zw) * .5) - abs(b.zw - b.xy) * .5; float m = max(e.x, e.y); c = mix(c, vec3(.55, .54, .51), 1. - smoothstep(26., 30. + fw, m)); nass = max(nass, 1. - smoothstep(0., 1.5 + fw, m)); }
-      for (int i = 0; i < 8; i++) { float e = strecke(p, uWeg[i]), w = uWegB[i].x; if (w <= 0.) continue; float k = 1. - smoothstep(w, w + .6 + fw, e); c = mix(c, uWegB[i].y > .5 ? vec3(.42, .39, .35) : vec3(.27, .28, .30), k); }
       c = mix(c, vec3(.30, .43, .50) + .05 * vv(p * vec2(.02, .05)), nass); gl_FragColor = vec4(c, 1.);`,
-    { uHain: { value: fuell(cfg.haine || [], 16) }, uWeg: { value: fuell(wege, 8) }, uWegB: { value: Array.from({ length: 8 }, (_, i) => new T.Vector2(...(wege[i] ? wege[i].slice(4) : [0, 0]))) },
+    { uHain: { value: fuell(cfg.haine || [], 16) }, uFeld,
       uFluss: { value: F ? new T.Vector4(...F.n, F.ab, F.breit) : new T.Vector4(0, 0, 1e6, 1) }, uBeck: { value: fuell([...(cfg.becken || []), ...Array(4).fill([1e6, 1e6, 1e6 + 1, 1e6 + 1])], 4) }, uStadt: { value: ST ? new T.Vector3(ST.x, ST.z, ST.r) : new T.Vector3(1e6, 1e6, 1) }, uOrt: { value: fuell(cfg.orte || [], 8) } });
-  const boden = new T.Mesh(new T.CircleGeometry(8200, 48).rotateX(-Math.PI / 2), draussen(new T.MeshLambertMaterial({ color: 0xffffff }), { uniforms: { uFeld: { value: new T.Vector4(...cfg.feld) }, uK: { value: karte } }, kopf: 'varying vec3 vPw; uniform vec4 uFeld; uniform sampler2D uK;',
-    farbe: `{ vec2 p = vPw.xz; if (p.x > uFeld.x && p.y > uFeld.y && p.x < uFeld.z && p.y < uFeld.w) discard; vec2 u = vec2(p.x, -p.y) / ${(GR * 2).toFixed(1)} + .5; vec3 c = texture2D(uK, u).rgb; vec2 e = abs(u - .5); c = mix(c, vec3(.42, .47, .29), smoothstep(.44, .495, max(e.x, e.y))); diffuseColor.rgb = pow(c * .93, vec3(2.2)); }` }));
+  const bildchen = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; return t; };
+  // Körnung, damit Wiese und Felder aus der Nähe nicht verwaschen wirken
+  const korn = bildchen(256, 256, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 9000; i++) { const v = Math.floor(80 + rnd() * 96); g.fillStyle = `rgba(${v},${v},${v},.55)`; g.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 2, 2 + rnd() * 2); } }); korn.colorSpace = T.NoColorSpace;
+  const lo = cfg.loch || [1e6, 1e6, 1e6, 1e6]; // Grube, dort ist der Boden offen
+  const boden = new T.Mesh(new T.CircleGeometry(8200, 48).rotateX(-Math.PI / 2), draussen(new T.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 40 }), { uniforms: { uLoch: { value: new T.Vector4(...lo) }, uK: { value: karte }, uKorn: { value: korn } }, kopf: 'uniform vec4 uLoch; uniform sampler2D uK, uKorn;',
+    farbe: `{ vec2 p = vPw.xz; if (p.x > uLoch.x && p.y > uLoch.y && p.x < uLoch.z && p.y < uLoch.w) discard; vec2 u = vec2(p.x, -p.y) / ${(GR * 2).toFixed(1)} + .5; vec3 c = texture2D(uK, u).rgb; vec2 e = abs(u - .5); c = mix(c, vec3(.42, .47, .29), smoothstep(.44, .495, max(e.x, e.y))); c *= .72 + .56 * texture2D(uKorn, p / 34.).r; diffuseColor.rgb = pow(c * .93, vec3(2.2)); }` }));
   boden.receiveShadow = true; boden.frustumCulled = false; root.add(boden);
+  // Werksfläche: Wiese ist im Bild durchsichtig, darunter liegt derselbe Boden wie draußen
+  const hell = new T.Color().setScalar(1.4);
+  for (const m of cfg.platten || []) { const t = m.material.map; m.material = draussen(new T.MeshLambertMaterial({ map: t, alphaTest: 0.5, color: hell })); m.receiveShadow = true; }
+  // Straßen und Gleise laufen als Bänder ins Umland weiter: p = Punkte, b = Breite in Metern
+  const belag = (b, gleis) => bildchen(gleis ? 256 : 128, 128, (g, w, h) => { const M = w / b, L = 6 / h; // 6 m Länge je Bild
+    g.fillStyle = gleis ? '#6b645a' : '#2f3134'; g.fillRect(0, 0, w, h);
+    if (!gleis) { g.fillStyle = 'rgba(235,235,225,.7)'; g.fillRect(w / 2 - 0.19 * M, h / 2, 0.38 * M, h / 2); return; }
+    g.fillStyle = '#4b4741'; for (let k = 0; k < 10; k++) g.fillRect(w / 2 - 1.2 * M, k * h / 10, 2.4 * M, 0.28 / L); g.fillStyle = '#8b8f94'; for (const s of [-1, 1]) g.fillRect(w / 2 + s * 0.75 * M - 0.09 * M, 0, 0.18 * M, h); });
+  for (const { p, b, gleis } of cfg.wege || []) { const q = [p[0]]; // Ecken ausrunden
+    for (let i = 1; i < p.length - 1; i++) { const [A, B, C] = [p[i - 1], p[i], p[i + 1]].map((v) => new T.Vector2(...v)), l1 = A.distanceTo(B), l2 = B.distanceTo(C), R = Math.min(140, l1 * 0.48, l2 * 0.48), a = B.clone().lerp(A, R / l1), c = B.clone().lerp(C, R / l2); for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; q.push([u * u * a.x + 2 * u * t * B.x + t * t * c.x, u * u * a.y + 2 * u * t * B.y + t * t * c.y]); } }
+    q.push(p[p.length - 1]); const po = [], uv = [], no = [], ix = []; let L = 0;
+    q.forEach(([x, z], i) => { const v = q[Math.max(0, i - 1)], n = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(n[0] - v[0], n[1] - v[1]), dx = (n[0] - v[0]) / l, dz = (n[1] - v[1]) / l; if (i) L += Math.hypot(x - v[0], z - v[1]);
+      for (const s of [-1, 1]) { po.push(x - dz * s * b / 2, 0.05, z + dx * s * b / 2); uv.push((s + 1) / 2, L / 6); no.push(0, 1, 0); } if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(po, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(no, 3)); g.setIndex(ix);
+    const m = new T.Mesh(g, draussen(new T.MeshLambertMaterial({ map: belag(b, gleis), side: T.DoubleSide, color: hell }))); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
 
   /* ---------- Bäume, Häuser, Hallen, Stadt ---------- */
   const m4 = new T.Matrix4(), qt = new T.Quaternion(), UP = V3(0, 1, 0), LICHT = [];
@@ -89,7 +116,10 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
   { const kr = [], gr = [0x3f5f34, 0x486a38, 0x35522d, 0x54703c], baum = (x, z, s) => { const h = (9 + rnd() * 8) * s, r = (4 + rnd() * 3) * s; kr.push([x, h * 0.55, z, r, h * 0.58, r, rnd() * 6, gr[Math.floor(rnd() * 4)]]); };
     for (const [x, z, a, b] of cfg.haine || []) { const n = Math.hypot(x, z) > 1100 ? 0 : Math.min(45, Math.round(a * b / 160)); for (let i = 0; i < n; i++) { const w = rnd() * 6.283, q = Math.sqrt(rnd()) * 0.95, X = x + Math.cos(w) * a * q, Z = z + Math.sin(w) * b * q; if (frei(X, Z, 7)) baum(X, Z, 1.5); } }
     for (let i = 0; i < 90; i++) { const w = rnd() * 6.283, q = 300 + rnd() * 800, X = Math.cos(w) * q, Z = Math.sin(w) * q; if (frei(X, Z, 14)) baum(X, Z, 1); }
-    viele(new T.IcosahedronGeometry(1, 0), matt(0xffffff, true), kr); }
+    viele(new T.IcosahedronGeometry(1, 0), matt(0xffffff, true), kr);
+    // Einzelne Bäume in der Wiese rund um das Werk, gleiche Machart wie auf dem Gelände
+    const nk = [], ns = [], [a, b, c, d] = cfg.feld; for (let i = 0; i < 400 && nk.length < 80; i++) { const X = a - 170 + rnd() * (c - a + 340), Z = b - 170 + rnd() * (d - b + 340); if (!frei(X, Z, 7)) continue; const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; nk.push([X, 1 + h * 0.6, Z, r, r * 1.3, r, rnd() * 6, 0x3f5f34]); ns.push([X, h * 0.25, Z, 0.25, h * 0.5, 0.25]); }
+    viele(new T.IcosahedronGeometry(1, 1), matt(0xffffff, true), nk); viele(new T.CylinderGeometry(1, 1, 1, 5), matt(0x4a3b2e), ns); }
   { const wa = [], da = [], dach = new T.CylinderGeometry(0.7072, 0.7072, 1, 3, 1).rotateX(Math.PI / 2).rotateZ(0); // Satteldach als liegendes Dreiecksprisma
     dach.computeBoundingBox(); { const b = dach.boundingBox, s = b.getSize(V3()), c = b.getCenter(V3()); dach.translate(-c.x, -b.min.y, -c.z).scale(1 / s.x, 1 / s.y, 1 / s.z); }
     for (const [x, z, r, n] of cfg.orte || []) for (let i = 0; i < n * 0.3; i++) { const w = rnd() * 6.283, q = Math.sqrt(rnd()) * r, X = x + Math.cos(w) * q, Z = z + Math.sin(w) * q; if (!frei(X, Z, 12)) continue; const b = 11 + rnd() * 4, l = 14 + rnd() * 8, h = 6 + rnd() * 2, ry = (rnd() < 0.5 ? 0.3 : 1.87) + rnd() * 0.12; wa.push([X, h / 2, Z, b, h, l, ry, [0xe6e0d4, 0xd9cfbd, 0xb98f77, 0xefece4][Math.floor(rnd() * 4)]]); da.push([X, h, Z, b + 1, 3.6 + rnd(), l + 0.8, ry, [0x7a4334, 0x6b3a2e, 0x54504d][Math.floor(rnd() * 3)]]); if (rnd() < 0.7) LICHT.push([X + (rnd() - 0.5) * 14, 2.5 + rnd() * 3, Z + (rnd() - 0.5) * 16]); }
