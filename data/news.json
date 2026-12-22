@@ -1,6 +1,57 @@
 {
- "stand": "2026-12-22T01:19:46Z",
+ "stand": "2026-12-22T08:45:06Z",
  "rows": [
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T08:45:00+00:00",
+   "titel": "EVs Close In on 25% of Europe’s New Car Market",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/EVs-Close-In-on-25-of-Europes-New-Car-Market.html",
+   "teaser": "Electric vehicles’ share of the EU car market moved closer to 25%, hitting 24.2% as of November, car sales numbers from the European Automobile Manufacturers’ Association released today showed. The above market share is for battery-electric cars and represents a solid jump from 16.9% in the first eleven months of 2025.",
+   "titel_de": "Elektrofahrzeuge erobern fast 25 % des europäischen Neuwagenmarkts",
+   "teaser_de": "Der Anteil von Elektrofahrzeugen am EU-Automarkt rückte näher an 25 % heran und erreichte im November 24,2 %, wie heute veröffentlichte Autoverkaufszahlen des Europäischen Automobilherstellerverbandes zeigten. Der oben genannte Marktanteil gilt für batterieelektrische Autos und stellt einen deutlichen Anstieg von 16,9 % in den ersten elf Monaten des Jahres 2025 dar."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T08:31:00+00:00",
+   "titel": "Winterliche Marktbedingungen: Batterieerlöse im November",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/winterliche-marktbedingungen-batterieerloese-im-november/",
+   "teaser": "Im November stellte sich der deutsche Strommarkt deutlich auf winterliche Bedingungen um. Gleichzeitig gingen die Batterieerlöse sowohl im Großhandel als auch an den Regelenergiemärkten weiter zurück. Lennard Wilkening, CEO und Mitgründer von Suena Energy, beleuchtet die Entwicklungen im November und ordnet ein, was die veränderten Marktbedingungen für den Batteriehandel im weiteren Winterverlauf bedeuten."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T08:10:00+00:00",
+   "titel": "Umfrage zur Photovoltaik- und Batteriespeicherförderung in Österreich: Für 43 Prozent ist Verlässlichkeit am wichtigsten",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/umfrage-zur-photovoltaik-und-batteriespeicherfoerderung-in-oesterreich-fuer-43-prozent-ist-verlaesslichkeit-am-wichtigsten/",
+   "teaser": "Bei einer von Photovoltaic & Battery Austria in Auftrag gegebenen Erhebung bekannte sich die größte Gruppe der Befragten zu einer niedrigen, dafür aber verlässlichen Förderung. Der Verband fordert vor diesem Hintergrund schnelle Planungssicherheit rund um das Erneuerbaren-Ausbau-Gesetz."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T07:30:00+00:00",
+   "titel": "RBC Challenges 2027 Oil Glut Forecasts and Warns of $120 Crude",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/RBC-Challenges-2027-Oil-Glut-Forecasts-and-Warns-of-120-Crude.html",
+   "teaser": "Oil supply may not swing into a glut next year, according to RBC Capital Markets, which estimates the risk of further escalation in the Middle East as considerable, as the prospect of an end to the war between the United States, Israel, and Iran remains distant.",
+   "titel_de": "RBC stellt Prognosen zur Ölschwemme 2027 in Frage und warnt vor 120 US-Dollar Rohöl",
+   "teaser_de": "Laut RBC Capital Markets dürfte es im nächsten Jahr nicht zu einem Überangebot an Öl kommen. Das Unternehmen schätzt das Risiko einer weiteren Eskalation im Nahen Osten als erheblich ein, da die Aussicht auf ein Ende des Krieges zwischen den Vereinigten Staaten, Israel und dem Iran weiterhin in weiter Ferne liegt."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T05:50:00+00:00",
+   "titel": "Oil Prices Slip as Saudi Crude Exports Hit an Eight-Month High",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slip-as-Saudi-Crude-Exports-Hit-an-Eight-Month-High.html",
+   "teaser": "Crude oil prices moved lower today as news of a strong rebound in Saudi exports in October weighed on the market following Monday’s gains. At the time of writing, Brent crude was trading at $90.39 per barrel and West Texas Intermediate was changing hands for $81.43 per barrel, after media reported that Saudi Arabia exported oil at a daily rate of 6.27 million barrels daily in October.",
+   "titel_de": "Die Ölpreise sinken, da die saudischen Rohölexporte ein Achtmonatshoch erreichen",
+   "teaser_de": "Die Rohölpreise sanken heute, da die Nachricht über eine starke Erholung der saudischen Exporte im Oktober nach den Zuwächsen vom Montag den Markt belastete. Zum Zeitpunkt des Verfassens dieses Artikels wurde Brent-Rohöl für 90,39 US-Dollar pro Barrel gehandelt und West Texas Intermediate wechselte für 81,43 US-Dollar pro Barrel den Besitzer, nachdem Medien berichteten, dass Saudi-Arabien im Oktober täglich 6,27 Millionen Barrel Öl exportierte."
+  },
   {
    "datum": "2026-12-22",
    "ts": "2026-12-21T23:00:00+00:00",
@@ -33,37 +84,6 @@
    "teaser": "The biggest international oil companies remain cautious about splurging the billions of dollars of extra cash they have amassed in 2026, one of the most turbulent years for global oil markets ever. ExxonMobil, Chevron, BP, Shell, and TotalEnergies have recently signaled no to little increase in 2027 budgets and careful consideration of every new investment going forward.",
    "titel_de": "Die großen Ölkonzerne widersetzen sich der Ausgabefreude trotz Rekordgewinns im Jahr 2026",
    "teaser_de": "Die größten internationalen Ölkonzerne sind nach wie vor zurückhaltend, was die Ausgaben der zusätzlichen Milliardenbeträge an liquiden Mitteln angeht, die sie im Jahr 2026 – einem der turbulentesten Jahre, die die globalen Ölmärkte je erlebt haben – angehäuft haben. ExxonMobil, Chevron, BP, Shell und TotalEnergies haben kürzlich darauf hingewiesen, dass sie für 2027 keine oder nur geringfügige Budgeterhöhungen planen und jede neue Investition in Zukunft sorgfältig prüfen werden."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T20:00:00+00:00",
-   "titel": "Can NABEP’s Oil Expansion Help Revive Venezuela?",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Venezuelas-Oil-Revival-Raises-Questions-Over-Who-Really-Benefits.html",
-   "teaser": "Recent production, export, and restoration data offer a way to examine whether Venezuela's recovering oil-sector activity can translate into sustained employment, stronger domestic businesses, and increased public revenues."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T19:30:00+00:00",
-   "titel": "Saudi Arabia Pumps More Crude Than in January but Exports Less",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Saudi-Arabia-Pumps-More-Crude-Than-in-January-but-Exports-Less.html",
-   "teaser": "Saudi Arabia pumped more crude in October than in January, before the Iran war, but exported less of it. Production rose about 26% from September to 10.56 million bpd, above January's 10.10 million bpd, according to Joint Organizations Data Initiative figures released Monday. Exports reached 6.27 million bpd, about 720,000 bpd short of January.",
-   "titel_de": "Saudi-Arabien fördert mehr Rohöl als im Januar, exportiert aber weniger",
-   "teaser_de": "Saudi-Arabien förderte im Oktober mehr Rohöl als im Januar, vor dem Krieg mit dem Iran, exportierte aber weniger davon. Laut den am Montag veröffentlichten Zahlen der Joint Organizations Data Initiative stieg die Produktion von September bis Oktober um rund 26 % auf 10,56 Mio. BPD und lag damit über dem Wert von 10,10 Mio. BPD im Januar. Die Exporte erreichten 6,27 Mio. BPD, was etwa 720.000 BPD weniger als im Januar war."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T18:30:00+00:00",
-   "titel": "ExxonMobil Wins Brazil's First Bacalhau Cargo Since Shutdown",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/ExxonMobil-Wins-Brazils-First-Bacalhau-Cargo-Since-Shutdown.html",
-   "teaser": "A 1-million-barrel cargo of Brazilian government crude from the Bacalhau field is scheduled to load Jan. 28–29. It is the first government cargo from the 220,000-bpd field since output was halted on Nov. 18 after an incident damaged equipment aboard its floating production vessel. Equinor has given few details of the incident. ExxonMobil, which owns 40% of Bacalhau, won the cargo at a Dec.",
-   "titel_de": "ExxonMobil gewinnt Brasiliens erste Bacalhau-Fracht seit der Schließung",
-   "teaser_de": "Die Verladung einer 1 Million Barrel Rohöl der brasilianischen Regierung aus dem Bacalhau-Feld ist für den 28. bis 29. Januar geplant. Es handelt sich um die erste staatliche Ladung aus dem 220.000 bpd-Feld, seit die Förderung am 18. November eingestellt wurde, nachdem bei einem Zwischenfall die Ausrüstung an Bord des schwimmenden Produktionsschiffs beschädigt wurde. Equinor hat nur wenige Einzelheiten des Vorfalls bekannt gegeben. ExxonMobil, das 40 % von Bacalhau besitzt, gewann die Fracht bei einem Treffen im Dezember."
   },
   {
    "datum": "2026-12-21",
@@ -113,30 +133,12 @@
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T12:00:30+00:00",
-   "titel": "Zelestra und BKW schließen 7-jährige Tolling-Vereinbarung für Großspeicher-Projekt in Deutschland",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/zelestra-und-bkw-schliessen-7-jaehrige-tolling-vereinbarung-fuer-grossspeicher-projekt-in-deutschland/",
-   "teaser": "Der Batteriespeicher soll nach der Fertigstellung im Frühjahr 2028 eine Kapazität von 412,5 Megawattstunden haben. Der Bau soll dank der nun geschlossenen Finanzierungsvereinbarung in Kürze beginnen."
-  },
-  {
-   "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
    "region": "Deutschland",
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T09:49:53+00:00",
-   "titel": "2026 bereits mehr als 500.000 Batteriespeicher installiert",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/21/2026-bereits-mehr-als-500-000-batteriespeicher-installiert/",
-   "teaser": "Insgesamt erreicht die Zahl der installierten Batteriespeicher in Deutschland damit die Marke von drei Millionen. Der Großteil der installierten mehr als 36 Gigawattstunden entfällt auf Photovoltaik-Heimspeicher, doch Großspeicher treiben mittlerweile das Marktwachstum, wie die Auswertung des Bundesverbands Solar- & Batteriewirtschaft zeigen."
   },
   {
    "datum": "2026-12-21",
@@ -242,16 +244,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T11:14:23+00:00",
-   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
-   "region": "Industrie",
-   "quelle": "TotalEnergies.com",
-   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
-   "teaser": "",
-   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische Vereinbarung"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T10:26:32+00:00",
    "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
    "region": "Europa",
@@ -327,7 +319,7 @@
    "titel": "ExxonMobil invests $14.5 billion in Papua New Guinea as the country eyes Asian energy market",
    "region": "Industrie",
    "quelle": "CNBC",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYdw?oc=5",
+   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYd9IBgwFBVV95cUxPTVlPVWw3ZkhvTU9JZnhMY2R2YVY5YzY2QjJPV0M5XzlKdUtGQjJHTFY4OEtTd09sbUppVkpVb2VxSEJqTkt1RjBVY1BtT1VQOUdJRmhTUXd6Z2N5MTA3d3k5U29wVTJYT3NFb282Sk1aR0RQN1RLNXlFZmZDdG0tX3E2Zw?oc=5",
    "teaser": "",
    "titel_de": "ExxonMobil investiert 14,5 Milliarden US-Dollar in Papua-Neuguinea, da das Land den asiatischen Energiemarkt im Auge behält"
   },
@@ -369,6 +361,16 @@
    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQLVNISldjNEhSQmhHOEhIZG10RV9TTjYzdC13QjV6ODRubnVqWUtVSUNNaHd6Qk1YVmh6TV9JeVJ3UDRsN0cycy0wTkVXLUkzcFR5bTZUM0E1bEd4UlV5RDVCOG1ESXdnTHFaRjdwRDhodjlaWlVXeXo1N3ZfMGg0YlFVdkw1dDlZa0F0QkxXSUlpdExhQjJkellTLWU0SXJJMWFLbzNfLUNwdHVwN2hXU3h3R3RoQlhpTWZGZmw4OXBCMkZjTlZFc1poTnN4TXJCNUJSMjRwZERiMUM0YXgxYXRkdHlOZw?oc=5",
    "teaser": "",
    "titel_de": "Das Shell Energy Stadium ist am Samstag, den 13. März, Austragungsort des ersten Doubleheader-Spiels zwischen Houston Dynamo FC und Houston Dash seit 2017"
+  },
+  {
+   "datum": "2026-12-15",
+   "ts": "2026-12-15T17:43:00+00:00",
+   "titel": "BP Charts Path Toward Resumption of Share Buybacks",
+   "region": "Industrie",
+   "quelle": "WSJ",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORGl4NkZRNjk5QnRGMGFySjdqYkp6RXBmTlhoZGQ3SjVqWEVRY1RQTEtwbFpVM3psYkdGNHd1M2w4WUJPclZYNGU0UW9MckFRSHhsV3JqVkhSZUoyS2d1Z1pxOVo5REVhX1VsaWozR2RzeTVFRUJYZVBxTHBpZ2MyNVdORmExRHJsVXR1OEI3cWdUNFVmREVlT2tOY29pODVETndWWXYwOEZ0QTViUzZuTzdWSQ?oc=5",
+   "teaser": "",
+   "titel_de": "BP zeichnet den Weg zur Wiederaufnahme der Aktienrückkäufe auf"
   },
   {
    "datum": "2026-12-15",
