@@ -1,10 +1,11 @@
 /* „Kraftwerke von innen“: eigene Seite links neben dem Lagebild (wie die Spiele rechts),
    darauf ein Raster der Anlagen. Jede Anlage ist ein interaktives 3D-Modell (three.js, erst beim Öffnen geladen).
    Maße in Metern. Gemeinsamer Unterbau in build(), jede Anlage liefert ihr Modell über MODELS[id]. */
-import { WIND, PV, BATT, GAS, QUELLEN, betrieb, pvBetrieb, speicher, ocv, gasBetrieb } from './kraftwerk-inhalt.js';
+import { WIND, PV, GAS, QUELLEN, betrieb, pvBetrieb, gasBetrieb } from './kraftwerk-inhalt.js';
 import { KOHLE, KOHLE_QUELLEN, modelKohle } from './kraftwerk-braunkohle.js';
+import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
 import { umgebung } from './kraftwerk-umgebung.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN);
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -47,18 +48,6 @@ PV.ctl = {
     row('Leistung (AC)', fmt(b.ac, 0), 'kW'), row('Module (DC)', fmt(b.dc, 0), 'kW'), row('Zelltemperatur', fmt(b.Tc, 0), '°C'),
     row('Wirkungsgrad', fmt(b.eta, 1), '%'), row('String-Spannung', fmt(b.U, 0), 'V'), row('String-Strom', fmt(b.I, 1), 'A'),
     row('Reicht für', fmt(b.hh, 0), 'Haushalte')], st: b.st }),
-};
-BATT.ctl = {
-  label: 'Fahrplan: laden oder entladen', min: -100, max: 100, step: 5, value: 60, out: (v) => (v === 0 ? 'Pause' : (v < 0 ? 'Laden ' : 'Entladen ') + fmt(Math.abs(v), 0) + ' %'),
-  live: true, soc: 70,
-  state(v) { return speicher(v / 100, this.soc); },
-  // Zeitraffer: 1 s auf der Seite sind 1 min im Speicher
-  step(v, dt) { const s = speicher(v / 100, this.soc); this.soc = Math.max(0, Math.min(100, this.soc - s.dc * dt * 60 / 3600 / 16.3 * 100)); return s; },
-  curve: { x: [0, 100], y: [2.9, 3.5], xt: [0, 20, 40, 60, 80, 100], yt: [[3.3, '3,3 V']], f: (s) => ocv(s), mark: (b) => [b.soc, ocv(b.soc)], aria: 'Ruhespannung einer LFP-Zelle über dem Ladezustand in Prozent' },
-  read: (b) => ({ rows: [
-    row('Leistung', (b.P > 0 ? '+' : '') + fmt(b.P, 1), 'MW'), row('Ladezustand', fmt(b.soc, 0), '%'), row('Im Speicher', fmt(b.E, 1), 'MWh'),
-    row(b.P > 0 ? 'Leer in' : 'Voll in', b.rest == null ? '–' : b.rest >= 1 ? fmt(b.rest, 1) : fmt(b.rest * 60, 0), b.rest == null ? '' : b.rest >= 1 ? 'h' : 'min'),
-    row('Zellspannung', fmt(b.Ucell, 3), 'V'), row('Je Schrank', fmt(Math.abs(b.Irack), 0), 'A'), row('C-Rate', fmt(Math.abs(b.dc) / 16.3, 2), 'C')], st: b.st + ' · Zeitraffer: 1 s = 1 min' }),
 };
 GAS.ctl = {
   label: 'Last des Blocks', min: 0, max: 100, step: 1, value: 85, out: (v) => fmt(v, 0) + ' %',
@@ -490,6 +479,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   const HOME = mdl.HOME;
   if (mdl.maxDist) controls.maxDistance = mdl.maxDist;
   if (mdl.shadowMax) { shMax = mdl.shadowMax; shD = 900; }
+  if (mdl.minDist) controls.minDistance = mdl.minDist;
   if (mdl.near) { camera.near = mdl.near; camera.updateProjectionMatrix(); }
   camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
   let fly = null;
@@ -545,7 +535,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables, false);
-    for (const h of hits) { if (h.object.userData.shell && xray > 0.5 && !(h.object.userData.schnitt && mdl.wand(h.point))) continue; if (!h.object.visible || !h.object.parent.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
+    for (const h of hits) { if (h.object.userData.shell && (xray > 0.5 || mdl.eigenesGlas) && !(h.object.userData.schnitt && mdl.wand(h.point))) continue; if (!h.object.visible || !h.object.parent.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
     return null;
   }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
@@ -625,7 +615,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const W = stage.clientWidth, H = stage.clientHeight;
     for (const id of ORDER) {
       const el = dotEls[id]; const p = dyn[id] ? dyn[id](tmpV) : anchor[id]; if (!p || !el) continue;
-      const show = id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9);
+      const show = !(mdl.solo && mdl.solo()) && (id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9));
       tmpV.copy(p).project(camera);
       const vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
       el.classList.toggle('vis', vis);
@@ -1155,193 +1145,6 @@ function modelPV(c) {
       const k = st.dc / 392; pNow += (k - pNow) * Math.min(1, dt * 3);
       sun.intensity = 0.25 + 2.5 * Math.min(1, st.G / 1000); scene.environmentIntensity = 0.25 + 0.55 * Math.min(1, st.G / 1000);
       flows.forEach((u, n) => { if (MOTION) u.uPh.value += dt * (0.4 + 1.2 * pNow) * (n < 2 ? 1 : 0.8); u.uA.value = Math.min(1, pNow * 1.4); });
-    },
-  };
-}
-
-/* =====================================================================
-   Batteriespeicher: 4 × 20-Fuß-LFP-Container, 2 Umrichter-Stationen, Leitwarte, Schaltanlage.
-   ===================================================================== */
-function modelBatt(c) {
-  const { T, D, M, world, mesh, reg, span, at, flow, PARTS, V3, MOTION } = c;
-  const CL = 6.058, CW = 2.438, CH = 2.896, CX = [-13.5, -4.5, 4.5, 13.5], FY = 0.3; // Containerlänge x, Tiefe z, Höhe
-  const steel = M.steel();
-  /* Schotterfläche und Streifenfundamente */
-  {
-    const m = M.cab(); m.color.set(0x5b5a57); m.roughness = 1;
-    const p = at(new T.Mesh(new T.BoxGeometry(46, 0.1, 34), m), 0, 0.05, 1); p.userData.noShadow = true; world.add(p);
-  }
-  const con = M.concrete(); con.vertexColors = false; con.color.set(0xa9a59d);
-  /* Container-Hülle (Röntgenglas) mit Türen, Kältegerät, Brandschutz */
-  const racksAll = [], doors = [], fans = [];
-  const modTex = (() => { // Frontseite eines Batteriemoduls: Griffe, Lüftungsschlitze, Etikett
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
-    g.fillStyle = '#d9dce0'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#9aa1aa'; for (let k = 0; k < 18; k++) g.fillRect(60 + k * 7, 18, 3, 28);
-    g.fillStyle = '#2a2f36'; g.fillRect(8, 22, 30, 20); g.fillRect(218, 22, 30, 20); g.fillStyle = '#ff7a1a'; g.fillRect(196, 8, 14, 8);
-    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t;
-  })();
-  const modMat = new T.MeshStandardMaterial({ color: 0xffffff, map: modTex, roughness: 0.5, metalness: 0.2 });
-  const modSide = M.cab(); modSide.color.set(0xd9dce0);
-  CX.forEach((x0, ci) => {
-    const g = new T.Group(); g.position.set(x0, 0, 0); world.add(g);
-    for (const x of [-CL / 2 + 0.3, CL / 2 - 0.3]) span(x - 0.3, x + 0.3, 0, FY, -CW / 2 - 0.1, CW / 2 + 0.1, con, 'container', g);
-    // Hülle
-    const hb = at(mesh(new T.BoxGeometry(CL, CH, CW), M.shell(0xe4e6e8), 'container', { shell: true }), 0, FY + CH / 2, 0); g.add(hb);
-    const ed = new T.LineSegments(new T.EdgesGeometry(hb.geometry), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); hb.add(ed); hb.userData.edges = ed;
-    // Eckbeschläge und Sicken außen (berühren die Hülle nur)
-    for (const sx of [-1, 1]) for (const sy of [0, 1]) for (const sz of [-1, 1]) span(sx * CL / 2 - (sx > 0 ? 0.18 : 0), sx * CL / 2 + (sx < 0 ? 0.18 : 0), FY + sy * (CH - 0.12), FY + sy * (CH - 0.12) + 0.12, sz * CW / 2 - (sz > 0 ? 0.16 : 0), sz * CW / 2 + (sz < 0 ? 0.16 : 0), M.dark(), 'container', g);
-    // Schranktüren auf der Längsseite (+z): 5 Doppeltüren
-    for (let k = 0; k < 5; k++) {
-      const xm = -CL / 2 + 0.55 + k * 1.1;
-      for (const s of [-1, 1]) {
-        const hinge = new T.Group(); hinge.position.set(xm + s * 0.5, FY + 0.15, CW / 2 + 0.005); g.add(hinge);
-        hinge.add(at(mesh(new T.BoxGeometry(0.48, CH - 0.3, 0.03), M.shell(0xdfe1e4), 'container', { shell: true }), s > 0 ? -0.25 : 0.25, (CH - 0.3) / 2, 0.015));
-        span(s > 0 ? -0.08 : 0.04, s > 0 ? -0.04 : 0.08, 1.1, 1.5, 0.03, 0.06, M.dark(), 'container', hinge);
-        if (ci === 1 && k === 2) doors.push([hinge, s]);
-      }
-    }
-    // Racks innen: 5 Schränke à 8 Module, Hochvolt-Box oben
-    for (let k = 0; k < 5; k++) {
-      const xm = -CL / 2 + 0.55 + k * 1.1, r = new T.Group(); r.position.set(xm, FY + 0.12, CW / 2 - 0.1); g.add(r);
-      for (const sx of [-1, 1]) for (const sz of [0, -2.01]) span(sx * 0.47 - 0.02, sx * 0.47 + 0.02, 0, 2.5, sz - 0.04, sz, steel, 'rack', r);
-      span(-0.49, 0.49, 2.5, 2.54, -2.05, 0, steel, 'rack', r);
-      span(-0.44, 0.44, 2.18, 2.48, -2.0, -0.06, M.dark(), 'rack', r); // Hochvolt-Box mit Schützen und Sicherung
-      for (let m = 0; m < 8; m++) {
-        if (ci === 1 && k === 2 && m === 3) continue; // dieses Modul steht zur Wartung draußen
-        const y0 = 0.06 + m * 0.265;
-        const mm = mesh(new T.BoxGeometry(0.86, 0.24, 1.95), [modSide, modSide, modSide, modSide, modMat, modSide], 'modul'); at(mm, 0, y0 + 0.12, -1.02); r.add(mm);
-      }
-      racksAll.push(r);
-    }
-    // Kältegerät an der Stirnseite (+x), mit Lüfter oben
-    const ch = new T.Group(); ch.position.set(CL / 2, FY, 0); g.add(ch);
-    span(0, 0.9, 0.2, 2.3, -0.9, 0.9, M.cab(), 'kuehlung', ch, 0.04);
-    for (const z of [-0.45, 0.45]) {
-      ch.add(at(mesh(new T.CylinderGeometry(0.36, 0.36, 0.04, 28), M.dark(), 'kuehlung'), 0.45, 2.32, z));
-      const f = new T.Group(); f.position.set(0.45, 2.33, z); ch.add(f); fans.push(f);
-      for (let b = 0; b < 5; b++) { const bl = at(mesh(new T.BoxGeometry(0.3, 0.01, 0.08), steel, 'kuehlung'), 0.16, 0, 0); const h = new T.Group(); h.rotation.y = b / 5 * Math.PI * 2; h.add(bl); f.add(h); bl.rotation.x = 0.4; }
-    }
-    for (let k = 0; k < 8; k++) span(0.9, 0.93, 0.5 + k * 0.2, 0.56 + k * 0.2, -0.75, 0.75, M.dark(), 'kuehlung', ch); // Lamellen
-    // Brandschutz: Druckentlastung im Dach, trockene Löschleitung mit Kupplung an der Stirnseite (−x), Aerosol und Melder innen
-    for (const x of [-1.6, 1.6]) span(x - 0.4, x + 0.4, FY + CH, FY + CH + 0.04, -0.4, 0.4, M.red(), 'brandschutz', g);
-    const pipe = new T.CatmullRomCurve3([V3(-CL / 2 - 0.05, FY + 0.5, -0.6), V3(-CL / 2 - 0.12, FY + 0.6, -0.6), V3(-CL / 2 - 0.12, FY + CH - 0.3, -0.6), V3(-CL / 2 - 0.05, FY + CH - 0.2, -0.6)], false, 'catmullrom', 0.1);
-    g.add(mesh(new T.TubeGeometry(pipe, 24, 0.045, 8), M.red(), 'brandschutz'));
-    g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.12, 12).rotateZ(Math.PI / 2), steel, 'brandschutz'), -CL / 2 - 0.2, FY + 0.5, -0.6));
-    for (let k = 0; k < 3; k++) g.add(at(mesh(new T.CylinderGeometry(0.07, 0.07, 0.18, 12), M.red(), 'brandschutz'), -1.65 + k * 1.65, FY + CH - 0.11, -0.75));
-    span(-0.12, 0.12, FY + CH - 0.1, FY + CH - 0.02, 0.2, 0.44, M.cab(), 'brandschutz', g); // Gasmelder
-    // DC-Kabel im Boden zur Umrichter-Station
-  });
-  /* Wartung: ein Modul steht auf einem Rollwagen vor dem offenen Schrank, Deckel ab, Zellen sichtbar */
-  const cart = new T.Group(); cart.position.set(CX[1] - CL / 2 + 0.55 + 2 * 1.1, 0.1, CW / 2 + 1.75); world.add(cart);
-  {
-    span(-0.55, 0.55, 0.62, 0.66, -1.05, 1.05, steel, 'modul', cart);
-    for (const x of [-0.5, 0.5]) for (const z of [-1.0, 1.0]) { span(x - 0.02, x + 0.02, 0.12, 0.62, z - 0.02, z + 0.02, steel, 'modul', cart); cart.add(at(mesh(new T.CylinderGeometry(0.06, 0.06, 0.04, 12).rotateZ(Math.PI / 2), M.dark(), 'modul'), x, 0.06, z)); }
-    // Modulwanne ohne Deckel: innen 0,80 × 1,90 m
-    const tray = M.cab(); tray.color.set(0xd9dce0);
-    span(-0.43, 0.43, 0.66, 0.69, -0.975, 0.975, tray, 'modul', cart);
-    for (const z of [-0.975, 0.95]) span(-0.43, 0.43, 0.69, 0.9, z, z + 0.025, tray, 'modul', cart);
-    for (const x of [-0.43, 0.405]) span(x, x + 0.025, 0.69, 0.9, -0.95, 0.95, tray, 'modul', cart);
-    // 104 prismatische Zellen (173,7 × 207,2 × 71,7 mm), 4 nebeneinander, 26 hintereinander
-    const cg = new T.BoxGeometry(0.1737 * 0.99, 0.2072, 0.0717 * 0.985), cm = new T.MeshStandardMaterial({ color: 0x5d6fa0, roughness: 0.35, metalness: 0.6 });
-    const cells = new T.InstancedMesh(cg, cm, 104), m4 = new T.Matrix4(), q = new T.Quaternion(), s1 = new T.Vector3(1, 1, 1);
-    let n = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 26; j++) cells.setMatrixAt(n++, m4.compose(V3(-0.3474 + 0.08685 + i * 0.1737, 0.69 + 0.1036, -0.9321 + 0.03585 + j * 0.0717), q, s1));
-    cart.add(reg(cells, 'zelle'));
-    // Zellverbinder über den Polen
-    for (let i = 0; i < 4; i++) for (const o of [-0.05, 0.05]) span(-0.3474 + 0.08685 + i * 0.1737 + o - 0.012, -0.3474 + 0.08685 + i * 0.1737 + o + 0.012, 0.8972, 0.9012, -0.92, 0.92, steel, 'zelle', cart);
-  }
-  /* Umrichter-Stationen: Stahlrahmen mit Umrichter, Transformator, Ringkabelschalter */
-  const PS = [-9, 9], PZ = 9.5;
-  PS.forEach((x0) => {
-    const g = new T.Group(); g.position.set(x0, 0, PZ); world.add(g);
-    span(-3.1, 3.1, 0, 0.25, -1.3, 1.3, con, 'pcs', g);
-    span(-3.0, 3.0, 0.25, 0.4, -1.2, 1.2, M.dark(), 'pcs', g);
-    // Umrichterschränke
-    span(-2.9, -0.7, 0.4, 2.7, -1.1, 0.2, M.cab(), 'pcs', g, 0.03);
-    for (let k = 0; k < 3; k++) span(-2.8 + k * 0.72, -2.14 + k * 0.72, 0.6, 2.5, 0.2, 0.23, M.paint(), 'pcs', g);
-    span(-2.9, -0.7, 2.7, 2.9, -1.1, 0.2, M.dark(), 'pcs', g); // Lüfteraufsatz
-    // Transformator mit Kühlrippen und Durchführungen
-    span(-0.3, 1.7, 0.4, 2.2, -0.8, 0.8, M.dark(), 'trafo', g);
-    for (let k = 0; k < 8; k++) for (const z of [-1, 1]) span(-0.15 + k * 0.24, -0.11 + k * 0.24, 0.6, 2.0, z < 0 ? -1.15 : 0.8, z < 0 ? -0.8 : 1.15, M.dark(), 'trafo', g);
-    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.06, 0.09, 0.45, 12), M.cab(), 'trafo'), 0.3, 2.425, z));
-    for (const z of [-0.45, 0, 0.45]) g.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 0.3, 12), M.cab(), 'trafo'), 1.2, 2.35, z));
-    // Ringkabelschalter
-    span(2.0, 2.95, 0.4, 2.0, -0.6, 0.6, M.cab(), 'netz', g, 0.03);
-  });
-  /* Leitwarte (EMS) und Schaltanlage */
-  {
-    const g = new T.Group(); g.position.set(-18, 0, -10); world.add(g);
-    span(-1.6, 1.6, 0, 0.2, -1.3, 1.3, con, 'ems', g);
-    span(-1.5, 1.5, 0.2, 2.8, -1.2, 1.2, M.cab(), 'ems', g, 0.04);
-    span(-0.5, 0.5, 0.25, 2.3, 1.2, 1.24, M.paint(), 'ems', g);
-    span(0.9, 1.3, 1.6, 2.2, 1.2, 1.23, new T.MeshPhysicalMaterial({ color: 0x1b2230, roughness: 0.05, metalness: 0.2 }), 'ems', g);
-    g.add(at(mesh(new T.CylinderGeometry(0.03, 0.03, 3.0, 8), steel, 'ems'), 1.2, 4.3, -0.9));
-    g.add(at(mesh(new T.CylinderGeometry(0.25, 0.25, 0.06, 20).rotateX(Math.PI / 2.3), M.paint(), 'ems'), 1.2, 4.9, -0.75));
-    const h = new T.Group(); h.position.set(18, 0, -10); world.add(h);
-    span(-2.2, 2.2, 0, 0.2, -1.4, 1.4, con, 'netz', h);
-    span(-2.1, 2.1, 0.2, 3.0, -1.3, 1.3, con, 'netz', h, 0.04);
-    for (const x of [-1.2, 0, 1.2]) span(x - 0.45, x + 0.45, 0.3, 2.4, 1.3, 1.34, M.paint(), 'netz', h);
-  }
-  /* Kabel und Fließstreifen: Container → Station (DC), Station → Schaltanlage → Netz (AC) */
-  const dcF = [], acF = [];
-  const cabM = M.dark(); cabM.color.set(0x15161a);
-  CX.forEach((x0, ci) => {
-    const xs = PS[ci < 2 ? 0 : 1], pts = [[x0 - CL / 2 + 0.4, 0.12, CW / 2 + 0.3], [x0 - CL / 2 + 0.4, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 2.2], [xs - 1.8, 0.12, PZ - 1.35]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.05, 6), cabM, 'pcs'));
-    dcF.push(flow(pts, 0.075, 0x5ee6b0, world, 6));
-  });
-  PS.forEach((xs) => {
-    const k = xs < 0 ? 0 : 1, zr = PZ + 1.9 + 0.3 * k, xr = 21 + 0.3 * k;
-    const pts = [[xs + 2.5, 0.12, PZ + 0.6], [xs + 2.5, 0.12, zr], [xr, 0.12, zr], [xr, 0.12, -9 + 0.3 * k], [20.25, 0.12, -9 + 0.3 * k]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q)), false, 'catmullrom', 0.02), 40, 0.06, 6), cabM, 'netz'));
-    acF.push(flow(pts, 0.085, 0xffffff, world, 6));
-  });
-  { const pts = [[20.3, 0.12, -10], [24, 0.12, -10], [60, -0.5, -12], [150, -0.5, -14]];
-    world.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => V3(...q))), 40, 0.09, 8), M.copper(), 'netz'));
-    acF.push(flow([[20.3, 0.14, -10], [24, 0.14, -10], [60, 0.05, -12], [150, 0.05, -14]], 0.12, 0xffffff, world, 10)); }
-  /* Zaun */
-  {
-    const st2 = M.steel(); const X0 = -23, X1 = 23, Z0 = -16, Z1 = 18;
-    const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3); for (let k = 0; k <= n; k++) { const f = k / n; world.add(at(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.4, 6), st2), x0 + (x1 - x0) * f, 1.2, z0 + (z1 - z0) * f)); }
-      for (const y of [0.3, 1.3, 2.35]) { const b = new T.Mesh(new T.BoxGeometry(L, 0.02, 0.02), st2); b.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); world.add(b); } };
-    fence(X0, Z0, X1, Z0); fence(X1, Z0, X1, Z1); fence(X1, Z1, X0, Z1); fence(X0, Z1, X0, Z0);
-  }
-  let st = speicher(0.6, 70), pNow = 0, doorA = 0; const tmpC = V3(0, 0, 0);
-  return {
-    HOME: { t: V3(0, 1.5, 2), p: V3(-34, 26, 44) }, maxDist: 300,
-    VIEW: {
-      zelle: { c: () => cart.localToWorld(V3(0, 0.85, 0.3)), dir: [0.6, 1, 0.5], d: 3.2 },
-      modul: { c: () => cart.localToWorld(V3(0, 0.9, -0.6)), dir: [0.6, 0.55, 1], d: 5.5 },
-      rack: { c: () => V3(CX[1], 1.6, 0.3), dir: [0.25, 0.25, 1], d: 6 },
-      container: { c: () => V3(CX[1], 1.6, 0), dir: [-0.5, 0.35, 1], d: 13 },
-      kuehlung: { c: () => V3(CX[1] + CL / 2 + 0.4, 1.5, 0), dir: [0.6, 0.5, 1], d: 6.5 },
-      brandschutz: { c: () => V3(CX[0] - CL / 2, 2, -0.3), dir: [-1, 0.6, 0.4], d: 9 },
-      pcs: { c: () => V3(PS[0] - 1.8, 1.5, PZ), dir: [-0.3, 0.45, 1], d: 9 },
-      trafo: { c: () => V3(PS[1] + 0.7, 1.4, PZ), dir: [0.3, 0.5, 1], d: 7.5 },
-      ems: { c: () => V3(-18, 2, -10), dir: [-0.6, 0.45, 1], d: 11 },
-      netz: { c: () => V3(18, 1.5, -7), dir: [0.8, 0.6, 0.9], d: 16 },
-    },
-    anchor: {
-      zelle: cart.localToWorld(V3(0.1, 0.95, 0.4)), modul: cart.localToWorld(V3(-0.43, 0.8, -0.7)), rack: V3(CX[2], FY + 1.6, CW / 2 - 0.2),
-      container: V3(CX[0], FY + CH + 0.3, 0), kuehlung: V3(CX[3] + CL / 2 + 0.45, FY + 2.4, 0), brandschutz: V3(CX[0] - CL / 2 - 0.15, FY + 1.6, -0.6),
-      pcs: V3(PS[0] - 1.8, 2.9, PZ), trafo: V3(PS[1] + 0.7, 2.5, PZ), ems: V3(-18, 3.1, -10), netz: V3(18, 3.2, -10),
-    },
-    DOTR: { zelle: 40, modul: 40, rack: 60 },
-    set(b) { st = b; },
-    xray(camera, sel, INNER) {
-      if (sel && (INNER.has(sel) || sel === 'container' || sel === 'brandschutz')) return 1;
-      let d = 1e9; for (const x of CX) d = Math.min(d, camera.position.distanceTo(tmpC.set(x, 1.6, 0)));
-      return d < 9 ? 1 : 0;
-    },
-    tick(dt) {
-      const k = st.P / 8.15; pNow += (k - pNow) * Math.min(1, dt * 3);
-      if (MOTION) {
-        dcF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
-        acF.forEach((u) => { u.uPh.value += dt * pNow * 1.4; });
-        fans.forEach((f) => { f.rotation.y += dt * (2 + 14 * Math.abs(pNow)); });
-      }
-      dcF.concat(acF).forEach((u) => { u.uA.value = Math.min(1, Math.abs(pNow) * 1.4); });
-      doorA += (1 - doorA) * Math.min(1, dt * 2);
-      doors.forEach(([h, s]) => { h.rotation.y = s * doorA * 1.75; });
     },
   };
 }
@@ -2239,7 +2042,7 @@ function modelGas(c) {
     ['gas', 'Filter', 'halten Staub und Tropfen zurück', [-6, 2.2, -42.5]], ['gas', 'Mess- und Regelstation', 'misst, wärmt und regelt den Druck', [0.5, 4.6, -40]], ['gas', 'Gasleitung', 'zu den Brennkammern', [12.3, 13.7, -26]],
     ['speicher', 'Heizkondensatoren', 'Dampf erhitzt das Fernwärmewasser', [-66, 5.1, 0]], ['speicher', 'Umwälzpumpen', 'drücken das Wasser ins Netz', [-84, 3.5, 6]], ['speicher', 'Druckhaltung', 'hält den Druck im Netz stabil', [-86, 13.3, 4]],
     ['speicher', 'Wasseraufbereitung', '', [-56.5, 4.8, 8]], ['speicher', 'Heizdampf', 'aus der Dampfturbine', [-41, 4.2, 12.2]], ['speicher', 'Wärmespeicher', '35.000 m³ heißes Wasser', [TX, 30, TZ + 15]], ['speicher', 'Vor- und Rücklauf zur Stadt', '', [-56, 7.9, 21]],
-    ['eigen', 'Eigenbedarfstransformator', 'zweigt Strom vom Generator ab', [-3, 5.6, 35]], ['eigen', 'Schaltanlage', 'verteilt den Strom im Kraftwerk', [-2.6, 2.7, 10.8]], ['eigen', 'Speisewasserpumpen', '', [35, 4.2, -18]],
+    ['eigen', 'Eigenbedarfstransformator', 'zweigt Strom vom Generator ab', [-4.6, 7, 35]], ['eigen', 'Schaltanlage', 'verteilt den Strom im Kraftwerk', [-2.6, 2.7, 10.8]], ['eigen', 'Speisewasserpumpen', '', [35, 4.2, -18]],
     ['eigen', 'Kondensatpumpen', '', [-36.6, 3.9, -7.9]], ['eigen', 'Umwälzpumpen der Fernwärme', '', [-84, 4, 6]],
   ];
 
@@ -2439,17 +2242,61 @@ const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt, gas: modelGas, k
 /* =====================================================================
    Technik-Seite: links neben dem Lagebild, Randknopf links, Fahrt wie bei den Spielen
    ===================================================================== */
-const PH = {"factory": "<path d=\"M216,136v80H40V88l64,48V88l64,48Z\" opacity=\"0.2\"/><path d=\"M116,176a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h28A8,8,0,0,1,116,176Zm60-8H148a8,8,0,0,0,0,16h28a8,8,0,0,0,0-16Zm64,48a8,8,0,0,1-8,8H24a8,8,0,0,1,0-16h8V88a8,8,0,0,1,12.8-6.4L96,120V88a8,8,0,0,1,12.8-6.4l38.74,29.05L159.1,29.74A16.08,16.08,0,0,1,174.94,16h18.12A16.08,16.08,0,0,1,208.9,29.74l15,105.13s.08.78.08,1.13v72h8A8,8,0,0,1,240,216Zm-77.86-94.4,8.53,6.4h36.11L193.06,32H174.94ZM48,208H208V144H168a8,8,0,0,1-4.8-1.6l-14.4-10.8,0,0L112,104v32a8,8,0,0,1-12.8,6.4L48,104Z\"/>", "wind": "<path d=\"M120,96a24,24,0,1,1,24-24A24,24,0,0,1,120,96Zm88-16a24,24,0,1,0,24,24A24,24,0,0,0,208,80Zm-56,80a24,24,0,1,0,24,24A24,24,0,0,0,152,160Z\" opacity=\"0.2\"/><path d=\"M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C137.74,195.27,145,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80a32,32,0,0,0,0-64c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C105.74,60.73,113,56,120,56a16,16,0,0,1,0,32H24a8,8,0,0,0,0,16Zm88-32c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C193.74,92.73,201,88,208,88a16,16,0,0,1,0,32H32a8,8,0,0,0,0,16H208a32,32,0,0,0,0-64Z\"/>", "solar-panel": "<path d=\"M232,216H24l40.7-72H191.3Z\" opacity=\"0.2\"/><path d=\"M32,104a8,8,0,0,1,8-8H56a8,8,0,0,1,0,16H40A8,8,0,0,1,32,104ZM71.43,58.75A8,8,0,0,0,82.75,47.43L71.43,36.12A8,8,0,0,0,60.12,47.43ZM128,40a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V32A8,8,0,0,0,128,40Zm50.91,21.09a8,8,0,0,0,5.66-2.34l11.31-11.32a8,8,0,0,0-11.31-11.31L173.25,47.43a8,8,0,0,0,5.66,13.66ZM192,104a8,8,0,0,0,8,8h16a8,8,0,0,0,0-16H200A8,8,0,0,0,192,104ZM88,112a8,8,0,0,0,8-8,32,32,0,0,1,64,0,8,8,0,0,0,16,0,48,48,0,0,0-96,0A8,8,0,0,0,88,112ZM238.91,220a8,8,0,0,1-6.91,4H24a8,8,0,0,1-7-11.94l40.69-72a8,8,0,0,1,7-4.06H191.3a8,8,0,0,1,7,4.06l40.69,72A8,8,0,0,1,238.91,220Zm-52.27-68H162.27l3.48,16h29.93Zm-37.26,16-3.48-16H110.1l-3.48,16Zm-46.24,16-5.21,24h60.14l-5.21-24ZM60.32,168H90.25l3.48-16H69.36ZM37.71,208H81.55l5.22-24H51.28Zm180.58,0-13.57-24H169.23l5.22,24Z\"/>", "battery-charging-vertical": "<path d=\"M192,56V224a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V56A16,16,0,0,1,80,40h96A16,16,0,0,1,192,56Z\" opacity=\"0.2\"/><path d=\"M150.81,131.79a8,8,0,0,1,.35,7.79l-16,32a8,8,0,0,1-14.32-7.16L131.06,144H112a8,8,0,0,1-7.16-11.58l16-32a8,8,0,1,1,14.32,7.16L124.94,128H144A8,8,0,0,1,150.81,131.79ZM96,16h64a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM200,56V224a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V56A24,24,0,0,1,80,32h96A24,24,0,0,1,200,56Zm-16,0a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8V224a8,8,0,0,0,8,8h96a8,8,0,0,0,8-8Z\"/>", "flame": "<path d=\"M208,144A80,80,0,0,1,130.06,224,40,40,0,0,0,168,184c0-40-40-64-40-64s-40,24-40,64A40,40,0,0,0,125.94,224,80,80,0,0,1,48,144c0-72,80-120,80-120S208,72,208,144Z\" opacity=\"0.2\"/><path d=\"M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Zm77.27,15.93A47.8,47.8,0,0,0,176,184c0-44-42.09-69.79-43.88-70.86a8,8,0,0,0-8.24,0C122.09,114.21,80,140,80,184a47.8,47.8,0,0,0,2.73,15.93A71.88,71.88,0,0,1,56,144c0-34.41,20.4-63.15,37.52-81.19A216.21,216.21,0,0,1,128,33.54a215.77,215.77,0,0,1,34.48,29.27C193.49,95.5,200,125,200,144A71.88,71.88,0,0,1,173.27,199.93Z\"/>", "gear": "<path d=\"M207.86,123.18l16.78-21a99.14,99.14,0,0,0-10.07-24.29l-26.7-3a81,81,0,0,0-6.81-6.81l-3-26.71a99.43,99.43,0,0,0-24.3-10l-21,16.77a81.59,81.59,0,0,0-9.64,0l-21-16.78A99.14,99.14,0,0,0,77.91,41.43l-3,26.7a81,81,0,0,0-6.81,6.81l-26.71,3a99.43,99.43,0,0,0-10,24.3l16.77,21a81.59,81.59,0,0,0,0,9.64l-16.78,21a99.14,99.14,0,0,0,10.07,24.29l26.7,3a81,81,0,0,0,6.81,6.81l3,26.71a99.43,99.43,0,0,0,24.3,10l21-16.77a81.59,81.59,0,0,0,9.64,0l21,16.78a99.14,99.14,0,0,0,24.29-10.07l3-26.7a81,81,0,0,0,6.81-6.81l26.71-3a99.43,99.43,0,0,0,10-24.3l-16.77-21A81.59,81.59,0,0,0,207.86,123.18ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8.06,8.06,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8.06,8.06,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z\"/>"};
+const PH = {"factory": "<path d=\"M216,136v80H40V88l64,48V88l64,48Z\" opacity=\"0.2\"/><path d=\"M116,176a8,8,0,0,1-8,8H80a8,8,0,0,1,0-16h28A8,8,0,0,1,116,176Zm60-8H148a8,8,0,0,0,0,16h28a8,8,0,0,0,0-16Zm64,48a8,8,0,0,1-8,8H24a8,8,0,0,1,0-16h8V88a8,8,0,0,1,12.8-6.4L96,120V88a8,8,0,0,1,12.8-6.4l38.74,29.05L159.1,29.74A16.08,16.08,0,0,1,174.94,16h18.12A16.08,16.08,0,0,1,208.9,29.74l15,105.13s.08.78.08,1.13v72h8A8,8,0,0,1,240,216Zm-77.86-94.4,8.53,6.4h36.11L193.06,32H174.94ZM48,208H208V144H168a8,8,0,0,1-4.8-1.6l-14.4-10.8,0,0L112,104v32a8,8,0,0,1-12.8,6.4L48,104Z\"/>", "wind": "<path d=\"M120,96a24,24,0,1,1,24-24A24,24,0,0,1,120,96Zm88-16a24,24,0,1,0,24,24A24,24,0,0,0,208,80Zm-56,80a24,24,0,1,0,24,24A24,24,0,0,0,152,160Z\" opacity=\"0.2\"/><path d=\"M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C137.74,195.27,145,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80a32,32,0,0,0,0-64c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C105.74,60.73,113,56,120,56a16,16,0,0,1,0,32H24a8,8,0,0,0,0,16Zm88-32c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C193.74,92.73,201,88,208,88a16,16,0,0,1,0,32H32a8,8,0,0,0,0,16H208a32,32,0,0,0,0-64Z\"/>", "solar-panel": "<path d=\"M232,216H24l40.7-72H191.3Z\" opacity=\"0.2\"/><path d=\"M32,104a8,8,0,0,1,8-8H56a8,8,0,0,1,0,16H40A8,8,0,0,1,32,104ZM71.43,58.75A8,8,0,0,0,82.75,47.43L71.43,36.12A8,8,0,0,0,60.12,47.43ZM128,40a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V32A8,8,0,0,0,128,40Zm50.91,21.09a8,8,0,0,0,5.66-2.34l11.31-11.32a8,8,0,0,0-11.31-11.31L173.25,47.43a8,8,0,0,0,5.66,13.66ZM192,104a8,8,0,0,0,8,8h16a8,8,0,0,0,0-16H200A8,8,0,0,0,192,104ZM88,112a8,8,0,0,0,8-8,32,32,0,0,1,64,0,8,8,0,0,0,16,0,48,48,0,0,0-96,0A8,8,0,0,0,88,112ZM238.91,220a8,8,0,0,1-6.91,4H24a8,8,0,0,1-7-11.94l40.69-72a8,8,0,0,1,7-4.06H191.3a8,8,0,0,1,7,4.06l40.69,72A8,8,0,0,1,238.91,220Zm-52.27-68H162.27l3.48,16h29.93Zm-37.26,16-3.48-16H110.1l-3.48,16Zm-46.24,16-5.21,24h60.14l-5.21-24ZM60.32,168H90.25l3.48-16H69.36ZM37.71,208H81.55l5.22-24H51.28Zm180.58,0-13.57-24H169.23l5.22,24Z\"/>", "battery-charging-vertical": "<path d=\"M192,56V224a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V56A16,16,0,0,1,80,40h96A16,16,0,0,1,192,56Z\" opacity=\"0.2\"/><path d=\"M150.81,131.79a8,8,0,0,1,.35,7.79l-16,32a8,8,0,0,1-14.32-7.16L131.06,144H112a8,8,0,0,1-7.16-11.58l16-32a8,8,0,1,1,14.32,7.16L124.94,128H144A8,8,0,0,1,150.81,131.79ZM96,16h64a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM200,56V224a24,24,0,0,1-24,24H80a24,24,0,0,1-24-24V56A24,24,0,0,1,80,32h96A24,24,0,0,1,200,56Zm-16,0a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8V224a8,8,0,0,0,8,8h96a8,8,0,0,0,8-8Z\"/>", "flame": "<path d=\"M208,144A80,80,0,0,1,130.06,224,40,40,0,0,0,168,184c0-40-40-64-40-64s-40,24-40,64A40,40,0,0,0,125.94,224,80,80,0,0,1,48,144c0-72,80-120,80-120S208,72,208,144Z\" opacity=\"0.2\"/><path d=\"M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Zm77.27,15.93A47.8,47.8,0,0,0,176,184c0-44-42.09-69.79-43.88-70.86a8,8,0,0,0-8.24,0C122.09,114.21,80,140,80,184a47.8,47.8,0,0,0,2.73,15.93A71.88,71.88,0,0,1,56,144c0-34.41,20.4-63.15,37.52-81.19A216.21,216.21,0,0,1,128,33.54a215.77,215.77,0,0,1,34.48,29.27C193.49,95.5,200,125,200,144A71.88,71.88,0,0,1,173.27,199.93Z\"/>", "gear": "<path d=\"M207.86,123.18l16.78-21a99.14,99.14,0,0,0-10.07-24.29l-26.7-3a81,81,0,0,0-6.81-6.81l-3-26.71a99.43,99.43,0,0,0-24.3-10l-21,16.77a81.59,81.59,0,0,0-9.64,0l-21-16.78A99.14,99.14,0,0,0,77.91,41.43l-3,26.7a81,81,0,0,0-6.81,6.81l-26.71,3a99.43,99.43,0,0,0-10,24.3l16.77,21a81.59,81.59,0,0,0,0,9.64l-16.78,21a99.14,99.14,0,0,0,10.07,24.29l26.7,3a81,81,0,0,0,6.81,6.81l3,26.71a99.43,99.43,0,0,0,24.3,10l21-16.77a81.59,81.59,0,0,0,9.64,0l21,16.78a99.14,99.14,0,0,0,24.29-10.07l3-26.7a81,81,0,0,0,6.81-6.81l26.71-3a99.43,99.43,0,0,0,10-24.3l-16.77-21A81.59,81.59,0,0,0,207.86,123.18ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8.06,8.06,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8.06,8.06,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z\"/>", "lightning": "<path d=\"M96,240l16-80L48,136,160,16,144,96l64,24Z\" opacity=\"0.2\"/><path d=\"M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z\"/>", "leaf": "<path d=\"M63.81,192.19c-47.89-79.81,16-159.62,151.64-151.64C223.43,176.23,143.62,240.08,63.81,192.19Z\" opacity=\"0.2\"/><path d=\"M223.45,40.07a8,8,0,0,0-7.52-7.52C139.8,28.08,78.82,51,52.82,94a87.09,87.09,0,0,0-12.76,49c.57,15.92,5.21,32,13.79,47.85l-19.51,19.5a8,8,0,0,0,11.32,11.32l19.5-19.51C81,210.73,97.09,215.37,113,215.94q1.67.06,3.33.06A86.93,86.93,0,0,0,162,203.18C205,177.18,227.93,116.21,223.45,40.07ZM153.75,189.5c-22.75,13.78-49.68,14-76.71.77l88.63-88.62a8,8,0,0,0-11.32-11.32L65.73,179c-13.19-27-13-54,.77-76.71,22.09-36.47,74.6-56.44,141.31-54.06C210.2,114.89,190.22,167.41,153.75,189.5Z\"/>", "battery-high": "<path d=\"M216,80v96a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V80A16,16,0,0,1,32,64H200A16,16,0,0,1,216,80Z\" opacity=\"0.2\"/><path d=\"M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM144,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm-40,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM64,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Zm192,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z\"/>", "thermometer-hot": "<path d=\"M152,138V48a32,32,0,0,0-64,0v90a56,56,0,1,0,64,0Zm-32,70a24,24,0,1,1,24-24A24,24,0,0,1,120,208Z\" opacity=\"0.2\"/><path d=\"M128,153V48a8,8,0,0,0-16,0V153a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232ZM177.3,80.77a8,8,0,0,1,2.33-11.07c15-9.79,26.87-4.75,35.51-1.06C223,72,227.76,74,235.63,68.89a8,8,0,0,1,8.74,13.41C237.88,86.53,232,88,226.69,88c-7,0-12.92-2.54-17.83-4.63C201,80,196.24,78,188.37,83.11A8,8,0,0,1,177.3,80.77Zm69.4,22.46a8,8,0,0,1-2.33,11.07C237.88,118.53,232,120,226.69,120c-7,0-12.92-2.54-17.83-4.63-7.87-3.36-12.62-5.38-20.49-.25a8,8,0,0,1-8.74-13.41c15-9.79,26.87-4.75,35.51-1.06,7.87,3.36,12.62,5.39,20.49.25A8,8,0,0,1,246.7,103.23Z\"/>", "plant": "<path d=\"M138.54,149.46C106.62,96.25,149.18,43.05,239.63,48.37,245,138.82,191.75,181.39,138.54,149.46ZM16.26,88.26c-3.8,64.61,34.21,95,72.21,72.21C111.27,122.47,80.87,84.46,16.26,88.26Z\" opacity=\"0.2\"/><path d=\"M247.63,47.89a8,8,0,0,0-7.52-7.52c-51.76-3-93.32,12.74-111.18,42.22-11.8,19.48-11.78,43.16-.16,65.74a71.37,71.37,0,0,0-14.17,26.95L98.33,159c7.82-16.33,7.52-33.36-1-47.49C84.09,89.73,53.62,78,15.79,80.27a8,8,0,0,0-7.52,7.52c-2.23,37.83,9.46,68.3,31.25,81.5A45.82,45.82,0,0,0,63.44,176,54.58,54.58,0,0,0,87,170.33l25,25V224a8,8,0,0,0,16,0V194.51a55.61,55.61,0,0,1,12.27-35,73.91,73.91,0,0,0,33.31,8.4,60.9,60.9,0,0,0,31.83-8.86C234.89,141.21,250.67,99.65,247.63,47.89ZM86.06,146.74l-24.41-24.4a8,8,0,0,0-11.31,11.31l24.41,24.41c-9.61,3.18-18.93,2.39-26.94-2.46C32.47,146.31,23.79,124.32,24,96c28.31-.25,50.31,8.47,59.6,23.81C88.45,127.82,89.24,137.14,86.06,146.74Zm111.06-1.36c-13.4,8.11-29.15,8.73-45.15,2l53.69-53.7a8,8,0,0,0-11.31-11.32L140.65,136c-6.76-16-6.15-31.76,2-45.15,13.94-23,47-35.8,89.33-34.83C232.94,98.34,220.14,131.44,197.12,145.38Z\"/>", "waves": "<path d=\"M216,70.39v112c-72,59.69-104-56.47-176,3.22v-112C112,13.92,144,130.08,216,70.39Z\" opacity=\"0.2\"/><path d=\"M222.16,177.25a8,8,0,0,1-1,11.25c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.64-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.28,70.32-16.92,96.93-2.48,25.35,13.75,47.24,25.63,79.07-.74A8,8,0,0,1,222.16,177.25Zm-11.27-57c-31.83,26.38-53.72,14.5-79.07.74-26.61-14.43-56.76-30.79-96.93,2.49a8,8,0,0,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.19,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31ZM45.11,79.8c31.83-26.37,53.72-14.49,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.12,47-19.5a8,8,0,1,0-10.22-12.31c-31.83,26.38-53.72,14.5-79.07.74C105.21,50.58,75.06,34.22,34.89,67.5A8,8,0,1,0,45.11,79.8Z\"/>", "share-network": "<path d=\"M208,200a32,32,0,1,1-32-32A32,32,0,0,1,208,200ZM176,88a32,32,0,1,0-32-32A32,32,0,0,0,176,88Z\" opacity=\"0.2\"/><path d=\"M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z\"/>", "wave-sine": "<path d=\"M232,128c-52,110.85-78,55.43-104,0ZM24,128H128C102,72.57,76,17.15,24,128Z\" opacity=\"0.2\"/><path d=\"M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z\"/>", "circuitry": "<path d=\"M208,40H48a8,8,0,0,0-8,8V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40ZM88,184a16,16,0,1,1,16-16A16,16,0,0,1,88,184Zm80-64a16,16,0,1,1,16-16A16,16,0,0,1,168,120Z\" opacity=\"0.2\"/><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM88,160a8,8,0,1,1-8,8A8,8,0,0,1,88,160ZM48,48H80v97.38a24,24,0,1,0,16,0V115.31l48,48V208H48ZM208,208H160V160a8,8,0,0,0-2.34-5.66L96,92.69V48h32V72a8,8,0,0,0,2.34,5.66l16,16A23.74,23.74,0,0,0,144,104a24,24,0,1,0,24-24,23.74,23.74,0,0,0-10.34,2.35L144,68.69V48h64V208ZM168,96a8,8,0,1,1-8,8A8,8,0,0,1,168,96Z\"/>", "plugs-connected": "<path d=\"M185,127,127,185a24,24,0,0,1-33.94,0L71,162.91A24,24,0,0,1,71,129L129,71a24,24,0,0,1,33.94,0L185,93.09A24,24,0,0,1,185,127Z\" opacity=\"0.2\"/><path d=\"M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32.06,32.06,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94h0L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22a16,16,0,0,1,0,22.63ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z\"/>", "house-line": "<path d=\"M216,116.69V216H152V152H104v64H40V116.69l82.34-82.35a8,8,0,0,1,11.32,0Z\" opacity=\"0.2\"/><path d=\"M240,208H224V136l2.34,2.34A8,8,0,0,0,237.66,127L139.31,28.68a16,16,0,0,0-22.62,0L18.34,127a8,8,0,0,0,11.32,11.31L32,136v72H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM48,120l80-80,80,80v88H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48Zm96,88H112V160h32Z\"/>", "arrows-left-right": "<path d=\"M208,80v96H48V80Z\" opacity=\"0.2\"/><path d=\"M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z\"/>", "engine": "<path d=\"M248,120v48a8,8,0,0,1-8,8H224l-37.66,37.66a8,8,0,0,1-5.65,2.34H103.31a8,8,0,0,1-5.65-2.34L58.34,174.34A8,8,0,0,1,56,168.69V80a8,8,0,0,1,8-8H180.69a8,8,0,0,1,5.65,2.34L224,112h16A8,8,0,0,1,248,120Z\" opacity=\"0.2\"/><path d=\"M240,104H227.31L192,68.69A15.86,15.86,0,0,0,180.69,64H140V40h24a8,8,0,0,0,0-16H100a8,8,0,0,0,0,16h24V64H64A16,16,0,0,0,48,80v52H24V108a8,8,0,0,0-16,0v64a8,8,0,0,0,16,0V148H48v20.69A15.86,15.86,0,0,0,52.69,180L92,219.31A15.86,15.86,0,0,0,103.31,224h77.38A15.86,15.86,0,0,0,192,219.31L227.31,184H240a16,16,0,0,0,16-16V120A16,16,0,0,0,240,104Zm0,64H224a8,8,0,0,0-5.66,2.34L180.69,208H103.31L64,168.69V80H180.69l37.65,37.66A8,8,0,0,0,224,120h16Z\"/>", "fire-simple": "<path d=\"M208,144a80,80,0,0,1-160,0c0-30.57,14.42-58.26,31-80l33,32,26.27-72C159.86,41.92,208,88.15,208,144Z\" opacity=\"0.2\"/><path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85ZM128,216a72.08,72.08,0,0,1-72-72c0-22,8.09-44.79,24.06-67.84l26.37,25.58a8,8,0,0,0,13.09-3l22.27-61.07C164.21,58.08,200,97.91,200,144A72.08,72.08,0,0,1,128,216Z\"/>", "atom": "<path d=\"M210.26,210.26c-17.23,17.23-68-5.63-113.46-51.06S28.51,63,45.74,45.74s68,5.63,113.46,51.06S227.49,193,210.26,210.26Z\" opacity=\"0.2\"/><path d=\"M196.12,128c24.65-34.61,37.22-70.38,19.74-87.86S162.61,35.23,128,59.88C93.39,35.23,57.62,22.66,40.14,40.14S35.23,93.39,59.88,128c-24.65,34.61-37.22,70.38-19.74,87.86h0c5.63,5.63,13.15,8.14,21.91,8.14,18.48,0,42.48-11.17,66-27.88C151.47,212.83,175.47,224,194,224c8.76,0,16.29-2.52,21.91-8.14h0C233.34,198.38,220.77,162.61,196.12,128Zm8.43-76.55c7.64,7.64,2.48,32.4-18.52,63.28a300.33,300.33,0,0,0-21.19-23.57A300.33,300.33,0,0,0,141.27,70C172.15,49,196.91,43.8,204.55,51.45ZM176.29,128a289.14,289.14,0,0,1-22.76,25.53A289.14,289.14,0,0,1,128,176.29a289.14,289.14,0,0,1-25.53-22.76A289.14,289.14,0,0,1,79.71,128,298.62,298.62,0,0,1,128,79.71a289.14,289.14,0,0,1,25.53,22.76A289.14,289.14,0,0,1,176.29,128ZM51.45,51.45c2.2-2.21,5.83-3.35,10.62-3.35C73.89,48.1,92.76,55,114.72,70A304,304,0,0,0,91.16,91.16,300.33,300.33,0,0,0,70,114.73C49,83.85,43.81,59.09,51.45,51.45Zm0,153.1C43.81,196.91,49,172.15,70,141.27a300.33,300.33,0,0,0,21.19,23.57A304.18,304.18,0,0,0,114.73,186C83.85,207,59.09,212.2,51.45,204.55Zm153.1,0c-7.64,7.65-32.4,2.48-63.28-18.52a304.18,304.18,0,0,0,23.57-21.19A300.33,300.33,0,0,0,186,141.27C207,172.15,212.19,196.91,204.55,204.55ZM140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Z\"/>", "fan": "<path d=\"M136.5,150.45A52,52,0,1,1,33,155.13l71.91-20.54h0A24,24,0,0,0,128,152a23.75,23.75,0,0,0,8.5-1.56Zm-32.19-26.31h0a24,24,0,0,1,29.52-19.42h0L152,32.17a52,52,0,1,0-47.69,92ZM201,105.5a52,52,0,0,0-57.84,3.91h0a24,24,0,0,1,2.06,35.26h0l53.74,52a52,52,0,0,0,2-91.2Z\" opacity=\"0.2\"/><path d=\"M233,135a60,60,0,0,0-89.62-35.45l16.39-65.44a8,8,0,0,0-3.45-8.68A60,60,0,1,0,95.69,128.91L30.82,147.44a8,8,0,0,0-5.8,7.32,60,60,0,0,0,44.42,60.66,60.52,60.52,0,0,0,15.62,2.07,60.07,60.07,0,0,0,59.88-62l48.48,46.92a8,8,0,0,0,9.25,1.35A60,60,0,0,0,233,135Zm-121-7a16,16,0,1,1,16,16A16,16,0,0,1,112,128ZM80,76a44,44,0,0,1,62.75-39.82L127.77,96A32,32,0,0,0,99.85,112.8,43.85,43.85,0,0,1,80,76Zm27,119.57a44,44,0,0,1-65.86-34.43l59.31-16.94A32,32,0,0,0,128,160l.91,0A43.82,43.82,0,0,1,107,195.57Zm106.17-23a43.92,43.92,0,0,1-13,14.14l-44.32-42.89a31.91,31.91,0,0,0-.59-32.57,44,44,0,0,1,57.91,61.32Z\"/>", "drop": "<path d=\"M208,144a80,80,0,0,1-160,0c0-72,80-128,80-128S208,72,208,144Z\" opacity=\"0.2\"/><path d=\"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/>", "cylinder": "<path d=\"M192,60c0,19.88-28.65,36-64,36S64,79.88,64,60s28.65-36,64-36S192,40.12,192,60Z\" opacity=\"0.2\"/><path d=\"M128,16C87.63,16,56,35.33,56,60V196c0,24.67,31.63,44,72,44s72-19.33,72-44V60C200,35.33,168.37,16,128,16Zm0,16c26.49,0,56,11.5,56,28s-29.51,28-56,28S72,76.5,72,60,101.51,32,128,32Zm0,192c-29.83,0-56-13.08-56-28V88c13.1,9.85,33.14,16,56,16s42.9-6.2,56-16V196C184,210.92,157.83,224,128,224Z\"/>", "boat": "<path d=\"M224,125.77V152c0,56-96,80-96,80s-96-24-96-80V125.77a8,8,0,0,1,5.47-7.59L128,88l90.53,30.18A8,8,0,0,1,224,125.77Z\" opacity=\"0.2\"/><path d=\"M221.06,110.59,208,106.23V56a16,16,0,0,0-16-16H136V24a8,8,0,0,0-16,0V40H64A16,16,0,0,0,48,56v50.23l-13.06,4.36A16,16,0,0,0,24,125.77V152c0,61.54,97.89,86.72,102.06,87.76a8,8,0,0,0,3.88,0C134.11,238.72,232,213.54,232,152V125.77A16,16,0,0,0,221.06,110.59ZM64,56H192v44.9L130.53,80.41a8,8,0,0,0-5.06,0L64,100.9Zm152,96c0,24.91-23.68,43-43.55,53.83A228.13,228.13,0,0,1,128,223.72,226.85,226.85,0,0,1,83.81,206C47.6,186.35,40,165.79,40,152V125.77L120,99.1V168a8,8,0,0,0,16,0V99.1l80,26.67Z\"/>"};
 const ico = (k) => `<svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${PH[k]}</svg>`;
 const CHEV_L = '<path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/>';
 const CHEV_R = '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/>';
 const TILES = [
   { A: WIND, ic: 'wind', col: '#3a6fd8', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
   { A: PV, ic: 'solar-panel', col: '#f2c230', k: [['676', 'Module'], ['300', 'kW']], sub: 'Vom Modul über Strings und Wechselrichter bis ins Netz.' },
-  { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['16', 'MWh'], ['2', 'h']], sub: 'LFP-Zellen, Container, Umrichter, Brandschutz.' },
+  { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
   { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['604', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#a9713f', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
+  { soon: true, id: 'bhkw', name: 'Blockheizkraftwerk', ic: 'engine', col: '#ffb02e', sub: 'Ein Gasmotor liefert Strom, seine Abwärme heizt Gebäude.' },
+  { soon: true, id: 'offshore', name: 'Offshore-Windpark', ic: 'wind', col: '#3a6fd8', sub: 'Große Anlagen im Meer mit Umspannplattform und Seekabel.' },
+  { soon: true, id: 'wasserkraft', name: 'Wasserkraftwerk', ic: 'drop', col: '#6cc6ff', sub: 'Fließendes oder gestautes Wasser treibt eine Turbine an.' },
+  { soon: true, id: 'geothermie', name: 'Geothermie', ic: 'thermometer-hot', col: '#ff6f91', sub: 'Heißes Wasser aus der Tiefe für Wärme und Strom.' },
+  { soon: true, id: 'biomasse', name: 'Biomasse', ic: 'plant', col: '#34c46a', sub: 'Strom und Wärme aus Biogas und Holz.' },
+  { soon: true, id: 'pumpspeicher', name: 'Pumpspeicher', ic: 'waves', col: '#22b5c0', sub: 'Zwei Wasserbecken, dazwischen Pumpe und Turbine.' },
+  { soon: true, id: 'gasspeicher', name: 'Gasspeicher', ic: 'cylinder', col: '#ff8a2a', sub: 'Lagert Erdgas in Salzkavernen und porösem Gestein.' },
+  { soon: true, id: 'lng', name: 'LNG-Terminal', ic: 'boat', col: '#ff8a2a', sub: 'Nimmt flüssiges Erdgas vom Schiff an und macht es wieder gasförmig.' },
+  { soon: true, id: 'trafo', name: 'Transformator', ic: 'wave-sine', col: '#b9b4ff', sub: 'Zwei Wicklungen auf einem Eisenkern ändern die Spannung.' },
+  { soon: true, id: 'umspannwerk', name: 'Umspannwerk', ic: 'circuitry', col: '#b9b4ff', sub: 'Sammelschienen, Leistungsschalter und Trennschalter verbinden die Netzebenen.' },
+  { soon: true, id: 'leitung', name: 'Freileitung und Erdkabel', ic: 'plugs-connected', col: '#b9b4ff', sub: 'Masten, Leiterseile und Isolatoren, daneben das Kabel im Boden.' },
+  { soon: true, id: 'ortsnetz', name: 'Ortsnetzstation', ic: 'house-line', col: '#b9b4ff', sub: 'Macht aus Mittelspannung die 400 Volt für die Häuser.' },
+  { soon: true, id: 'hgue', name: 'Hochspannungs-Gleichstrom-Übertragung', ic: 'arrows-left-right', col: '#b9b4ff', sub: 'Umrichter und Gleichstromkabel für große Entfernungen.' },
+  { soon: true, id: 'waermepumpe', name: 'Wärmepumpe', ic: 'fan', col: '#ff6f91', sub: 'Holt Wärme aus Luft, Erde oder Wasser und hebt sie auf Heiztemperatur.' },
+  { soon: true, id: 'elektrolyseur', name: 'Elektrolyseur', ic: 'atom', col: '#6cc6ff', sub: 'Spaltet Wasser mit Strom in Wasserstoff und Sauerstoff.' },
 ];
+/* Bereiche der Technik-Seite: tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
+const AREAS = [
+  { id: 'kraftwerke', name: 'Kraftwerke', ic: 'lightning', col: '#ff8a2a', sub: 'Strom aus Gas und Kohle, unabhängig vom Wetter.', tiles: ['gas', 'kohle'] },
+  { id: 'erneuerbare', name: 'Erneuerbare Energien', ic: 'leaf', col: '#57e36b', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
+  { id: 'speicher', name: 'Speicher', ic: 'battery-high', col: '#5ee6b0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
+  { id: 'netz', name: 'Stromnetz', ic: 'share-network', col: '#b9b4ff', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
+  { id: 'waerme', name: 'Wärme und Wasserstoff', ic: 'fire-simple', col: '#ff6f91', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['waermepumpe', 'bhkw', 'elektrolyseur'] },
+];
+const tileId = (t) => (t.soon ? t.id : t.A.id);
+const areaTiles = (a) => a.tiles.map((id) => TILES.find((t) => tileId(t) === id));
+const areaOf = (id) => AREAS.find((a) => a.tiles.includes(id));
+const tileHTML = (t, i) => `<button type="button" class="tk-tile${t.soon ? ' soon' : ''}" ${t.soon ? 'disabled' : `data-plant="${t.A.id}"`} style="--c:${t.col};--i:${i}">
+            <span class="tk-img">${t.soon ? `<span class="tk-ic">${ico(t.ic)}</span>` : `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async"><span class="tk-ic sm">${ico(t.ic)}</span>`}</span>
+            <span class="tk-txt">
+            <span class="tk-nm">${esc(t.soon ? t.name : t.A.name)}</span>
+            <span class="tk-sub">${esc(t.sub)}</span>
+            ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>`}</span>
+          </button>`;
+const areaHTML = (a, i) => {
+  const all = areaTiles(a), live = all.filter((t) => !t.soon), soon = all.filter((t) => t.soon);
+  const pic = live.length ? live.map((t) => `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async">`).join('') + `<span class="tk-ic sm">${ico(a.ic)}</span>` : `<span class="tk-ic">${ico(a.ic)}</span>`;
+  return `<button type="button" class="tk-tile tk-area" data-area="${a.id}" style="--c:${a.col};--i:${i}">
+            <span class="tk-img">${pic}</span>
+            <span class="tk-txt">
+            <span class="tk-nm">${esc(a.name)}</span>
+            <span class="tk-sub">${esc(a.sub)}</span>
+            <span class="tk-in">${live.map((t) => `<span>${esc(t.A.name)}</span>`).join('')}${soon.length ? `<span class="soon">Folgt: ${esc(soon.map((t) => t.name).join(', '))}</span>` : ''}</span></span>
+          </button>`;
+};
 
 function page() {
   if (document.getElementById('technik-seite')) return;
@@ -2471,40 +2318,48 @@ function page() {
     <div class="tk-panel">
       <header class="tk-h">
         <button class="tk-ib tk-back" type="button" aria-label="Zurück zur Übersicht" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_L}</svg></button>
-        <div class="tk-t"><b>Kraftwerke von innen</b><small>Echte Anlagen als 3D-Modell. Jedes Bauteil lässt sich anklicken und wird erklärt.</small></div>
+        <div class="tk-t"><b>Technik von innen</b><small>Echte Anlagen als 3D-Modell. Jedes Bauteil lässt sich anklicken und wird erklärt.</small></div>
       </header>
       <div class="tk-body">
-        <div class="tk-hub">${TILES.map((t, i) => `<button type="button" class="tk-tile${t.soon ? ' soon' : ''}" ${t.soon ? 'disabled' : `data-plant="${t.A.id}"`} style="--c:${t.col};--i:${i}">
-            <span class="tk-img">${t.soon ? `<span class="tk-ic">${ico(t.ic)}</span>` : `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async"><span class="tk-ic sm">${ico(t.ic)}</span>`}</span>
-            <span class="tk-txt">
-            <span class="tk-nm">${esc(t.soon ? t.name : t.A.name)}</span>
-            <span class="tk-sub">${esc(t.sub)}</span>
-            ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>`}</span>
-          </button>`).join('')}</div>
+        <div class="tk-hub tk-areas">${AREAS.map(areaHTML).join('')}</div>
+        ${AREAS.map((a) => `<div class="tk-hub" data-hub="${a.id}" hidden>${areaTiles(a).map(tileHTML).join('')}</div>`).join('')}
         <div class="tk-view" hidden></div>
       </div>
     </div>`;
   document.body.appendChild(pg);
-  const hub = pg.querySelector('.tk-hub'), vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
+  const hubs = [...pg.querySelectorAll('.tk-hub')], vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
   const titleB = pg.querySelector('.tk-t b'), titleS = pg.querySelector('.tk-t small');
   const T0 = [titleB.textContent, titleS.textContent];
-  const mounted = {}; let cur = null;
+  const mounted = {}; let cur = null, area = null; // cur = offene Anlage, area = offener Bereich
 
-  function showHub() {
-    cur = null; vw.hidden = true; hub.hidden = false; back.hidden = true;
+  const setHash = (id) => { const x = '#technik' + (id ? '-' + id : ''); if (location.hash !== x) history.replaceState(null, '', x); };
+  /* Ohne Bereich: Übersicht der Bereiche, mit Bereich: dessen Anlagen */
+  function showHub(id = null) {
+    cur = null; area = id; const a = AREAS.find((x) => x.id === id);
+    vw.hidden = true; back.hidden = !a;
+    hubs.forEach((x) => { x.hidden = (x.dataset.hub || null) !== id; });
     Object.values(mounted).forEach((m) => { m.card.hidden = true; });
-    titleB.textContent = T0[0]; titleS.textContent = T0[1]; body.scrollTop = 0;
+    titleB.textContent = a ? a.name : T0[0]; titleS.textContent = a ? a.sub : T0[1]; body.scrollTop = 0;
+    back.setAttribute('aria-label', 'Zurück zur Übersicht');
   }
   function showPlant(id) {
     const t = TILES.find((x) => x.A && x.A.id === id); if (!t) return;
-    cur = id; hub.hidden = true; vw.hidden = false; back.hidden = false;
+    const a = areaOf(id); cur = id; area = a.id; hubs.forEach((x) => { x.hidden = true; }); vw.hidden = false; back.hidden = false;
+    back.setAttribute('aria-label', `Zurück zu ${a.name}`);
     Object.entries(mounted).forEach(([k, m]) => { m.card.hidden = k !== id; });
     if (!mounted[id]) mounted[id] = mountPlant(t.A, vw);
     titleB.textContent = t.A.name; titleS.textContent = t.A.modell; body.scrollTop = 0;
-    if (location.hash !== '#technik-' + id) history.replaceState(null, '', '#technik-' + id);
+    setHash(id);
   }
-  hub.addEventListener('click', (e) => { const b = e.target.closest('.tk-tile[data-plant]'); if (b) showPlant(b.dataset.plant); });
-  back.addEventListener('click', () => { showHub(); history.replaceState(null, '', '#technik'); });
+  /* id = Bereich oder Anlage */
+  const show = (id) => { if (AREAS.some((a) => a.id === id)) { showHub(id); setHash(id); } else showPlant(id); };
+  /* Eine Ebene zurück: Anlage → Bereich → Übersicht; der Fokus landet auf der Kachel, aus der man kommt */
+  const up = () => {
+    const from = cur || area; showHub(cur ? area : null); setHash(area);
+    pg.querySelector(`[data-plant="${from}"],[data-area="${from}"]`)?.focus({ preventScroll: true });
+  };
+  body.addEventListener('click', (e) => { const b = e.target.closest('.tk-tile[data-plant],.tk-tile[data-area]'); if (b) { show(b.dataset.plant || b.dataset.area); back.focus({ preventScroll: true }); } });
+  back.addEventListener('click', up);
 
   /* Fahrt: Hauptseite gleitet nach rechts, Technik-Seite kommt von links, Wärmebild schwenkt mit (gemeinsame Startzeit) */
   const OPEN_MS = 950, CLOSE_MS = 800, EZ = 'cubic-bezier(.55,0,.25,1)';
@@ -2527,11 +2382,10 @@ function page() {
     }));
   };
   const open = (id) => {
-    if (!pg.hidden) { if (id) showPlant(id); return; }
+    if (!pg.hidden) { if (id) show(id); return; }
     h.classList.add('gm-prep', 'gm-lock', 'gm-mv', 'tk-on');
     pg.hidden = false; pg.style.translate = '-100vw 0';
-    if (id) showPlant(id); else showHub();
-    if (!location.hash.startsWith('#technik')) history.replaceState(null, '', '#technik' + (id ? '-' + id : ''));
+    showHub(); if (id) show(id); else setHash();
     requestAnimationFrame(() => { pg.style.translate = ''; travel(1, OPEN_MS, () => { h.classList.remove('gm-mv'); }); });
   };
   const close = () => {
@@ -2549,7 +2403,7 @@ function page() {
   pg.querySelector('.tk-home').addEventListener('click', close);
   document.addEventListener('keydown', (e) => {
     if (pg.hidden || e.defaultPrevented || e.key !== 'Escape' || document.querySelector('.pp-max')) return;
-    e.preventDefault(); if (cur) { showHub(); history.replaceState(null, '', '#technik'); } else close();
+    e.preventDefault(); if (cur || area) up(); else close();
   });
   /* Wischen: vom linken Rand nach rechts öffnet, in der Übersicht nach links schließt */
   let sw = null;

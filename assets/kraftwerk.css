@@ -147,13 +147,21 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-ic .ph{width:36px;height:36px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 60%,transparent))}
 .tk-ic.sm .ph{width:24px;height:24px}
 .tk-tile:hover .tk-ic .ph{animation:tk-bob .9s var(--ease)}
-.tk-nm{font:650 21px/1.15 var(--sans);letter-spacing:-.02em;color:var(--fg);margin-top:auto}
+.tk-nm{hyphens:auto;font:650 21px/1.15 var(--sans);letter-spacing:-.02em;color:var(--fg);margin-top:auto}
 .tk-sub{font:400 13.5px/1.45 var(--sans);color:var(--mute)}
 .tk-k{display:flex;flex-wrap:wrap;gap:6px 14px;font:400 12px var(--mono);color:var(--faint);margin-top:6px}
 .tk-k b{font:600 15px var(--sans);color:var(--fg)}
 .tk-soon{align-self:flex-start;font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:6px 9px;border-radius:99px;border:1px solid var(--line2);margin-top:4px}
 .tk-tile.soon{cursor:default;opacity:.62}
 .tk-tile.soon:hover{transform:none;border-color:rgba(255,255,255,.08)}
+/* Bereiche: Vorschaubilder nebeneinander, daneben Name und enthaltene Anlagen */
+.tk-area .tk-img{display:flex;place-items:stretch}
+.tk-area .tk-img img{position:static;flex:1 1 0;min-width:0;height:auto}
+.tk-area .tk-img img+img{border-left:1px solid rgba(255,255,255,.08)}
+.tk-area .tk-img .tk-ic:not(.sm){margin:auto}
+@media(min-width:1001px){.tk-areas .tk-tile{min-height:min(290px,26vh)}.tk-tile:last-child:nth-child(odd){grid-column:1/-1}.tk-hub:not(:has(>:nth-child(3))) .tk-tile{min-height:min(460px,50vh)}}
+.tk-in{display:flex;flex-direction:column;gap:5px;font:500 13px/1.35 var(--sans);color:var(--fg);margin-top:6px;padding-top:12px;border-top:1px solid var(--line2)}
+.tk-in .soon{color:var(--faint)}
 @keyframes tk-in{from{opacity:0;transform:translateX(-40px)}}
 @keyframes tk-bob{40%{transform:translateY(-4px) rotate(-6deg)}}
 /* Randknopf links: Spiegelbild des Spiele-Knopfs */
