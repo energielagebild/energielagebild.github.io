@@ -1152,5 +1152,29 @@ try:
 except Exception as e:
     fail("wetter", e)
 
+# 17) Wetter in Aachen für die 3D-Modelle Solarpark und Windenergieanlage: ein Punkt, ab heute 0 Uhr (Ortszeit) drei Tage, höchstens stündlich.
+#     gti = Einstrahlung auf 20° nach Süden geneigte Module, w10/w120/w180 = Wind in 10, 120 und 180 m über Grund, p = Luftdruck am Boden.
+AC_VARS = {"t": "temperature_2m", "g": "shortwave_radiation_instant", "gti": "global_tilted_irradiance_instant", "p": "surface_pressure",
+           "w10": "wind_speed_10m", "w120": "wind_speed_120m", "w180": "wind_speed_180m", "d": "wind_direction_120m"}
+try:
+    try:
+        frisch = NOW.timestamp() - datetime.fromisoformat(load("aachen")["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
+    except Exception:
+        frisch = False
+    if not frisch:
+        q = {"latitude": 50.78, "longitude": 6.08, "hourly": ",".join(AC_VARS.values()), "models": "icon_seamless", "tilt": 20, "azimuth": 0,
+             "wind_speed_unit": "ms", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        h = js["hourly"]; N = len(h["time"])
+        if N < 48 or any(v is None for k in AC_VARS.values() for v in h[k]):
+            raise ValueError("Lücken in den Modelldaten")
+        ac = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "ort": "Aachen", "ll": [6.08, 50.78], "t0": h["time"][0], "n": N,
+              **{k: [round(v, 1 if k in ("t", "p", "w10", "w120", "w180") else None) for v in h[n]] for k, n in AC_VARS.items()}}
+        with open(os.path.join(DATA, "aachen.json"), "w", encoding="utf-8") as f:
+            json.dump(ac, f, ensure_ascii=False, separators=(",", ":"))
+        ok("aachen")
+except Exception as e:
+    fail("aachen", e)
+
 save("meta", meta)
 print("\n".join(log))

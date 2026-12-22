@@ -20,7 +20,7 @@ export const PV = {
   id: 'pv', kWp: KWP,
   name: 'Solarpark',
   modell: 'Ein Trafo-Block · 6.760 Module · 3,9 MWp',
-  kurz: 'Ein kompletter Solarpark-Block: 260 Modultische speisen zehn Wechselrichter, eine Trafostation hebt den Strom auf 20.000 Volt. Kleine Parks bestehen aus genau einem solchen Block, große aus Dutzenden. Klick auf ein Bauteil oder einen Punkt, das Modul und die Zelle lassen sich öffnen.',
+  kurz: 'Ein kompletter Solarpark-Block: 260 Modultische speisen zehn Wechselrichter, eine Trafostation hebt den Strom auf 20.000 Volt. Kleine Parks bestehen aus genau einem solchen Block, große aus Dutzenden. Er startet mit dem Wetter, das gerade in Aachen herrscht. Klick auf ein Bauteil oder einen Punkt, das Modul und die Zelle lassen sich öffnen.',
   kpi: [['3,9', 'MWp', 'Modulleistung'], ['3,0', 'MW', 'Wechselrichter'], ['6.760', '', 'Module'], ['3,5', 'ha', 'Fläche im Zaun']],
   fakten: [
     ['Weg des Stroms', 'Zelle 0,6 V, String 1.100 V, Wechselrichter 800 V, Netz 20.000 V'],
@@ -29,6 +29,7 @@ export const PV = {
     ['Dieser Block im Jahr', 'ca. 3.700 MWh, Strom für gut 1.000 Haushalte (berechnet)'],
     ['Verhältnis DC zu AC', '1,31: mehr Module als Wechselrichterleistung'],
     ['Freiflächen-PV in Deutschland', 'knapp 40 GW auf rund 52.000 ha (Ende 2025)'],
+    ['Wetter und Leistung', 'aktuell für Aachen berechnet, die Anlage selbst steht dort nicht'],
     ['Vorbild', 'kein einzelner Park, Geräte und Module nach Datenblatt'],
   ],
   order: ['modul', 'zelle', 'dose', 'gestell', 'string', 'wechselrichter', 'kabel', 'trafostation', 'uebergabe', 'netz', 'wetter', 'zaun'],
@@ -86,13 +87,13 @@ export const PV = {
       q: ['jk', 'hw', 'lfl'],
     },
     wechselrichter: {
-      t: 'Wechselrichter', k: 'Macht aus Gleichstrom netzfähigen Wechselstrom. Zehn Stück stehen am Weg.',
+      t: 'Wechselrichter', k: 'Macht aus Gleichstrom netzfähigen Drehstrom. Zehn Stück stehen am Weg.',
       p: [
         'Links kommen 26 Strings an. Sechs MPP-Tracker suchen ständig den Punkt, an dem Spannung mal Strom am größten ist. Er verschiebt sich mit Licht und Temperatur. Der Tracker ändert die Spannung ein wenig und prüft, ob die Leistung steigt oder fällt.',
-        'Der Zwischenkreis aus Kondensatoren puffert die Energie. Dann schalten Leistungshalbleiter die Gleichspannung tausende Male pro Sekunde um. Mal bleiben sie länger an, mal kürzer. Filterdrosseln glätten dieses Muster zu drei Sinuskurven mit 50 Hz, wie die Anzeige über dem Gerät zeigt. Verloren geht dabei nur gut ein Prozent, die Wärme führen Kühlrippen und Lüfter ab.',
+        'Der Zwischenkreis aus Kondensatoren puffert die Energie. Dann schalten Leistungshalbleiter die Gleichspannung tausende Male pro Sekunde um. Mal bleiben sie länger an, mal kürzer. Filterdrosseln glätten dieses Muster zu Sinuskurven mit 50 Hz. Das geschieht dreimal, für jede Phase einmal. Die drei Wechselspannungen sind um je 120 Grad versetzt, zusammen heißen sie Drehstrom. Die Anzeige über dem Gerät zeigt alle drei Phasen. Verloren geht dabei nur gut ein Prozent, die Wärme führen Kühlrippen und Lüfter ab.',
         'Der Wechselrichter ist bewusst kleiner als seine Module. In der Mittagsspitze regelt er ab (Clipping), dafür läuft er den Rest des Jahres besser ausgelastet. Außerdem stützt er das Netz mit Blindleistung.',
       ],
-      z: [['Leistung', '300 kW, max. 330 kVA'], ['Wirkungsgrad', 'max. 99,0 %, europäisch gewichtet 98,8 %'], ['MPP-Tracker / Eingänge', '6 / 28'], ['DC-Spannung', '500 bis 1.500 V'], ['AC-Spannung / Strom', '800 V dreiphasig / 217 A'], ['Maße / Masse', '1.048 × 732 × 395 mm / 112 kg'], ['Schutzart', 'IP66'], ['Im Modell', 'Anordnung im Inneren vereinfacht']],
+      z: [['Leistung', '300 kW, max. 330 kVA'], ['Wirkungsgrad', 'max. 99,0 %, europäisch gewichtet 98,8 %'], ['MPP-Tracker / Eingänge', '6 / 28'], ['DC-Spannung', '500 bis 1.500 V'], ['AC-Spannung / Strom', '800 V zwischen den Phasen, dreiphasig / 217 A je Phase'], ['Maße / Masse', '1.048 × 732 × 395 mm / 112 kg'], ['Schutzart', 'IP66'], ['Im Modell', 'Anordnung im Inneren vereinfacht']],
       q: ['hw'],
     },
     kabel: {
@@ -157,10 +158,10 @@ export const PV = {
   },
 };
 
-/* Vereinfachtes Betriebsmodell bei 20 °C Luft: Zelltemperatur über NOCT, Temperaturkoeffizient, 3 % Verluste im DC-Teil,
+/* Vereinfachtes Betriebsmodell, Ta = Lufttemperatur in °C: Zelltemperatur über NOCT, Temperaturkoeffizient, 3 % Verluste im DC-Teil,
    Wechselrichter 98,8 %, Begrenzung auf 10 × 300 kW. Modell, keine Ertragsrechnung. */
-export function pvBetrieb(G) {
-  const Ta = 20, Tc = Ta + (45 - 20) / 800 * G, fT = 1 - 0.0029 * (Tc - 25), max = WR * 300;
+export function pvBetrieb(G, Ta = 20) {
+  const Tc = Ta + (45 - 20) / 800 * G, fT = 1 - 0.0029 * (Tc - 25), max = WR * 300;
   const dc = G < 8 ? 0 : KWP * G / 1000 * fT * 0.97;
   const ac0 = dc * 0.988, clip = ac0 > max, ac = G < 25 ? 0 : Math.min(max, ac0);
   const Ui = 26 * 42.59 * (1 - 0.0025 * (Tc - 25)), I = 13.62 * G / 1000;
