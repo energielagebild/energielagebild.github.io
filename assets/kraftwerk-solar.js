@@ -3,7 +3,7 @@
    Modul, Wechselrichter und Trafostation haben die Maße aus den Datenblättern; Reihenabstand und Lage der Gebäude sind so gewählt,
    dass der Flächenbedarf neuer Parks herauskommt (0,88 ha je MW). Es gibt kein einzelnes Vorbild. */
 import { PV, pvBetrieb } from './kraftwerk-solar-inhalt.js';
-export { PV, PV_QUELLEN, pvBetrieb } from './kraftwerk-solar-inhalt.js';
+export { PV, PV_QUELLEN, pvBetrieb, pvSchatten } from './kraftwerk-solar-inhalt.js';
 
 export function modelPV(c) {
   const { T, D, M, renderer, world, scene, sun, mesh, reg, span, at, flow, V3, MOTION } = c;
@@ -125,7 +125,7 @@ export function modelPV(c) {
     const zl = schicht(0.0066, 0.76);
     inst(new T.BoxGeometry(CW, 0.0014, CH), zellMat, 144, 'modul', (o, i) => o.position.set(cx(i % 6), 0, cz(Math.floor(i / 6))), zl);
     for (let k = 0; k < 3; k++) for (const e of [-1, 1]) span(cx(2 * k) - CW / 2 + 0.01, cx(2 * k + 1) + CW / 2 - 0.01, -0.0005, 0.0005, e * 1.117 - 0.003, e * 1.117 + 0.003, silber, 'modul', zl); // Querverbinder außen
-    span(cx(0) - 0.08, cx(5) + 0.08, -0.0005, 0.0005, -0.003, 0.003, silber, 'modul', zl);
+    for (const [a, b] of [[0, 0], [1, 2], [3, 4], [5, 5]]) span(cx(a) - 0.08, cx(b) + 0.08, -0.0005, 0.0005, -0.003, 0.003, silber, 'modul', zl); // Mitte: Minus, zwei Verbindungen von Teilstrang zu Teilstrang, Plus
     platte(schicht(0.0082, 1.0), 0.0006, glasklar({ color: 0xf6efdf, opacity: 0.2, roughness: 0.6, clearcoat: 0 })).renderOrder = 3;
     platte(schicht(0.0102, 1.24), 0.002, glasklar({ opacity: 0.22 })).renderOrder = 5;
     // Drei Anschlussdosen in der Modulmitte, je eine Bypass-Diode, durchsichtiger Deckel
@@ -145,7 +145,7 @@ export function modelPV(c) {
   for (const l of L) { P.remove(l.g); auf.add(l.g); }
   const zellSch = L[3].g, rueckSch = L[1].g;
   // Strom im Modul: drei Teilstränge, jeder in der oberen und unteren Modulhälfte parallel
-  const teil = (k, y) => [-1, 1].map((e) => { const a = cx(2 * k), b = cx(2 * k + 1); return [[a, y, e * 0.02], [a, y, e * 1.1], [b, y, e * 1.1], [b, y, e * 0.02]]; });
+  const teil = (k, y) => [-1, 1].map((e) => { const a = cx(2 * k), b = cx(2 * k + 1); return [...(k ? [[(cx(2 * k - 1) + a) / 2, y, e * 0.02]] : []), [a, y, e * 0.02], [a, y, e * 1.1], [b, y, e * 1.1], [b, y, e * 0.02], ...(k < 2 ? [[(b + cx(2 * k + 2)) / 2, y, e * 0.02]] : [])]; }); // technische Richtung: von Minus (Dose 1) nach Plus (Dose 3)
   const FM = { t1: strom(teil(0, 0.012), 0.0085, 0xffb52e, 0.45, zellSch), t23: strom([...teil(1, 0.012), ...teil(2, 0.012)], 0.0085, 0xffb52e, 0.45, zellSch),
     r23: strom([...teil(1, -0.008), ...teil(2, -0.008)], 0.0085, 0xffb52e, 0.45, rueckSch), diode: strom([[boxen[0] - 0.13, -0.012, 0], [boxen[2] - 0.45, -0.012, 0]], 0.0075, 0xff7a1a, 0.12, rueckSch) };
   // Schatten auf dem ersten Teilstrang (nur in der Ansicht der Anschlussdosen)
@@ -175,9 +175,9 @@ export function modelPV(c) {
     const X = ZW / 2, yo = Y.top + 0.17, yu = Y.fr - 0.05, W = [[X, yu, 0.36], [X + 0.4, yu, 0.36], [X + 0.4, yo, 0.36], [X, yo, 0.36]];
     rohr(W, 0.022, kupfer('zelle'), 'zelle', Z);
     FM.draht = strom(W, 0.034, 0x59b4ff, 0.5, Z);
-    const li = [['Silberfinger vorn (+)', 1.2], ['Antireflexschicht', 1.07], ['p-Schicht, Bor', 0.94], ['n-Silizium, ca. 0,13 mm', 0.58], ['Tunneloxid, ca. 1,5 nm', 0.31], ['n-Polysilizium, Phosphor', 0.18], ['Silberfinger hinten (−)', 0.05]];
+    const li = [['Silberfinger vorn (+)', 1.2], ['Antireflexschicht', 1.07], ['p-Schicht, Bor', 0.94], ['n-Silizium, ca. 0,13 mm', 0.58], ['Tunneloxid, ca. 1,5 nm', 0.31], ['n-Polysilizium, Phosphor', 0.19], ['Antireflexschicht hinten', 0.07], ['Silberfinger hinten (−)', -0.05]];
     li.forEach(([t, y]) => label('zelle', t, -ZW / 2 - 0.06, y, ZT / 2, Z, 0.105, -1));
-    label('zelle', 'Strom im äußeren Kreis', X + 0.45, yo + 0.17, 0.36, Z, 0.1, -1);
+    label('zelle', 'Elektronen im äußeren Kreis', X + 0.45, yo + 0.17, 0.36, Z, 0.1, -1);
   }
   // Teilchen: Elektronen (blau, −) nach hinten, Löcher (rot, +) nach vorn; Licht als Wellenpakete
   const NP = 14, IR = [6, 12]; // zwei Wellenpakete sind Infrarot: zu wenig Energie, sie gehen hindurch
@@ -187,14 +187,14 @@ export function modelPV(c) {
   const welle = new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 33 }, (_, i) => { const t = i / 32; return V3(Math.sin(t * 5 * TAU) * 0.035 * Math.sin(t * Math.PI), t * 0.42, 0); })), 64, 0.009, 5);
   const licht = new T.InstancedMesh(welle, new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), NP); licht.frustumCulled = false; licht.userData.fx = true; licht.renderOrder = 9; Z.add(licht);
   const photon = Array.from({ length: NP }, (_, i) => { const ir = IR.includes(i), t = rnd(), x = (((i * 5) % NP + 0.5) / NP - 0.5) * (ZW - 0.3); // blaues Licht wird oben geschluckt, rotes erst tief im Silizium
-    licht.setColorAt(i, new T.Color(ir ? 0x9b2d3c : t < 0.33 ? 0x58a6ff : t < 0.66 ? 0xffe14d : 0xff7a4d)); return { ir, x: Math.abs(x - Math.round(x / 0.84) * 0.84) < 0.09 ? x + 0.16 : x, z: (rnd() - 0.5) * (ZT - 0.3), y: Y.em - 0.06 - t * 0.5, f: i / NP }; });
+    licht.setColorAt(i, new T.Color(ir ? 0x9b2d3c : t < 0.33 ? 0x58a6ff : t < 0.66 ? 0xffe14d : 0xff7a4d)); return { ir, lang: ir ? 1.6 : t < 0.33 ? 0.72 : t < 0.66 ? 0.9 : 1.05, x: Math.abs(x - Math.round(x / 0.84) * 0.84) < 0.09 ? x + 0.16 : x, z: (rnd() - 0.5) * (ZT - 0.3), y: Y.em - 0.06 - t * 0.5, f: i / NP }; });
   const faden = new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(24), 3)), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); faden.frustumCulled = false; world.add(faden);
   Z.traverse((o) => { if (o !== Z) zM.push(o); });
   const mP = hero.g.localToWorld(V3(mx(HK), MT, mz(1))), Zpos = mP.clone().add(V3(0, 1.25, 0.9));
   { const e = [[-1, -1], [1, -1], [1, 1], [-1, 1]], a = faden.geometry.attributes.position; e.forEach(([sx, sz], i) => { const p = hero.g.localToWorld(V3(mx(HK) + cx(2) + sx * CW / 2, MT + 0.002, mz(1) + cz(18) + sz * CH / 2)); a.setXYZ(i * 2, p.x, p.y, p.z); a.setXYZ(i * 2 + 1, Zpos.x + sx * ZW / 2, Zpos.y - 0.08, Zpos.z + sz * ZT / 2); }); }
   Z.position.copy(Zpos);
   const teilchen = (ph) => { const m4 = new T.Matrix4(), q = new T.Quaternion(), e = el.geometry.attributes.position, h = lo.geometry.attributes.position, s = V3(1, 1, 1), p = V3(0, 0, 0), weg = (a, b, t) => a + (b - a) * t;
-    photon.forEach((o, i) => { const f = (o.f + ph) % 1, A = o.ir ? 1 : 0.38, t = Math.min(1, f / A), y0 = Y.top + 1.1, y = weg(y0, o.ir ? -0.9 : o.y, t); s.setScalar(f < A ? 1 : 0.0001); licht.setMatrixAt(i, m4.compose(p.set(o.x, y, o.z), q, s));
+    photon.forEach((o, i) => { const f = (o.f + ph) % 1, A = o.ir ? 1 : 0.38, t = Math.min(1, f / A), y0 = Y.top + 1.1, y = weg(y0, o.ir ? -0.9 : o.y, t); s.setScalar(f < A ? 1 : 0.0001); s.y *= o.lang; licht.setMatrixAt(i, m4.compose(p.set(o.x, y, o.z), q, s));
       if (o.ir || f < A) { e.setXYZ(i, 0, -99, 0); h.setXYZ(i, 0, -99, 0); return; }
       const u = (f - A) / (1 - A), a = Math.min(1, u / 0.62), b = Math.max(0, (u - 0.62) / 0.38), xf = Math.round(o.x / 0.84) * 0.84; // erst senkrecht zur Schicht, dann seitlich zum Finger
       e.setXYZ(i, weg(o.x - 0.05 * a, xf, b), weg(o.y, Y.po + 0.06, a), o.z); h.setXYZ(i, weg(o.x + 0.05 * a, xf, b), weg(o.y, Y.em + 0.06, a), o.z); });
@@ -230,16 +230,18 @@ export function modelPV(c) {
     for (let i = 0; i < NR; i++) for (const s of [-1, 1]) rows.push([i, s]);
     inst(new T.CylinderGeometry(0.028, 0.028, 1, 7).rotateZ(Math.PI / 2), ka, rows.length, 'string', (o, n) => { const [i, s] = rows[n]; o.position.set(s * (XK + X1 - 1) / 2, yk, zLow(i) + dz); o.scale.x = X1 - 1 - X0 - 0.2; }); // Kabelbündel je Reihe
     inst(new T.CylinderGeometry(0.02, 0.02, 1, 7), ka, rows.length, 'string', (o, n) => { const [i, s] = rows[n]; o.position.set(s * (XK), (yk + 0.1) / 2, zLow(i) + dz); o.scale.y = yk - 0.1; });
-    const jr = (i) => Math.min(4, Math.floor(i / 5.2));
-    for (const s of [-1, 1]) for (let j = 0; j < 5; j++) { const r = rows.filter(([i, q]) => q === s && jr(i) === j).map(([i]) => zLow(i) + dz); span(s * (XK) - 0.11, s * (XK) + 0.11, 0.03, 0.13, Math.min(...r) - 0.15, Math.max(...r, wrZ(j)) + 0.15, rinne, 'string', world); // Kabelkanal
+    const jr = (i, k) => Math.floor((i * 5 + k) / 26), ziele = (i) => [...new Set([jr(i, 0), jr(i, 4)])]; // je Seite 130 Strings, 26 für jeden Wechselrichter; jede fünfte Reihe teilt sich auf zwei Geräte auf
+    for (const s of [-1, 1]) for (let j = 0; j < 5; j++) { const r = rows.filter(([i, q]) => q === s && ziele(i).includes(j)).map(([i]) => zLow(i) + dz); span(s * (XK) - 0.11, s * (XK) + 0.11, 0.03, 0.13, Math.min(...r) - 0.15, Math.max(...r, wrZ(j)) + 0.15, rinne, 'string', world); // Kabelkanal
       span(Math.min(s * wrX, s * XK), Math.max(s * wrX, s * XK), 0.03, 0.13, wrZ(j) - 0.35, wrZ(j) + 0.35, rinne, 'string', world); }
-    FS.push(strom(rows.map(([i, s]) => { const x = s * (XK), z = zLow(i) + dz; return [[s * (X1 - 1), yk, z], [x, yk, z], [x, 0.17, z], [x, 0.17, wrZ(jr(i))], [s * (wrX + 0.1), 0.17, wrZ(jr(i))]]; }), 0.045, 0xffb52e, 9));
+    FS.push(strom(rows.flatMap(([i, s]) => { const x = s * (XK), z = zLow(i) + dz; return ziele(i).map((j, n) => [...(n ? [] : [[s * (X1 - 1), yk, z], [x, yk, z]]), [x, 0.17, z], [x, 0.17, wrZ(j)], [s * (wrX + 0.1), 0.17, wrZ(j)]]); }), 0.045, 0xffb52e, 9));
     // Ein String im Detail: der Strom läuft durch alle 26 Module des Tisches, untere Reihe hin, obere Reihe zurück
-    const y = MT + 0.02, a = -mx(0), pfad = [[a, y, mz(0)], [-a, y, mz(0)], [-a, y, mz(1)], [a, y, mz(1)], [a, y, zKab], [-hero.xc - XK, -0.26, zKab]];
+    const y = MT + 0.02, a = -mx(0), pfad = [[-hero.xc - XK, -0.26, zKab + 0.12], [a + 0.25, -0.26, zKab + 0.12], [a + 0.25, -0.06, mz(0)], [a, y, mz(0)], [-a, y, mz(0)], [-a, y, mz(1)], [a, y, mz(1)], [a, -0.26, zKab], [-hero.xc - XK, -0.26, zKab]]; // vom Minuskabel durch alle Module zum Pluskabel
     FM.string = strom(pfad, 0.03, 0xff8a1a, 2.4, hero.g);
-    const v2 = (k, r) => V3(mx(k), -0.02, mz(r)); // Modulleitungen von Dose zu Dose
-    const leit = []; for (let r = 0; r < 2; r++) for (let k = 0; k < NC - 1; k++) { const p = v2(k, r), q = v2(k + 1, r); leit.push(new T.TubeGeometry(new T.QuadraticBezierCurve3(p, p.clone().add(q).multiplyScalar(0.5).add(V3(0, -0.06, 0.05)), q), 8, 0.007, 5)); }
+    const v2 = (k, r) => V3(mx(k), -0.02, mz(r)); // Modulleitungen: Plusdose des einen zur Minusdose des nächsten Moduls
+    const leit = []; for (let r = 0; r < 2; r++) for (let k = 0; k < NC - 1; k++) { const p = v2(k, r).add(V3(0.42, 0, 0)), q = v2(k + 1, r).add(V3(-0.42, 0, 0)); leit.push(new T.TubeGeometry(new T.QuadraticBezierCurve3(p, p.clone().add(q).multiplyScalar(0.5).add(V3(0, -0.06, 0.05)), q), 8, 0.007, 5)); }
     for (const g of leit) hero.g.add(mesh(g, ka, 'string'));
+    rohr([[mx(0) - 0.42, -0.02, mz(0)], [mx(0) - 0.48, -0.06, mz(0)], [mx(0) - 0.48, -0.06, mz(1)], [mx(0) - 0.42, -0.02, mz(1)]], 0.007, ka, 'string', hero.g, 5); // von der unteren zur oberen Modulreihe
+    rohr([[mx(NC - 1) + 0.42, -0.02, mz(0)], [a + 0.5, -0.06, mz(0)], [a + 0.5, -0.24, zKab + 0.06]], 0.007, ka, 'string', hero.g, 5); rohr([[mx(NC - 1) + 0.42, -0.02, mz(1)], [a + 0.5, -0.06, mz(1)], [a + 0.5, -0.24, zKab - 0.06]], 0.007, ka, 'string', hero.g, 5); // Minus und Plus des Strings zum Kabelbündel
     inst(new T.BoxGeometry(0.11, 0.022, 0.06), own('string', 'dose', () => col(M.dark(), 0x17191d)), 78, 'string', (o, n) => { const r = Math.floor(n / 39), k = Math.floor((n % 39) / 3); o.position.set(mx(k) + (n % 3 - 1) * 0.368, -0.012, mz(r)); if (r === 1 && k === HK) o.scale.setScalar(0.001); }, hero.g);
     label('string', '26 Module in Reihe: ca. 1.100 V', 0, 0.3, mz(0), hero.g, 0.3); label('string', 'Kabelkanal', -XK, 0.75, zLow(NR - 1) - 5.6, world, 0.26);
   }
@@ -318,7 +320,7 @@ export function modelPV(c) {
     const wm = new T.MeshLambertMaterial({ map: blitz, alphaTest: 0.5 }); for (const x of [-2.5, 2.5]) { const q = new T.Mesh(new T.PlaneGeometry(0.22, 0.22), wm); q.position.set(x, 2.1, 1.172); g.add(q); }
     // Niederspannung: Sammelschiene, Hauptschalter, 11 Abgangsschalter zu 400 A (10 belegt)
     span(-2.88, -1.36, 0.5, 2.75, -0.75, -0.3, lack(p, 0xc4c9cd), p, g); inst(new T.BoxGeometry(0.17, 0.3, 0.12), dk, 11, p, (o, k) => o.position.set(-2.7 + (k % 6) * 0.23, k < 6 ? 0.95 : 1.42, -0.23), g); span(-2.35, -1.9, 1.85, 2.4, -0.3, -0.1, dk, p, g, 0.01); span(-2.2, -2.05, 2.02, 2.2, -0.1, -0.07, lack(p, 0xc23a2c), p, g);
-    for (let k = 0; k < 3; k++) { const y = 2.5 + k * 0.09; span(-2.8, -0.55, y - 0.03, y + 0.03, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); span(-0.6, -0.55, 2.1, y, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); }
+    for (let k = 0; k < 3; k++) { const y = 2.5 + k * 0.09; span(-2.8, -0.55, y - 0.03, y + 0.03, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); span(-0.6, -0.55, 2.13, y, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); g.add(at(mesh(new T.CylinderGeometry(0.035, 0.045, 0.12, 14), lack(p, 0x8a4b32), p), -0.575, 2.08, -0.19 + k * 0.12)); } // Durchführungen auf dem Trafodeckel
     // Öltransformator: Kessel mit Radiatoren, Ausdehnungsgefäß, innen Kern und Wicklungen
     const oel = M.shell(0x7e8a87), kes = mesh(new T.RoundedBoxGeometry(1.5, 1.45, 0.86, 2, 0.04), oel, p, { shell: true }); g.add(at(kes, 0, 1.25, 0)); span(-0.78, 0.78, 1.985, 2.02, -0.46, 0.46, lack(p, 0x76827f), p, g);
     inst(new T.BoxGeometry(0.02, 1.15, 0.26), lack(p, 0x76827f), 44, p, (o, k) => o.position.set(-0.66 + (k % 22) * 0.063, 1.24, (k < 22 ? -1 : 1) * 0.58), g);
@@ -327,8 +329,8 @@ export function modelPV(c) {
     for (const y of [[0.6, 0.78], [1.66, 1.84]]) span(-0.58, 0.58, y[0], y[1], -0.1, 0.1, lack(p, 0x3c4147), p, g);
     // Mittelspannung: drei Felder, Kabel vom Trafo
     for (let k = 0; k < 3; k++) { const x = 1.62 + k * 0.45; span(x - 0.21, x + 0.21, 0.5, 2.2, -0.65, 0.05, lack(p, 0xd9dcde), p, g, 0.01); span(x - 0.14, x + 0.14, 1.5, 1.95, 0.05, 0.07, lack(p, 0x3f6f9e), p, g); rohr([[0.62, 2.32, -0.26 + k * 0.26], [0.62, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.2, -0.26 + k * 0.1]], 0.025, own(p, 'ms', () => new T.MeshStandardMaterial({ color: 0xb03326, roughness: 0.5 })), p, g); }
-    FM.ns = strom([-0.2, -0.08, 0.04].map((z, k) => [[-2.7, 1.5, -0.12], [-2.12, 1.6, -0.02], [-2.12, 2.52 + k * 0.09, z + 0.03], [-0.58, 2.52 + k * 0.09, z + 0.03], [-0.58, 1.9, z], [(k - 1) * 0.46, 1.6, 0.24]]), 0.03, 0x7fd0ff, 1.1, g);
-    FM.ms = strom([0, 1, 2].map((k) => [[(k - 1) * 0.46, 1.0, 0.24], [0.62, 1.95, -0.26 + k * 0.26], [0.62, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.0, 0.09], [2.5, 0.9, 0.09], [2.5, 0.45, 0.09]]), 0.034, 0xff6a4a, 1.1, g);
+    [-0.2, -0.08, 0.04].forEach((z, k) => { FM['ns' + k] = strom([[-2.7, 1.5, -0.12], [-2.12, 1.6, -0.02], [-2.12, 2.52 + k * 0.09, z + 0.03], [-0.58, 2.52 + k * 0.09, z + 0.03], [-0.58, 1.9, z], [(k - 1) * 0.46, 1.6, 0.24]], 0.03, 0x7fd0ff, 1.1, g); });
+    for (let k = 0; k < 3; k++) FM['ms' + k] = strom([[(k - 1) * 0.46, 1.0, 0.24], [0.62, 1.95, -0.26 + k * 0.26], [0.62, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.75 + k * 0.08, -0.26 + k * 0.26], [1.5 + k * 0.09, 2.0, 0.09], [2.5, 0.9, 0.09], [2.5, 0.45, 0.09]], 0.034, 0xff6a4a, 1.1, g);
     label(p, 'Niederspannung, 800 V', -2.1, 3.5, 0.6, g, 0.2); label(p, 'Öltransformator', 0, 3.75, 0.6, g, 0.2); label(p, '20-kV-Schaltanlage', 2.1, 3.5, 0.6, g, 0.2);
   }
 
@@ -466,11 +468,12 @@ export function modelPV(c) {
       if (sel === 'wechselrichter' && MOTION && k > 0.005) wellen(ph * 0.5);
       // Ströme: Stärke folgt der Leistung, Tempo bleibt ruhig
       const v = (0.25 + 0.55 * k) * dt, s0 = Math.min(1, k * 1.8), im1 = (...w) => (w.includes(sel) ? 1 : 0), boden = sel ? 0.0 : 0.75;
-      const stark = { t1: im1('modul'), t23: im1('modul'), r23: d > 0.6 ? 1 : 0, diode: d > 0.6 ? 1 : 0, draht: im1('zelle'), string: im1('string'), ac: im1('kabel', 'trafostation', 'wechselrichter') || boden, kabel20: im1('trafostation', 'uebergabe', 'netz') || boden, ns: im1('trafostation') || 0.6, ms: im1('trafostation') || 0.6, ue: im1('uebergabe') || 0.6, wrDc: 1, wr0: 1, wr1: 1, wr2: 1, mast: 1, frei: im1('netz') || 0.6 };
-      for (const [n, u] of Object.entries(FM)) { if (!u.uPh) continue; if (MOTION) u.uPh.value += v * (n === 'draht' ? 0.8 : 1); u.uA.value = s0 * (stark[n] ?? 1); }
+      const stark = { t1: im1('modul'), t23: im1('modul'), r23: d > 0.6 ? 1 : 0, diode: d > 0.6 ? 1 : 0, draht: im1('zelle'), string: im1('string'), ac: im1('kabel', 'trafostation', 'wechselrichter') || boden, kabel20: im1('trafostation', 'uebergabe', 'netz') || boden, ns: im1('trafostation') || 0.6, ms: im1('trafostation') || 0.6, ue: im1('uebergabe') || 0.6, wrDc: 1, mast: 1, frei: im1('netz') || 0.6 };
+      for (const [n, u] of Object.entries(FM)) { if (!u.uPh) continue; if (MOTION) u.uPh.value += v * (n === 'draht' ? 0.8 : 1); const m = /^(wr|ns|ms)([012])$/.exec(n); // Drehstrom: die Leistung jeder Phase pulsiert mit sin², je 120° versetzt; zusammen ist sie konstant
+        u.uA.value = s0 * (m ? (stark[m[1]] ?? 1) * (MOTION ? 0.25 + 0.75 * Math.sin(ph * 0.5 * Math.PI - m[2] * TAU / 3) ** 2 : 1) : stark[n] ?? 1); }
       for (const u of FS) { if (MOTION) u.uPh.value += v; u.uA.value = s0 * (im1('string') || (sel ? 0.3 : 0.8)); }
       boxen.aktiv.emissive.set(0xff7a1a); boxen.aktiv.emissiveIntensity = d * s0 * 1.2;
-      if (MOTION) { wind.rotation.y += dt * 2.2; legeSchafe(dt); }
+      if (MOTION) { wind.rotation.y -= dt * 2.2; legeSchafe(dt); }
     },
   };
 }

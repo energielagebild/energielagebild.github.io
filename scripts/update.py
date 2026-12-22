@@ -1153,12 +1153,13 @@ except Exception as e:
     fail("wetter", e)
 
 # 17) Wetter in Aachen für die 3D-Modelle Solarpark und Windenergieanlage: ein Punkt, ab heute 0 Uhr (Ortszeit) drei Tage, höchstens stündlich.
-#     gti = Einstrahlung auf 20° nach Süden geneigte Module, w10/w120/w180 = Wind in 10, 120 und 180 m über Grund, p = Luftdruck am Boden.
-AC_VARS = {"t": "temperature_2m", "g": "shortwave_radiation_instant", "gti": "global_tilted_irradiance_instant", "p": "surface_pressure",
+#     gti = Einstrahlung auf 20° nach Süden geneigte Module, dni = direkte Sonnenstrahlung senkrecht zur Sonne, w10/w120/w180 = Wind in 10, 120 und 180 m über Grund, p = Luftdruck am Boden.
+AC_VARS = {"t": "temperature_2m", "g": "shortwave_radiation_instant", "gti": "global_tilted_irradiance_instant", "dni": "direct_normal_irradiance_instant", "p": "surface_pressure",
            "w10": "wind_speed_10m", "w120": "wind_speed_120m", "w180": "wind_speed_180m", "d": "wind_direction_120m"}
 try:
     try:
-        frisch = NOW.timestamp() - datetime.fromisoformat(load("aachen")["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
+        alt = load("aachen")
+        frisch = all(k in alt for k in AC_VARS) and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
     except Exception:
         frisch = False
     if not frisch:
