@@ -10,7 +10,9 @@
    orte    [[x, z, r, n]]    Dörfer
    fluss   { n: [nx, nz], ab, breit }  Fluss: Abstand vom Nullpunkt in Richtung n
    becken  [[x0, z0, x1, z1]]  Hafenbecken (höchstens 4), hallen [[x, z, b, h, t]], stadt { x, z, r, n, turm: [x, z] }
-   leitung { x, z, dz, n }   Freileitung nach Süden */
+   leitung { x, z, dz, n }   Freileitung nach Süden
+   windpark { orte: [[x, z]], dreh }  ferne Windräder, dreh = Rotorwinkel (vom Modell je Bild gesetzt), wege mit kies: true = Schotterweg
+   einzel  Zahl der einzelnen Bäume rund um das Gelände (sonst 80) */
 export function umgebung({ T, renderer, scene, sonne }, cfg) {
   // Sonnenscheibe etwas tiefer als das Licht, damit sie beim Umrunden ins Bild kommt
   const scheibe = new T.Vector3(sonne.x, 0.17, sonne.z).normalize();
@@ -95,17 +97,18 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
   const hell = new T.Color().setScalar(1.4);
   for (const m of cfg.platten || []) { const t = m.material.map; m.material = draussen(new T.MeshLambertMaterial({ map: t, alphaTest: 0.5, color: hell })); m.receiveShadow = true; }
   // Straßen und Gleise laufen als Bänder ins Umland weiter: p = Punkte, b = Breite in Metern
-  const belag = (b, gleis) => bildchen(gleis ? 256 : 128, 128, (g, w, h) => { const M = w / b, L = 6 / h; // 6 m Länge je Bild
+  const belag = (b, gleis, kies) => bildchen(gleis ? 256 : 128, 128, (g, w, h) => { const M = w / b, L = 6 / h; // 6 m Länge je Bild
     g.fillStyle = gleis ? '#6b645a' : '#2f3134'; g.fillRect(0, 0, w, h);
+    if (kies) { g.fillStyle = '#a39b8b'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(92,84,72,.3)'; for (const q of [-1, 1]) g.fillRect(w / 2 + q * 1.0 * M - 0.25 * M, 0, 0.5 * M, h); return; }
     if (!gleis) { g.fillStyle = 'rgba(235,235,225,.7)'; g.fillRect(w / 2 - 0.19 * M, h / 2, 0.38 * M, h / 2); return; }
     g.fillStyle = '#4b4741'; for (let k = 0; k < 10; k++) g.fillRect(w / 2 - 1.2 * M, k * h / 10, 2.4 * M, 0.28 / L); g.fillStyle = '#8b8f94'; for (const s of [-1, 1]) g.fillRect(w / 2 + s * 0.75 * M - 0.09 * M, 0, 0.18 * M, h); });
-  for (const { p, b, gleis } of cfg.wege || []) { const q = [p[0]]; // Ecken ausrunden
+  for (const { p, b, gleis, kies } of cfg.wege || []) { const q = [p[0]]; // Ecken ausrunden
     for (let i = 1; i < p.length - 1; i++) { const [A, B, C] = [p[i - 1], p[i], p[i + 1]].map((v) => new T.Vector2(...v)), l1 = A.distanceTo(B), l2 = B.distanceTo(C), R = Math.min(140, l1 * 0.48, l2 * 0.48), a = B.clone().lerp(A, R / l1), c = B.clone().lerp(C, R / l2); for (let k = 0; k <= 12; k++) { const t = k / 12, u = 1 - t; q.push([u * u * a.x + 2 * u * t * B.x + t * t * c.x, u * u * a.y + 2 * u * t * B.y + t * t * c.y]); } }
     q.push(p[p.length - 1]); const po = [], uv = [], no = [], ix = []; let L = 0;
     q.forEach(([x, z], i) => { const v = q[Math.max(0, i - 1)], n = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(n[0] - v[0], n[1] - v[1]), dx = (n[0] - v[0]) / l, dz = (n[1] - v[1]) / l; if (i) L += Math.hypot(x - v[0], z - v[1]);
       for (const s of [-1, 1]) { po.push(x - dz * s * b / 2, 0.05, z + dx * s * b / 2); uv.push((s + 1) / 2, L / 6); no.push(0, 1, 0); } if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(po, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(no, 3)); g.setIndex(ix);
-    const m = new T.Mesh(g, draussen(new T.MeshLambertMaterial({ map: belag(b, gleis), side: T.DoubleSide, color: hell, polygonOffset: true, polygonOffsetUnits: gleis ? -20 : 0 }))); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
+    const m = new T.Mesh(g, draussen(new T.MeshLambertMaterial({ map: belag(b, gleis, kies), side: T.DoubleSide, color: hell, polygonOffset: true, polygonOffsetUnits: gleis ? -20 : 0 }))); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
 
   /* ---------- Bäume, Häuser, Hallen, Stadt ---------- */
   const m4 = new T.Matrix4(), qt = new T.Quaternion(), UP = V3(0, 1, 0), LICHT = [];
@@ -118,7 +121,7 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
     for (let i = 0; i < 90; i++) { const w = rnd() * 6.283, q = 300 + rnd() * 800, X = Math.cos(w) * q, Z = Math.sin(w) * q; if (frei(X, Z, 14)) baum(X, Z, 1); }
     viele(new T.IcosahedronGeometry(1, 0), matt(0xffffff, true), kr);
     // Einzelne Bäume in der Wiese rund um das Werk, gleiche Machart wie auf dem Gelände
-    const nk = [], ns = [], [a, b, c, d] = cfg.feld; for (let i = 0; i < 400 && nk.length < 80; i++) { const X = a - 170 + rnd() * (c - a + 340), Z = b - 170 + rnd() * (d - b + 340); if (!frei(X, Z, 7)) continue; const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; nk.push([X, 1 + h * 0.6, Z, r, r * 1.3, r, rnd() * 6, 0x3f5f34]); ns.push([X, h * 0.25, Z, 0.25, h * 0.5, 0.25]); }
+    const nk = [], ns = [], [a, b, c, d] = cfg.feld; for (let i = 0; i < 400 && nk.length < (cfg.einzel ?? 80); i++) { const X = a - 170 + rnd() * (c - a + 340), Z = b - 170 + rnd() * (d - b + 340); if (!frei(X, Z, 7)) continue; const h = 7 + rnd() * 8, r = 2.8 + rnd() * 2.4; nk.push([X, 1 + h * 0.6, Z, r, r * 1.3, r, rnd() * 6, 0x3f5f34]); ns.push([X, h * 0.25, Z, 0.25, h * 0.5, 0.25]); }
     viele(new T.IcosahedronGeometry(1, 1), matt(0xffffff, true), nk); viele(new T.CylinderGeometry(1, 1, 1, 5), matt(0x4a3b2e), ns); }
   { const wa = [], da = [], dach = new T.CylinderGeometry(0.7072, 0.7072, 1, 3, 1).rotateX(Math.PI / 2).rotateZ(0); // Satteldach als liegendes Dreiecksprisma
     dach.computeBoundingBox(); { const b = dach.boundingBox, s = b.getSize(V3()), c = b.getCenter(V3()); dach.translate(-c.x, -b.min.y, -c.z).scale(1 / s.x, 1 / s.y, 1 / s.z); }
@@ -132,6 +135,13 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
       if (i < n) for (const [y, w] of [[34, 15], [34, 8], [44, 11]]) for (const s of [-1, 1]) for (let k = 0; k < 12; k++) { const f = (t) => y - 2.5 - 9 * 4 * t * (1 - t); seil.push(x + s * w, f(k / 12), Z + dz * k / 12, x + s * w, f((k + 1) / 12), Z + dz * (k + 1) / 12); } }
     const im = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 5), matt(0x8d959c), stab.length); stab.forEach(([a, b, c, d, e, f, r], i) => { const A = V3(a, b, c), D = V3(d, e, f).sub(A), L = D.length(); im.setMatrixAt(i, m4.compose(A.addScaledVector(D, 0.5), qt.setFromUnitVectors(UP, D.normalize()), V3(r, L, r))); }); im.frustumCulled = false; root.add(im);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(seil, 3)); const lm = new T.LineBasicMaterial({ color: 0x30363c, transparent: true, opacity: 0.55 }); root.add(new T.LineSegments(g, lm)); }
+  // Ferne Windräder: grobe Körper, alle Rotoren teilen sich ein Netz und drehen gemeinsam
+  const raeder = []; if (cfg.windpark) { const o = cfg.windpark.orte, W = 0xdfe1de, R = 0xc0182c;
+    viele(new T.CylinderGeometry(0.46, 1, 1, 16), matt(0xffffff), o.map(([x, z]) => [x, 51, z, 4.75, 102, 4.75, 0, 0xc4c1b8])); viele(new T.CylinderGeometry(0.81, 1, 1, 14), matt(0xffffff), [...o.map(([x, z]) => [x, 131.5, z, 2.2, 59, 2.2, 0, W]), ...o.map(([x, z]) => [x, 40, z, 4.05, 3, 4.05, 0, R])]);
+    viele(new T.BoxGeometry(1, 1, 1), matt(0xffffff), [...o.map(([x, z]) => [x + 1.8, 163.1, z, 12.8, 4, 4.3, 0, W]), ...o.map(([x, z]) => [x + 6.6, 166.5, z, 2.6, 2.8, 3.2, 0, W])]);
+    const po = []; for (let k = 0; k < 3; k++) { const a = k * 2.0943951, c = Math.cos(a), s = Math.sin(a), q = [[0, 1.5, 1.5], [10, 2.9, 0.8], [40, 1.6, 0.35], [81.5, 0.2, 0.08]], P = ([r, b, d], i) => { const [x, z] = [[d, 0], [0, b], [-d, 0], [0, -b * 0.6]][i % 4]; return [x - r * r * 0.0006, r * c - z * s, r * s + z * c]; }; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const A = P(q[i], j), B = P(q[i], j + 1), C = P(q[i + 1], j), E = P(q[i + 1], j + 1); po.push(...A, ...C, ...B, ...B, ...C, ...E); } }
+    const g = T.mergeGeometries([(() => { const t = new T.BufferGeometry(); t.setAttribute('position', new T.Float32BufferAttribute(po, 3)); t.computeVertexNormals(); return t; })(), (() => { const t = new T.SphereGeometry(2.8, 14, 10).toNonIndexed(); t.deleteAttribute('uv'); return t; })()]), m = matt(W); m.side = T.DoubleSide;
+    o.forEach(([x, z], i) => { const r = new T.Mesh(g, m); r.position.set(x - 7.5, 164, z); r.userData.ab = i * 0.7; root.add(r); raeder.push(r); }); }
   // Bahnübergänge mit Halbschranken und Andreaskreuz. x, z = Mitte, b = Straßenbreite, d = Abstand zum Gleis, zu = geschlossen. Die Straße läuft in x-Richtung, quer = in z-Richtung.
   { const kl = [], rot = [], X = V3(1, 0, 0), ROT = 0xc8241c, WEISS = 0xf1f1ee, GRAU = 0x5c6268;
     for (const { x, z, b, d, zu, quer } of cfg.schranken || []) { const G = new T.Matrix4().makeRotationY(quer ? Math.PI / 2 : 0).setPosition(x, 0, z), teil = (M, w, h, t, f, l = kl) => l.push([G.clone().multiply(M).scale(V3(w, h, t)), f]), T3 = (a, c, e) => new T.Matrix4().makeTranslation(a, c, e);
@@ -152,6 +162,6 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
 
   return {
     // n: 0 Tag bis 1 Nacht, innen: 0 außen bis 1 Innenansicht
-    tick(camera, n, innen) { U.uN.value = n; U.uDim.value = innen; himmel.position.copy(camera.position); boden.position.set(camera.position.x, 0, camera.position.z); lp.visible = n > 0.02; ml.intensity = 1.1 * n; },
+    tick(camera, n, innen) { U.uN.value = n; U.uDim.value = innen; himmel.position.copy(camera.position); boden.position.set(camera.position.x, 0, camera.position.z); lp.visible = n > 0.02; ml.intensity = 1.1 * n; for (const r of raeder) r.rotation.x = cfg.windpark.dreh + r.userData.ab; },
   };
 }
