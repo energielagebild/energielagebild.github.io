@@ -537,7 +537,8 @@ export const GAS = {
         'Die Maschine (Siemens SST5-5000) hat zwei Gehäuse: ein kombiniertes Hoch- und Mitteldruckgehäuse unter der blauen Schallhaube und einen zweiflutigen Niederdruckteil. Dort teilt sich der Dampf und strömt nach beiden Seiten, jede Flut hat 12,5 m² Austrittsfläche. Eine dicke Überströmleitung oben verbindet beide.',
         'Frischdampf mit 600 °C und 170 bar strömt zuerst durch den Hochdruckteil, wird im Kessel noch einmal auf 600 °C aufgeheizt und läuft dann durch Mittel- und Niederdruckteil. Am Ende ist er kälter als 40 °C und hat weniger Druck als die Luft im Zimmer.',
         'Sie steckt unter einer blauen Schallhaube. Die Dampfturbine hängt über eine selbstschaltende Kupplung am Generator. Beim Anfahren läuft die Gasturbine zuerst allein, sobald genug Dampf da ist, holt die Dampfturbine auf und die Kupplung rastet von selbst ein.',
-        'Über 8.100 Schaufeln sitzen in der Maschine, die längste in der letzten Stufe misst 1,15 Meter, die kürzeste vorn knapp 2,6 Zentimeter.',
+        'Über 8.100 Schaufeln sitzen in der Maschine, die längste in der letzten Stufe misst 1,15 Meter, die kürzeste vorn knapp 2,6 Zentimeter. Geh im Modell nah heran: Im HD/MD-Gehäuse siehst du die kurzen Hochdruck- und die etwas längeren Mitteldruckreihen, die gegeneinander laufen. Im ND-Teil wachsen die Schaufeln von der Mitte zu beiden Enden hin, weil der Dampf dort immer mehr Raum braucht.',
+        'Zusammen wiegt die Dampfturbine 535 Tonnen.',
       ],
       z: [['Leistung', '212 MW (Typenschild), ca. 220 MW laut Datenblatt'], ['Frischdampf', '600 °C, 170 bar'], ['Abdampfdruck', '0,034 bar (Typenschild)'], ['Baujahr', '2014'], ['Zwischenüberhitzung', '600 °C, 35 bar'], ['Bauart', 'SST5-5000, HD/MD kombiniert, ND zweiflutig'], ['Schaufeln', '8.166, längste 1.146 mm'], ['Masse', '535 t']],
       q: ['swd', 'sie', 'pm'],
@@ -547,6 +548,7 @@ export const GAS = {
       p: [
         'Der Abdampf strömt über Tausende Rohre, in denen kaltes Kühlwasser fließt. Er kondensiert, und weil Wasser bei diesem Druck fast 30.000-mal weniger Platz braucht als der Dampf, entsteht ein starkes Vakuum. Je tiefer der Druck hier, desto mehr Arbeit holt die Turbine aus dem Dampf.',
         'Das Kühlwasser kommt in Düsseldorf aus dem Rhein, etwa 11 Kubikmeter pro Sekunde. Im Winter geht ein großer Teil der Wärme stattdessen über Heizkondensatoren ins Fernwärmenetz.',
+        'Das Kühlwasser kommt und geht durch zwei sehr dicke Leitungen, jede fast drei Meter im Durchmesser. Sie laufen unter der Maschinenhalle und weiter unter dem Gelände bis zum Rhein. Innen liegen zwei Rohrbündel, unten sammelt sich das Kondensat im Hotwell.',
         'Das Kondensat pumpt die Anlage zurück in den Kessel. Der Wasser-Dampf-Kreislauf ist geschlossen.',
       ],
       z: [['Kühlwasser', 'ca. 11 m³/s (Rhein)'], ['Druck', '0,034 bar, rund 26 °C Kondensationstemperatur'], ['Heizkondensatoren', '9.200 m², 112 km Rohre']],
