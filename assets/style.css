@@ -1197,7 +1197,7 @@ html{scroll-padding-top:76px}
 .nbar .brand{flex:none}
 .nbar .links{display:flex;flex:1 1 auto;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .nbar .links::-webkit-scrollbar{display:none}
-.nbar .links a{padding:0 clamp(8px,.9vw,13px);flex:none}
+.nbar .links a{padding:0 clamp(6px,calc(2.4vw - 22px),13px);flex:none}
 .nbar .cur,.nbar .menu-btn{display:none}
 .nbar .hz{flex:none}
 .nbar .prog{left:0;right:0;bottom:-1px;top:auto;height:2px;width:auto;border-radius:0}
