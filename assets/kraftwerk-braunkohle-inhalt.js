@@ -20,6 +20,7 @@ export const KOHLE_QUELLEN = {
   nkb: ['KuLaDig, Bekohlung Block K', KU + '20305016'],
   nkz: ['KuLaDig, Zündbrennstoffanlage Block K', KU + '20305035'],
   nkgb: ['KuLaDig, Grabenbunker', KU + '20305001'],
+  nrwb: ['RWE, Flyer Werksbahn', 'https://www.rwe.com/-/media/RWE/documents/03-unser-portfolio-und-loesungen/produkte-und-dienstleistungen/service-im-eisenbahnsektor/flyer-werksbahn.pdf'],
   nkf: ['KuLaDig, Kohlebunker Fortuna', 'https://www.kuladig.de/Objektansicht/BKM-20101001'],
   nka: ['KuLaDig, Entaschung Block K', KU + '20305074'],
   nkx: ['KuLaDig, Transformatoren Block K', KU + '20305110'],
@@ -37,7 +38,7 @@ export const KOHLE = {
   id: 'kohle',
   name: 'Braunkohlekraftwerk',
   modell: 'BoA-Block K nach Vorbild Niederaußem · 1.012 MW',
-  kurz: 'Ein großer Kohleblock ist im Kern eine Dampfmaschine: Mühlen trocknen und zermahlen die Braunkohle, der Kessel macht daraus Dampf mit 580 °C, fünf Teilturbinen treiben den Generator an. Dahinter reinigt eine lange Kette aus Filter und Wäsche das Rauchgas, das am Ende durch den Kühlturm abzieht. Klick auf ein Bauteil oder einen Punkt.',
+  kurz: 'Ein großer Kohleblock ist im Kern eine Dampfmaschine: Mühlen trocknen und zermahlen die Braunkohle, der Kessel erzeugt damit Dampf mit 580 °C, fünf Teilturbinen treiben den Generator an. Dahinter reinigt eine lange Kette aus Filter und Wäsche das Rauchgas, das am Ende durch den Kühlturm abzieht. Klick auf ein Bauteil oder einen Punkt.',
   kpi: [['1.012', 'MW', 'brutto'], ['43', '%', 'Wirkungsgrad'], ['580', '°C', 'Frischdampf'], ['200', 'm', 'Kühlturm']],
   fakten: [
     ['Leistung netto', '965 MW'],
@@ -81,8 +82,8 @@ export const KOHLE = {
         'Vorbild ist der Grabenbunker von Niederaußem, gezeigt in seiner echten Größe. Für die Übersicht steht er hier näher am Kraftwerk, in Wirklichkeit liegt er rund 450 Meter weiter westlich. Er fasst 40.000 Tonnen, das reicht für Block K rechnerisch zwei Tage. Seit etwa 2005 wird er nicht mehr genutzt. Heute entladen die Züge am größeren Bunker Fortuna, etwa einen Kilometer weiter südwestlich. Von dort kommt die Kohle über ein geschlossenes Band.',
         'Tiefe des Grabens, Bagger, Lok und Wagen sind vereinfacht nach üblichen Maßen gebaut.',
       ],
-      z: [['Grabenbunker', 'ca. 200 × 50 m, 40.000 t'], ['Kohlezug', '14 Wagen, je bis 100 m³'], ['Ladung', 'bis ca. 1.400 t (gerechnet)'], ['Züge für einen Tag Volllast', 'mindestens 14 (gerechnet)']],
-      q: ['nkgb', 'nkf', 'nkb'],
+      z: [['Grabenbunker', 'ca. 200 × 50 m, 40.000 t'], ['Kohlezug', '14 Wagen, je bis 100 m³'], ['Ladung', 'ca. 1.400 t'], ['Züge für einen Tag Volllast', '14 bis 15 (gerechnet)']],
+      q: ['nkgb', 'nkf', 'nkb', 'nrwb'],
     },
     bekohlung: {
       t: 'Förderbänder', k: 'Bänder bringen die Rohkohle vom Bunker bis auf über 70 Meter Höhe neben den Kessel.',
@@ -112,7 +113,7 @@ export const KOHLE = {
         'Das Schlagrad arbeitet wie Mühle und Gebläse zugleich. Es saugt heißes Rauchgas durch den roten Schacht an und mit ihm die Kohle. Auf dem Weg nach unten verdampft ein großer Teil ihres Wassers.',
         'Im Einlauf brechen erst Vorschläger auf einer eigenen Welle die groben Stücke. Dann treffen die dicken Platten des Schlagrads die Kohle und zerschlagen sie zu feinem Staub. Der Gasstrom trägt ihn durch die Staubleitung nach oben zu den Brennern.',
         'Die Kohle schleift die Platten ab, sie müssen regelmäßig getauscht werden. Dafür lässt sich das ganze Einlaufgehäuse auf einem Wagen vom Rad wegfahren. Eine Mühle ist hier so geöffnet: Man sieht das Rad von vorn, das verschraubte Gehäuse steht davor auf den Schienen. Der Schieber darüber ist zu.',
-        'Für Volllast genügen sieben Mühlen, die achte ist in Reserve. Die Form von Rad, Gehäuse und Wagen folgt den Videos aus dem Kraftwerk, die Maße sind daraus geschätzt.',
+        'Für Volllast genügen sieben Mühlen, die achte ist in Reserve. Bei Teillast laufen weniger Mühlen, das Modell zeigt immer den Volllastbetrieb. Die Form von Rad, Gehäuse und Wagen folgt den Videos aus dem Kraftwerk, die Maße sind daraus geschätzt.',
       ],
       z: [['Anzahl', '8, davon 7 bei Volllast'], ['Durchsatz je Mühle', 'bis ca. 142 t/h'], ['Bauart', 'Schlagradmühle ohne Sichter'], ['Schlagrad im Modell', '4 m Durchmesser (geschätzt)']],
       q: ['nmps', 'niea', 'nkk', 'nv6', 'nv4'],
@@ -134,7 +135,7 @@ export const KOHLE = {
       p: [
         'Die Ansicht ist aufgeschnitten wie das Schnittmodell, das im Kraftwerk ausgestellt ist. Unten liegt der Trichter für die Asche, darüber die leere Brennkammer. Dort blasen die Brenner den Kohlenstaub so ein, dass sich in der Mitte ein drehender Feuerball bildet.',
         'Das Rauchgas steigt senkrecht nach oben durch dicht gepackte Rohrbündel und gibt seine Wärme ab. Rot sind die Überhitzer für den Frischdampf, orange die Zwischenüberhitzer für den Dampf, der aus der Hochdruckturbine zurückkommt, grün die Vorwärmer für das Speisewasser. Oben biegt das Gas nach hinten in den Fallzug ab.',
-        'Die Wände bestehen selbst aus Rohren. In ihnen verdampft das Wasser in einem einzigen Durchlauf, ohne Trommel. Bei 275 bar gibt es kein Sieden mehr: Das Wasser geht oberhalb von 221 bar gleitend in Dampf über. Man nennt das überkritisch.',
+        'Die Wände bestehen selbst aus Rohren. In ihnen wird das Wasser in einem einzigen Durchlauf zu Dampf, ohne Trommel. Bei 275 bar gibt es kein Sieden mehr: Oberhalb von 221 bar geht Wasser gleitend in Dampf über. Man nennt das überkritisch.',
         'Der Kessel steht nicht, er hängt an Stangen unter dem Dach. Im Betrieb dehnt er sich um fast einen Meter nach unten aus. Ein roter Schacht je Mühle holt heißes Rauchgas zurück, um die Kohle zu trocknen.',
         'Reihenfolge und Farben der Rohrbündel sind aus dem Schnittmodell abgelesen. Welches Bündel welche Aufgabe hat, ist aus den Farben geschlossen.',
       ],
@@ -155,7 +156,7 @@ export const KOHLE = {
       t: 'Elektrofilter', k: 'Hochspannung zieht die Flugasche aus dem Rauchgas, während es waagerecht durch den Filter strömt.',
       p: [
         'Das Rauchgas verlässt das Kesselhaus in Kanälen hoch über der Werksstraße. Vor dem Filter weiten sich die Kanäle zu großen Trichtern, damit das Gas langsamer wird. Hinter dem Filter laufen je zwei Kanäle wieder zusammen und queren die nächste Straße zum Saugzuggebäude.',
-        'Am Eintritt verteilen Lochbleche das Gas gleichmäßig. Dann strömt es zwischen großen Metallplatten hindurch. Dazwischen hängen dünne Drähte unter Hochspannung. Um sie herum glimmt die Luft bläulich, das ist die Koronaentladung. Sie lädt die Staubteilchen elektrisch auf, und diese wandern zu den Platten.',
+        'Am Eintritt verteilen Lochbleche das Gas gleichmäßig. Dann strömt es zwischen großen Metallplatten hindurch. Dazwischen hängen dünne Drähte unter Hochspannung. Um sie herum glimmt das Gas bläulich, das ist die Koronaentladung. Sie lädt die Staubteilchen elektrisch auf, und diese wandern zu den Platten.',
         'Drei elektrische Felder liegen hintereinander. In regelmäßigen Abständen klopfen Hämmer auf drehenden Wellen die Platten ab. Der Staub rutscht in die Trichter im petrolfarbenen Unterbau und wird mit Druckluft zum Silo gefördert. Rund 99,9 Prozent der Asche bleiben so zurück.',
         'Unter den Hauben auf dem Dach stehen die Transformatoren für die Hochspannung. Die äußere Form folgt Fotos von Block K und dem Luftbild, das Kraftwerk Neurath hat dieselbe Bauform. Höhen sind aus den Fotos geschätzt, der innere Aufbau zeigt die übliche Bauart. In Wirklichkeit sind es viel mehr Platten.',
       ],
@@ -198,7 +199,7 @@ export const KOHLE = {
       p: [
         'Schwere Schlacke fällt aus dem Kessel in ein Wasserbad, den Nassentascher. Das Wasser schreckt sie ab und dichtet zugleich den Kessel unten gegen Luft ab. Ein Kratzband zieht sie heraus.',
         'Die feine Flugasche aus den Elektrofiltern wird mit Druckluft durch Rohre in ein Silo geblasen. Von dort geht die Asche zurück in den ausgekohlten Teil der Tagebaue.',
-        'Der Verlauf der Leitungen im Modell ist vereinfacht.',
+        'Der Verlauf der Leitungen im Modell ist vereinfacht. Die nasse Asche läuft in Kraftwerken meist über Bänder, hier ist ihr Weg als Rohr angedeutet.',
       ],
       z: [['Silos', '2, für Nassasche und Filterasche']],
       q: ['nka', 'nmps'],
@@ -207,16 +208,16 @@ export const KOHLE = {
       t: 'Hoch- und Mitteldruckturbine', k: 'Der heiße Dampf arbeitet zuerst hier: erst mit 275, dann nachgeheizt mit rund 60 bar.',
       p: [
         'In der einflutigen Hochdruckturbine entspannt sich der Frischdampf auf rund 60 bar. Er ist hier noch sehr dicht, deshalb sind die Schaufeln kurz und das Gehäuse schmal, aber dickwandig.',
-        'Nach dem Nachheizen im Kessel strömt er in die Mitteldruckturbine. Dort tritt er in der Mitte ein und teilt sich nach beiden Seiten. So heben sich die Schubkräfte auf die Welle weitgehend auf.',
-        'Alle Teilturbinen und der Generator sitzen auf einer gemeinsamen Welle mit 3.000 Umdrehungen pro Minute. Im Modell dreht sie sich stark verlangsamt. Die hellen Fäden zeigen den Weg des Dampfes durch die Schaufeln.',
+        'Nach dem Nachheizen im Kessel strömt er in die Mitteldruckturbine. Dort tritt er in der Mitte ein und teilt sich nach beiden Seiten. So heben sich die Schubkräfte auf die Welle weitgehend auf. Der Dampf der linken Seite fließt im Gehäuse zurück zur Überströmleitung, ein kleiner Teil geht zur Speisewasserpumpe. Dieser Rückweg ist im Modell nicht gezeigt.',
+        'Alle Teilturbinen und der Generator sitzen auf einer gemeinsamen Welle mit 3.000 Umdrehungen pro Minute. Im Modell dreht sie sich stark verlangsamt. Die hellen Fäden zeigen den Weg des Dampfes durch die Schaufeln: Er strömt längs der Welle und bekommt dabei einen Drall in Drehrichtung.',
       ],
-      z: [['Bauart', 'Siemens, 5 Gehäuse: 1 HD, 1 MD, 3 ND'], ['Eintritt Hochdruck', '275 bar, 580 °C'], ['Eintritt Mitteldruck', 'ca. 60 bar (typisch), 600 °C'], ['Drehzahl', '3.000 U/min']],
+      z: [['Bauart', 'Siemens, 5 Gehäuse: 1 HD, 1 MD, 3 ND'], ['Eintritt Hochdruck', '275 bar, 580 °C'], ['Zurück zum Kessel', '60 bar, 345 °C'], ['Eintritt Mitteldruck', 'knapp 60 bar, 600 °C'], ['Drehzahl', '3.000 U/min']],
       q: ['nnse', 'npe', 'nmps', 'nv3'],
     },
     nd: {
       t: 'Niederdruckturbinen', k: 'Drei große Teilturbinen unter gelben Hauben holen die letzte Energie aus dem Dampf.',
       p: [
-        'Der Dampf dehnt sich bis fast ins Vakuum aus und nimmt dabei mehr als das Tausendfache an Raum ein. Dafür braucht es viel Querschnitt. Deshalb gibt es drei Niederdruckturbinen, jede mit zwei Ausströmseiten.',
+        'Der Dampf dehnt sich bis fast ins Vakuum aus und füllt am Ende rund 3.000 Mal so viel Raum wie beim Eintritt in die Hochdruckturbine (gerechnet). Dafür braucht es viel Querschnitt. Deshalb gibt es drei Niederdruckturbinen, jede mit zwei Ausströmseiten.',
         'Die Schaufeln werden von der Mitte nach außen immer länger. Die letzten messen 1.146 Millimeter. An ihrer Spitze sind sie schneller als der Schall.',
         'Das dicke silberne Rohr darüber bringt den Dampf aus der Mitteldruckturbine. Die Hauben stehen direkt auf dem Hallenboden, der Turbinentisch darunter ist vom Boden getrennt, damit sich Schwingungen nicht übertragen. Die Fäden zeigen den Dampf: Er tritt oben ein, teilt sich nach beiden Seiten und fällt dann in den Kondensator.',
       ],
@@ -228,7 +229,8 @@ export const KOHLE = {
       p: [
         'Der Abdampf strömt nach unten auf Tausende dünner Rohre, durch die Kühlwasser fließt. Er kondensiert, und sein Volumen schrumpft schlagartig. Dadurch entsteht ein starker Unterdruck, der den Dampf durch die Turbine zieht.',
         'Je kälter das Kühlwasser, desto tiefer der Druck und desto mehr Strom entsteht. Der Block arbeitet mit zwei Druckstufen von 28 und 34 Millibar, das ist rund ein Dreißigstel des normalen Luftdrucks.',
-        'Die große Leitung versorgt alle drei Kondensatoren nacheinander. Nach jedem Abgang fließt weniger Wasser weiter, deshalb wird das Rohr stufenweise schlanker. Am Ende zweigt eine dünne Leitung zum kleinen Kondensator der Speisewasserpumpe ab. Der braucht nur wenige Prozent des Kühlwassers.',
+        'Zwei Druckstufen entstehen, wenn das Kühlwasser nacheinander durch mehrere Kondensatoren fließt: Im ersten ist es noch kälter, dort ist der Druck niedriger. Wie die Rohre bei Block K geschaltet sind, ist nicht veröffentlicht. Das Modell zeigt vereinfacht drei gleiche Abzweige.',
+        'Von der großen Leitung geht zu jedem Kondensator ein Rohr ab. Nach jedem Abgang fließt weniger Wasser weiter, deshalb wird das Rohr stufenweise schlanker. Am Ende zweigt eine dünne Leitung zum kleinen Kondensator der Speisewasserpumpe ab. Der braucht nur wenige Prozent des Kühlwassers.',
         'Blau markiert ist das kalte Wasser vom Kühlturm, orange das erwärmte auf dem Rückweg. Die Leitungen liegen in Wirklichkeit unter der Erde, ihr Verlauf hier ist angenommen.',
       ],
       z: [['Druck', '28 und 34 mbar'], ['Kühlwasser', 'ca. 15 °C (Auslegung)'], ['Wärmeabgabe bei Volllast', 'gut 1.000 MW (gerechnet)']],
@@ -258,12 +260,12 @@ export const KOHLE = {
     generator: {
       t: 'Generator', k: 'Er wandelt die Drehung der Welle in Strom um, bis zu 1.012 Megawatt.',
       p: [
-        'Im Läufer fließt Gleichstrom und macht ihn zu einem starken Elektromagneten. Er dreht sich 50 Mal pro Sekunde im Ständer und erzeugt in dessen Kupferwicklungen Wechselstrom mit 50 Hertz.',
-        'Die Wicklungen sind in drei Gruppen um den Umfang versetzt. So entstehen drei Phasen, die nacheinander ihren Höchstwert erreichen. Im Modell sind sie rot, gelb und blau.',
+        'Im Läufer fließt Gleichstrom und macht ihn zu einem starken Elektromagneten. Er dreht sich 50 Mal pro Sekunde im Ständer und erzeugt in dessen Kupferwicklungen Drehstrom mit 50 Hertz. Das sind drei Wechselströme, die um je ein Drittel einer Schwingung gegeneinander versetzt sind.',
+        'Die Wicklungen sind in drei Gruppen um den Umfang versetzt. So entstehen drei Phasen, die nacheinander ihren Höchstwert erreichen. Im Modell sind sie rot, gelb und blau und leuchten nacheinander auf. Die wandernden Streifen zeigen, wohin die Energie fließt. Der Strom selbst wechselt 100 Mal pro Sekunde die Richtung.',
         'Der Strom verlässt den Generator mit 27.000 Volt. Bei dieser Leistung fließen weit über 20.000 Ampere je Phase, deshalb laufen die Leiter in dicken, gekapselten Rohren.',
         'Im gelben Haus am Ende der Welle sitzt die Erregung. Sie liefert den Gleichstrom für den Läufer.',
       ],
-      z: [['Leistung', '1.012 MW brutto'], ['Spannung', '27 kV'], ['Frequenz', '50 Hz']],
+      z: [['Leistung', '1.012 MW brutto'], ['Stromart', 'Drehstrom, 3 Phasen, 50 Hz'], ['Spannung', '27 kV']],
       q: ['nmps', 'nkx', 'nv2', 'nv3'],
     },
     trafo: {
