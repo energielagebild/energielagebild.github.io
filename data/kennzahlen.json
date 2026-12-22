@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 91.49,
+  "wert": 91.46,
   "einheit": "$/bbl",
-  "kontext": "+2,4 % in 30 Tagen",
+  "kontext": "+2,3 % in 30 Tagen",
   "bewertung": "neutral",
-  "quelle": "ICE Future via Yahoo Finance, 22.12.2026 22:51",
+  "quelle": "ICE Future via Yahoo Finance, 22.12.2026 22:45",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {
