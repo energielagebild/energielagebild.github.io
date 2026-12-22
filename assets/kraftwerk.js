@@ -14,6 +14,7 @@ const IC = {
   r: '<path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>',
 };
 IC.play = '<path d="M76,36.4V219.6a4,4,0,0,0,6.1,3.4L230.3,131.4a4,4,0,0,0,0-6.8L82.1,33A4,4,0,0,0,76,36.4Z"/>';
+IC.xr = '<path d="M40,88V216H168V88Zm20,20h88v88H60Zm28-68V72h20V60h88v88H184v20h32V40Z"/><path d="M88,72v16h20V72Zm80,76v20h16V148Z" opacity=".45"/>';
 IC.pause = '<path d="M68,40h44V216H68Zm76,0h44V216H144Z"/>';
 IC.next = '<path d="M52,40V216L164,128ZM180,40h28V216H180Z"/>';
 IC.x = '<path d="M205.7,74.3,154,128l51.7,53.7-24,24L128,152,74.3,205.7l-24-24L102,128,50.3,74.3l24-24L128,104l53.7-53.7Z"/>';
@@ -159,6 +160,7 @@ function mountPlant(A, host) {
     if (a === 'max') setMax(!card.classList.contains('pp-max'));
     else if (!view) return;
     else if (a === 'home') { select(null, false); view.home(); }
+    else if (a === 'xr') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Hülle zeigen' : 'Innenleben zeigen'); view.setXray(on); }
     else if (a === 'night') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
@@ -256,6 +258,7 @@ function mountPlant(A, host) {
     view = build(T, { card, stage, dots, onPick: (id) => select(id), A });
     view.set(C.state(+ws.value)); view.highlight(sel);
     view.setFull(card.classList.contains('pp-max'));
+    if (view.hasXray) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="xr" aria-label="Innenleben zeigen" aria-pressed="false">${svg('xr')}</button>`);
     if (view.hasNight) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="night" aria-label="Nachtansicht" aria-pressed="false">${svg('moon')}</button>`);
     load.classList.add('off');
   }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
@@ -482,7 +485,7 @@ function build(T, { card, stage, dots, onPick, A }) {
 
   /* ---------- Zeiger: Auswählen und Hover ---------- */
   const ray = new T.Raycaster(), ndc = new T.Vector2();
-  let xray = 0, down = null;
+  let xray = 0, down = null, xForce = false;
   function pick(e) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
@@ -550,7 +553,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     shadowFit(controls.target, camera.position.distanceTo(controls.target));
     // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
     if (shells.length) {
-      const tgt = mdl.xray ? mdl.xray(camera, selId, INNER) : 0;
+      const tgt = xForce ? 1 : mdl.xray ? mdl.xray(camera, selId, INNER) : 0; // Knopf „Innenleben“ erzwingt die Röntgensicht
       xray += (tgt - xray) * Math.min(1, dt * 5); XR.value = xray;
       for (const s of shells) {
         for (const m of [].concat(s.material)) m.depthWrite = xray < 0.5; s.castShadow = xray < 0.5;
@@ -580,6 +583,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
     set(b) { mdl.set(b); kick(); }, setFull,
     hasNight: !!mdl.night, setNight(on) { nightT = on ? 1 : 0; kick(); },
+    hasXray: shells.length > 0, setXray(on) { xForce = on; kick(); },
   };
 }
 
