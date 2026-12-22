@@ -428,7 +428,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     return u;
   };
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
-  const mdl = MODELS[A.id]({ T, D, M, world, scene, sun, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, flow, PARTS, V3, MOTION });
+  const mdl = MODELS[A.id]({ T, D, M, renderer, world, scene, sun, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, flow, PARTS, V3, MOTION });
 
   /* ---------- Schatten ---------- */
   world.traverse((o) => { if (o.isMesh && !o.userData.fx) { o.castShadow = !o.userData.lamp && !o.userData.noShadow; o.receiveShadow = true; } });
@@ -444,7 +444,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   function paintSel() {
     for (const [id, p] of Object.entries(PARTS)) for (const m of p.mats) {
       if (m.userData.lampMat || !m.emissive) continue;
-      if (m.userData.keepColor && (id === selId || id === hovId)) { m.emissive.copy(m.color); m.emissiveIntensity = id === selId ? 0.75 : 0.45; } // eigene Farbe aufhellen statt orange
+      if ((m.userData.keepColor || mdl.keepColors) && (id === selId || id === hovId)) { m.emissive.copy(m.color); m.emissiveIntensity = (id === selId ? 0.75 : 0.45) * (mdl.keepColors ? 0.25 : 1); } // eigene Farbe aufhellen statt orange
       else if (id === selId) { m.emissive.copy(ORANGE); m.emissiveIntensity = 0.55; }
       else if (id === hovId) { m.emissive.copy(HOVER); m.emissiveIntensity = 0.28; }
       else { m.emissive.setRGB(0, 0, 0); m.emissiveIntensity = 0; }
@@ -495,7 +495,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables, false);
-    for (const h of hits) { if (h.object.userData.shell && xray > 0.5) continue; if (!h.object.visible) continue; return h.object.userData.part; }
+    for (const h of hits) { if (h.object.userData.shell && xray > 0.5) continue; if (!h.object.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
     return null;
   }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
@@ -558,7 +558,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     shadowFit(controls.target, camera.position.distanceTo(controls.target));
     // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
     if (shells.length) {
-      const tgt = xForce ? 1 : mdl.xray ? mdl.xray(camera, selId, INNER) : 0; // Knopf „Innenleben“ erzwingt die Röntgensicht
+      const xr = mdl.xray ? mdl.xray(camera, selId, INNER) : 0, tgt = xForce ? 1 : xr; // Knopf „Innenleben“ erzwingt die Röntgensicht
       xray += (tgt - xray) * Math.min(1, dt * 5); XR.value = xray;
       for (const s of shells) {
         for (const m of [].concat(s.material)) m.depthWrite = xray < 0.5; s.castShadow = xray < 0.5;
