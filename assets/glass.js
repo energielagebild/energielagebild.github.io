@@ -151,13 +151,15 @@ if (SC) {
     document.addEventListener('pointerleave', () => { ptr.want = 0; });
 
     /* ---- Hauptseite ---- */
-    const cv = document.createElement('canvas'); cv.id = 'glas'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
-    let docH = document.body.offsetHeight;
+    const cv = document.createElement('canvas'); cv.id = 'glas'; cv.setAttribute('aria-hidden', 'true');
+    /* in <main>, das seitlich abschneidet: sonst verbreitert die Leinwand auf dem Handy die Seite, wenn alles zur Seite fährt */
+    const main = document.querySelector('main'); main.prepend(cv);
+    let docH = main.offsetHeight, top = main.offsetTop;
     const page = layer(cv, {
       place(size) {
         /* oben und unten übersteht die Leinwand das Fenster, damit auch schnelles Scrollen keine Lücke zeigt */
         const H = Math.min(docH, Math.round(innerHeight * 1.5)); size(root.clientWidth, H);
-        const y = Math.max(0, Math.min(docH - H, Math.round(scrollY - (H - innerHeight) / 2)));
+        const y = Math.max(0, Math.min(docH - H, Math.round(scrollY - top - (H - innerHeight) / 2)));
         cv.style.transform = `translateY(${y}px)`;
       },
       /* Karten blenden beim ersten Erscheinen ein, das Glas blendet mit */
@@ -168,7 +170,7 @@ if (SC) {
       },
     });
     const fade = new Map(), near = new Map(), known = new WeakSet();
-    new ResizeObserver(() => { docH = document.body.offsetHeight; }).observe(document.body);
+    new ResizeObserver(() => { docH = main.offsetHeight; top = main.offsetTop; }).observe(main);
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) near.set(e.target, { el: e.target, r: radius(e.target), tint: e.target.matches('.filter,.search') ? .5 : .56 }); else near.delete(e.target);
     }), { rootMargin: '30% 0px' });
