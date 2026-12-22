@@ -316,10 +316,15 @@ export function modelBatt(c) {
         if (a === 'a') q(B(0.05, 0.1, 0.0016), cu, x0 - 0.022, 0, 0, g); else if (i === 7) q(B(0.05, 0.1, 0.0016), al, x0 + w + 0.022, 0, 0, g); } });
     // Deckel mit Polen
     for (const s of [-1, 1]) { const g = lage1(-0.02, s * 0.17); q(B(0.006, Hh, 0.0205), al, s * L / 2, 0, 0, g); q(B(0.006, 0.07, 0.017), pl, s * (L / 2 + 0.006), 0.025, 0, g); q(B(0.012, 0.05, 0.013), s < 0 ? cu : al, s * (L / 2 + 0.014), 0.025, 0, g); if (s > 0) q(new T.CylinderGeometry(0.0085, 0.0085, 0.004, 20).rotateZ(Math.PI / 2), pl, s * (L / 2 + 0.004), -0.045, 0, g); }
+    // Darunter dieselbe Zelle geschlossen, mit Maßen: So kommt sie aus der Fabrik
+    const ganz = new T.Group(); ganz.position.set(0.12, -0.55, 0.12); zelleG.add(ganz); zelleG.userData.ganz = ganz;
+    q(B(L - 0.006, Hh, 0.02), blauF, 0, 0, 0, ganz); q(B(0.17, 0.085, 0.0008), lm(0xf1f2f0, { roughness: 0.6 }), -0.25, 0, 0.0106, ganz); for (let k = 0; k < 15; k++) q(B(k % 4 ? 0.0032 : 0.006, 0.04, 0.0006), pl, -0.31 + k * 0.0088, 0.008, 0.0113, ganz); // Etikett
+    for (const s of [-1, 1]) { q(B(0.005, Hh, 0.0205), al, s * L / 2, 0, 0, ganz); q(B(0.005, 0.07, 0.017), pl, s * (L / 2 + 0.005), 0.025, 0, ganz); q(B(0.012, 0.05, 0.013), s < 0 ? cu : al, s * (L / 2 + 0.013), 0.025, 0, ganz); }
     zelleG.traverse((o) => { o.userData.noShadow = true; }); // die Blätter sollen sich nicht gegenseitig verschatten
     const S = new T.Group(); zelleG.add(S); zelleG.userData.S = S;
     const zu = (t, u, x, y, z, ziel, b = 0.04) => { schild(t, u, x, y, z, S, b); linie([x, y - Math.sign(y) * 0.03, z], ziel, S); };
-    zu('Aluminiumhülle', 'mit Isolierfolie', -0.4, -0.2, 0.5, [-0.4, -0.08, 0.51]); zu('Separator', 'Kunststofffolie', -0.19, -0.29, 0.4, [-0.19, -0.06, 0.4]); zu('Anode', 'Kupfer + Graphit', -0.05, 0.25, 0.31, [-0.09, 0.07, 0.31]); zu('Kathode', 'Aluminium + LFP', 0.09, -0.2, 0.124, [0.09, -0.06, 0.124]);
+    zu('Aluminiumhülle', 'mit Isolierfolie', -0.4, -0.2, 0.5, [-0.4, -0.08, 0.51]); zu('Separator', 'Kunststofffolie', -0.19, -0.25, 0.4, [-0.19, -0.06, 0.4]); zu('Anode', 'Kupfer + Graphit', -0.05, 0.25, 0.31, [-0.09, 0.07, 0.31]); zu('Kathode', 'Aluminium + LFP', 0.09, -0.2, 0.124, [0.09, -0.06, 0.124]);
+    schild('Zelle geschlossen', '96 cm lang, 2 cm dick (angenommen)', 0.12, -0.75, 0.13, S, 0.04);
     zu('Minuspol', 'Kupfer', -0.72, 0.2, -0.02, [-0.665, 0.055, -0.02]); zu('Pluspol', 'Aluminium', 0.74, -0.24, -0.02, [0.665, 0, -0.02]);
   }
 
@@ -375,7 +380,7 @@ export function modelBatt(c) {
       hallen: [[118, -48, 44, 7, 24, 0xc9cfd2], [122, 78, 40, 6, 22, 0x7fae83], [246, -20, 36, 8, 50, 0xb7a08c], [6, -122, 46, 7, 22, 0x9c6a52]],
       orte: [[-640, -190, 190, 80], [560, 700, 220, 90], [900, -120, 190, 70], [-200, 1500, 240, 80]] },
     VIEW: {
-      zelle: { c: () => LP.clone().add(V3(0.07, -0.01, 0)), get dir() { return seite() > 1.4 ? [0.75, 0.5, 1] : [0.42, 0.3, 1]; }, get d() { return (seite() > 1.4 ? 2.1 : 2.15) * seite(); } }, schichten: { c: () => LP.clone().add(V3(0, 0.02, 0)), dir: [0.16, 0.14, 1], get d() { return 3.75 * seite(); } },
+      zelle: { c: () => LP.clone().add(V3(0.05, -0.2, 0)), get dir() { return seite() > 1.4 ? [0.75, 0.5, 1] : [0.42, 0.3, 1]; }, get d() { return (seite() > 1.4 ? 2.1 : 2.15) * seite(); } }, schichten: { c: () => LP.clone().add(V3(0, 0.02, 0)), dir: [0.16, 0.14, 1], get d() { return 3.75 * seite(); } },
       modul: v([WX, WY + 0.15, DZ], [-0.55, 0.62, 0.75], 3), rack: v([DX - 0.3, KY + 1.2, DZ + 0.1], [-1, 0.16, 0.52], 6.2), container: v([SX(0), 1.9, 6], [-1, 0.42, 0.75], 13), kuehlung: v([DX - 0.4, KY + 1.7, DZ], [-1, 0.12, 0.36], 3.6), brandschutz: v([SX(0) + 2, 1.8, 6], [-1, 0.5, 0.5], 10),
       pcs: v([HC[0] - 12.6 + 1.4, 1.7, 16.6], [-0.55, 0.95, -0.85], 9), trafo: v([HC[0] - 12.6 - 1, 1.4, 16.6], [-0.35, 1.05, -0.85], 7), eigen: v([HC[0], 1.5, 16.6], [-0.5, 0.8, 0.8], 13), msv: v([-42.7, 1.7, 21.5], [0.25, 0.42, -1], 15), ems: v([-53.6, 1.6, 21.5], [-0.25, 0.42, -1], 14),
       utrafo: v([TX, 2.9, 7.2], [-0.75, 0.38, 0.85], 17), netz: v([-49, 3.8, 0], [-0.55, 0.42, 1], 42), wand: v([20, 3, 25.8], [-0.35, 0.42, 1], 62),

@@ -32,7 +32,7 @@ export const BATT = {
     zelle: {
       t: 'Batteriezelle', k: 'Das Herzstück: Hier wird der Strom gespeichert, 212.992-mal auf diesem Gelände.',
       p: [
-        'Im Modell ist eine Zelle aufgeklappt. In der flachen Aluminiumhülle liegt ein Stapel aus hauchdünnen Blättern: abwechselnd die Anode (Kupferfolie mit Graphit) und die Kathode (Aluminiumfolie mit Lithium-Eisenphosphat). Dazwischen läuft im Zickzack der Separator, eine Kunststofffolie, die Kurzschluss verhindert und trotzdem Ionen durchlässt.',
+        'Im Modell ist eine Zelle aufgeklappt, darunter liegt sie geschlossen. In der flachen Aluminiumhülle liegt ein Stapel aus hauchdünnen Blättern: abwechselnd die Anode (Kupferfolie mit Graphit) und die Kathode (Aluminiumfolie mit Lithium-Eisenphosphat). Dazwischen läuft im Zickzack der Separator, eine Kunststofffolie, die Kurzschluss verhindert und trotzdem Ionen durchlässt.',
         'Forschende haben eine solche BYD-Zelle zerlegt und 39 Anoden- und 38 Kathodenblätter gezählt. Alle Kupferfahnen treffen sich am Minuspol, alle Aluminiumfahnen am Pluspol. Bei dieser Bauart sitzen die Pole an den beiden schmalen Enden.',
         'Viele Blätter statt eines dicken Blocks haben einen einfachen Grund: Die Ionen kommen im Elektrolyten nur langsam voran. Je dünner die Schichten und je größer ihre Fläche, desto mehr Strom kann die Zelle liefern. Die flache Form gibt außerdem Wärme gut ab.',
         'Die Spannung bleibt über weite Strecken fast gleich bei etwa 3,3 V (Kurve unten). Der Ladezustand lässt sich daran kaum ablesen, deshalb zählt das Batteriemanagement jede Amperestunde mit.',
