@@ -790,13 +790,6 @@ function modelGas(c) {
       const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; NIGHT.pools = new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
       const pm = teil(new T.PlaneGeometry(15, 13).rotateX(-Math.PI / 2).translate(2.6, 0.2, 0), NIGHT.pools); pm.visible = false; pm.renderOrder = 3; pm.userData.fx = true; NIGHT.poolMesh = pm;
     }
-    // Nachbarschaft: Altbau des Kraftwerks Lausward (beiger Klinkerbau mit Fensterbändern) östlich vom Turm
-    const ccv = document.createElement('canvas'); ccv.width = 128; ccv.height = 64; const cg = ccv.getContext('2d');
-    cg.fillStyle = '#b9a88a'; cg.fillRect(0, 0, 128, 64); cg.fillStyle = '#56625e'; cg.fillRect(0, 10, 128, 18); cg.fillStyle = '#a3957a'; for (let x = 0; x < 128; x += 16) cg.fillRect(x, 10, 2, 18);
-    const ct = new T.CanvasTexture(ccv); ct.colorSpace = T.SRGBColorSpace; ct.wrapS = T.RepeatWrapping; ct.repeat.set(5, 1);
-    const old = new T.MeshStandardMaterial({ map: ct, roughness: 0.9 }), oldR = new T.MeshStandardMaterial({ color: 0x55575a, roughness: 0.9 });
-    world.add(at(new T.Mesh(new T.BoxGeometry(26, 22, 44), [old, old, oldR, oldR, old, old]), 129, 11.1, -4));
-    world.add(at(new T.Mesh(new T.BoxGeometry(14, 14, 20), [old, old, oldR, oldR, old, old]), 113, 7.1, -36));
   }
   // Rohre: gerade Abschnitte mit engen, runden Bögen (keine durchhängenden Splines)
   const pipeCurve = (pts, r) => {
