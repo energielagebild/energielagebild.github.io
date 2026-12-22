@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Aufnahmen der Sprecherin für die Führung (Technik-Seite) einbauen: eine MP3 je Halt plus Zeitmarken für die Untertitel.
 
-Die Aufnahme (ElevenLabs, Stimme „Lea – Warm and Supportive“) enthält alle Halte am Stück, auch auf mehrere Dateien
-verteilt. Das Skript erkennt die Wörter, findet damit die Satzgrenzen, schneidet in den Sprechpausen und setzt
-gleichmäßige Pausen. Nach jeder Änderung an den Führungstexten in assets/kraftwerk-inhalt.js neu aufnehmen.
+Die Aufnahme enthält alle Halte am Stück, auch auf mehrere Dateien verteilt. Aktuell: künstlich entworfene Stimme
+„3a“ (Qwen3-TTS, Apache 2.0). Das Skript erkennt die Wörter, findet damit die Satzgrenzen, schneidet in den
+Sprechpausen und setzt gleichmäßige Pausen. Nach jeder Änderung an den Texten in assets/kraftwerk-inhalt.js neu aufnehmen.
 
     pip install faster-whisper numpy
     python3 scripts/stimme.py <Anlage, z. B. gas> <teil-1.mp3> [<teil-2.mp3> …]
