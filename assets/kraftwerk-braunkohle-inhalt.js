@@ -8,6 +8,7 @@ export const KOHLE_QUELLEN = {
   nkit: ['KIT, Exkursion Kraftwerk Niederaußem (2015)', 'https://www.its.kit.edu/download/exkursion/2015/exkursion-2015-RWE_Quiz.pdf'],
   nwp: ['Wikipedia, Kraftwerk Niederaußem', 'https://de.wikipedia.org/wiki/Kraftwerk_Niederau%C3%9Fem'],
   nkup: ['Krätzig & Partner, Kühlturm Niederaußem', 'https://www.kup-ing.de/projekte/kuehlturm-niederaussem/'],
+  nksb: ['World Pumps, Kesselspeisepumpe für Niederaußem', 'https://www.sciencedirect.com/science/article/pii/S0262176204001683'],
   nk0: ['KuLaDig, Kraftwerk Niederaußem', KU + '20305000'],
   nkk: ['KuLaDig, Kesselhaus Block K', KU + '20305034'],
   nkm: ['KuLaDig, Maschinenhaus und Schwerbau Block K', KU + '20305085'],
@@ -42,15 +43,15 @@ export const KOHLE = {
     ['In Betrieb seit', '2002'],
     ['Stilllegung geplant', '31. März 2030'],
   ],
-  order: ['haus', 'leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'generator', 'trafo', 'netz'],
-  inner: ['leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'generator', 'trafo'],
+  order: ['haus', 'leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo', 'netz'],
+  inner: ['leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo'],
   teile: {
     haus: {
       t: 'Gebäude', k: 'Kesselhaus, Schwerbau und Maschinenhalle stehen hintereinander und bilden zusammen den Kraftwerksblock.',
       p: [
         'Das Kesselhaus ist über 160 Meter hoch, mehr als der Kölner Dom. So hoch muss es sein, weil der Kessel als Turm gebaut ist: Alle Heizflächen liegen übereinander. Die beiden kantigen Treppentürme an den Südecken ragen noch etwas weiter auf, am westlichen hängt der Schriftzug.',
-        'Davor liegt der Schwerbau. Er trägt schwere Behälter hoch über dem Boden, vor allem den Speisewasserbehälter. Ganz vorn steht die Maschinenhalle mit Turbine und Generator, daneben das türkise Gebäude mit Schaltanlagen und Büros.',
-        'Lage und Grundrisse im Modell folgen den Vermessungsdaten der Denkmaldatenbank KuLaDig. Fassaden und Türme sind nach den Videos gebaut, die Höhen der niedrigeren Gebäude geschätzt.',
+        'Davor liegt der Schwerbau. Er trägt schwere Behälter hoch über dem Boden, vor allem den Speisewasserbehälter. Ganz vorn steht die Maschinenhalle mit Turbine und Generator. An ihr Westende schließt direkt der Block mit der Leitwarte an, vorn mit dem türkisen Halbrund auf Stützen.',
+        'Lage und Grundrisse im Modell folgen den Vermessungsdaten der Denkmaldatenbank KuLaDig. Fassaden und Türme sind nach Fotos und Videos gebaut, die Höhen der niedrigeren Gebäude geschätzt.',
       ],
       z: [['Kesselhaus Grundfläche', '86,5 × 90 m'], ['Dachkante Kesselhaus', '167,5 m (Modell: 162 m, Türme 172 m)'], ['Bauzeit', '1998 bis 2002'], ['Baukosten', 'ca. 1,2 Mrd. €']],
       q: ['nkk', 'nkm', 'nk0', 'nwp', 'nv1', 'nv4'],
@@ -60,9 +61,10 @@ export const KOHLE = {
       p: [
         'Auf den großen Bildwänden stehen das Fließbild der Anlage und die wichtigsten Messkurven. An den Pulten davor bedient das Personal über normale Bildschirme Kessel, Turbine und Nebenanlagen.',
         'Die meisten Eingriffe macht die Leittechnik selbst. Sie hält zum Beispiel Dampfdruck, Temperatur und Leistung auf ihren Sollwerten. Die Menschen greifen ein, wenn sie die Last ändern, Anlagen umschalten oder eine Störung gemeldet wird.',
-        'Holzwände, blaue Pulte, Glaswand und Säulen folgen den Aufnahmen aus den Videos. In welchem Teil des Gebäudes der Raum liegt und wie viele Leitstände es genau sind, ist nicht veröffentlicht und hier angenommen. Die Anzeigen sind Beispielbilder.',
+        'Die Warte gehört zum Kraftwerksblock und schließt direkt an die Maschinenhalle an. Wie in den Videos führt vom Hallenboden eine Tür in einen Vorraum und von dort durch eine blau gerahmte Glaswand in die Warte.',
+        'Holzwände, blaue Pulte, Glaswand und Säulen folgen den Videos, das Gebäude den Fotos. Die genaue Lage des Raums hinter der runden Fassade und die Zahl der Leitstände sind nicht veröffentlicht und hier angenommen. Die Anzeigen sind Beispielbilder.',
       ],
-      z: [['Betrieb', 'rund um die Uhr'], ['Leitstände im Modell', '5 (angenommen)']],
+      z: [['Betrieb', 'rund um die Uhr'], ['Weg zur Halle', 'auf gleicher Ebene durch den Vorraum'], ['Leitstände im Modell', '5 (angenommen)']],
       q: ['nv2', 'nv1', 'nv4', 'nv6'],
     },
     bekohlung: {
@@ -109,15 +111,15 @@ export const KOHLE = {
       q: ['niea', 'nmps', 'nv4'],
     },
     efilter: {
-      t: 'Elektrofilter', k: 'Hochspannung zieht die Flugasche aus dem Rauchgas.',
+      t: 'Elektrofilter', k: 'Hochspannung zieht die Flugasche aus dem Rauchgas, während es waagerecht durch den Filter strömt.',
       p: [
-        'Am Eintritt verteilen Lochbleche das Rauchgas gleichmäßig. Dann strömt es langsam zwischen großen Metallplatten hindurch. Dazwischen hängen dünne Drähte unter Hochspannung. Um sie herum glimmt die Luft bläulich, das ist die Koronaentladung. Sie lädt die Staubteilchen elektrisch auf, und diese wandern zu den Platten.',
-        'In regelmäßigen Abständen klopfen Hämmer auf drehenden Wellen die Platten ab. Der Staub rutscht in die Trichter darunter und wird mit Druckluft zum Silo gefördert. Über 99,9 Prozent der Asche bleiben so zurück.',
-        'Die Transformatoren auf dem Dach erzeugen die Hochspannung, die rotbraunen Isolatoren tragen die Drahtrahmen. Der Block hat zwei Filter mit je zwei Gaswegen.',
-        'Die Ansicht ist längs aufgeschnitten: rechts strömt das Rauchgas ein, links verlässt es den Filter. Der innere Aufbau zeigt die übliche Bauart, von Block K selbst gibt es keine Innenaufnahmen. In Wirklichkeit sind es viel mehr Platten.',
+        'Der Filter hängt hoch in einem Stahlgerüst, darunter ist es offen. Der Platz wird für die Trichter gebraucht, in denen sich die Asche sammelt. Im aufgeschnittenen Modell strömt das Rauchgas von links, vom Kessel, nach rechts zu den Gebläsen.',
+        'Am Eintritt verteilen Lochbleche das Gas gleichmäßig. Dann strömt es langsam zwischen großen Metallplatten hindurch. Dazwischen hängen dünne Drähte unter Hochspannung. Um sie herum glimmt die Luft bläulich, das ist die Koronaentladung. Sie lädt die Staubteilchen elektrisch auf, und diese wandern zu den Platten.',
+        'Drei elektrische Felder liegen hintereinander. In regelmäßigen Abständen klopfen Hämmer auf drehenden Wellen die Platten ab. Der Staub rutscht in die Trichter und wird mit Druckluft zum Silo gefördert. Rund 99,9 Prozent der Asche bleiben so zurück.',
+        'Die Transformatoren auf dem Dach erzeugen die Hochspannung, die rotbraunen Isolatoren tragen die Drahtrahmen. Der innere Aufbau zeigt die übliche Bauart, von Block K selbst gibt es keine Innenaufnahmen. In Wirklichkeit sind es viel mehr Platten. Höhe und Stützen sind nach den Videos geschätzt.',
       ],
-      z: [['Abscheidung', 'ca. 99,9 %'], ['Plattenfläche', 'ca. 40.000 m² je Filter'], ['Grundfläche', 'ca. 112 × 24 m']],
-      q: ['nke', 'nmps'],
+      z: [['Filter', '2, je 3 Felder hintereinander'], ['Spannung', 'bis 111 kV'], ['Rauchgas', '1,95 Mio. Nm³/h je Filter'], ['Plattenfläche', 'ca. 40.000 m² je Filter'], ['Abscheidung', 'ca. 99,9 %']],
+      q: ['nke', 'nmps', 'nv2'],
     },
     saugzug: {
       t: 'Saugzuggebläse', k: 'Zwei große Gebläse ziehen das Rauchgas durch die gesamte Anlage.',
@@ -163,7 +165,7 @@ export const KOHLE = {
       p: [
         'In der einflutigen Hochdruckturbine entspannt sich der Frischdampf auf rund 60 bar. Er ist hier noch sehr dicht, deshalb sind die Schaufeln kurz und das Gehäuse schmal, aber dickwandig.',
         'Nach dem Nachheizen im Kessel strömt er in die Mitteldruckturbine. Dort tritt er in der Mitte ein und teilt sich nach beiden Seiten. So heben sich die Schubkräfte auf die Welle weitgehend auf.',
-        'Alle Teilturbinen und der Generator sitzen auf einer gemeinsamen Welle mit 3.000 Umdrehungen pro Minute. Im Modell dreht sie sich stark verlangsamt.',
+        'Alle Teilturbinen und der Generator sitzen auf einer gemeinsamen Welle mit 3.000 Umdrehungen pro Minute. Im Modell dreht sie sich stark verlangsamt. Die hellen Fäden zeigen den Weg des Dampfes durch die Schaufeln.',
       ],
       z: [['Bauart', 'Siemens, 5 Gehäuse: 1 HD, 1 MD, 3 ND'], ['Eintritt Hochdruck', '275 bar, 580 °C'], ['Eintritt Mitteldruck', 'ca. 60 bar (typisch), 600 °C'], ['Drehzahl', '3.000 U/min']],
       q: ['nnse', 'npe', 'nmps', 'nv3'],
@@ -173,7 +175,7 @@ export const KOHLE = {
       p: [
         'Der Dampf dehnt sich bis fast ins Vakuum aus und nimmt dabei mehr als das Tausendfache an Raum ein. Dafür braucht es viel Querschnitt. Deshalb gibt es drei Niederdruckturbinen, jede mit zwei Ausströmseiten.',
         'Die Schaufeln werden von der Mitte nach außen immer länger. Die letzten messen 1.146 Millimeter. An ihrer Spitze sind sie schneller als der Schall.',
-        'Das dicke silberne Rohr darüber bringt den Dampf aus der Mitteldruckturbine. Die Hauben stehen direkt auf dem Hallenboden, der Turbinentisch darunter ist vom Boden getrennt, damit sich Schwingungen nicht übertragen.',
+        'Das dicke silberne Rohr darüber bringt den Dampf aus der Mitteldruckturbine. Die Hauben stehen direkt auf dem Hallenboden, der Turbinentisch darunter ist vom Boden getrennt, damit sich Schwingungen nicht übertragen. Die Fäden zeigen den Dampf: Er tritt oben ein, teilt sich nach beiden Seiten und fällt dann in den Kondensator.',
       ],
       z: [['Anzahl', '3, je zweiflutig'], ['Letzte Schaufel', '1.146 mm'], ['Austrittsfläche', '6 × 12,5 m²']],
       q: ['nnse', 'npe', 'nv2', 'nv3', 'nkit'],
@@ -193,10 +195,21 @@ export const KOHLE = {
       p: [
         'Zehn Stufen wärmen das Wasser nach und nach auf 295 °C vor: sechs Niederdruckvorwärmer, der Speisewasserbehälter mit Entgaser und drei Hochdruckvorwärmer. Den Dampf dafür liefern Anzapfungen der Turbine.',
         'Das klingt nach Verlust, spart aber Brennstoff: Der abgezweigte Dampf gibt seine gesamte Wärme ans Wasser ab, statt sie im Kondensator an den Kühlturm zu verlieren.',
-        'Die Speisepumpe bringt das Wasser auf rund 300 bar. Weil sie sehr viel Leistung braucht, hat sie eine eigene kleine Dampfturbine. Der Behälter steht so hoch, damit das heiße Wasser vor der Pumpe nicht verdampft.',
+        'Der Weg im Modell: Pumpen im Keller fördern das Kondensat durch die Niederdruckvorwärmer in den Speisewasserbehälter. Von dort fällt es zur Speisewasserpumpe, die es durch die Hochdruckvorwärmer in den Kessel drückt. Der Behälter steht so hoch, damit das heiße Wasser vor der Pumpe nicht verdampft. Der Verlauf der Rohre ist vereinfacht.',
       ],
-      z: [['Speisewasser', '295 °C'], ['Vorwärmstufen', '10'], ['Antrieb der Pumpe', 'eigene Dampfturbine']],
+      z: [['Speisewasser', '295 °C'], ['Vorwärmstufen', '10'], ['Druck nach der Pumpe', 'rund 300 bar (geschätzt)']],
       q: ['niea', 'npe', 'nkm'],
+    },
+    speisepumpe: {
+      t: 'Speisewasserpumpe', k: 'Sie drückt das Wasser gegen den vollen Kesseldruck und hat dafür eine eigene Dampfturbine.',
+      p: [
+        'Aus dem Speisewasserbehälter läuft das Wasser zuerst durch eine Vorpumpe. Sie hebt den Druck etwas an, damit in der Hauptpumpe keine Dampfblasen entstehen. Die Hauptpumpe hat mehrere Laufräder hintereinander und bringt das Wasser auf rund 300 bar.',
+        'Das kostet bei Volllast überschlägig 28 Megawatt. Statt eines Elektromotors treibt deshalb eine kleine Dampfturbine die Pumpe an. Sie bekommt Dampf, der in der Hauptturbine schon einen Teil seiner Arbeit geleistet hat.',
+        'Der Abdampf dieser Turbine geht nach unten in einen eigenen Kondensator. Das Vakuum dort lässt den Dampf weiter arbeiten und verbessert so den Wirkungsgrad. Das Kondensat fließt zurück in den Wasserkreislauf.',
+        'Über die Drehzahl der Turbine lässt sich die Wassermenge an die Last anpassen. Die Anordnung und die Rohrwege im Modell sind angenommen, dazu gibt es keine veröffentlichten Pläne.',
+      ],
+      z: [['Hersteller', 'Pumpe KSB, Turbine Alstom'], ['Fördermenge', 'ca. 2.620 t/h'], ['Leistung', 'rund 28 MW (gerechnet)'], ['Antrieb', 'Dampfturbine mit eigenem Kondensator']],
+      q: ['nksb', 'nmps'],
     },
     generator: {
       t: 'Generator', k: 'Er wandelt die Drehung der Welle in Strom um, bis zu 1.012 Megawatt.',
