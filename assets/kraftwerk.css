@@ -20,6 +20,11 @@
 .pp-tools button:active{transform:scale(.97)}
 .pp-tools button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .pp-tools svg{width:17px;height:17px;fill:currentColor}
+.pp-leg{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(10,10,15,.72);border:1px solid var(--line2);font:500 12px/1.3 var(--sans);color:var(--fg);pointer-events:none;opacity:0;transition:opacity .3s var(--ease)}
+.pp-leg.vis{opacity:1}
+.pp-leg b{font-weight:600;margin-right:4px}
+.pp-leg em{display:block;font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.pp-leg i{width:clamp(70px,12vw,150px);height:8px;border-radius:99px;background:linear-gradient(90deg,#1f5cf0,#1abddb,#57d66b,#f5db29,#ff730f,#eb1a24)}
 .pp-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;font:500 12px var(--mono);color:var(--mute);transition:opacity .5s var(--ease);pointer-events:none}
 .pp-load span{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--t6);animation:pp-spin .9s linear infinite}
 .pp-load.off{opacity:0}
@@ -147,13 +152,21 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-ic .ph{width:36px;height:36px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c) 60%,transparent))}
 .tk-ic.sm .ph{width:24px;height:24px}
 .tk-tile:hover .tk-ic .ph{animation:tk-bob .9s var(--ease)}
-.tk-nm{font:650 21px/1.15 var(--sans);letter-spacing:-.02em;color:var(--fg);margin-top:auto}
+.tk-nm{hyphens:auto;font:650 21px/1.15 var(--sans);letter-spacing:-.02em;color:var(--fg);margin-top:auto}
 .tk-sub{font:400 13.5px/1.45 var(--sans);color:var(--mute)}
 .tk-k{display:flex;flex-wrap:wrap;gap:6px 14px;font:400 12px var(--mono);color:var(--faint);margin-top:6px}
 .tk-k b{font:600 15px var(--sans);color:var(--fg)}
 .tk-soon{align-self:flex-start;font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:6px 9px;border-radius:99px;border:1px solid var(--line2);margin-top:4px}
 .tk-tile.soon{cursor:default;opacity:.62}
 .tk-tile.soon:hover{transform:none;border-color:rgba(255,255,255,.08)}
+/* Bereiche: Vorschaubilder nebeneinander, daneben Name und enthaltene Anlagen */
+.tk-area .tk-img{display:flex;place-items:stretch}
+.tk-area .tk-img img{position:static;flex:1 1 0;min-width:0;height:auto}
+.tk-area .tk-img img+img{border-left:1px solid rgba(255,255,255,.08)}
+.tk-area .tk-img .tk-ic:not(.sm){margin:auto}
+@media(min-width:1001px){.tk-areas .tk-tile{min-height:min(290px,26vh)}.tk-tile:last-child:nth-child(odd){grid-column:1/-1}.tk-hub:not(:has(>:nth-child(3))) .tk-tile{min-height:min(460px,50vh)}}
+.tk-in{display:flex;flex-direction:column;gap:5px;font:500 13px/1.35 var(--sans);color:var(--fg);margin-top:6px;padding-top:12px;border-top:1px solid var(--line2)}
+.tk-in .soon{color:var(--faint)}
 @keyframes tk-in{from{opacity:0;transform:translateX(-40px)}}
 @keyframes tk-bob{40%{transform:translateY(-4px) rotate(-6deg)}}
 /* Randknopf links: Spiegelbild des Spiele-Knopfs */

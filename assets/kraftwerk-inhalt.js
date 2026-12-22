@@ -11,6 +11,9 @@ export const QUELLEN = {
   ksf: ['Nordex, Transport, Zuwegung und Krananforderungen N163', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.3_Anforderung_KSF_Transport_N163.pdf'],
   hyb: ['Beschreibung eines Hybridturms (Bauart mit externer Vorspannung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/425629f8-135e-43e3-9108-6eeacf30a406/2.3.g_Beschreibung_Hybridturm_sw.pdf'],
   wl: ['Windletter, Nordex N175/6.X Delta4000: Triebstrang', 'https://windletteren.substack.com/p/nordex-n175-6x-wind-turbine'],
+  pa: ['Porté-Agel u. a., Wind-Turbine and Wind-Farm Flows: A Review (2020)', 'https://link.springer.com/article/10.1007/s10546-019-00473-0'],
+  dlrn: ['DLR, Naher Nachlauf von Windturbinen (2025)', 'https://www.dlr.de/de/aktuelles/nachrichten/2025/dlr-erforscht-den-nahen-nachlauf-von-windturbinen'],
+  wdb: ['Wissenschaftliche Dienste des Bundestags, Nachlaufströmung von Windenergieanlagen (2022)', 'https://bundestag.de/resource/blob/919868/18b8e759ff8a4b782befd451138d4003/WD-8-007-22-pdf-data.pdf'],
   swd: ['Stadtwerke Düsseldorf, Datenblatt Block Fortuna (2017)', 'https://www.swd-ag.de/medien/dokumente/ueber-uns/erzeugung-standorte/datenblatt-fortuna-2017.pdf'],
   sie: ['Siemens, Broschüre Kraftwerk Lausward', 'https://assets.new.siemens.com/siemens/assets/api/uuid:ea476657-06f0-49a5-a6ff-10669c6b3dc4/lausward-broschuere.pdf'],
   kwa: ['kadawittfeldarchitektur, Kraftwerk Lausward (Lageplan, Schnitt, Fotos Jens Kirchner)', 'https://www.archdaily.com/789269/lausward-power-plant-kadawittfeldarchitektur'],
@@ -26,7 +29,7 @@ export const WIND = {
   id: 'wind',
   name: 'Windenergieanlage an Land',
   modell: 'Nordex N163/5.X · Hybridturm 164 m',
-  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Streifen in der Luft zeigen, wie der Wind durch den Rotor strömt und dahinter langsamer wird. Klick auf ein Bauteil oder einen Punkt.',
+  kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Farbe der Streifen zeigt, wie schnell der Wind gerade ist: rot schnell, blau langsam. Klick auf ein Bauteil oder einen Punkt.',
   kpi: [['5,7', 'MW', 'Nennleistung'], ['163', 'm', 'Rotordurchmesser'], ['164', 'm', 'Nabenhöhe'], ['245,5', 'm', 'Gesamthöhe']],
   fakten: [
     ['Überstrichene Fläche', '20.867 m² (fast drei Fußballfelder)'],
@@ -40,17 +43,27 @@ export const WIND = {
       t: 'Rotorblätter', k: 'Wandeln die Bewegungsenergie des Windes in ein Drehmoment um.',
       p: [
         'Jedes Blatt arbeitet wie ein Flugzeugflügel. Am Profil entsteht Auftrieb, der das Blatt in Drehrichtung zieht. Angeströmt wird es nicht nur vom Wind, sondern auch vom Fahrtwind der eigenen Drehung. Außen ist der viel größer, deshalb ist das Blatt verwunden: an der Wurzel steil angestellt, an der Spitze fast flach.',
-        'Der Rotor nimmt dem Wind Energie ab, deshalb ist die Luft dahinter langsamer. Der Luftschlauch wird breiter und dreht sich gegen die Laufrichtung des Rotors. Ganz abbremsen kann man den Wind nicht, sonst käme keine Luft nach. Mehr als 59 % der Energie sind darum nicht zu holen (Betz-Grenze).',
         'Die Blätter sind um knapp 4 m vorgebogen und um 4° nach vorn geneigt (Konus). Unter Last biegen sie sich zum Turm hin, und so bleibt genug Abstand. Im Modell ist die Durchbiegung geschätzt.',
         'Die rot-grau-roten Felder an den Spitzen (je 6 m) sind vorgeschrieben, weil die Anlage höher als 150 m ist.',
       ],
       z: [['Länge', '79,7 m'], ['Material', 'Glas- und kohlefaserverstärkter Kunststoff'], ['Masse', 'bis 26,9 t je Blatt'], ['Größte Blatttiefe', 'ca. 4,15 m (bei 10,3 m Radius)'], ['Blatttiefe bei 90 % Radius', '1,11 m'], ['Vorbiegung', 'ca. 3,95 m'], ['Spitzengeschwindigkeit', 'ca. 320 km/h bei 10,4 U/min (berechnet)'], ['Option', 'Hinterkantenkämme 0,3 bis 0,5 m gegen Schall']],
       q: ['tb', 'dim', 'tr', 'avv'],
     },
+    nachlauf: {
+      t: 'Wind und Nachlauf', k: 'Hinter dem Rotor ist die Luft langsamer und verwirbelt.',
+      p: [
+        'Die Farbe zeigt die Windgeschwindigkeit an jeder Stelle. Der Rotor nimmt dem Wind Energie ab, deshalb wird die Luft schon kurz davor und vor allem dahinter langsamer. Der Luftschlauch wird dabei breiter und dreht sich gegen die Laufrichtung des Rotors. Ganz abbremsen kann man den Wind nicht, sonst käme keine Luft nach. Mehr als 59 % der Energie sind darum nicht zu holen (Betz-Grenze).',
+        'Jede Blattspitze zieht einen Wirbel hinter sich her, weil dort Luft von der Druckseite zur Saugseite strömt. Die drei Wirbel bilden eine Schraube um den Nachlauf. Weiter hinten stören sie sich gegenseitig und zerfallen in ungeordnete Turbulenz.',
+        'Diese Turbulenz mischt schnelle Luft von außen in den Nachlauf. So erholt sich der Wind langsam wieder, aus Blau wird Grün und Gelb. Steht dort schon die nächste Anlage, erntet sie weniger Strom, und die Böen belasten ihre Blätter. Deshalb halten Windparks Abstand.',
+        'Oben ist der Wind schneller als am Boden, weil Bewuchs und Gebäude ihn bremsen. Bei starkem Wind drehen die Blätter aus dem Wind und lassen mehr Luft durch. Dann ist der Nachlauf kaum noch zu sehen.',
+      ],
+      z: [['Naher Nachlauf', '2 bis 4 Rotordurchmesser, hier ca. 330 bis 650 m'], ['Üblicher Abstand im Windpark', '3 bis 10 Rotordurchmesser'], ['Farbskala', '48 bis 110 % des Windes auf Nabenhöhe'], ['Berechnung', 'Strahltheorie, Jensen-Modell und Höhenprofil, vereinfacht'], ['Wirbel', 'Größe und Zerfall anschaulich, nicht gemessen']],
+      q: ['pa', 'dlrn', 'wdb'],
+    },
     blattbau: {
       t: 'Blatt im Schnitt', k: 'Innen ist das Blatt hohl. Zwei Gurte und zwei Stege tragen fast die ganze Last.',
       p: [
-        'Zum Hineinsehen liegt hier ein zweites Blatt auf der Lagerfläche, das zwischen 12 und 30 m geöffnet ist. Während des Betriebs läge dort keines.',
+        'Zum Hineinsehen liegt hier ein zweites Blatt auf der Lagerfläche. Es ist 22 m hinter der Wurzel durchgesägt und davor von oben geöffnet. Während des Betriebs läge dort keines.',
         'Der Wind will das Blatt wie einen Balken biegen. Dagegen wirken zwei Gurte (schwarz), einer in jeder Schale. Zwei Stege (hell) halten sie auf Abstand, zusammen bilden sie einen Kastenträger. Kohlefaser ist dafür beliebt, weil sie bei gleichem Gewicht viel steifer ist als Glasfaser.',
         'Die Schalen davor und dahinter geben nur die Form. Sie bestehen aus Glasfaser mit einem leichten Kern, zum Beispiel Balsaholz oder Schaum, damit sie nicht beulen. Ein Kupferseil leitet Blitze von den Fangpunkten in der Schale (Rezeptoren) zur Nabe und weiter in den Boden.',
       ],
@@ -244,8 +257,6 @@ Object.assign(QUELLEN, {
   zsw: ['ZSW, Flächeninanspruchnahme PV-Freiflächenanlagen, Update 2024', 'https://www.zsw-bw.de/fileadmin/user_upload/Flaecheninanspruchnahme_PV-FFA__Update_2024.pdf'],
   uba: ['UBA, Photovoltaik-Freiflächenanlagen (2026)', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/photovoltaik/photovoltaik-freiflaechenanlagen'],
   ise: ['Fraunhofer ISE, Aktuelle Fakten zur Photovoltaik in Deutschland (9.12.2026)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/aktuelle-fakten-zur-photovoltaik-in-deutschland.pdf'],
-  catl: ['CATL EnerC+ 306, Containerspeicher (Produktdaten)', 'https://www.evlithium.com/energy-storage-system-solutions/catl-enerc-plus-306-bess-container.html'],
-  kfw: ['KfW Research, Fokus Volkswirtschaft Nr. 555: Batteriespeicher (August 2026)', 'https://www.kfw.de/PDF/Download-Center/Konzernthemen/Research/PDF-Dokumente-Fokus-Volkswirtschaft/Fokus-2026/Fokus-Nr.-555-August-2026-Batteriespeicher.pdf'],
 });
 
 export const PV = {
@@ -355,136 +366,9 @@ export function pvBetrieb(G) {
     st: G < 8 ? 'Nacht, Wechselrichter schläft' : G < 25 ? 'Zu wenig Licht, Wechselrichter wartet' : clip ? 'Wechselrichter begrenzt (Clipping)' : 'MPP-Tracking' };
 }
 
-/* ===================== Batteriespeicher: vier 20-Fuß-Container ===================== */
-export const BATT = {
-  id: 'batt',
-  name: 'Batteriespeicher',
-  modell: 'Vier LFP-Container · 8 MW / 16 MWh',
-  kurz: 'Ein Großspeicher, wie er gerade überall in Deutschland entsteht: vier Batterie-Container, zwei Umrichter-Stationen mit Transformator, Leitwarte und Schaltanlage. Klick auf ein Bauteil oder einen Punkt.',
-  kpi: [['8,1', 'MW', 'Leistung'], ['16,3', 'MWh', 'Speicher'], ['2', 'h', 'volle Leistung'], ['4', '', 'Container']],
-  fakten: [
-    ['Wirkungsgrad Laden und Entladen', 'ca. 85 bis 97 %, je nach Systemgrenze'],
-    ['Reaktionszeit', 'Millisekunden bis wenige Sekunden'],
-    ['Batterie-Großspeicher in Deutschland', 'rund 3 GW (Mitte 2026)'],
-    ['Geplant bis Mitte 2030', 'rund 14 GW zusätzlich'],
-    ['Netzanschluss-Anfragen 2024', 'rund 400 GW, davon etwa 25 GW zugesagt'],
-  ],
-  order: ['zelle', 'modul', 'rack', 'container', 'kuehlung', 'brandschutz', 'pcs', 'trafo', 'ems', 'netz'],
-  inner: ['zelle', 'modul', 'rack'],
-  teile: {
-    zelle: {
-      t: 'Batteriezelle', k: 'Speichert Energie, indem Lithium-Ionen zwischen zwei Elektroden wandern.',
-      p: [
-        'Beim Laden zieht der Strom Lithium-Ionen aus dem Kathodenmaterial Lithium-Eisenphosphat (LFP), sie wandern durch den Elektrolyten und lagern sich zwischen die Graphitschichten der Anode ein. Beim Entladen läuft es umgekehrt, und die Elektronen nehmen außen den Weg durchs Netz.',
-        'LFP liefert weniger Energie pro Kilogramm als die Nickel-Zellen in vielen E-Autos, aber das spielt im Container keine Rolle. Dafür ist es billiger, kommt ohne Kobalt und Nickel aus, hält mehr Zyklen und gibt bei Überhitzung kaum Sauerstoff ab, brennt also schwerer.',
-        'Die Spannung bleibt zwischen 10 und 90 % Ladung fast flach bei 3,3 V (Kurve unten). Das ist angenehm für die Technik, macht es aber schwer, den Ladezustand an der Spannung abzulesen. Das Batteriemanagement zählt deshalb jede Amperestunde mit.',
-      ],
-      z: [['Chemie', 'Lithium-Eisenphosphat (LFP) / Graphit'], ['Kapazität', '306 Ah'], ['Spannung', '3,2 V nominal, 2,5 bis 3,65 V'], ['Energie', '979 Wh'], ['Bauform', 'prismatisch, Aluminiumgehäuse']],
-      q: ['catl'],
-    },
-    modul: {
-      t: 'Batteriemodul', k: '104 Zellen in einem Gehäuse, mit Sensoren und Kühlplatte.',
-      p: [
-        'Je zwei Zellen sind parallel geschaltet, 52 solcher Paare in Reihe: 2P52S. So kommt ein Modul auf gut 166 V und rund 100 kWh.',
-        'Jedes Modul misst die Spannung jedes Zellpaars und mehrere Temperaturen. Kleine Widerstände gleichen Zellen an, die voller sind als ihre Nachbarn (Balancing). Unter dem Modul liegt eine Platte, durch die Kühlflüssigkeit strömt.',
-      ],
-      z: [['Verschaltung', '2P52S, 104 Zellen'], ['Spannung', 'ca. 166 V (berechnet)'], ['Energie', 'ca. 102 kWh (berechnet)']],
-      q: ['catl'],
-    },
-    rack: {
-      t: 'Batterieschrank und BMS', k: 'Acht Module in Reihe ergeben 1.331 V.',
-      p: [
-        'Im Schrank sind acht Module in Reihe geschaltet. Oben sitzt die Hochvolt-Box mit Schützen, Sicherung und Strommessung, die den Schrank im Fehlerfall abwirft.',
-        'Das Batteriemanagement (BMS) schätzt Ladezustand und Alterung, begrenzt Ströme bei Kälte oder Hitze und gibt der Leitwarte vor, wie viel Leistung gerade möglich ist. Fünf Schränke stehen in einem Container.',
-      ],
-      z: [['Module je Schrank', '8'], ['Spannung', '1.331 V nominal, 1.040 bis 1.500 V'], ['Schränke je Container', '5']],
-      q: ['catl'],
-    },
-    container: {
-      t: 'Batterie-Container', k: 'Ein 20-Fuß-Container mit gut 4 MWh, fertig verkabelt angeliefert.',
-      p: [
-        'Der Container kommt komplett aus der Fabrik: Batterien, Kühlung, Brandschutz und Steuerung sind eingebaut und geprüft. Auf der Baustelle wird er nur noch abgesetzt und angeschlossen.',
-        'Er ist auf 0,5P ausgelegt: Er gibt seine Energie in zwei Stunden ab. Das ist typisch für neue Großspeicher in Deutschland. Die bisher gebauten schaffen im Mittel eher anderthalb Stunden.',
-      ],
-      z: [['Energie', '4.073 kWh'], ['Leistung', '2.037 kW (0,5P)'], ['Maße', '6.058 × 2.438 × 2.896 mm (20 Fuß)'], ['Masse', 'ca. 35,2 t'], ['Zellen', '4.160 (berechnet)']],
-      q: ['catl', 'kfw'],
-    },
-    kuehlung: {
-      t: 'Flüssigkühlung', k: 'Hält die Zellen bei Hitze und Frost im Wohlfühlbereich.',
-      p: [
-        'Zellen altern schnell, wenn sie heiß werden, und dürfen bei Frost kaum geladen werden. Ein Kältegerät an der Stirnseite kühlt ein Wasser-Glykol-Gemisch, das unter allen Modulen hindurchfließt. Im Winter heizt ein elektrischer Heizer.',
-        'Flüssigkeit transportiert Wärme viel besser als Luft. So bleiben die Temperaturunterschiede zwischen den Zellen klein, und alle altern gleich schnell. Das ist wichtig, denn die schwächste Zelle begrenzt den ganzen Strang.',
-      ],
-      z: [['Kühlmittel', 'Wasser-Glykol'], ['Bauteile', 'Kältegerät, Heizer, Kühlplatten unter den Modulen']],
-      q: ['catl'],
-    },
-    brandschutz: {
-      t: 'Brandschutz', k: 'Vier Stufen gegen das Durchgehen einer Zelle.',
-      p: [
-        'Gefährlich ist der thermische Durchgang: Eine beschädigte Zelle erhitzt sich selbst, gast aus und kann Nachbarn anstecken. Gassensoren erkennen die ersten Ausgasungen, lange bevor Rauch entsteht.',
-        'Dann greifen die Stufen nacheinander: Alarm und Abschalten, Lüften und Absaugen der brennbaren Gase, Löschen mit Aerosol im Frühstadium und zuletzt eine trockene Sprinklerleitung, über die die Feuerwehr den Container fluten kann. Druckentlastungsklappen im Dach verhindern, dass sich Gas explosionsartig entzündet.',
-      ],
-      z: [['Stufe 1', 'Gas- und Rauchmelder, Alarm'], ['Stufe 2', 'Lüftung und Rauchabzug'], ['Stufe 3', 'Aerosol-Löschanlage'], ['Stufe 4', 'trockene Sprinklerleitung zum Fluten']],
-      q: ['catl'],
-    },
-    pcs: {
-      t: 'Umrichter (PCS)', k: 'Lädt und entlädt: Gleichstrom der Batterie, Wechselstrom des Netzes.',
-      p: [
-        'Der Umrichter arbeitet in beide Richtungen. Er kann in Millisekunden von vollem Laden auf volles Entladen springen. Damit eignen sich Batterien besonders für Regelleistung, die die Netzfrequenz bei 50 Hz hält.',
-        'Neuere Umrichter sind netzbildend: Sie folgen nicht nur der Netzspannung, sondern geben selbst Spannung und Frequenz vor, wie es bisher die schweren, drehenden Generatoren der Kraftwerke tun. Fallen diese weg, wird das immer wichtiger.',
-      ],
-      z: [['Richtung', 'bidirektional'], ['DC-Seite', '1.040 bis 1.500 V'], ['Leistung', 'je Station ca. 4 MW für zwei Container (Modell)']],
-      q: ['catl', 'kfw'],
-    },
-    trafo: {
-      t: 'Transformator', k: 'Verbindet die Niederspannung der Umrichter mit dem Mittelspannungsnetz.',
-      p: [
-        'Wie beim Solarpark hebt er die Spannung an, damit die Leitungsverluste klein bleiben. Weil ein Speicher in beide Richtungen fließt, arbeitet auch der Transformator mal hoch-, mal heruntertransformierend.',
-        'Er sitzt mit Umrichter und Schaltanlage auf einem gemeinsamen Stahlrahmen. Diese Einheit kommt ebenfalls fertig aus der Fabrik.',
-      ],
-      z: [['Leistung', 'je Station ca. 4,2 MVA (Modell)'], ['Kühlung', 'Öl oder Ester, Kühlrippen']],
-      q: ['catl'],
-    },
-    ems: {
-      t: 'Leitwarte und Vermarktung', k: 'Entscheidet, wann geladen und wann verkauft wird.',
-      p: [
-        'Das Energiemanagement bekommt Fahrpläne vom Vermarkter. Der kauft Strom, wenn er billig ist, meist mittags bei viel Sonne, und verkauft am Abend. Das heißt Arbeitsgeschäft oder Arbitrage, etwa ein Viertel der Speicher in Deutschland verdient so.',
-        'Ein großer Teil der Leistung steckt in der Regelleistung, für die der Speicher nur bereitstehen muss. Die dafür zugelassene Speicherleistung hat sich von 2024 bis 2026 ungefähr verdoppelt.',
-      ],
-      z: [['Erlöse', 'Day-Ahead, Intraday, Regelleistung'], ['Arbitrage', 'ca. ein Viertel der Speicherkapazität']],
-      q: ['kfw'],
-    },
-    netz: {
-      t: 'Schaltanlage und Netzanschluss', k: 'Ein Netzanschluss ist das knappste Gut.',
-      p: [
-        'Die Mittelspannungsschaltanlage verbindet die Stationen mit dem Kabel zum Umspannwerk und trennt bei Fehlern. Größere Speicher hängen direkt an 110 kV oder höher.',
-        '2024 wurden in Deutschland rund 400 GW Speicher zum Anschluss angefragt, mehr als das Fünffache der Spitzenlast. Zugesagt wurden etwa 25 GW. Viele Projekte stehen deshalb bei Solar- oder Windparks, deren Anschluss sie mitnutzen.',
-      ],
-      z: [['Anfragen 2024', 'ca. 400 GW'], ['Zugesagt', 'ca. 25 GW']],
-      q: ['kfw'],
-    },
-  },
-};
-
-/* LFP-Ruhespannung je Zelle über dem Ladezustand (typischer Verlauf, geglättet) */
-const OCV = [[0, 2.9], [5, 3.15], [10, 3.22], [20, 3.26], [30, 3.285], [40, 3.29], [50, 3.295], [60, 3.3], [70, 3.315], [80, 3.33], [90, 3.34], [95, 3.36], [100, 3.45]];
-export function ocv(s) { for (let i = 1; i < OCV.length; i++) if (s <= OCV[i][0]) { const [a, va] = OCV[i - 1], [b, vb] = OCV[i]; return va + (vb - va) * (s - a) / (b - a); } return 3.45; }
-/* Speicherbetrieb: p = −1 (volles Laden) … +1 (volles Entladen), soc in %. Grenzen bei 5 und 95 %. */
-export function speicher(p, soc) {
-  const Pmax = 8.15, E = 16.3, eta1 = 0.94;
-  let P = p * Pmax; // am Netz, + = Entladen
-  if (P > 0 && soc <= 5) P = 0; if (P < 0 && soc >= 95) P = 0;
-  const dc = P > 0 ? P / eta1 : P * eta1; // Batterieseite
-  const Ucell = ocv(soc) - (dc * 1e6 / (20 * 1331) / 2) * 0.00025 * (P === 0 ? 0 : 1);
-  const Irack = dc * 1e6 / 20 / (416 * Ucell);
-  const st = p === 0 ? 'Bereit, keine Leistung' : P === 0 ? (p > 0 ? 'Leer: Entladen gestoppt' : 'Voll: Laden gestoppt') : P > 0 ? 'Entlädt ins Netz' : 'Lädt aus dem Netz';
-  const rest = P === 0 ? null : P > 0 ? (soc - 5) / 100 * E / (dc) : (95 - soc) / 100 * E / (-dc);
-  return { p, P, dc, soc, E: soc / 100 * E, Ucell, Irack, rest, st };
-}
-
-WIND.order = ['blatt', 'blattbau', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'turminnen', 'fundament', 'netz', 'kranplatz'];
+WIND.order = ['blatt', 'nachlauf', 'blattbau', 'nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'befeuerung', 'azimut', 'gondel', 'turm', 'turminnen', 'fundament', 'netz', 'kranplatz'];
 WIND.inner = ['nabe', 'welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'azimut'];
-WIND.src = ['tb', 'dim']; PV.src = ['jk', 'hw', 'zsw']; BATT.src = ['catl', 'kfw'];
+WIND.src = ['tb', 'dim']; PV.src = ['jk', 'hw', 'zsw'];
 
 /* ===================== Gaskraftwerk: GuD-Block in Einwellenanordnung (Vorbild Düsseldorf-Lausward, Block Fortuna) ===================== */
 export const GAS = {

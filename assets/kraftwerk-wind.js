@@ -23,18 +23,18 @@ function blattPunkt(r, ph, ein = 0) {
   const z = zA + (zC - zA) * cb, x = xA + (xC - xA) * cb - up * ein, cs = Math.cos(tw), sn = Math.sin(tw);
   return [x * cs + z * sn - bend, r, x * sn - z * cs];
 }
-function blattNetz(T, offen) { // offen: [r0, r1] = Druckseite dort weglassen, damit man hineinsieht
-  const st = []; for (let r = 0; r < BL; r += r < 10 || r > 72 ? 0.5 : 1.5) st.push(r); st.push(BL);
+function blattNetz(T, offen, von = 0, bis = BL) { // offen: [r0, r1] = Druckseite dort weglassen, damit man hineinsieht; von, bis: nur dieses Stück
+  let st = []; for (let r = 0; r < BL; r += r < 10 || r > 72 ? 0.5 : 1.5) st.push(r); st.push(BL);
   for (const b of [BL - 18, BL - 12, BL - 6]) st.push(b - 1e-4, b + 1e-4); // harte Farbkanten
-  if (offen) st.push(...offen); st.sort((a, b) => a - b);
+  if (offen) st.push(...offen); if (von || bis < BL) st = [von, bis, ...st.filter((x) => x > von + 0.01 && x < bis - 0.01)]; st.sort((a, b) => a - b);
   const N = 56, pos = [], col = [], idx = [], rot = [0.78, 0.06, 0.14], grau = [0.78, 0.79, 0.78], weiss = [0.91, 0.92, 0.9];
   st.forEach((r) => { const d = BL - r, c = d < 6 ? rot : d < 12 ? grau : d < 18 ? rot : weiss; for (let k = 0; k < N; k++) { pos.push(...blattPunkt(r, k / N * TAU)); col.push(...c); } });
   for (let i = 0; i < st.length - 1; i++) for (let k = 0; k < N; k++) {
     if (offen && st[i] >= offen[0] && st[i + 1] <= offen[1] && k > N / 2 + 5 && k < N - 6) continue;
     const a = i * N + k, b = i * N + (k + 1) % N, c = a + N, d = b + N; idx.push(a, b, c, b, d, c);
   }
-  const l = (st.length - 1) * N, m = pos.length / 3; pos.push(...blattPunkt(BL, Math.PI / 2)); pos[pos.length - 2] += 0.02; col.push(...rot);
-  for (let k = 0; k < N; k++) idx.push(l + k, l + (k + 1) % N, m);
+  if (bis === BL) { const l = (st.length - 1) * N, m = pos.length / 3; pos.push(...blattPunkt(BL, Math.PI / 2)); pos[pos.length - 2] += 0.02; col.push(...rot);
+  for (let k = 0; k < N; k++) idx.push(l + k, l + (k + 1) % N, m); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
@@ -361,31 +361,41 @@ export function modelWind(c) {
   }
 
   /* =====================================================================
-     Blatt im Schnitt: ein zweites Blatt liegt auf der Lagerfläche, Druckseite zwischen 12 und 30 m geöffnet
+     Blatt im Schnitt: ein zweites Blatt liegt auf der Lagerfläche. Oben (Druckseite) ist es zwischen 12 und 19 m geöffnet,
+     bei 22 m durchgesägt. Bei Auswahl rückt der vordere Teil weg und gibt den Querschnitt frei.
      ===================================================================== */
-  const bl = new T.Group(); bl.position.set(-38, 2.55, 36); bl.rotation.z = -Math.PI / 2; world.add(bl);
+  const bl = new T.Group(), blVorn = new T.Group(); world.add(blVorn);
   {
-    const U = 'blattbau', R0 = 12, R1 = 30, N = 24;
-    bl.add(reg(new T.Mesh(blattNetz(T, [R0, R1]), M.blade()), U));
+    const U = 'blattbau', R0 = 12, R1 = 19, E = 22, N = 16, bv = new T.Group(); world.add(bl); blVorn.add(bv); for (const g of [bl, bv]) { g.position.set(-38, 2.55, 36); g.rotation.z = -Math.PI / 2; }
+    bl.add(reg(new T.Mesh(blattNetz(T, [R0, R1], 0, E), M.blade()), U)); bv.add(reg(new T.Mesh(blattNetz(T, null, E, BL), M.blade()), U));
+    const netz = (p, pos, idx, k) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(p, g, k, U); };
     // Fläche zwischen zwei Kurven a(r), b(r) entlang des Blatts
-    const band = (r0, r1, n, a, b, k) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n; pos.push(...a(r), ...b(r)); if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(bl, g, k, U); };
+    const band = (r0, r1, n, a, b, k) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n; pos.push(...a(r), ...b(r)); if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); } } netz(bl, pos, idx, k); };
     const W = (u) => Math.acos(1 - 2 * u), S = (u, e) => (r) => blattPunkt(r, W(u), e), DS = (u, e) => (r) => blattPunkt(r, TAU - W(u), e); // u = Lage auf der Profiltiefe, S Saugseite, DS Druckseite
-    // Innenseite der Saugschale: Balsakern vorn und hinten, dazwischen der tragende Gurt aus Kohlefaser
-    const teile = (u0, u1, n, e, k) => { for (let i = 0; i < n; i++) band(R0 - 0.4, R1 + 0.4, N, S(u0 + (u1 - u0) * i / n, e), S(u0 + (u1 - u0) * (i + 1) / n, e), k); };
-    teile(0.03, 0.2, 5, 0.05, 'balsa'); teile(0.2, 0.42, 5, 0.09, 'carbon'); teile(0.42, 0.93, 9, 0.05, 'balsa');
-    // Gurt der Druckseite: läuft am Rand in die Schale, in der Mitte als Streifen stehen gelassen
-    for (let i = 0; i < 4; i++) for (const e of [0.03, 0.09]) band(22.5, R1 + 0.4, 12, DS(0.2 + 0.055 * i, e), DS(0.2 + 0.055 * (i + 1), e), 'carbon'); for (const u of [0.2, 0.42]) band(22.5, R1 + 0.4, 12, DS(u, 0.03), DS(u, 0.09), 'carbon');
+    // Innenseiten der Schalen: Balsakern vorn und hinten, dazwischen der tragende Gurt aus Kohlefaser. Die Druckschale ist nur vor dem Querschnitt geschlossen.
+    const G0 = 0.2, G1 = 0.42, D1 = 0.07, D2 = 0.13;
+    const teile = (F, r0, u0, u1, n, e, k) => { for (let i = 0; i < n; i++) band(r0, E, N, F(u0 + (u1 - u0) * i / n, e), F(u0 + (u1 - u0) * (i + 1) / n, e), k); };
+    for (const [F, r0] of [[S, R0 - 0.4], [DS, R1]]) { teile(F, r0, 0.03, G0, 5, D1, 'balsa'); teile(F, r0, G0, G1, 5, D2, 'carbon'); teile(F, r0, G1, 0.9, 9, D1, 'balsa'); for (const u of [G0, G1]) band(r0, E, N, F(u, D1), F(u, D2), 'carbon'); }
+    // Gurt der Druckseite ragt als Streifen in die Öffnung hinein
+    teile(DS, 16, G0, G1, 5, 0.02, 'carbon'); teile(DS, 16, G0, G1, 5, D2, 'carbon'); for (const u of [G0, G1]) band(16, E, N, DS(u, 0.02), DS(u, D2), 'carbon'); netz(bl, [...DS(G0, 0.02)(16), ...DS(G1, 0.02)(16), ...DS(G0, D2)(16), ...DS(G1, D2)(16)], [0, 1, 2, 1, 3, 2], 'carbon');
     // zwei Stege zwischen den Gurten, je mit Dicke
-    for (const u of [0.22, 0.39]) for (const d of [0, 0.012]) band(R0 - 0.4, R1 + 0.4, N, S(u + d, 0.09), (r) => { const a = S(u + d, 0.09)(r), b = DS(u + d, 0.09)(r), f = 0.3 + 0.7 * Math.min(1, Math.max(0, (r - 13) / 4)); return a.map((v, i) => v + (b[i] - v) * f); }, 'steg');
-    // Schnittkanten der Schale: Sandwich aus Glasfaser und Balsa
-    for (const k of [33, 50]) { const ph = k / 56 * TAU; band(R0, R1, N, (r) => blattPunkt(r, ph, 0), (r) => blattPunkt(r, ph, 0.06), 'balsa'); }
-    for (const r of [R0, R1]) for (let k = 33; k < 50; k++) { const q = (i, e) => blattPunkt(r, i / 56 * TAU, e), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...q(k, 0), ...q(k + 1, 0), ...q(k, 0.06), ...q(k + 1, 0), ...q(k + 1, 0.06), ...q(k, 0.06)], 3)); g.computeVertexNormals(); add(bl, g, 'balsa', U); }
+    const STEG = [0.23, 0.375], SB = 0.016, hoch = (u) => (r) => { const a = S(u, D2)(r), b = DS(u, D2)(r), f = 0.3 + 0.7 * Math.min(1, Math.max(0, (r - 12.5) / 3)); return a.map((v, i) => v + (b[i] - v) * f); };
+    for (const u of STEG) { for (const d of [0, SB]) band(R0 - 0.4, E, 24, S(u + d, D2), hoch(u + d), 'steg'); band(R0 - 0.4, E, 24, hoch(u), hoch(u + SB), 'steg'); }
+    // Schnittkanten der Öffnung: Sandwich aus Glasfaser und Balsa
+    for (const k of [33, 50]) { const ph = k / 56 * TAU; band(R0, R1, N, (r) => blattPunkt(r, ph, 0), (r) => blattPunkt(r, ph, D1), 'balsa'); }
+    for (const r of [R0, R1]) for (let k = 33; k < 50; k++) { const q = (i, e) => blattPunkt(r, i / 56 * TAU, e); netz(bl, [...q(k, 0), ...q(k + 1, 0), ...q(k, D1), ...q(k + 1, D1)], [0, 1, 2, 1, 3, 2], 'balsa'); }
+    // Querschnitt an der Sägestelle, auf beiden Seiten: Glasfaserhaut, Balsakern, Gurte, Stege. An Vorder- und Hinterkante laufen die Schalen zusammen.
+    for (const [p, r] of [[bl, E + 0.004], [bv, E - 0.004]]) {
+      const dick = (u) => Math.hypot(...S(u, 0)(r).map((v, i) => v - DS(u, 0)(r)[i])), ring = (F, u0, u1, n, e0, e1, k) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) { const u = u0 + (u1 - u0) * i / n, m = dick(u) * 0.5; pos.push(...F(u, Math.min(e0, m))(r), ...F(u, Math.min(e1, m))(r)); if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); } } netz(p, pos, idx, k); };
+      for (const F of [S, DS]) { ring(F, 0, 1, 60, 0, 0.018, 'gfk'); ring(F, 0.001, G0, 24, 0.018, 0.055, 'balsa'); ring(F, G1, 0.99, 24, 0.018, 0.055, 'balsa'); ring(F, 0.001, G0, 24, 0.055, D1, 'gfk'); ring(F, G1, 0.99, 24, 0.055, D1, 'gfk'); ring(F, G0, G1, 12, 0.018, D2, 'carbon'); }
+      for (const u of STEG) netz(p, [...S(u, D2)(r), ...S(u + SB, D2)(r), ...DS(u, D2)(r), ...DS(u + SB, D2)(r)], [0, 1, 2, 1, 3, 2], 'steg');
+    }
     // Blitzableiter: Kupferseil am hinteren Steg, Rezeptoren an der Schale
-    { const p = []; for (let r = R0 - 0.4; r <= R1 + 0.4; r += 1.5) { const a = S(0.44, 0.13)(r); p.push(V3(...a)); } add(bl, new T.TubeGeometry(new T.CatmullRomCurve3(p), 40, 0.035, 8), 'copper', U); }
-    for (const r of [36, 52, 66, 78.4]) { const [x, y, z] = blattPunkt(r, TAU - W(0.35)); add(bl, new T.CylinderGeometry(0.07, 0.07, 0.03, 16).rotateZ(Math.PI / 2), 'copper', U, x - 0.012, y, z); }
+    { const q = []; for (let r = R0 - 0.4; r <= E + 0.3; r += 1.09) q.push(V3(...S(0.44, 0.13)(r))); add(bl, new T.TubeGeometry(new T.CatmullRomCurve3(q), 40, 0.035, 8), 'copper', U); }
+    for (const r of [36, 52, 66, 78.4]) { const [x, y, z] = blattPunkt(r, TAU - W(0.35)); add(bv, new T.CylinderGeometry(0.07, 0.07, 0.03, 16).rotateZ(Math.PI / 2), 'copper', U, x - 0.012, y, z); }
     add(bl, annulus(1.38, 1.5, -0.02, 0.0, 64), 'steel', U); bl.add(reg(instRing(new T.CylinderGeometry(0.03, 0.03, 0.16, 8), stoff('steel', U), 60, (k, p) => { const a = k / 60 * TAU; p.set(Math.cos(a) * 1.44, -0.1, Math.sin(a) * 1.44); }), U));
-    // Lagerböcke unter Wurzel und vorderem Drittel
-    for (const r of [0.8, 50]) { let u = 9; for (let k = 0; k <= 28; k++) u = Math.min(u, 2.55 - blattPunkt(r, k / 56 * TAU)[0]); const x = -38 + r; quader(world, x - 0.45, x + 0.45, u - 0.25, u, 34.6, 37.4, 'blech', U); for (const z of [34.7, 37.1]) quader(world, x - 0.35, x + 0.35, 0, u - 0.25, z, z + 0.2, 'gelb', U); quader(world, x - 0.8, x + 0.8, 0, 0.12, 34.2, 37.8, 'beton', U); }
+    // Lagerböcke
+    for (const [r, g] of [[0.8, world], [20.4, world], [50, blVorn]]) { let u = 9; for (let k = 0; k <= 56; k++) u = Math.min(u, 2.55 - blattPunkt(r, k / 56 * TAU)[0]); const x = -38 + r; quader(g, x - 0.45, x + 0.45, u - 0.25, u, 34.6, 37.4, 'blech', U); for (const z of [34.7, 37.1]) quader(g, x - 0.35, x + 0.35, 0.12, u - 0.25, z, z + 0.2, 'gelb', U); quader(g, x - 0.8, x + 0.8, 0, 0.12, 34.2, 37.8, 'beton', U); }
   }
 
   /* =====================================================================
@@ -409,14 +419,14 @@ export function modelWind(c) {
   }
   fertig();
 
-  const U0 = 0.42, U1 = 1.1; // Farbskala: Anteil der Windgeschwindigkeit auf Nabenhöhe, blau bis rot
+  const U0 = 0.48, U1 = 1.1; // Farbskala: Anteil der Windgeschwindigkeit auf Nabenhöhe, blau bis rot
   /* =====================================================================
      Strömung. Farbe = Windgeschwindigkeit an dieser Stelle (blau langsam, rot schnell), gerechnet aus drei Teilen:
      Strahltheorie (der Rotor bremst, der Schlauch weitet sich), Jensen-Nachlauf (weiter hinten mischt sich schnelle Luft von außen ein)
      und Höhenprofil (am Boden weht es schwächer, Potenzgesetz mit 0,2).
      Gezeichnet werden Fäden, die Wirbelzöpfe der drei Blattspitzen und die Wirbel, in die sie zerfallen.
      ===================================================================== */
-  const lu = { uA: { value: 0.27 }, uS: { value: 0 }, uO: { value: 0 }, uN: { value: 0 }, uH: { value: V3(HX, 164, 0) }, uW: { value: 0 }, uTip: { value: 0 }, uOm: { value: 0.1 } };
+  const lu = { uA: { value: 0.27 }, uS: { value: 0 }, uO: { value: 0 }, uN: { value: 0 }, uH: { value: V3(HX, 164, 0) }, uW: { value: 0 }, uTip: { value: 0 }, uOm: { value: 0.1 }, uZopf: { value: 0 } };
   {
     const LUFT = `uniform float uA, uS, uW, uTip, uOm; uniform vec3 uH; varying float vT, vU, vE; const float R = 81.5, D = 163.;
       float bremse(float s){ return uA * (1. + tanh(s / 38.)); } // Anteil, um den die Luft im Schlauch langsamer ist
@@ -435,21 +445,19 @@ export function modelWind(c) {
     // Bänder: je Linie S+1 Stützstellen, a = (Lage 0..1, Seite), b = Kennwerte der Linie
     const linien = (l, S) => { const pos = [], a = [], idx = []; for (const w of l) for (let j = 0; j <= S; j++) for (const s of [-1, 1]) { pos.push(...w); a.push(j / S, s); if (j && s > 0) { const q = a.length / 2 - 1; idx.push(q - 3, q - 2, q - 1, q - 2, q, q - 1); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('a', new T.Float32BufferAttribute(a, 2)); g.setIndex(idx); return g; };
     // Fäden: Kennwerte Radius am Rotor (Anteil), Winkel, Versatz der Striche
-    const fd = []; for (const [f, k] of [[0.2, 3], [0.55, 8], [0.96, 14], [1.32, 14]]) for (let i = 0; i < k; i++) fd.push([f, (i + (fd.length % 3) * 0.33) / k * TAU, (fd.length * 0.618) % 1]);
+    const fd = []; for (const [f, k] of [[0.2, 4], [0.48, 8], [0.74, 11], [0.97, 14], [1.34, 13]]) for (let i = 0; i < k; i++) fd.push([f, (i + (fd.length % 3) * 0.33) / k * TAU, (fd.length * 0.618) % 1]);
     fx(linien(fd, 180), `attribute vec2 a;
       vec3 bahn(float x){ float s = x - uH.x, r = position.x, w = position.y, k = pow(weite(s), 2.), q = r < 1. ? r * weite(s) : sqrt(r * r + k - 1.);
         if (r < 1.) w -= uA * 1.1 * (1.15 - r) * (1. - exp(-max(0., s) / 160.)) * smoothstep(0., 60., s); // Nachlauf dreht sich gegen den Rotor
         vec3 p = vec3(x, uH.y + cos(w) * q * R, uH.z + sin(w) * q * R); return p + wirbel(p) * 11. * unruhe(s, q / weite(s)); }
       void main(){ float x = mix(-230., 720., a.x); vec3 p = bahn(x); float s = x - uH.x; vU = tempo(p); vT = (position.x < 1. ? weg(s) : s) / 62. + position.z - uS / 62.;
-        vE = smoothstep(-230., -120., x) * (1. - smoothstep(430., 720., x)) * (position.x < 1. ? 1. : .8); gl_Position = band(p, normalize(bahn(x + 2.) - p), a.y, .22); }`,
+        vE = smoothstep(-230., -120., x) * (1. - smoothstep(430., 720., x)) * (position.x < 1. ? 1. : .8); gl_Position = band(p, normalize(bahn(x + 2.) - p), a.y, .3); }`,
     'void main(){ float f = fract(vT), k = smoothstep(0., .5, f) * (1. - smoothstep(.56, .62, f)); gl_FragColor = vec4(farbe(vU), (.13 + .82 * k) * vE * uO); }');
-    // Wirbelzöpfe: Jede Blattspitze zieht einen Wirbel hinter sich her. Zwei Stränge laufen um seinen Kern, außen schnell, innen langsam.
-    const zf = []; for (let k = 0; k < 3; k++) for (let i = 0; i < 2; i++) zf.push([k * TAU / 3, i * Math.PI, 0]);
-    fx(linien(zf, 720), `attribute vec2 a;
-      vec3 kern(float s){ float w = uW - position.x - uOm * weg(s), q = R * weite(s); vec3 p = vec3(uH.x + (uTip + cos(w) * 7.1) * exp(-s / 90.) + s, uH.y + cos(w) * q, uH.z + sin(w) * q); return p + wirbel(p) * 13. * smoothstep(110., 330., s); }
-      vec3 strang(float s){ vec3 p = kern(s), d = normalize(kern(s + .6) - p), n = normalize(vec3(0., p.yz - uH.yz)), m = normalize(cross(d, n)); float h = position.y + s * 1.9, r = 1.1 + 2.6 * smoothstep(0., 260., s); return p + (n * cos(h) + m * sin(h)) * r; }
-      void main(){ float s = a.x * 330.; vec3 p = strang(s); vU = tempo(kern(s)) + .22 * cos(position.y + s * 1.9); vT = 0.; vE = smoothstep(0., 3., s) * (1. - smoothstep(170., 330., s)) * smoothstep(.04, .2, uA); gl_Position = band(p, normalize(strang(s + .25) - p), a.y, .15); }`,
-    'void main(){ gl_FragColor = vec4(farbe(vU), .85 * vE * uO); }');
+    // Wirbelzöpfe: Jede Blattspitze zieht einen Wirbel hinter sich her, zusammen bilden sie eine Schraube. In der Gesamtansicht nur kurz angedeutet.
+    fx(linien([0, 1, 2].map((k) => [k * TAU / 3, 0, 0]), 420), `attribute vec2 a; uniform float uZopf;
+      vec3 kern(float s){ float w = uW - position.x - uOm * weg(s), q = R * weite(s); vec3 p = vec3(uH.x + (uTip + cos(w) * 7.1) * exp(-s / 90.) + s, uH.y + cos(w) * q, uH.z + sin(w) * q); return p + wirbel(p) * 15. * smoothstep(70., 300., s); }
+      void main(){ float L = mix(120., 270., uZopf), s = a.x * L; vec3 p = kern(s); vT = 0.; vU = 0.; vE = smoothstep(0., 2., s) * (1. - smoothstep(L * .25, L, s)) * smoothstep(.04, .2, uA) * mix(.55, .8, uZopf); gl_Position = band(p, normalize(kern(s + .3) - p), a.y, .16); }`,
+    'void main(){ gl_FragColor = vec4(mix(vec3(1.), vec3(.8, .88, 1.), uN), vE * uO); }');
     // Zerfallende Wirbel: kurze Spiralen, die mit der Luft davontreiben, sich drehen, wachsen und vergehen
     const wb = []; for (let i = 0; i < 64; i++) wb.push([(i * 0.618034) % 1, (i * 0.754878) % 1, (i * 0.569840) % 1]);
     fx(linien(wb, 34), `attribute vec2 a;
@@ -459,7 +467,7 @@ export function modelWind(c) {
         float r = mix(4., 15., smoothstep(0., .8, u)) * (.7 + .6 * fract(z.z * 7.3)), dreh = z.y > .5 ? 1. : -1., h = -dreh * uS * .9 / r + z.x * 40.;
         vec3 ax = normalize(vec3(.5 * sin(z.x * 50.), sin(z.y * 90.), 1.6 * cos(z.z * 70.))), e1 = normalize(cross(ax, vec3(.31, .9, .17))), e2 = cross(ax, e1) * dreh;
         vec3 p = ort(a.x, m, e1, e2, r, h * dreh), p2 = ort(a.x + .02, m, e1, e2, r, h * dreh); vec3 d = normalize(p2 - p);
-        vU = tempo(p) - .2 * d.x; vT = a.x; vE = smoothstep(0., .14, u) * (1. - smoothstep(.55, 1., u)) * smoothstep(.04, .2, uA); gl_Position = band(p, d, a.y, .2); }`,
+        vU = tempo(p) - .2 * d.x; vT = a.x; vE = smoothstep(0., .14, u) * (1. - smoothstep(.55, 1., u)) * smoothstep(.04, .2, uA); gl_Position = band(p, d, a.y, .26); }`,
     'void main(){ gl_FragColor = vec4(farbe(vU), smoothstep(1., .55, vT) * smoothstep(0., .08, vT) * .9 * vE * uO); }');
   }
 
@@ -483,9 +491,10 @@ export function modelWind(c) {
   const biegen = (b) => { const p = blattG.attributes.position, a = p.array; for (let i = 0; i < a.length; i += 3) a[i] = blattB[i] + b * Math.max(0, blattB[i + 1] / BL) ** 2.3; p.needsUpdate = true; }; // Schub biegt die Blätter zum Turm
   // Punkte der Bauteile in der Gondel wandern mit, wenn sie sich dreht
   const mit = {}; world.updateMatrixWorld(true); for (const id of ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut']) { const b = new T.Box3(); for (const m of c.PARTS[id].meshes) if (m.visible) b.expandByObject(m); const q = yaw.worldToLocal(b.getCenter(V3())); mit[id] = (v) => yaw.localToWorld(v.copy(q)); }
+  mit.trafo = (v) => yaw.localToWorld(v.set(6.6, 1.9, 0)); // die Kabel des Trafos reichen bis in den Turm
   const naheTeile = {}; ['welle', 'getriebe', 'bremse', 'generator', 'umrichter', 'trafo', 'kuehlung', 'messung', 'azimut'].forEach((id) => { naheTeile[id] = 70; });
   return {
-    HOME: { t: V3(6, 112, 0), p: V3(-292, 128, 372) }, maxDist: 1500, shadowMax: 210, near: 0.6, keepColors: true,
+    HOME: { t: V3(34, 114, 0), p: V3(-262, 134, 420) }, maxDist: 1500, shadowMax: 210, near: 0.6, keepColors: true,
     umgebung: { feld: FELD, seed: 53, mond: [0.52, 0.16, -0.84], platten: [platte], loch: [-13, 0, 0, 13], einzel: 26, windpark: park,
       wege: [{ b: 4.5, kies: true, p: [[85, 10], [190, 10], [330, 60], [480, 196]] }, { b: 6, p: [[-2600, 330], [-900, 300], [-200, 236], [480, 200], [1200, 120], [2700, 260]] }, { b: 4.5, kies: true, p: [[480, 204], [700, 60], [860, -250]] }],
       haine: [[-460, -420, 150, 80], [380, -430, 120, 60], [560, 560, 170, 80], [-760, 40, 90, 130], [-300, 520, 110, 55], [1000, -640, 200, 110], [-1200, -700, 260, 130], [200, -1250, 280, 100], [1500, 500, 240, 130], [-900, 1000, 220, 100], [300, 1150, 240, 90]],
@@ -494,13 +503,13 @@ export function modelWind(c) {
     legende: { titel: 'Wind', werte: () => (luft ? [U0 * wind.v, U1 * wind.v] : null) },
     VIEW: {
       nachlauf: { c: () => V3(170, 140, 0), dir: [-0.42, 0.2, 1], d: 560 },
-      blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 290 }, blattbau: { c: () => V3(-16.5, 2.6, 36), dir: [-0.3, 0.95, 0.55], d: 20 },
+      blatt: { c: () => rotor.getWorldPosition(V3()), dir: [-1, 0.18, 0.42], d: 290 }, blattbau: { c: () => V3(-17.1, 2.75, 36.0), dir: [0.98, 0.56, 0.3], d: 7.4 },
       nabe: { dir: [-1, 0.3, -0.3], d: 24 }, welle: { c: () => yaw.localToWorld(V3(-3.4, 2.5, 0)), dir: [0.22, 0.4, -1], d: 9 }, getriebe: { c: () => yaw.localToWorld(V3(-0.35, 2.4, 0)), dir: [-0.12, 0.34, -1], d: 9.5 }, bremse: { dir: [0.15, 0.25, -1], d: 7 }, generator: { c: () => yaw.localToWorld(V3(4.4, 2.7, 0)), dir: [0.12, 0.3, -1], d: 9 },
       umrichter: { dir: [0.18, 0.3, 1], d: 10 }, trafo: { c: () => yaw.localToWorld(V3(6.9, 1.9, 0)), dir: [0.35, 0.28, -1], d: 9.5 }, kuehlung: { c: () => yaw.localToWorld(V3(4.6, 3.6, -0.6)), dir: [-0.25, 0.42, -1], d: 16 }, messung: { c: () => yaw.localToWorld(V3(4.7, NH + 2.7, -0.2)), dir: [-1, 0.22, -0.75], d: 6.5 },
       befeuerung: { c: () => V3(0, 140, 0), dir: [-0.62, 0.12, 1], d: 320 }, azimut: { c: () => V3(0.4, TT + 0.6, 0), dir: [0.2, 0.42, -1], d: 9 }, gondel: { c: () => yaw.localToWorld(V3(1.2, 2, 0)), dir: [0.7, 0.5, -1], d: 30 },
       turm: { c: () => V3(0, 85, 0), dir: [-0.62, 0.2, 1], d: 380 }, turminnen: { c: () => V3(0, 9, 0), dir: [-1, 0.16, 1], d: 34 }, fundament: { c: () => V3(-3, 0.4, 3), dir: [-0.8, 0.75, 1], d: 40 }, netz: { c: () => V3(22, 0, -8), dir: [-0.75, 0.8, 0.7], d: 82 }, kranplatz: { c: () => V3(38, 0, -2), dir: [-0.55, 0.75, 1], d: 105 },
     },
-    anchor: { nachlauf: V3(150, 178, 0), turm: V3(0, 70, 0), turminnen: V3(0.35, 14, -0.7), fundament: V3(-3.4, 1.0, 6.6), netz: V3(60, 3, -24), kranplatz: V3(42, 0.4, 4), blattbau: V3(-16, 3.6, 36) },
+    anchor: { nachlauf: V3(150, 178, 0), turm: V3(0, 70, 0), turminnen: V3(0.35, 14, -0.7), fundament: V3(-3.4, 1.0, 6.6), netz: V3(60, 3, -24), kranplatz: V3(42, 0.4, 4), blattbau: V3(-17.6, 3.25, 36.4) },
     dyn: { ...mit, blatt: (v) => pitchG[0].localToWorld(v.set(0, 46, 0)), nabe: (v) => rotor.localToWorld(v.set(-2.2, 0, 0)), gondel: (v) => yaw.localToWorld(v.set(1.8, NH + 0.1, NW / 2)), befeuerung: (v) => lampen.dach[1].getWorldPosition(v) },
     DOTR: { ...naheTeile, gondel: 170, befeuerung: 170, netz: 330, kranplatz: 330, fundament: 330, blattbau: 330, turminnen: 110 },
     // Punkte im weggeschnittenen Sektor zählen beim Anklicken nicht
@@ -535,6 +544,7 @@ export function modelWind(c) {
       // Schnitte öffnen und schließen
       for (const U of Object.values(SEK)) { if (Math.abs(U.ziel * U.halb - U.v) < 1e-3) { if (U.v === U.ziel * U.halb) continue; U.v = U.ziel * U.halb; } else U.v += (U.ziel * U.halb - U.v) * Math.min(1, dt * 4.5); U.uO.value = U.v; for (const m of U.netze) m.castShadow = U.v < 0.05; for (const [m, s] of U.flaechen) { m.visible = U.v > 0.02; m.castShadow = false; if (U.achse === 'x') m.rotation.x = U.dir + s * U.v; else m.rotation.y = -(U.dir + s * U.v); } }
       const tz = wahl === 'umrichter' ? 1 : 0; tuer += (tz - tuer) * Math.min(1, dt * 3); tueren[0].rotation.y = -tuer * 1.9; tueren[1].visible = tuer < 0.5; deckel.visible = !innen; wange.visible = wahl !== 'azimut'; const da = innen || nah < 130; for (const g of [kaefig, sonne1, sonne2, schnell, gen]) g.visible = da; // hinter der geschlossenen Hülle nichts zeichnen
+      { const z = wahl === 'blattbau' ? 16 : 0; blVorn.position.x += (z - blVorn.position.x) * Math.min(1, dt * 2.5); }
       // Aufzug fährt nur, wenn man in den Turm sieht
       if (uTurm.v > 0.02) tLift += dt; lift.position.y = 2.0 + 21 * (1 - Math.cos(tLift * 0.17));
       // Strom: Der Läuferkreis kehrt seine Richtung bei 1.000 U/min um (Schlupf)
@@ -548,6 +558,7 @@ export function modelWind(c) {
       // Strömung
       rotor.getWorldPosition(hubW); lu.uH.value.copy(hubW); lu.uA.value += (aInd - lu.uA.value) * Math.min(1, dt * 1.5); if (MOTION) lu.uS.value += vNow * dt;
       lu.uW.value = ang; lu.uOm.value = nNow * TAU / 60 / Math.max(2, vNow); lu.uTip.value = biegt + SX - 81.5 * Math.sin(4 * D); // Blattspitze gegen die Nabe: Vorbiegung, Konus, Durchbiegung
+      lu.uZopf.value += ((wahl === 'nachlauf' ? 1 : 0) - lu.uZopf.value) * Math.min(1, dt * 1.5);
       luft = !(wind.v < 0.5 || innen || uTurm.ziel || uFund.ziel || ['kranplatz', 'blattbau'].includes(wahl)); const zo = luft ? Math.min(0.95, 0.5 + vNow / 18) : 0; lu.uO.value += (zo - lu.uO.value) * Math.min(1, dt * 4);
     },
   };
