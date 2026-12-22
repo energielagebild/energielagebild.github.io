@@ -350,8 +350,8 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .l-grid{gap:6px}
   .l-t{min-height:68px;border-radius:11px;padding:4px}
   .l-bar{min-height:66px}
-  .k{height:52px;border-radius:7px;font-size:14px}
-  .k-row{gap:5px}
+  .gm .k{height:52px;border-radius:7px;font-size:14px}
+  .gm .k-row{gap:5px}
   .gm-stats b{font-size:19px}
   .gm-stats .nx b{font-size:14px}
 }

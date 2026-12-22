@@ -722,6 +722,8 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @keyframes accIn{from{opacity:0;transform:translateY(-4px)}}
 .acc mark{background:rgba(255,122,26,.25);color:var(--fg);border-radius:2px}
 .foot{grid-template-columns:1.4fr 1fr}
+.foot>*{min-width:0}
+@media(max-width:900px){.foot{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- Bildliche Darstellungen ---------- */
 svg text{font-family:var(--mono)}
@@ -1155,6 +1157,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .foot .qsl{grid-column:1/-1}
 .srcs.qs{columns:3 260px;column-gap:32px}
 .srcs.qs li{grid-template-columns:1fr auto;break-inside:avoid;padding:4px 0}
+@media(max-width:720px){.srcs.qs{columns:auto}.srcs.qs li{grid-template-columns:minmax(0,1fr);gap:1px;padding:6px 0}}
 .srcs.qs a,.stamp a,.legal a{color:var(--mute);text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:2px}
 .srcs.qs a:hover,.stamp a:hover,.legal a:hover{color:var(--fg);text-decoration-color:currentColor}
 .qsl .note{max-width:80ch;margin-top:14px}
