@@ -1500,6 +1500,34 @@ function modelGas(c) {
     span(-14.6, 2.6, 22.6, 22.9, -MH.z - 9.0, -MH.z - 0.5, dk, 'ansaug', world);
   }
 
+  // Blaue Schallhauben (Generator, Gasturbine) mit weißer Linienzeichnung, nach den Hallenfotos
+  function blueHood(w, h, txt) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    g.fillStyle = '#1f3f9c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#17307a'; g.lineWidth = 2;
+    for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    g.strokeStyle = 'rgba(235,242,255,.85)'; g.lineWidth = 3; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(w * 0.04, h * 0.78); g.lineTo(w * 0.04, h * 0.42); g.lineTo(w * 0.16, h * 0.42); g.lineTo(w * 0.16, h * 0.3); g.lineTo(w * 0.3, h * 0.3); g.lineTo(w * 0.3, h * 0.42); g.lineTo(w * 0.5, h * 0.42); g.lineTo(w * 0.5, h * 0.25); g.lineTo(w * 0.62, h * 0.25); g.lineTo(w * 0.62, h * 0.42); g.lineTo(w * 0.96, h * 0.42); g.lineTo(w * 0.96, h * 0.78); g.stroke();
+    for (const x of [0.1, 0.23, 0.38, 0.56, 0.74, 0.88]) { g.beginPath(); g.arc(w * x, h * 0.6, h * 0.07, 0, Math.PI * 2); g.stroke(); }
+    if (txt) { g.fillStyle = '#f2f5fb'; g.font = `600 ${Math.round(h * 0.11)}px sans-serif`; g.fillText(txt, w * 0.05, h * 0.18); }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    const mk = (map) => { const m = M.shell(map ? 0xffffff : 0x1f3f9c); if (map) m.map = map; return m; };
+    const plain = document.createElement('canvas'); plain.width = 64; plain.height = 64; const pg = plain.getContext('2d'); pg.fillStyle = '#1f3f9c'; pg.fillRect(0, 0, 64, 64); pg.strokeStyle = '#17307a'; pg.lineWidth = 2; for (let x = 0; x < 64; x += 16) { pg.beginPath(); pg.moveTo(x, 0); pg.lineTo(x, 64); pg.stroke(); }
+    const pt = new T.CanvasTexture(plain); pt.colorSpace = T.SRGBColorSpace;
+    return { side: mk(t), end: mk(pt), top: mk(pt) };
+  }
+  // Stahlskelett der Halle innen: Stützen an den Längswänden, Verbände, Dachbinder (hellgrau wie auf den Fotos)
+  {
+    const sf = M.cab(); sf.color.set(0xb4bac1); sf.metalness = 0.5; sf.roughness = 0.5;
+    const zi = MH.z - 0.7, ht = MH.h - 0.4;
+    for (let x = MH.x0 + 1; x <= MH.x1 - 0.5; x += 6.3) {
+      for (const s of [-1, 1]) span(x - 0.25, x + 0.25, 0.1, ht, s * zi - 0.25, s * zi + 0.25, sf, 'halle', world);
+      span(x - 0.15, x + 0.15, ht - 0.25, ht, -zi, zi, sf, 'halle', world);          // Obergurt
+      span(x - 0.15, x + 0.15, ht - 2.6, ht - 2.35, -zi, zi, sf, 'halle', world);    // Untergurt
+      for (let z = -zi; z < zi - 0.1; z += zi / 4) cylAB([x, ht - 2.45, z], [x, ht - 0.15, z + zi / 4], 0.06, 0.06, sf, 'halle', 4);
+    }
+    for (const s of [-1, 1]) for (const y of [6, 12.5, 26]) span(MH.x0 + 0.8, MH.x1 - 0.3, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
+    for (const s of [-1]) for (let x = MH.x0 + 1; x < MH.x1 - 6; x += 12.6) { cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
+  }
   /* ---------- Generator SGen5-3000W ---------- */
   {
     span(-22.4, -9.9, 5.5, 6.6, -1.9, 1.9, con, 'generator', world);
@@ -1509,6 +1537,12 @@ function modelGas(c) {
     for (const x of [-19.5, -12.8]) span(x - 1.2, x + 1.2, 10.4, 11.2, -1.6, 1.6, dk, 'generator', world, 0.08); // Wasserstoffkühler
     span(-17.6, -14.4, 7.2, 9.8, 2.25, 2.85, dk, 'generator', world); // Klemmenkasten
     world.add(at(mesh(alongX(new T.CylinderGeometry(0.45, 0.45, 1.15, 24)), steel, 'generator'), -8.93, SY, 0));
+    // Blaue Schallhaube wie in der Halle: weiße Strichzeichnung und Aufschrift (wird beim Annähern durchsichtig)
+    const hv = blueHood(1024, 256, '3.000 Umdrehungen/Minute · 462 Tonnen');
+    world.add(at(mesh(new T.BoxGeometry(14.6, 6.6, 6.4), [hv.end, hv.end, hv.top, hv.top, hv.side, hv.side], 'generator', { shell: true }), -16.15, 5.5 + 3.3, 0));
+    // große blaue Haube über der Gasturbine (Verdichter bis Abgasgehäuse)
+    const ht = blueHood(1024, 512, 'SGT5-8000H · 385 MW');
+    world.add(at(mesh(new T.BoxGeometry(18.4, 10.5, 12.4), [ht.end, ht.end, ht.top, ht.top, ht.side, ht.side], 'turbine', { shell: true }), 3.1, 5.5 + 5.25, 0));
   }
   /* ---------- SSS-Kupplung und Dampfturbine SST5-5000: HD/MD-Gehäuse in blauer Schallhaube, zweiflutiger ND-Teil ---------- */
   const STE = { x0: -31.1, x1: -23.4 }; // Schallhaube HD/MD
@@ -1737,7 +1771,8 @@ function modelGas(c) {
     [[31, KY1 + 3.3, -6], [31, 39.5, -6], [17, 39.5, -6], [15.5, 38, -6], [15.5, 28.9, -6], [14, 27.4, -6], [-2, 27.4, -6], [-3.5, 25.9, -3.2], [-3.5, 24, -3.2], [-5, 22.6, -3.2], [-24.5, 22.6, -3.2], [-26, 21, -1.2], [-26, 14.3, -1.2]],
     [[37.5, KY1 + 3.7, 6], [37.5, 38.5, 6], [17, 38.5, 6], [15.5, 37, 6], [15.5, 28.9, 6], [14, 27.4, 6], [-2, 27.4, 6], [-3.5, 26.4, 4.5], [-5, 25, 4.5], [-30, 25, 4.5], [-34, 21, 0.9], [-34, 18.6, 0.9]],
   ];
-  stm.forEach((p, i) => tube(p, [0.5, 0.55, 0.6][i], lagging, 'kessel', 14, 0.12));
+  const cream = M.cab(); cream.color.set(0xe4dcc4); cream.metalness = 0.15; cream.roughness = 0.55; // Dampfleitungen mit cremefarbener Dämmung
+  stm.forEach((p, i) => tube(p, [0.5, 0.55, 0.6][i], cream, 'kessel', 14, 0.12));
 
   /* ---------- Fließstreifen ---------- */
   const F = {
