@@ -154,6 +154,15 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-soon{align-self:flex-start;font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:6px 9px;border-radius:99px;border:1px solid var(--line2);margin-top:4px}
 .tk-tile.soon{cursor:default;opacity:.62}
 .tk-tile.soon:hover{transform:none;border-color:rgba(255,255,255,.08)}
+/* Bereiche: Vorschaubilder nebeneinander, darunter Name und enthaltene Anlagen */
+.tk-areas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tk-area{grid-template-columns:none;grid-template-rows:min(420px,44vh) 1fr;min-height:0}
+@media(min-width:1001px){.tk-area .tk-nm{margin-top:0}.tk-hub:not(.tk-areas):not(:has(>:nth-child(3))) .tk-tile{min-height:min(460px,50vh)}}
+.tk-area .tk-img{display:flex;place-items:stretch;border-right:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tk-area .tk-img img{position:static;flex:1 1 0;min-width:0;height:auto}
+.tk-area .tk-img img+img{border-left:1px solid rgba(255,255,255,.08)}
+.tk-in{display:flex;flex-direction:column;gap:5px;font:500 13px/1.35 var(--sans);color:var(--fg);margin-top:6px;padding-top:12px;border-top:1px solid var(--line2)}
+.tk-in .soon{color:var(--faint)}
 @keyframes tk-in{from{opacity:0;transform:translateX(-40px)}}
 @keyframes tk-bob{40%{transform:translateY(-4px) rotate(-6deg)}}
 /* Randknopf links: Spiegelbild des Spiele-Knopfs */
@@ -172,7 +181,7 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-home.play-btn.play-edge{position:absolute;right:0;left:auto;animation:none}
 html.gm-mv .tk-home,html.gm-mv .tk-home *,html.gm-mv .tk-home::before,html.gm-mv .tk-home::after,
 html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html.gm-prep .tk-edge::after{animation-play-state:paused!important}
-@media(max-width:1000px){.tk-hub{grid-template-columns:1fr}}
+@media(max-width:1000px){.tk-hub{grid-template-columns:1fr}.tk-area{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(300px,30vh)}.tk-area .tk-img{border-bottom:0;border-right:1px solid rgba(255,255,255,.06)}}
 @media(max-width:720px){
   .tk{padding:0}
   .tk-panel{border-radius:0;border:0;height:100%}
