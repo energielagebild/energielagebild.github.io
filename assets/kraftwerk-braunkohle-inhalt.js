@@ -18,8 +18,12 @@ export const KOHLE_QUELLEN = {
   nkt: ['KuLaDig, Kühlturm Block K', KU + '20305098'],
   nkg: ['KuLaDig, Reingasleitungen Block K', KU + '20305066'],
   nkb: ['KuLaDig, Bekohlung Block K', KU + '20305016'],
+  nkz: ['KuLaDig, Zündbrennstoffanlage Block K', KU + '20305035'],
+  nkgb: ['KuLaDig, Grabenbunker', KU + '20305001'],
+  nkf: ['KuLaDig, Kohlebunker Fortuna', 'https://www.kuladig.de/Objektansicht/BKM-20101001'],
   nka: ['KuLaDig, Entaschung Block K', KU + '20305074'],
   nkx: ['KuLaDig, Transformatoren Block K', KU + '20305110'],
+  nkv: ['KuLaDig, Schaltanlagengebäude 1 Block K', KU + '20305102'],
   nkl: ['KuLaDig, Freileitung nach Rommerskirchen', KU + '20305122'],
   nv1: ['Video: Rundgang im Kraftwerk Niederaußem', 'https://youtu.be/W53mTnH0Ydg'],
   nv2: ['Video: Kölner Stadt-Anzeiger, 360°-Rundgang', 'https://youtu.be/E7OnjpwEiCc'],
@@ -37,14 +41,15 @@ export const KOHLE = {
   kpi: [['1.012', 'MW', 'brutto'], ['43', '%', 'Wirkungsgrad'], ['580', '°C', 'Frischdampf'], ['200', 'm', 'Kühlturm']],
   fakten: [
     ['Leistung netto', '965 MW'],
+    ['Eigenbedarf', '47 MW, rund 4,6 %'],
     ['Braunkohle bei Volllast', 'ca. 20.000 t am Tag'],
     ['Frischdampf', '2.620 t/h, 275 bar'],
     ['Kesselhaus', 'über 160 m hoch'],
     ['In Betrieb seit', '2002'],
     ['Stilllegung geplant', '31. März 2030'],
   ],
-  order: ['haus', 'leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo', 'netz'],
-  inner: ['leitwarte', 'bekohlung', 'muehle', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo'],
+  order: ['haus', 'leitwarte', 'bunker', 'bekohlung', 'zuteiler', 'muehle', 'brenner', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo', 'eigenbedarf', 'netz'],
+  inner: ['leitwarte', 'bekohlung', 'zuteiler', 'muehle', 'brenner', 'kessel', 'luvo', 'efilter', 'saugzug', 'rea', 'kuehlturm', 'asche', 'hdmd', 'nd', 'kondensator', 'speise', 'speisepumpe', 'generator', 'trafo', 'eigenbedarf'],
   teile: {
     haus: {
       t: 'Gebäude', k: 'Kesselhaus, Schwerbau und Maschinenhalle stehen hintereinander und bilden zusammen den Kraftwerksblock.',
@@ -67,25 +72,61 @@ export const KOHLE = {
       z: [['Betrieb', 'rund um die Uhr'], ['Weg zur Halle', 'auf gleicher Ebene durch den Vorraum'], ['Leitstände im Modell', '5 (angenommen)']],
       q: ['nv2', 'nv1', 'nv4', 'nv6'],
     },
-    bekohlung: {
-      t: 'Bekohlung', k: 'Förderbänder bringen die Rohkohle aus dem Kohlelager bis auf über 70 Meter Höhe in die Bunker am Kessel.',
+    bunker: {
+      t: 'Kohlebunker und Zug', k: 'Die Braunkohle kommt mit der Werksbahn aus dem Tagebau und wird in einen langen Graben entladen.',
       p: [
-        'Die Kohle kommt mit der Werksbahn aus den Tagebauen. Vom Lager läuft sie über ein Band in den Kohleeckturm, dort knickt die Strecke rechtwinklig ab und führt als lange, schräge Brücke zum Kesselhaus.',
-        'Oben verteilen Bänder die Kohle auf acht Bunker, vier links und vier rechts vom Kessel. Sie reichen für rund sieben Stunden. So läuft der Block weiter, wenn an den Bändern gearbeitet wird.',
-        'Rheinische Braunkohle besteht gut zur Hälfte aus Wasser. Ein Kilogramm liefert deshalb nur etwa ein Drittel der Energie von Steinkohle. Darum lohnt sich der Transport über weite Strecken nicht, und das Kraftwerk steht direkt am Revier.',
+        'Ein Zug besteht aus einer schweren Elektrolok und 14 Wagen. Jeder Wagen fasst bis zu 100 Kubikmeter. Zum Entladen öffnen sich unten Klappen, und die Kohle rutscht zu beiden Seiten vom Gleis in den Bunker. Das dauert für einen ganzen Zug nur wenige Minuten.',
+        'Das Gleis liegt auf einem Betonträger hoch über dem Graben. Große Bunkerbagger nehmen die Kohle unten wieder auf und legen sie auf ein Förderband. Der Bunker gleicht aus: Züge kommen nur ab und zu, der Kessel braucht aber ständig Nachschub.',
+        'Gezeigt ist der Grabenbunker direkt neben dem Kraftwerk, in echter Lage und Größe. Er fasst 40.000 Tonnen, das reicht für Block K rechnerisch zwei Tage. Seit etwa 2005 wird er nicht mehr genutzt. Heute entladen die Züge am größeren Bunker Fortuna, etwa einen Kilometer weiter südwestlich. Von dort kommt die Kohle über ein geschlossenes Band.',
+        'Tiefe des Grabens, Bagger, Lok und Wagen sind vereinfacht nach üblichen Maßen gebaut.',
       ],
-      z: [['Verbrauch bei Volllast', 'ca. 20.000 t/Tag'], ['Bunker', '8, Vorrat ca. 7 h'], ['Wassergehalt', 'ca. 50 bis 60 %'], ['Höhe der oberen Bänder (Modell)', '73 m']],
+      z: [['Grabenbunker', 'ca. 200 × 50 m, 40.000 t'], ['Kohlezug', '14 Wagen, je bis 100 m³'], ['Ladung', 'grob 1.400 bis 2.100 t'], ['Züge für einen Tag Volllast', 'rund 10 bis 14 (gerechnet)']],
+      q: ['nkgb', 'nkf', 'nkb'],
+    },
+    bekohlung: {
+      t: 'Förderbänder', k: 'Bänder bringen die Rohkohle vom Bunker bis auf über 70 Meter Höhe neben den Kessel.',
+      p: [
+        'Vom Bunker läuft die Kohle in einem geschlossenen Gang zum Kohleeckturm. Dort fällt sie auf das nächste Band, das rechtwinklig weiter als lange, schräge Brücke zum Kesselhaus führt. Bei jedem Wechsel liegt das neue Band etwas tiefer als das alte.',
+        'Oben am Kesselhaus teilt sich der Strom. Ein Teil bleibt auf der Westseite, der andere läuft auf einem Querband hinter dem Kessel zur Ostseite. Über jeder Bunkerreihe liegt ein Verteilband mit einem gelben Abwurfwagen. Er fährt auf Schienen über den Bunkern entlang und füllt einen nach dem anderen.',
+        'Rheinische Braunkohle besteht gut zur Hälfte aus Wasser. Ein Kilogramm liefert deshalb nur etwa ein Drittel der Energie von Steinkohle. Darum lohnt sich der Transport über weite Strecken nicht, und das Kraftwerk steht direkt am Revier.',
+        'Der Weg bis zum Kesselhaus ist belegt. Die Anordnung der Bänder darin ist angenommen.',
+      ],
+      z: [['Verbrauch bei Volllast', 'ca. 20.000 t/Tag'], ['Wassergehalt', 'ca. 50 bis 60 %'], ['Höhe der oberen Bänder (Modell)', '72 bis 76 m']],
       q: ['nkb', 'nmps', 'nkit', 'nv1'],
+    },
+    zuteiler: {
+      t: 'Kesselbunker und Zuteiler', k: 'Acht Bunker neben dem Kessel halten Kohle bereit, die Zuteiler geben sie dosiert an die Mühlen.',
+      p: [
+        'Je vier Bunker stehen links und rechts vom Kessel, einer für jede Mühle. Ihr Vorrat reicht rund sieben Stunden. So läuft der Block weiter, wenn an den Bändern gearbeitet wird. Unten laufen die Bunker zu einem engen Auslauf zusammen, darunter sitzt ein Schieber.',
+        'Von dort zieht der Zuteiler die Kohle weiter, ein geschlossener Trog mit einer umlaufenden Kette. Läuft die Kette schneller, bekommt die Mühle mehr Kohle und der Kessel mehr Leistung.',
+        'Am Ende des Zuteilers fällt die Kohle in den roten Rücksaugeschacht. Diese Verbindung ist Absicht: Der Schacht holt rund 1.000 °C heißes Rauchgas aus dem Kessel zurück, und das trocknet die feuchte Kohle schon im Fallen. Weil das Gas kaum noch Sauerstoff enthält, entzündet sie sich dabei nicht.',
+        'Lage und Zahl der Bunker sind belegt. Die Bauart der Zuteiler ist nicht veröffentlicht, gezeigt ist die übliche Form. Bei der Reservemühle steht der Zuteiler still.',
+      ],
+      z: [['Bunker am Kessel', '8, Vorrat ca. 7 h'], ['Kohle je Mühle', 'ca. 142 t/h'], ['Gas im Rücksaugeschacht', 'ca. 1.000 °C']],
+      q: ['nmps', 'niea', 'nkk'],
     },
     muehle: {
       t: 'Kohlemühlen', k: 'Acht Schlagradmühlen trocknen die feuchte Kohle mit heißem Rauchgas und zerschlagen sie zu Staub.',
       p: [
-        'Das Schlagrad arbeitet wie Mühle und Gebläse zugleich. Es saugt oben aus dem Kessel rund 1.000 °C heißes Rauchgas durch den Rücksaugeschacht an. In diesen Strom fällt die Kohle. Auf dem Weg nach unten verdampft ein großer Teil ihres Wassers.',
-        'In der Mühle zerschlagen die Platten des Rades die Kohle zu feinem Staub. Der Gasstrom trägt ihn durch die Staubleitung zu den Brennern in der Kesselwand.',
-        'Für Volllast genügen sieben Mühlen, die achte steht in Reserve. Im Modell steht sie still. Je zwei Mühlen stehen an jeder Kesselwand. Das ergibt sich aus dem Schnittmodell im Kraftwerk, der Weg der Kohle zu ihnen ist vereinfacht.',
+        'Das Schlagrad arbeitet wie Mühle und Gebläse zugleich. Es saugt heißes Rauchgas durch den roten Schacht an und mit ihm die Kohle. Auf dem Weg nach unten verdampft ein großer Teil ihres Wassers.',
+        'Im Einlauf brechen erst Vorschläger auf einer eigenen Welle die groben Stücke. Dann treffen die dicken Platten des Schlagrads die Kohle und zerschlagen sie zu feinem Staub. Der Gasstrom trägt ihn durch die Staubleitung nach oben zu den Brennern.',
+        'Die Kohle schleift die Platten ab, sie müssen regelmäßig getauscht werden. Dafür lässt sich das ganze Einlaufgehäuse auf einem Wagen vom Rad wegfahren. Eine Mühle ist hier so geöffnet: Man sieht das Rad von vorn, das verschraubte Gehäuse steht davor auf den Schienen. Der Schieber darüber ist zu.',
+        'Für Volllast genügen sieben Mühlen, die achte ist in Reserve. Die Form von Rad, Gehäuse und Wagen folgt den Videos aus dem Kraftwerk, die Maße sind daraus geschätzt.',
       ],
-      z: [['Anzahl', '8, davon 7 bei Volllast'], ['Durchsatz je Mühle', 'ca. 142 t/h'], ['Bauart', 'Schlagradmühle ohne Sichter']],
-      q: ['nmps', 'niea', 'nkk', 'nv4'],
+      z: [['Anzahl', '8, davon 7 bei Volllast'], ['Durchsatz je Mühle', 'ca. 142 t/h'], ['Bauart', 'Schlagradmühle ohne Sichter'], ['Schlagrad im Modell', '4 m Durchmesser (geschätzt)']],
+      q: ['nmps', 'niea', 'nkk', 'nv6', 'nv4'],
+    },
+    brenner: {
+      t: 'Brenner und Zündbrennstoff', k: 'Hier treffen Kohlenstaub und heiße Luft zusammen. Zum Anfahren hilft eine eigene Zündfeuerung.',
+      p: [
+        'Aus der grauen Staubleitung kommt der Kohlenstaub mit dem Rauchgas der Mühle. Die weißen Kanäle bringen vorgewärmte Luft in den Luftkasten rund um die Düsen. Beides wird erst an der Mündung gemischt, direkt in der Brennkammer. Vorher wäre die Mischung gefährlich.',
+        'Die Brenner blasen nicht genau auf die Mitte, sondern leicht daran vorbei. So entsteht in der Brennkammer ein großer, drehender Feuerball. Weitere Luft kommt erst oberhalb dazu. Diese gestufte Verbrennung hält die Stickoxide niedrig.',
+        'Die Luft saugen zwei Frischluftgebläse an, dann erwärmt sie der Luftvorwärmer. Über einen Ringkanal verteilt sie sich auf alle vier Kesselwände.',
+        'Ein kalter Kessel kann feuchte Braunkohle nicht zünden, denn zum Trocknen fehlt noch das heiße Rauchgas. Viele Kraftwerke nehmen dafür Heizöl. Block K nutzt stattdessen trockenen Braunkohlenstaub: Lastwagen bringen ihn in das Silo westlich vom Kesselhaus, die orange Leitung führt zu den Zündbrennern. Sie schaffen bis zu 35 Prozent der vollen Dampfmenge.',
+        'Silo und Brennstoff sind belegt. Zahl und Lage der Zündbrenner und der Verlauf der Leitung sind angenommen.',
+      ],
+      z: [['Zündbrennstoff', 'Trockenbraunkohle statt Heizöl'], ['Silo', '700 t'], ['Zündfeuerung', 'bis 35 % der Dampfmenge'], ['Luftüberschuss', 'ca. 15 %'], ['Frischluftgebläse', '2']],
+      q: ['nkz', 'nmps', 'niea'],
     },
     kessel: {
       t: 'Dampfkessel', k: 'Im Turmkessel verbrennt der Kohlenstaub, in den Rohren rundherum wird Wasser zu Dampf mit 580 °C.',
@@ -93,7 +134,7 @@ export const KOHLE = {
         'Die Ansicht ist aufgeschnitten wie das Schnittmodell, das im Kraftwerk ausgestellt ist. Unten liegt der Trichter für die Asche, darüber die leere Brennkammer. Dort blasen die Brenner den Kohlenstaub so ein, dass sich in der Mitte ein drehender Feuerball bildet.',
         'Das Rauchgas steigt senkrecht nach oben durch dicht gepackte Rohrbündel und gibt seine Wärme ab. Rot sind die Überhitzer für den Frischdampf, orange die Zwischenüberhitzer für den Dampf, der aus der Hochdruckturbine zurückkommt, grün die Vorwärmer für das Speisewasser. Oben biegt das Gas nach hinten in den Fallzug ab.',
         'Die Wände bestehen selbst aus Rohren. In ihnen verdampft das Wasser in einem einzigen Durchlauf, ohne Trommel. Bei 275 bar gibt es kein Sieden mehr: Das Wasser geht oberhalb von 221 bar gleitend in Dampf über. Man nennt das überkritisch.',
-        'Der Kessel steht nicht, er hängt an Stangen unter dem Dach. Im Betrieb dehnt er sich um fast einen Meter nach unten aus. Ein roter Schacht je Mühle holt heißes Rauchgas aus der Brennkammer zurück, um die Kohle zu trocknen.',
+        'Der Kessel steht nicht, er hängt an Stangen unter dem Dach. Im Betrieb dehnt er sich um fast einen Meter nach unten aus. Ein roter Schacht je Mühle holt heißes Rauchgas zurück, um die Kohle zu trocknen.',
         'Reihenfolge und Farben der Rohrbündel sind aus dem Schnittmodell abgelesen. Welches Bündel welche Aufgabe hat, ist aus den Farben geschlossen.',
       ],
       z: [['Brennkammer', '26 × 26 m'], ['Feuerungswärme', 'ca. 2.300 MW'], ['Frischdampf', '275 bar, 580 °C'], ['Zwischenüberhitzung', '600 °C'], ['Rohre', 'ca. 1.100 km'], ['Ausdehnung im Betrieb', 'fast 1 m'], ['Hängende Masse', '35.000 bis 45.000 t, je nach Quelle']],
@@ -186,6 +227,7 @@ export const KOHLE = {
       p: [
         'Der Abdampf strömt nach unten auf Tausende dünner Rohre, durch die Kühlwasser fließt. Er kondensiert, und sein Volumen schrumpft schlagartig. Dadurch entsteht ein starker Unterdruck, der den Dampf durch die Turbine zieht.',
         'Je kälter das Kühlwasser, desto tiefer der Druck und desto mehr Strom entsteht. Der Block arbeitet mit zwei Druckstufen von 28 und 34 Millibar, das ist rund ein Dreißigstel des normalen Luftdrucks.',
+        'Die große Leitung versorgt alle drei Kondensatoren nacheinander. Nach jedem Abgang fließt weniger Wasser weiter, deshalb wird das Rohr stufenweise schlanker. Am Ende zweigt eine dünne Leitung zum kleinen Kondensator der Speisewasserpumpe ab. Der braucht nur wenige Prozent des Kühlwassers.',
         'Blau markiert ist das kalte Wasser vom Kühlturm, orange das erwärmte auf dem Rückweg. Die Leitungen liegen in Wirklichkeit unter der Erde, ihr Verlauf hier ist angenommen.',
       ],
       z: [['Druck', '28 und 34 mbar'], ['Kühlwasser', 'ca. 15 °C (Auslegung)'], ['Wärmeabgabe bei Volllast', 'gut 1.000 MW (gerechnet)']],
@@ -228,10 +270,23 @@ export const KOHLE = {
       p: [
         'Je höher die Spannung, desto kleiner der Strom und desto geringer die Verluste auf der Leitung. Die beiden Transformatoren stehen in eigenen Häusern, die das Brummen dämmen.',
         'Sie haben eine besondere Geschichte: Gebaut wurden sie 1971 für das Kernkraftwerk Mülheim-Kärlich, das nur kurz am Netz war.',
-        'Zwei kleinere Transformatoren versorgen den Block selbst. Mühlen, Gebläse und Pumpen brauchen zusammen rund 50 Megawatt.',
+        'Ein kleiner Teil des Stroms geht nicht ins Netz, sondern über zwei eigene Transformatoren zurück ins Kraftwerk. Das zeigt das Bauteil Eigenbedarf.',
       ],
-      z: [['Maschinentransformatoren', '2 × 750 MVA'], ['Spannung', '27 / 400 kV'], ['Baujahr', '1971'], ['Eigenbedarf', '2 Transformatoren, 27 / 10 kV']],
+      z: [['Maschinentransformatoren', '2 × 750 MVA'], ['Spannung', '27 / 400 kV'], ['Baujahr', '1971']],
       q: ['nkx', 'nk0'],
+    },
+    eigenbedarf: {
+      t: 'Eigenbedarf', k: 'Rund 4,6 Prozent des erzeugten Stroms braucht das Kraftwerk selbst.',
+      p: [
+        'Der Generator liefert bis zu 1.012 Megawatt, ins Netz gehen 965. Die Differenz von 47 Megawatt treibt Kohlemühlen, Gebläse, Kühlwasser- und Kondensatpumpen, die Rauchgaswäsche und die Leittechnik an.',
+        'Noch vor den großen Transformatoren zweigen Leitungen mit 27 Kilovolt zu zwei kleineren Transformatoren ab. Diese senken die Spannung auf 10 Kilovolt. Jeder hat dafür zwei getrennte Ausgänge. Rechnerisch reicht einer von beiden für den ganzen Block.',
+        'Die grün markierten Leitungen führen von dort zurück ins Kraftwerk, in das Schaltanlagengebäude westlich der Maschinenhalle. Hier wird der Strom verteilt: Große Motoren laufen direkt mit 10 Kilovolt, für kleinere wird er weiter auf 690 und 400 Volt gesenkt.',
+        'Der Anteil bleibt unter 5 Prozent, weil die größte Pumpe keinen Strom braucht: Die Speisewasserpumpe hat eine eigene Dampfturbine. Mit einem Elektromotor kämen rund 28 Megawatt dazu.',
+        'Beim Anfahren steht der Generator noch still. Dann muss der Strom für Pumpen und Gebläse von außen kommen.',
+        'Zahl und Daten der Transformatoren sowie die Aufgabe des Gebäudes sind belegt. Der Weg der Leitungen, die Zahl der Schaltschränke und die Aufstellung im Gebäude sind angenommen.',
+      ],
+      z: [['Eigenbedarf bei Volllast', '47 MW (brutto minus netto)'], ['Anteil', 'rund 4,6 %'], ['Transformatoren', '2 × 76 MVA, 27 / 10 kV'], ['Ausgänge', 'je 2 × 38 MVA'], ['Baujahr', '2001']],
+      q: ['nmps', 'nkx', 'nkv'],
     },
     netz: {
       t: 'Netzanschluss', k: 'Über eine Freileitung geht der Strom zur Umspannanlage Rommerskirchen.',
@@ -248,12 +303,12 @@ export const KOHLE = {
 };
 
 /* Vereinfachtes Betriebsmodell: Last in % von 1.012 MW brutto. 43 % netto bei Volllast (Quelle), Teillastkurve und Mindestlast 50 % angenommen,
-   Eigenbedarf 47 MW (1.012 brutto − 965 netto), Heizwert 9,5 MJ/kg, CO₂ 407 g je kWh Brennstoff. */
+   Eigenbedarf 47 MW bei Volllast (1.012 brutto − 965 netto), davon 40 % unabhängig von der Last (angenommen), Heizwert 9,5 MJ/kg, CO₂ 407 g je kWh Brennstoff. */
 export function kohleBetrieb(l) {
   const x = l / 100, on = l >= 50;
   const eta = on ? 43 - 14 * Math.pow(1 - x, 2) : 0;
-  const P = on ? 1012 * x : 0, net = on ? 965 * x : 0, Q = on ? net / (eta / 100) : 0;
-  return { l, on, P, net, eta, Q, kohle: Q * 3.6 / 9.5, dampf: on ? 2620 * x : 0, co2: on ? 407 / (eta / 100) : 0,
+  const P = on ? 1012 * x : 0, eb = on ? 47 * (0.4 + 0.6 * x) : 0, net = P - eb, Q = on ? net / (eta / 100) : 0;
+  return { l, on, P, eb, net, eta, Q, kohle: Q * 3.6 / 9.5, dampf: on ? 2620 * x : 0, co2: on ? 407 / (eta / 100) : 0,
     st: !on ? (l > 0 ? 'Unter Mindestlast: Block bleibt aus' : 'Stillstand') : x > 0.97 ? 'Volllast' : 'Teillast' };
 }
 
@@ -263,6 +318,6 @@ KOHLE.ctl = {
   state: (l) => kohleBetrieb(l),
   curve: { x: [0, 100], y: [0, 50], xt: [0, 20, 40, 60, 80, 100], yt: [[43, '43 %']], f: (l) => kohleBetrieb(l).eta, mark: (b) => [b.l, b.eta], aria: 'Elektrischer Wirkungsgrad in Prozent über der Last in Prozent, vereinfacht' },
   read: (b) => ({ rows: [
-    ['Leistung brutto', zahl(b.P), 'MW'], ['Leistung netto', zahl(b.net), 'MW'], ['Wirkungsgrad', b.on ? zahl(b.eta, 1) : '–', '%'],
+    ['Brutto', zahl(b.P), 'MW'], ['Eigenbedarf', zahl(b.eb), 'MW'], ['Netto', zahl(b.net), 'MW'], ['Eigenanteil', b.on ? zahl(b.eb / b.P * 100, 1) : '–', '%'], ['Wirkungsgrad', b.on ? zahl(b.eta, 1) : '–', '%'],
     ['Braunkohle', zahl(Math.round(b.kohle / 10) * 10), 't/h'], ['Dampf', zahl(Math.round(b.dampf / 10) * 10), 't/h'], ['CO₂', b.on ? zahl(b.co2) : '–', 'g/kWh']], st: b.st }),
 };
