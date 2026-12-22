@@ -47,6 +47,7 @@ PV.ctl = {
   label: 'Sonneneinstrahlung auf die Module', min: 0, max: 1100, step: 10, value: 800,
   nacht: false, // Nachtansicht: kein Licht, egal wo der Regler steht
   luft: 20, // Lufttemperatur in °C, mit Wetterdaten die aktuelle in Aachen
+  eigen: ', gerechnet ohne Schatten zwischen den Reihen',
   sonne: true, // die Nachtansicht ändert den Betrieb
   async jetzt() {
     const w = await aachen(); PV.ctl.luft = w.t;
@@ -168,7 +169,7 @@ function mountPlant(A, host) {
     else if (!view) return;
     else if (a === 'home') { select(null, false); view.home(); }
     else if (a === 'xr') { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Hülle zeigen' : 'Innenleben zeigen'); view.setXray(on); }
-    else if (a === 'night') { const on = !istNacht; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
+    else if (a === 'night') { const on = !istNacht; if (C.sonne && !on && zurueck) { setzeJetzt(); return; } zurueck = on && folgt && !nun.dunkel; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
 
@@ -262,7 +263,7 @@ function mountPlant(A, host) {
     if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
     if (view) view.set(b);
   }
-  let nun = null, folgt = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“
+  let nun = null, folgt = false, zurueck = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
   const wert = () => (folgt && nun ? Math.min(C.max, Math.max(C.min, nun.v)) : +ws.value);
   function onInput() {
     const v = wert();
@@ -270,7 +271,7 @@ function mountPlant(A, host) {
     ws.style.setProperty('--p', ((v - C.min) / (C.max - C.min) * 100).toFixed(1) + '%');
     show(C.state(v, folgt ? nun : null));
   }
-  ws.addEventListener('input', () => { if (folgt) { folgt = false; if (C.sonne && nun.dunkel) nachts(false); zeigeJetzt(); } onInput(); }); onInput();
+  ws.addEventListener('input', () => { zurueck = false; if (folgt) { folgt = false; if (C.sonne && nun.dunkel) nachts(false); zeigeJetzt(); } onInput(); }); onInput();
   ws.addEventListener('pp-neu', onInput); // das Modell hat den Betrieb geändert, der Regler nicht
 
   /* ---------- Start mit dem aktuellen Wetter in Aachen (C.jetzt) ---------- */
@@ -284,7 +285,7 @@ function mountPlant(A, host) {
     if (!nun) { jz.innerHTML = `<p>Aktuelle Wetterdaten aus Aachen fehlen gerade. Gezeigt ist ein Beispiel, keine aktuelle Lage.</p>`; return; }
     jz.innerHTML = folgt
       ? `<p class="pp-live"><i></i><b>Jetzt in Aachen:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p>${nun.dunkel && C.sonne ? knopf('tag', 'Bei Tag ansehen') : ''}`
-      : `<p>Eigene Einstellung. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
+      : `<p>Eigene Einstellung${C.eigen || ''}. In Aachen gerade: ${esc(nun.text)}.</p>${knopf('jetzt', 'Zurück zu jetzt in Aachen')}`;
     jz.innerHTML += `<small>Berechnet mit dem Wettermodell des ${['icon', 'om'].map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${i === 'icon' ? 'DWD (ICON)' : 'Open-Meteo'}</a>`).join(' über ')}, Stand ${uhrzeit(Date.parse(nun.stand) / 1000)} Uhr. Keine Messwerte.</small>`;
   }
   function setzeJetzt(licht = true) { // licht: Tag oder Nacht mit umschalten
