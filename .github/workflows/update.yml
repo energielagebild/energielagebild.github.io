@@ -2,7 +2,9 @@ name: Daten aktualisieren
 
 on:
   schedule:
-    - cron: "7 * * * *"   # stündlich
+    # Ziel: stündlich. GitHub lässt geplante Läufe oft aus, deshalb vier Anläufe je Stunde;
+    # sind die Daten noch keine 50 Minuten alt, endet der Lauf sofort wieder.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,10 +20,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Daten noch frisch?
+        id: alter
+        run: |
+          alt=$(( ( $(date +%s) - $(date -d "$(jq -r .updated data/meta.json)" +%s) ) / 60 ))
+          echo "Daten sind $alt Minuten alt"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$alt" -lt 50 ]; then echo "frisch=ja" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.alter.outputs.frisch != 'ja'
         with:
           python-version: "3.12"
       - name: Daten abrufen
+        if: steps.alter.outputs.frisch != 'ja'
         env:
           AGSI_KEY: ${{ secrets.AGSI_KEY }}
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
@@ -29,13 +39,23 @@ jobs:
           NTP_CLIENT_SECRET: ${{ secrets.NTP_CLIENT_SECRET }}
         run: pip install -q openpyxl && python scripts/update.py
       - name: Nachrichten zusammenfassen (nur mit ANTHROPIC_API_KEY)
+        if: steps.alter.outputs.frisch != 'ja'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic && python scripts/summarize.py; else echo "kein Key"; fi
       - name: Änderungen speichern
+        if: steps.alter.outputs.frisch != 'ja'
         run: |
           git config user.name "lagebild-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || (git commit -m "Daten aktualisiert $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Daten aktualisiert $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Hat sich der Branch während des Laufs geändert, den eigenen Datenstand obenauf setzen und erneut schieben
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || git rebase --abort || true
+            sleep $((i * 3))
+          done
+          exit 1

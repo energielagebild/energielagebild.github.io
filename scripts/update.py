@@ -380,6 +380,16 @@ FEEDS = [
 ]
 KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
 
+# Sport heraushalten: „RWE“ ist auch Rot-Weiss Essen, „Shell Energy Stadium“ ein Fußballstadion.
+SPORT_TITEL = re.compile(r"rot[- ]wei(?:ss|ß)|fu(?:ss|ß)ball|bundesliga|regionalliga|\b[1-4]\. liga|\bliga\b|dfb|pokalspiel|spieltag|hinrunde|rückrunde|"
+                         r"hafenstra(?:ss|ß)e|\btrainer|\btorwart|\btorjäger|\bstürmer|\bmittelfeld|\bverteidiger\b|\bauswärtsspiel|\bheimspiel|\bheimsieg|\btransfer(?:markt|gerücht)|"
+                         r"\bpyro(?:technik|show|-|\b)|stadium|\bstadion|\bsoccer|\bfootball|\bfc\b|\bmsv\b|\bvfl\b|\bbvb\b|\bbasketball|\bhandball|\beishockey|doubleheader", re.I)
+SPORT_QUELLE = re.compile(r"kicker|(?<!tran)sport|transfermarkt|liga[- ]?drei|liga3|fu(?:ss|ß)ball|\bfc\b|soccer|football|\b11 ?freunde|goal\.com|onefootball", re.I)
+
+
+def ist_sport(titel, quelle=""):
+    return bool(SPORT_TITEL.search(titel) or SPORT_QUELLE.search(quelle))
+
 
 def clean_text(raw, limit=420):
     """Teasertext aus dem Feed: HTML entfernen, an Satzgrenze kürzen."""
@@ -484,6 +494,8 @@ for url, name, region, needs_filter in FEEDS:
                     quelle = src
                     titel = re.sub(r"\s+[-–]\s+" + re.escape(src) + r"\s*$", "", titel)
                 teaser = ""
+            if ist_sport(titel, quelle):
+                continue
             items.append({"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
                           "titel": titel, "region": region, "quelle": quelle, "url": link, "teaser": teaser})
             n += 1
