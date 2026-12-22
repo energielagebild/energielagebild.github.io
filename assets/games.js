@@ -16,6 +16,26 @@
   placeBtn(); mqFab.addEventListener('change', placeBtn);
   document.body.appendChild(btn);
 
+  /* Farbring aller Randknöpfe (Spiele, Technik, Lagebild): ruhig ~6 s pro Runde, unter dem Zeiger ~1,2 s.
+     Der Winkel wird fortgeschrieben und das Tempo weich angeglichen, damit der Ring beim Wechsel nicht springt. */
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SLOW = 60, FAST = 300; // Grad pro Sekunde
+    let ang = 0, last = 0, list = [], tList = 0;
+    const st = new WeakMap();
+    const tick = (now) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+      if (now - tList > 1000) { list = [...document.querySelectorAll('.play-btn')]; tList = now; }
+      if (!document.hidden) for (const b of list) {
+        const s = st.get(b) || { a: ang, v: SLOW }; const want = b.matches(':hover') ? FAST : b.classList.contains('all') ? SLOW * 0.6 : SLOW;
+        s.v += (want - s.v) * Math.min(1, dt * 5); s.a = (s.a + s.v * dt) % 360; st.set(b, s);
+        b.style.setProperty('--pr', s.a.toFixed(1) + 'deg');
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   /* ---------- Helfer ---------- */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };

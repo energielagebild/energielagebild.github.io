@@ -57,8 +57,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .gm-x{display:none!important}
 /* Knopf am rechten Rand der Hauptseite: waagerechte Pille mit Farbring, Glühen und Lichtstreifen */
 .play-btn.play-edge{position:fixed;right:0;top:50%;z-index:60;height:64px;gap:12px;padding:0 20px 0 18px;
-  border-radius:999px 0 0 999px;transform:translateY(-50%);transition:padding .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1);
-  animation:pe-call 7s cubic-bezier(.22,1,.36,1) 2.5s infinite}
+  border-radius:999px 0 0 999px;transform:translateY(-50%);transition:padding .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1);}
 .play-btn.play-edge::before{border-radius:999px 0 0 999px;padding:2.2px;padding-right:0;animation-duration:1.4s}
 .play-btn.play-edge::after{inset:-10px 0 -10px -12px;border-radius:999px 0 0 999px;filter:blur(16px);animation:pa-spin 1.4s linear infinite,pe-breathe 2.6s ease-in-out infinite}
 .play-btn.play-edge .pb-in{inset:2.2px 0 2.2px 2.2px;border-radius:999px 0 0 999px;overflow:hidden;
@@ -70,12 +69,10 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .play-btn.play-edge .pb-t{position:static;width:auto;height:auto;overflow:visible;clip:auto;font:700 18px/1 var(--sans);letter-spacing:.01em;
   background:linear-gradient(90deg,#fff 0%,#ffd3a8 25%,#fff 50%,#ffd3a8 75%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:pe-text 3s linear infinite}
-.play-btn.play-edge .pb-n{position:absolute;top:-8px;left:-6px;right:auto;min-width:23px;height:23px;border-radius:12px;font-size:12px;
-  animation:pe-badge 2.6s cubic-bezier(.22,1,.36,1) infinite}
+.play-btn.play-edge .pb-n{position:absolute;top:-8px;left:-6px;right:auto;min-width:23px;height:23px;border-radius:12px;font-size:12px;}
 .play-btn.play-edge .pb-ar{width:16px;height:16px;opacity:.8;animation:pe-nudge 1.8s cubic-bezier(.22,1,.36,1) infinite}
-.play-btn.play-edge:hover{transform:translateY(-50%);padding-right:30px;animation-play-state:paused}
+.play-btn.play-edge:hover{transform:translateY(-50%)}
 .play-btn.play-edge:hover::after{opacity:.95}
-.play-btn.play-edge:hover .ph{animation:pa-hue 3.2s linear infinite,pe-wiggle .6s cubic-bezier(.22,1,.36,1)}
 .play-btn.play-edge:active{transform:translateY(-50%) scale(.97)}
 @keyframes pe-breathe{0%,100%{opacity:.45}50%{opacity:.85}}
 @keyframes pe-shine{0%{left:-50%}55%,100%{left:130%}}
@@ -387,7 +384,7 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.play-home .pb-in{inset:2.2px 2.2px 2.2px 0;border-radius:0 999px 999px 0;
   background:radial-gradient(80% 120% at 90% 50%,rgba(255,122,26,.18),transparent 60%),#0a0a0f}
 .play-btn.play-home .pb-ar{animation-name:pe-nudge-l}
-.play-btn.play-home:hover{padding-left:30px;padding-right:18px}
+
 @keyframes pe-nudge-l{0%,60%,100%{translate:0 0}30%{translate:-4px 0}}
 @media(max-width:720px){.gm-body{padding-bottom:96px}}
 
@@ -423,9 +420,9 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.pb-fab .pb-sh{position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;transform:skewX(-22deg);
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 40%,rgba(255,255,255,.32) 50%,rgba(255,255,255,.16) 60%,transparent);
   animation:pe-shine 3.6s cubic-bezier(.45,0,.2,1) infinite}
-.play-btn.pb-fab .ph{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(255,122,26,.75));animation:pa-hue 3.2s linear infinite,pf-bob 7s cubic-bezier(.22,1,.36,1) 2.5s infinite}
+.play-btn.pb-fab .ph{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(255,122,26,.75));animation:pa-hue 3.2s linear infinite}
 .play-btn.pb-fab .pb-t,.play-btn.pb-fab .pb-ar{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.play-btn.pb-fab .pb-n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;font-size:11.5px;animation:pe-badge 2.6s cubic-bezier(.22,1,.36,1) infinite}
+.play-btn.pb-fab .pb-n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;font-size:11.5px}
 .play-btn.pb-fab:hover{transform:none}
 .play-btn.pb-fab:active{transform:scale(.92)}
 @keyframes pf-bob{0%,84%,100%{rotate:0deg;scale:1}88%{rotate:-14deg;scale:1.12}92%{rotate:10deg}96%{rotate:-4deg;scale:1}}
@@ -440,3 +437,11 @@ html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play
   .play-btn.play-home .pb-t{font-size:16px}
   .play-btn.play-home .pb-ar{display:block;width:16px;height:16px}
 }
+
+/* Randknöpfe (Tom 22.12.): nichts rutscht oder hüpft. Der Farbring dreht ruhig und wird beim Drüberfahren
+   schneller; games.js führt den Winkel --pr fließend nach (kein Sprung beim Tempowechsel). */
+@property --pr{syntax:'<angle>';inherits:true;initial-value:0deg}
+.play-btn::before,.play-btn::after{background:conic-gradient(from var(--pr),#ff004c,#ff7a1a,#f2ea32,#57e36b,#1fd2d0,#1f7cf0,#8a3cff,#ff004c)!important}
+.play-btn::before{animation:none!important}
+.play-btn::after{animation:pe-breathe 3.2s ease-in-out infinite!important}
+.play-btn:hover::after{opacity:.95}
