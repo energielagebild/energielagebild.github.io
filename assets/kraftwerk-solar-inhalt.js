@@ -2,7 +2,7 @@
 export const PV_QUELLEN = {
   jk: ['JinkoSolar, Datenblatt Tiger Neo JKM560-580N-72HL4-BDV', 'https://jinkosolar.com/uploads/JKM560-580N-72HL4-BDV-F6-EN.pdf'],
   hw: ['Huawei, Datenblatt SUN2000-330KTL-H1', 'https://solar.huawei.com/de/products/sun2000-330ktl-h1/specs/'],
-  sts: ['Huawei, Datenblatt Trafostation STS-3000K-H1', 'https://solarics.de/cdn/shop/files/NewSmartTransformerStation-STS-3000K-H1_1.pdf'],
+  sts: ['Huawei, Datenblatt Trafostation JUPITER-3000K-H1', 'https://www.photomate.eu/photomate-download/26'],
   zsw: ['ZSW, Flächeninanspruchnahme PV-Freiflächenanlagen, Update 2024', 'https://www.zsw-bw.de/fileadmin/user_upload/Flaecheninanspruchnahme_PV-FFA__Update_2024.pdf'],
   uba: ['UBA, Photovoltaik-Freiflächenanlagen (2026)', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/photovoltaik/photovoltaik-freiflaechenanlagen'],
   ise: ['Fraunhofer ISE, Aktuelle Fakten zur Photovoltaik in Deutschland (9.12.2026)', 'https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/aktuelle-fakten-zur-photovoltaik-in-deutschland.pdf'],
@@ -111,7 +111,7 @@ export const PV = {
         'In der Mitte steht der Öltransformator. Der Strom in der einen Wicklung magnetisiert den Eisenkern, und das wechselnde Magnetfeld erzeugt in der zweiten Wicklung eine 25-mal höhere Spannung. Das Öl isoliert und trägt die Wärme zu den Kühlrippen, ganz ohne Pumpe. Darunter fängt eine Wanne das Öl auf, falls etwas undicht wird.',
         'Rechts liegt die Mittelspannungs-Schaltanlage. Bei 20 kV fließen für 3 MW nur noch 87 A je Phase, auf der 800-V-Seite sind es rund 2.170 A.',
       ],
-      z: [['Leistung', '3.400 kVA bei 40 °C'], ['Spannung', '800 V auf 20 kV'], ['Maße', '6.058 × 2.896 × 2.438 mm'], ['Masse', 'unter 15 t'], ['Kühlung', 'Öl und Luft, beides ohne Antrieb (ONAN)'], ['Abgänge', '17 à 250 A, hier 10 belegt'], ['Im Modell', 'Anordnung im Inneren vereinfacht']],
+      z: [['Leistung', '3.300 kVA bei 40 °C'], ['Spannung', '800 V auf 20 kV'], ['Maße', '6.058 × 2.896 × 2.438 mm'], ['Masse', 'unter 15 t'], ['Kühlung', 'Öl und Luft, beides ohne Antrieb (ONAN)'], ['Abgänge', '11 Schalter zu 400 A, hier 10 belegt'], ['Im Modell', 'Anordnung im Inneren vereinfacht']],
       q: ['sts', 'hw'],
     },
     uebergabe: {

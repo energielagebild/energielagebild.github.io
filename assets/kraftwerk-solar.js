@@ -214,15 +214,15 @@ export function modelPV(c) {
     amTisch(new T.BoxGeometry(TL + 0.1, 0.06, 0.05), rest, 4, (q, k) => q.position.set(0, -0.031, ZP[k])); amTisch(cProfil(0.05, 0.06, 0.003).rotateZ(Math.PI / 2), [hero], 4, (q, k) => { q.position.set(0, -0.031, ZP[k]); q.scale.x = TL + 0.1; });
     amTisch(new T.BoxGeometry(0.07, 0.14, SL - 0.3), rest, 5, (q, k) => q.position.set(PX[k], -0.132, -SL / 2)); amTisch(cProfil(0.07, 0.14, 0.004).rotateX(Math.PI / 2), [hero], 5, (q, k) => { q.position.set(PX[k], -0.132, -SL / 2); q.scale.z = SL - 0.3; });
     { // Schrägstrebe vom hinteren Pfosten zum Sparren
-      const y1 = kopf(ZF[1]) - 0.75, z1 = fuss(ZF[1]), zs = -2.25, y2 = kopf(zs) + 0.0, z2 = fuss(zs), dy = y2 - y1, dz = z2 - z1, len = Math.hypot(dy, dz), n = 5, q = new T.InstancedMesh(new T.BoxGeometry(0.05, 0.05, len), st, nT * n); let i = 0;
-      for (const t of tables) for (const x of PX) { o.scale.set(1, 1, 1); o.position.set(t.xc + x + 0.065, (y1 + y2) / 2, zLow(t.i) + (z1 + z2) / 2); o.rotation.set(-Math.atan2(dy, dz), 0, 0); o.updateMatrix(); q.setMatrixAt(i++, o.matrix); } q.frustumCulled = false; world.add(reg(q, 'gestell')); }
+      const y1 = kopf(ZF[1]) - 0.75, z1 = fuss(ZF[1]), zs = -2.25, y2 = kopf(zs) + 0.09, z2 = fuss(zs), dy = y2 - y1, dz = z2 - z1, len = Math.hypot(dy, dz), n = 5, q = new T.InstancedMesh(new T.BoxGeometry(0.05, 0.05, len), st, nT * n); let i = 0;
+      for (const t of tables) for (const x of PX) { o.scale.set(1, 1, 1); o.position.set(t.xc + x + 0.062, (y1 + y2) / 2, zLow(t.i) + (z1 + z2) / 2); o.rotation.set(-Math.atan2(dy, dz), 0, 0); o.updateMatrix(); q.setMatrixAt(i++, o.matrix); } q.frustumCulled = false; world.add(reg(q, 'gestell')); }
     // Klemmen zwischen den Modulen, nur in den beiden vordersten Reihen neben dem Weg
     amTisch(new T.BoxGeometry(0.045, 0.012, 0.07), tables.filter((t) => t.i > NR - 3 && t.k < 2), 48, (q, k) => q.position.set(-TL / 2 + (Math.floor(k / 4) + 1) * (MW + GAP) - GAP / 2, MT + 0.006, ZP[k % 4]), own('gestell', 'klemme', () => col(M.steel(), 0xc9ced4)));
     label('gestell', 'Pfette', -1.6, -0.06, ZP[1], hero.g, 0.13); label('gestell', 'Sparren', PX[2] - 0.0, -0.2, -1.1, hero.g, 0.13); label('gestell', 'Rammpfosten', hero.xc + PX[1], 0.45, zLow(hero.i) + fuss(ZF[0]), world, 0.13); label('gestell', 'Strebe', hero.xc + PX[3], 1.15, zLow(hero.i) + fuss(-2.8), world, 0.13);
   }
 
   /* ---------- Strings: Solarkabel unter den Tischen zum Weg, dort im Kabelkanal zum Wechselrichter ---------- */
-  const wrZ = (j) => zLow(2 + 5 * j) - 5.65, wrX = 2.95, zKab = -3.7, XK = 4.78; // Wechselrichter j = 0..4 je Seite; die Kabel laufen an den hinteren Pfosten hinunter
+  const wrZ = (j) => zLow(2 + 5 * j) - 5.65, wrX = 2.95, zKab = -3.7, XK = 4.86; // Wechselrichter j = 0..4 je Seite; die Kabel laufen an den hinteren Pfosten hinunter
   const FS = [];
   {
     const ka = own('string', 'kabel', () => new T.MeshStandardMaterial({ color: 0x141519, roughness: 0.6 })), rinne = zink('string');
@@ -270,7 +270,7 @@ export function modelPV(c) {
     for (let k = 0; k < 3; k++) { const y = 0.83 + k * 0.145; span(0.1, 0.235, y - 0.055, y + 0.055, -0.093, -0.06, lack(p, 0x33373d), p, g, 0.005); for (const x of [0.125, 0.168, 0.21]) span(x - 0.014, x + 0.014, y - 0.02, y + 0.02, -0.06, -0.052, cu, p, g); // drei Halbbrücken
       span(0.3, 0.44, y - 0.05, y + 0.05, -0.093, -0.02, gelb, p, g, 0.006); for (const x of [0.33, 0.37, 0.41]) span(x - 0.013, x + 0.013, y - 0.053, y + 0.053, -0.02, -0.004, cu, p, g); } // Filterdrosseln
     span(-0.44, 0.44, 1.27, 1.37, -0.093, -0.085, gruen, p, g); inst(new T.BoxGeometry(0.03, 0.02, 0.012), dk, 14, p, (o, k) => o.position.set(-0.39 + k * 0.06, 1.3 + (k % 2) * 0.04, -0.078), g); // Steuerung
-    for (const x of [-0.3, 0, 0.3]) { g.add(at(mesh(new T.TorusGeometry(0.075, 0.01, 8, 28).rotateX(Math.PI / 2), dk, p), x, 0.73, -0.175)); }
+    for (const x of [-0.3, 0, 0.3]) { g.add(at(mesh(new T.TorusGeometry(0.075, 0.01, 8, 28).rotateX(Math.PI / 2), dk, p), x, 0.73, -0.195)); }
     const DCi = [0, 1, 2, 3, 4, 5].map((k) => { const x = -0.44 + (k % 3) * 0.12, y = 0.86 + Math.floor(k / 3) * 0.17; return [[x, 0.7, 0.04], [x, y, 0.04], [-0.1, y, 0.04], [0.1, 0.83 + (k % 3) * 0.145, 0.0]]; });
     FM.wrDc = strom(DCi, 0.007, 0xffb52e, 0.22, g);
     [0xff5a4a, 0xf2c230, 0x4aa8ff].forEach((f, k) => { const y = 0.83 + k * 0.145; FM['wr' + k] = strom([[0.17, y, -0.03], [0.37, y, 0.02], [0.465, y, 0.03], [0.465, 0.76, 0.03], [0.38 + (k - 1) * 0.03, 0.74, 0.04], [0.38 + (k - 1) * 0.03, 0.4, 0.075]], 0.008, f, 0.22, g); });
@@ -314,8 +314,8 @@ export function modelPV(c) {
     for (const x of [-2.1, 2.1]) g.add(at(mesh(new T.BoxGeometry(0.3, 0.07, 0.1), lampen, p), x, 3.06, 1.27));
     const blitz = canvasTex(64, 64, (q) => { q.fillStyle = '#f7cf1b'; q.beginPath(); q.moveTo(32, 4); q.lineTo(62, 58); q.lineTo(2, 58); q.fill(); q.strokeStyle = '#111'; q.lineWidth = 4; q.stroke(); q.fillStyle = '#111'; q.beginPath(); q.moveTo(36, 18); q.lineTo(23, 38); q.lineTo(32, 38); q.lineTo(27, 53); q.lineTo(42, 32); q.lineTo(33, 32); q.fill(); });
     const wm = new T.MeshLambertMaterial({ map: blitz, alphaTest: 0.5 }); for (const x of [-2.5, 2.5]) { const q = new T.Mesh(new T.PlaneGeometry(0.22, 0.22), wm); q.position.set(x, 2.1, 1.172); g.add(q); }
-    // Niederspannung: Sammelschiene, Hauptschalter, 17 Abgangsschalter (10 belegt)
-    span(-2.88, -1.36, 0.5, 2.75, -0.75, -0.3, lack(p, 0xc4c9cd), p, g); inst(new T.BoxGeometry(0.13, 0.24, 0.1), dk, 17, p, (o, k) => o.position.set(-2.76 + (k % 9) * 0.155, k < 9 ? 1.0 : 1.4, -0.24), g); span(-2.35, -1.9, 1.85, 2.4, -0.3, -0.1, dk, p, g, 0.01); span(-2.2, -2.05, 2.02, 2.2, -0.1, -0.07, lack(p, 0xc23a2c), p, g);
+    // Niederspannung: Sammelschiene, Hauptschalter, 11 Abgangsschalter zu 400 A (10 belegt)
+    span(-2.88, -1.36, 0.5, 2.75, -0.75, -0.3, lack(p, 0xc4c9cd), p, g); inst(new T.BoxGeometry(0.17, 0.3, 0.12), dk, 11, p, (o, k) => o.position.set(-2.7 + (k % 6) * 0.23, k < 6 ? 0.95 : 1.42, -0.23), g); span(-2.35, -1.9, 1.85, 2.4, -0.3, -0.1, dk, p, g, 0.01); span(-2.2, -2.05, 2.02, 2.2, -0.1, -0.07, lack(p, 0xc23a2c), p, g);
     for (let k = 0; k < 3; k++) { const y = 2.5 + k * 0.09; span(-2.8, -0.55, y - 0.03, y + 0.03, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); span(-0.6, -0.55, 2.1, y, -0.2 + k * 0.12, -0.185 + k * 0.12, cu, p, g); }
     // Öltransformator: Kessel mit Radiatoren, Ausdehnungsgefäß, innen Kern und Wicklungen
     const oel = M.shell(0x7e8a87), kes = mesh(new T.RoundedBoxGeometry(1.5, 1.45, 0.86, 2, 0.04), oel, p, { shell: true }); g.add(at(kes, 0, 1.25, 0)); span(-0.78, 0.78, 1.985, 2.02, -0.46, 0.46, lack(p, 0x76827f), p, g);
@@ -365,7 +365,7 @@ export function modelPV(c) {
       const u = x > 0 ? -1 : 1; if (u < 0) q.position.y = 2.5; q.add(at(mesh(new T.CylinderGeometry(0.075, 0.075, 0.05, 24), hell, p), 0, u * 0.03, 0)); const dom = mesh(new T.SphereGeometry(0.045, 20, 10, 0, TAU, 0, Math.PI / 2), glasklar({ opacity: 0.45 }), p); if (u < 0) dom.rotation.x = Math.PI; q.add(at(dom, 0, u * 0.055, 0)); q.add(at(mesh(new T.CylinderGeometry(0.016, 0.016, 0.004, 14), dunkel(p), p), 0, u * 0.057, 0)); }
     inst(new T.CylinderGeometry(0.075, 0.09, 0.018, 20), hell, 7, p, (o, k) => o.position.set(0.88, 2.25 + k * 0.032, 0), g); // Strahlenschutz des Temperaturfühlers
     wind = new T.Group(); wind.position.set(0, 3.3, 0); g.add(wind); g.add(at(mesh(new T.CylinderGeometry(0.02, 0.02, 0.12, 10), dunkel(p), p), 0, 3.25, 0)); for (let k = 0; k < 3; k++) { const a = k * TAU / 3, arm = mesh(new T.CylinderGeometry(0.006, 0.006, 0.14, 6).rotateZ(Math.PI / 2), dunkel(p), p); arm.position.set(Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07); arm.rotation.y = -a; wind.add(arm); const s = mesh(new T.SphereGeometry(0.035, 12, 8, 0, Math.PI), own(p, 'schale', () => new T.MeshStandardMaterial({ color: 0x2a2d33, side: T.DoubleSide })), p); s.position.set(Math.cos(a) * 0.16, 0, Math.sin(a) * 0.16); s.rotation.y = -a; wind.add(s); }
-    span(-0.22, 0.22, 1.0, 1.55, 0.05, 0.27, hell, p, g, 0.02); const pv = mesh(modGeo, modMats, 'modul'); pv.scale.set(0.42, 0.7, 0.3); pv.rotation.x = 40 * D; pv.position.set(0, 1.95, 0.24); g.add(pv);
+    span(-0.22, 0.22, 1.0, 1.55, 0.05, 0.27, hell, p, g, 0.02); const pv = mesh(modGeo, modMats, 'modul'); pv.scale.set(0.42, 0.7, 0.3); pv.rotation.x = 40 * D; pv.position.set(0, 1.95, 0.36); g.add(pv);
     label(p, 'Pyranometer', -0.68, 2.82, 0, g, 0.11); label(p, 'Bodenreflexion', 0.5, 2.28, 0.1, g, 0.11); label(p, 'Temperatur', 0.95, 2.62, 0, g, 0.11); label(p, 'Wind', 0, 3.5, 0, g, 0.11);
     // Kameramasten an zwei Ecken
     for (const [x, z] of [[-81.5, 103.5], [81.5, -97.5]]) { world.add(at(mesh(new T.CylinderGeometry(0.05, 0.07, 5, 10), st, p), x, 2.5, z)); const k = mesh(new T.BoxGeometry(0.12, 0.12, 0.34), hell, p); k.position.set(x, 5.05, z); k.lookAt(0, 1, 0); world.add(k); }
