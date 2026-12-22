@@ -162,7 +162,7 @@ export function modelKohle(c) {
       g.fillStyle = '#3f4b36'; g.fillRect(0, 0, w, h); speck(X0, Z0, X0 + SW, Z0 + SD, 40000, ['#48563d', '#364230', '#515f43']); // Wiese
       R(-112, -212, 104, 150, '#5b5a56'); speck(-112, -212, 104, 150, 30000, ['#64635e', '#52514d']);                             // befestigtes Werksgelände
       const C = '#8a8882';
-      for (const q of [[-60, -48, 60, 98], [-60, -92, 60, -48], [-48, -121, 69, -91], [-14, -201, 70, -120], [-76, 32, -44, 120], [-84, -100, -58, -70], [-10, 118, 70, 142], [-68, -240, -44, -214]]) R(...q, C);
+      for (const q of [[-60, -48, 60, 98], [-60, -92, 73, -48], [-48, -121, 69, -91], [-14, -201, 70, -120], [-76, 32, -44, 120], [-84, -100, -58, -70], [-10, 118, 70, 142], [-68, -240, -44, -214]]) R(...q, C);
       g.fillStyle = C; g.beginPath(); g.arc(X(TX), Z(TZ), 83 * PX, 0, TAU); g.fill();
       const road = (x0, z0, x1, z1) => { R(x0, z0, x1, z1, '#2f3134'); g.strokeStyle = 'rgba(235,235,225,.7)'; g.lineWidth = 2; g.setLineDash([3 * PX, 3 * PX]); g.beginPath(); const ho = x1 - x0 > z1 - z0;
         if (ho) { g.moveTo(X(x0), Z((z0 + z1) / 2)); g.lineTo(X(x1), Z((z0 + z1) / 2)); } else { g.moveTo(X((x0 + x1) / 2), Z(z0)); g.lineTo(X((x0 + x1) / 2), Z(z1)); } g.stroke(); g.setLineDash([]); };
@@ -198,6 +198,9 @@ export function modelKohle(c) {
     for (const y of [62, 72]) prism([[y, vorbau(0.1)], [y + 1.7, vorbau(0.1)]], [M.shell(0x3a4148), M.shell(0x3a4148)], 'haus'); // dunkle Lichtbänder
     const zr = (y) => (y > 154 ? -33.5 - Math.sqrt(Math.max(0, 64 - (y - 154) ** 2)) : -41.5); // runde Dachkante an der Rückseite
     prism([84.03, 154, 156, 158, 159.6, 160.8, 161.6, BH].map((y) => [y, [[-31, zr(y)], [31, zr(y)], [31, 10.3], [25.9, 10.3], [25.9, 22], [-25.9, 22], [-25.9, 10.3], [-31, 10.3]]]), [skin(lg), roof], 'haus');
+    // Rauchgasanbau an der Nordseite: petrolfarben mit drei runden Fenstern
+    hull(-31.12, 31.12, 0.2, 84.1, -50.1, -41.6, '#1d4f63', 'haus'); hull(-45, -31.14, 0.2, 76, -50.1, -38.02, '#1d4f63', 'haus'); hull(31.14, 45, 0.2, 76, -50.1, -38.02, '#1d4f63', 'haus');
+    for (const x of [-14, 0, 14]) { const q = add(mesh(new T.CircleGeometry(2.6, 28), M.shell(0x4f7f86), 'haus', { shell: true }), x, 71, -50.24); q.rotation.y = Math.PI; q.userData.noShadow = true; }
     // Bekohlungsanbauten links und rechts
     hull(-45, -31.06, 0.2, 76, -38, 10.25, '#1d4f63', 'haus'); hull(31.06, 45, 0.2, 76, -38, 10.25, '#1d4f63', 'haus');
     // Zwei eckige Treppentürme mit gerundeten Kanten, blauer Linie, Lüftungsschlitzen und runden Fenstern
@@ -473,101 +476,112 @@ export function modelKohle(c) {
       ro.add(mesh(new T.CylinderGeometry(0.7, 0.7, 3.6, 20), dk, 'luvo'));
       for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, b = mesh(new T.BoxGeometry(4.3, 3, 0.09), lm, 'luvo'); b.position.set(Math.cos(a) * 2.9, 0, -Math.sin(a) * 2.9); b.rotation.y = a; ro.add(b); }
       for (const r of [1.8, 2.7, 3.6, 4.4, 5.1]) ro.add(mesh(new T.CylinderGeometry(r, r, 3, 48, 1, true), lm, 'luvo'));
-      // Rauchgaskühler: Rohrbündel, das die Restwärme zurückholt
-      const km = keep(0x5b93b8, { map: tubes(5) });
-      bxs(x0, x1, 20.6, 27.8, -49.9, -43.12, 'luvo', ductL); boxes([-48.7, -47, -45.3].map((z) => [s * 8.3, 24.2, z, 9, 6.6, 0.9]), km, 'luvo');
+      { const [e0, e1] = X(3.6, 41); bxs(e0, e1, 19, 28, -49.9, -43.12, 'luvo', ductL); } // Verteilkanal zu den beiden Gaswegen eines Filters
       // Frischluft: Gebläse, kalter Kanal unter das Rad, heißer Kanal hinauf zum Ringkanal
       const [f0, f1] = X(17.6, 25); cylX(f0, f1, 5, -44, 2.2, paint(0x3c6f94), 'luvo'); span(s * 21 - 2.2, s * 21 + 2.2, 0.2, 2.75, -45.5, -42.5, con, 'luvo');
       const [q0, q1] = X(14.6, 17.55); bxs(q0, q1, 3, 7, -46, -42, 'luvo', am); bxs(q0, q1, 3, 7, -41.98, -33.4, 'luvo', am); bxs(q0, q1, 7.02, 27.6, -36.4, -33.4, 'luvo', am); { const [e0, e1] = X(3.6, 14.58); bxs(e0, e1, 23, 28.7, -37.5, -32.9, 'luvo', am); }
       { const [e0, e1] = X(3.6, 14.4); bxs(e0, e1, 32.5, 36, -37.5, -32.9, 'luvo', wl); const [h0, h1] = X(14.42, 16.9); span(h0, h1, 32.5, 56.8, -37, -34.6, wl, 'luvo'); span(h0, h1, 54.2, 56.78, -34.58, KM - 20.77, wl, 'luvo'); }
     }
-    // Verteilkanäle vor dem Filter
-    for (const s of [-1, 1]) { const [x0, x1] = s < 0 ? [-47, -3.6] : [3.6, 47]; bxs(x0, x1, 20.6, 30.6, -54, -50.06, 'efilter', ductL); }
   }
   /* ---------- Elektrofilter: zwei Filter mit je zwei Gaswegen und drei elektrischen Feldern hintereinander ---------- */
-  // Er steht nicht am Boden: Das Gehäuse hängt mit den Trichtern hoch in einem Stahlgerüst, das Rauchgas strömt waagerecht hindurch
-  const EC = [-42, -15, 15, 42], EF = [-62, -70, -78], EY = 11, e0 = G.children.length;
+  // Nach Fotos von Block K (KuLaDig) und Neurath: silberne Blechgehäuse auf einem petrolfarbenen Unterbau mit Betonsockel, ringsum ein Laufsteg.
+  // Die Rauchgaskanäle queren die Straßen hoch in der Luft und weiten sich vor dem Gehäuse zu schrägen Trichtern. Je zwei Kanäle bilden eine Raute.
+  const EC = [-42.3, -15, 15, 42.3], EF = [-64.3, -71.5, -78.7], CC = [-28.7, 28.7], ES = -60.5, EN = -82.5, EB = 13.2, ET = 30.5; // Mitte der Gaswege, Felder, Filtermitten, Süd- und Nordwand, Unter- und Oberkante
   const korona = new T.MeshBasicMaterial({ color: 0x5f7dff, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
   const staub = { n: 1500, p: null, m: null };
+  const matt = (o) => { for (const m of o.material) { m.clearcoat = 0; m.roughness = 0.9; } return o; }; // Trapezblech spiegelt kaum, sonst wirkt es im flachen Blick grau
+  const silberM = (w, h) => { const m = M.shell(0xffffff); m.map = sheet('#c2cace', w, h); m.roughness = 0.42; m.metalness = 0.25; return m; };
   {
-    const cas = (hex, w, h) => { const m = M.shell(0xffffff); m.map = sheet(hex, w, h); return m; }, rib = [], ribM = M.shell(0xa9b0b6);
-    for (const [x0, x1] of [[-56, -1.4], [1.4, 56]]) {
-      const a = cas('#c3c8cc', 24, 24), b = cas('#c3c8cc', 54, 24), r = M.shell(0x8f969c);
-      add(edges(mesh(new T.BoxGeometry(x1 - x0, 23, 24), [a, a, r, r, b, b], 'efilter', { shell: true })), (x0 + x1) / 2, 20.5, -70);
-      // Versteifungsrippen außen auf dem Gehäuse
-      for (let x = x0 + 0.3; x <= x1; x += (x1 - x0 - 0.6) / 18) for (const z of [-82.16, -57.84]) rib.push([x, 20.5, z, 0.28, 22.6, 0.3]);
-      for (let z = -81.7; z <= -58; z += 23.4 / 8) for (const x of [x0 - 0.16, x1 + 0.16]) if (Math.abs(x) > 2) rib.push([x, 20.5, z, 0.3, 22.6, 0.28]);
-      for (const y of [12.5, 19, 25.5]) { for (const z of [-82.2, -57.8]) rib.push([(x0 + x1) / 2, y, z, x1 - x0, 0.3, 0.38]); const x = x0 < 0 ? x0 - 0.2 : x1 + 0.2; rib.push([x, y, -70, 0.38, 0.3, 24]); }
-    }
-    reg(boxes(rib, ribM, null), 'efilter', { shell: true });
-    const plM = keep(0x6d7780, { metalness: 0.6, map: canvasTex(64, 8, (g) => { g.fillStyle = '#e8ecef'; g.fillRect(0, 0, 64, 8); for (let x = 0; x < 64; x += 16) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, 8); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x + 3, 0, 2, 8); } }, 2, 1) });
-    const frM = paint(0x5d6872), klM = paint(0x8a4b32), trM = paint(0x4f6b5a, { metalness: 0.3 }), isoM = new T.MeshStandardMaterial({ color: 0x8a3f2c, roughness: 0.25 }), hopM = paint(0x7a838b, { side: T.DoubleSide });
-    const loch = new T.MeshStandardMaterial({ color: 0x8b949b, roughness: 0.5, metalness: 0.5, side: T.DoubleSide, alphaTest: 0.5, map: canvasTex(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[16, 16], [48, 16], [0, 48], [32, 48], [64, 48]]) { g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); } }, 16, 13) });
-    const pl = [], wire = [], fr = [], ham = [], sh = [], tk = [], iso = [], lead = [], val = [], hp = [];
-    for (const c0 of EC) {
-      loft('z', [c0 - 12.4, c0 + 12.4, 10.4, 31, -57.6], [c0 - 6, c0 + 6, 10, 19, -54.02], ductL, 'efilter', true);
-      loft('z', [c0 - 3.5, c0 + 3.5, 5.5, 12.5, -86], [c0 - 12.4, c0 + 12.4, 10.4, 31, -82.4], ductL, 'efilter', true);
-      for (const [z, w, h, y] of [[-57.1, 22.4, 18.4, 19.9], [-56.1, 18.8, 15, 18.2]]) add(mesh(new T.PlaneGeometry(w, h), loch, 'efilter'), c0, y, z); // Lochbleche verteilen das Gas
-      for (const z of EF) {
-        for (let k = 0; k < 19; k++) pl.push([c0 - 11.7 + k * 1.3, 20.8, z, 0.09, 17.2, 6.7]);                                  // Niederschlagsplatten
-        for (let k = 0; k < 18; k++) { const x = c0 - 11.05 + k * 1.3; for (const dz of [-2.7, -1.8, -0.9, 0, 0.9, 1.8, 2.7]) wire.push([[x, 13, z + dz], [x, 28.8, z + dz], 0.03]); fr.push([[x, 28.8, z - 3], [x, 28.8, z + 3], 0.05], [[x, 13, z - 3], [x, 13, z + 3], 0.05]); } // Sprühdrähte im Rahmen
-        fr.push([[c0 - 11.6, 29.4, z], [c0 + 11.6, 29.4, z], 0.16]); for (const x of [-9, -3, 3, 9]) { fr.push([[c0 + x, 29.4, z], [c0 + x, 33.2, z], 0.07]); iso.push([[c0 + x, 32.1, z], [c0 + x, 33.4, z], 0.5]); }
-        sh.push([[c0 - 12, 11.5, z + 3.7], [c0 + 12, 11.5, z + 3.7], 0.1]); for (let k = 0; k < 19; k++) { const a = k * 0.9, x = c0 - 11.7 + k * 1.3; ham.push([[x, 11.5, z + 3.7], [x, 11.5 + Math.cos(a) * 0.75, z + 3.7 + Math.sin(a) * 0.75 * 0.35], 0.06], [[x - 0.2, 11.5 + Math.cos(a) * 0.8, z + 3.7 + Math.sin(a) * 0.28], [x + 0.2, 11.5 + Math.cos(a) * 0.8, z + 3.7 + Math.sin(a) * 0.28], 0.2]); } // Klopfwerk
-        tk.push([c0 + 6, 34, z - 1.7, 2.6, 1.9, 1.6]); for (const d of [-0.9, -0.3, 0.3, 0.9]) tk.push([c0 + 6 + d, 34, z - 2.7, 0.12, 1.5, 0.4]); lead.push([[c0 + 6, 35, z - 1.4], [c0 + 6, 35.8, z - 1.4], 0.16], [[c0 - 9.2, 35.6, z], [c0 + 9.2, 35.6, z], 0.13], [[c0 + 6, 35.7, z - 1.4], [c0 + 6, 35.7, z], 0.1]); for (const x of [-9, -3, 3, 9]) lead.push([[c0 + x, 33.4, z], [c0 + x, 35.6, z], 0.1]);
-        for (const x of [-9.3, -3.1, 3.1, 9.3]) { hp.push([c0 + x, 6.3, z]); val.push([[c0 + x, 2.3, z], [c0 + x, 3, z], 0.34]); }
+    const P = 'efilter', roof = M.shell(0x7f878d), blau = paint(0x2c4a75, { metalness: 0.3 }), grau = paint(0x9aa4ab, { metalness: 0.5 }), wand = M.shell(0xb9b5aa), tk1 = M.shell(0x1f9aa3), hell = silberM(2, 9);
+    const lam = M.shell(0xffffff); lam.clearcoat = 0; lam.roughness = 0.9; lam.map = canvasTex(32, 64, (g) => { g.fillStyle = '#18323d'; g.fillRect(0, 0, 32, 64); for (let y = 0; y < 64; y += 8) { g.fillStyle = '#4b7f8d'; g.fillRect(0, y, 32, 4); } }, 1, 3);
+    const tafel = (w, h, x, y, z, ry, m) => { const q = add(mesh(new T.PlaneGeometry(w, h), m, P, { shell: true }), x, y, z); q.rotation.y = ry; q.userData.noShadow = true; };
+    const dL = silberM(10, 9), dD = silberM(20, 14), kast = (x0, x1, y0, y1, z0, z1, m) => add(edges(mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, P, { shell: true })), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    CC.forEach((C, n) => {
+      const x0 = n ? 1.4 : -56, x1 = n ? 56 : -1.4, a = silberM(22, 17.3), b = silberM(54.6, 17.3);
+      kast(x0, x1, EB, ET, EN, ES, [a, a, roof, roof, b, b]);
+      // Unterbau um die Aschetrichter: Betonsockel, petrolfarbene Verkleidung, silbernes Band unter dem Laufsteg
+      kast(x0 + 0.1, x1 - 0.1, 0.2, 3.6, EN + 0.1, ES - 0.1, wand); matt(hull(x0 + 0.2, x1 - 0.2, 3.62, 10.78, EN + 0.2, ES - 0.2, '#1c5a78', P)); kast(x0 + 0.1, x1 - 0.1, 10.8, 12.8, EN + 0.1, ES - 0.1, [a, a, roof, roof, b, b]);
+      for (const x of [C - 15, C + 9]) { tafel(15, 2, x, 4.9, ES - 0.14, 0, lam); tafel(15, 2, x, 4.9, EN + 0.14, Math.PI, lam); } for (const x of [C - 3, C + 22]) { tafel(2.2, 2.8, x, 1.7, ES - 0.04, 0, tk1); tafel(2.2, 2.8, x, 1.7, EN + 0.04, Math.PI, tk1); }
+      // Laufsteg ringsum, von Konsolen getragen
+      const w = 1.5, e = 0.06, st = []; for (const [u0, u1, v0, v1] of [[x0 - w, x1 + w, ES + e, ES + w], [x0 - w, x1 + w, EN - w, EN - e], n ? [x1 + e, x1 + w, EN, ES] : [x0 - w, x0 - e, EN, ES]]) st.push([(u0 + u1) / 2, 12.98, (v0 + v1) / 2, u1 - u0, 0.24, v1 - v0]);
+      for (let x = x0 + 1; x < x1; x += 4.4) for (const [z, d] of [[ES, 1], [EN, -1]]) st.push([x, 12.72, z + d * 0.78, 0.2, 0.26, 1.4]); boxes(st, blau, P);
+      const X = n ? x1 + w : x0 - w, Y = n ? x0 : x1; rail(Y, ES + w, X, ES + w, 13.1, P, grau); rail(Y, EN - w, X, EN - w, 13.1, P, grau); rail(X, EN - w, X, ES + w, 13.1, P, grau);
+      for (const o of [-1, 1]) {
+        const c = EC[n * 2 + (o > 0 ? 1 : 0)], ti = C + o * 10.5, si = C + o * 5.55, to = C + o * 8, so = C + o * 3.42;
+        // Eintritt: Kanal vom Kesselhaus schräg nach außen, Dehnfuge, dann der Trichter
+        loft('z', [ti - 5, ti + 5, 18, 27, -54.6], [si - 5.5, si + 5.5, 18, 27, -50.14], dL, P, true); loft('z', [c - 13.25, c + 13.25, EB + 0.1, ET - 0.1, ES + 0.02], [ti - 5, ti + 5, 18, 27, -54.7], dD, P, true); kast(ti - 5.2, ti + 5.2, 17.8, 27.2, -54.95, -54.35, hell);
+        // Austritt: Trichter, Dehnfuge, die beiden Kanäle eines Filters laufen über der Straße zusammen
+        loft('z', [to - 4.3, to + 4.3, 18.7, 27, -88], [c - 13.25, c + 13.25, EB + 0.1, ET - 0.1, EN - 0.02], dD, P, true); loft('z', [so - 3.38, so + 3.38, 18.7, 27, -92.5], [to - 4.3, to + 4.3, 18.7, 27, -88.1], dL, P, true); kast(to - 4.5, to + 4.5, 18.5, 27.2, -88.35, -87.75, hell);
       }
-    }
-    boxes(pl, plM, 'efilter'); bars(wire, paint(0xd8c27a, { metalness: 0.7, roughness: 0.3 }), 'efilter', 4); bars(fr, frM, 'efilter', 6); bars(sh, steel, 'efilter', 8); bars(ham, klM, 'efilter', 8);
+      kast(C - 6.8, C + 6.8, 18.7, 27, -104, -92.52, silberM(12, 9)); // gemeinsamer Kanal auf dem Dach des Saugzuggebäudes
+      // Dach: Geländer, Leuchten, acht Hauben über den Transformatoren
+      for (const z of [ES - 0.3, EN + 0.3]) rail(x0 + 0.3, z, x1 - 0.3, z, ET, P, grau); for (const x of [x0 + 0.3, x1 - 0.3]) rail(x, EN + 0.3, x, ES - 0.3, ET, P, grau);
+      const lp = [], lk = []; for (let x = x0 + 3; x < x1; x += 9.7) for (const z of [ES - 0.35, EN + 0.35]) { lp.push([[x, ET, z], [x, ET + 2.7, z], 0.06]); lk.push([x, ET + 2.75, z, 1.9, 0.14, 0.26]); } bars(lp, grau, P); boxes(lk, grau, P);
+    });
+    // Übergänge zum Kesselhaus: oben aufs Filterdach, unten auf den Laufsteg. Rohrbrücke am Ostende
+    { const st = [], g = []; for (const [x, y, z0, z1] of [[28.7, ET + 0.35, -60.6, -50.2], [44, 13, -58.95, -50.2], [-44, 13, -58.95, -50.2]]) { st.push([x, y - 0.12, (z0 + z1) / 2, 1.5, 0.2, z1 - z0]); for (const d of [-0.75, 0.75]) { st.push([x + d, y - 0.45, (z0 + z1) / 2, 0.16, 0.55, z1 - z0]); rail(x + d, z0, x + d, z1, y, P, grau); } }
+      boxes(st, blau, P); for (const x of [40.4, 42.8]) { for (const y of [6.2, 8.8]) g.push([[x, y, -60.6], [x, y, -50.1], 0.14]); for (let z = -60.6; z < -50.2; z += 2.1) g.push([[x, 6.2, z], [x, 8.8, z + 2.1], 0.08], [[x, 6.2, z], [x, 8.8, z], 0.09]); }
+      for (const z of [-58.5, -52.2]) for (const x of [40.4, 42.8]) g.push([[x, 0.2, z], [x, 6.2, z], 0.2]); bars(g, grau, P); bars([6.7, 7.4, 8.1].flatMap((y, i) => [40.95, 41.6, 42.25].map((x) => [[x, y, -60.6], [x, y, -50.1], 0.2 + i * 0.03])), lag, P, 12); }
+    // Schaltanlagengebäude am Ostende
+    matt(hull(58.6, 70.6, 3.02, 13.4, -81, -64, '#1c5a78', P)); kast(58.5, 70.7, 0.2, 3, -81.1, -63.9, wand); for (const y of [5.6, 9.4]) for (const z of [-77.5, -74.7, -71.9, -69.1]) tafel(1.9, 2.9, 70.74, y, z, Math.PI / 2, lam); tafel(3, 2.6, 70.84, 1.6, -66.4, Math.PI / 2, tk1); { const l = []; for (const z of [-64.6, -65.2]) l.push([[70.95, 0.3, z], [70.95, 14.5, z], 0.05]); for (let y = 0.8; y < 14.4; y += 0.4) l.push([[70.95, y, -64.6], [70.95, y, -65.2], 0.03]); bars(l, grau, P); }
+    // Innen
+    const plM = keep(0x6d7780, { metalness: 0.6, map: canvasTex(64, 8, (g) => { g.fillStyle = '#e8ecef'; g.fillRect(0, 0, 64, 8); for (let x = 0; x < 64; x += 16) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, 8); g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(x + 3, 0, 2, 8); } }, 2, 1) });
+    const frM = paint(0x5d6872), klM = paint(0x8a4b32), trM = paint(0x8d979c, { metalness: 0.3 }), isoM = new T.MeshStandardMaterial({ color: 0x8a3f2c, roughness: 0.25 }), hopM = paint(0x7a838b, { side: T.DoubleSide });
+    const loch = new T.MeshStandardMaterial({ color: 0x8b949b, roughness: 0.5, metalness: 0.5, side: T.DoubleSide, alphaTest: 0.5, map: canvasTex(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[16, 16], [48, 16], [0, 48], [32, 48], [64, 48]]) { g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); } }, 16, 13) });
+    const pl = [], wire = [], fr = [], ham = [], sh = [], tk = [], hb = [], iso = [], lead = [], val = [], hp = [], co = [];
+    EC.forEach((c0, n) => {
+      const ti = CC[n >> 1] + (n % 2 ? 10.5 : -10.5); for (const [z, f] of [[ES + 0.5, 0.06], [ES + 2, 0.33]]) add(mesh(new T.PlaneGeometry(2 * (13.25 - 8.25 * f) - 0.3, 17.1 - 8.1 * f - 0.3), loch, P), c0 + (ti - c0) * f, 21.85 + 0.65 * f, z); // Lochbleche verteilen das Gas
+      for (const [i, z] of EF.entries()) {
+        for (let k = 0; k < 19; k++) pl.push([c0 - 11.7 + k * 1.3, 21.9, z, 0.09, 13.4, 6.2]);                                  // Niederschlagsplatten
+        for (let k = 0; k < 18; k++) { const x = c0 - 11.05 + k * 1.3; for (const dz of [-2.6, -1.56, -0.52, 0.52, 1.56, 2.6]) wire.push([[x, 15.6, z + dz], [x, 28.4, z + dz], 0.03]); fr.push([[x, 28.4, z - 2.8], [x, 28.4, z + 2.8], 0.05], [[x, 15.6, z - 2.8], [x, 15.6, z + 2.8], 0.05]); } // Sprühdrähte im Rahmen
+        fr.push([[c0 - 11.6, 28.95, z], [c0 + 11.6, 28.95, z], 0.16]); for (const x of [-9, -3, 3, 9]) { fr.push([[c0 + x, 28.95, z], [c0 + x, 30, z], 0.07]); iso.push([[c0 + x, 29.25, z], [c0 + x, 30, z], 0.36]); }
+        sh.push([[c0 - 12, 14.6, z + 3.35], [c0 + 12, 14.6, z + 3.35], 0.1]); for (let k = 0; k < 19; k++) { const a = k * 0.9, x = c0 - 11.7 + k * 1.3; ham.push([[x, 14.6, z + 3.35], [x, 14.6 + Math.cos(a) * 0.75, z + 3.35 + Math.sin(a) * 0.22], 0.06], [[x - 0.2, 14.6 + Math.cos(a) * 0.8, z + 3.35 + Math.sin(a) * 0.23], [x + 0.2, 14.6 + Math.cos(a) * 0.8, z + 3.35 + Math.sin(a) * 0.23], 0.2]); } // Klopfwerk
+        for (const x of i === 1 ? [-6, 6] : [i ? 6 : -6]) { const X = c0 + x, Z = z + (i - 1) * 0.6 - 1.9; tk.push([X, 31.55, Z, 2.2, 1.7, 1.5]); for (const d of [-0.8, -0.27, 0.27, 0.8]) tk.push([X + d, 31.55, Z - 0.92, 0.12, 1.3, 0.3]); hb.push([X, 32.1, Z + 0.4, 3.4, 3, 4.4]); lead.push([[X, 30.2, Z + 0.4], [X, 30.9, Z + 0.4], 0.1], [[X, 30.2, Z + 0.4], [X, 30.2, z], 0.1]); }
+        lead.push([[c0 - 9.2, 30.2, z], [c0 + 9.2, 30.2, z], 0.12]);
+        for (const x of [-9.3, -3.1, 3.1, 9.3]) { hp.push([c0 + x, 10.2, z]); val.push([[c0 + x, 6, z], [c0 + x, 6.95, z], 0.34]); }
+      }
+      for (const x of [-12.4, 0, 12.4]) for (const z of [ES - 0.6, -67.9, -75.1, EN + 0.6]) co.push([c0 + x, 6.6, z, 0.5, 12.6, 0.5]);
+    });
+    boxes(pl, plM, P); bars(wire, paint(0xd8c27a, { metalness: 0.7, roughness: 0.3 }), P, 4); bars(fr, frM, P, 6); bars(sh, steel, P, 8); bars(ham, klM, P, 8); boxes(co, blau, P);
     { const kw = bars(wire.map(([a, b]) => [a, b, 0.12]), korona, null, 5); kw.userData.fx = true; kw.renderOrder = 4; }
-    boxes(tk, trM, 'efilter'); bars(iso, isoM, 'efilter', 16); bars(lead, lag, 'efilter', 8); bars(val, dk, 'efilter', 12);
+    boxes(tk, trM, P); reg(boxes(hb, M.shell(0xd9dcda), null), P, { shell: true }); bars(iso, isoM, P, 16); bars(lead, lag, P, 8); bars(val, dk, P, 12);
     { // Aschetrichter: 48 Pyramiden, aus einem Grundkörper vervielfältigt
-      const g = new T.CylinderGeometry(3.05 * Math.SQRT2, 0.4, 6.6, 4, 1, true).rotateY(Math.PI / 4).scale(1, 1, 1.29), im = new T.InstancedMesh(g, hopM, hp.length), m4 = new T.Matrix4(); hp.forEach((q, i) => im.setMatrixAt(i, m4.makeTranslation(...q))); im.computeBoundingSphere(); G.add(reg(im, 'efilter'));
-      const pp = []; for (const z of EF) pp.push([[-56.8, 1.9, z], [54.4, 1.9, z], 0.2]); pp.push([[-56.8, 1.9, EF[2]], [-56.8, 1.9, EF[0]], 0.28]); bars(pp, steel, 'asche', 10); }
-    // Dach: Geländer, Laufstege; seitlich ein Treppenturm
-    for (const [x0, x1] of [[-55.7, -1.8], [1.8, 55.7]]) { for (const z of [-58.2, -81.8]) rail(x0, z, x1, z, 32, 'efilter'); for (const x of [x0, x1]) rail(x, -81.8, x, -58.2, 32, 'efilter'); for (const z of [-66, -74]) span(x0 + 0.3, x1 - 0.3, 32.02, 32.14, z - 0.5, z + 0.5, dk, 'efilter'); }
-    for (const o of G.children.slice(e0)) o.position.y += EY;
-    // Verkleidung: petrolfarbener Kasten, darüber die weiße Haube mit runden Kanten
-    hull(-56.7, 56.7, 12.25, 37.5, -85.95, -54.05, '#1d4f63', 'efilter');
-    { const sh = new T.Shape(), z0 = 54.05, z1 = 85.95, q = 6; sh.moveTo(z0, 37.52); sh.lineTo(z0, 48.5 - q); sh.absarc(z0 + q, 48.5 - q, q, Math.PI, Math.PI / 2, true); sh.lineTo(z1 - q, 48.5); sh.absarc(z1 - q, 48.5 - q, q, Math.PI / 2, 0, true); sh.lineTo(z1, 37.52); sh.closePath();
-      const m = M.shell(0xe6e9ea); m.roughness = 0.45; add(edges(mesh(new T.ExtrudeGeometry(sh, { depth: 113.4, bevelEnabled: false, curveSegments: 14 }).rotateY(Math.PI / 2), m, 'efilter', { shell: true })), -56.7, 0, 0); }
-    // Traggerüst: Stützen bis zum Boden, Trägerrost, Verbände. Darunter ist es offen
-    { const st = paint(0x2f3d4a, { metalness: 0.4 }), co = [], bm = [], vb = [], XS = [-55.5, -41.6, -27.7, -13.9, 0, 13.9, 27.7, 41.6, 55.5], ZS2 = [-84.8, -70, -55.4];
-      for (const x of XS) { for (const z of ZS2) { co.push([x, 5.6, z, 0.9, 11, 0.9]); co.push([x, 0.25, z, 2, 0.4, 2]); } bm.push([x, 11.65, -70.1, 0.8, 1.1, 30.3]); }
-      for (const z of ZS2) bm.push([0, 11.6, z, 112, 0.9, 0.6]);
-      for (const i of [0, 3, 5, 7]) for (const z of [-84.8, -55.4]) vb.push([[XS[i], 0.5, z], [XS[i + 1], 11, z], 0.16], [[XS[i + 1], 0.5, z], [XS[i], 11, z], 0.16]);
-      for (const x of [XS[0], 0, XS[8]]) for (const [u, v] of [[-84.8, -70], [-70, -55.4]]) vb.push([[x, 0.5, u], [x, 11, v], 0.16], [[x, 0.5, v], [x, 11, u], 0.16]);
-      boxes(co, st, 'efilter'); boxes(bm, st, 'efilter'); bars(vb, st, 'efilter', 8); }
-    { const l = [], b = [], X0 = -60.5, X1 = -57.3, Z0 = -80, Z1 = -72; for (const x of [X0, X1]) for (const z of [Z0, Z1]) l.push([[x, 0.1, z], [x, 45, z], 0.13]);
-      for (let k = 0; k < 11; k++) { const y0 = 0.2 + k * 3.97, y1 = y0 + 3.97, d = k % 2 ? -1 : 1, za = d > 0 ? Z0 + 1.4 : Z1 - 1.4, zb = d > 0 ? Z1 - 1.4 : Z0 + 1.4, x = d > 0 ? -59.7 : -58.1;
-        for (const s of [-0.6, 0.6]) l.push([[x + s, y0, za], [x + s, y1, zb], 0.09], [[x + s, y0 + 1.05, za], [x + s, y1 + 1.05, zb], 0.045]); for (let q = 1; q < 14; q++) { const f = q / 14; b.push([x, y0 + 3.97 * f, za + (zb - za) * f, 1.15, 0.06, 0.3]); }
-        b.push([-58.9, y1, d > 0 ? Z1 - 0.7 : Z0 + 0.7, 3.2, 0.1, 1.4]); const zr = d > 0 ? Z1 : Z0; l.push([[X0, y1 + 1.05, zr], [X1, y1 + 1.05, zr], 0.045]); }
-      bars(l, railM, 'efilter', 6); boxes(b, dk, 'efilter'); }
+      const g = new T.CylinderGeometry(3.05 * Math.SQRT2, 0.4, 6.4, 4, 1, true).rotateY(Math.PI / 4).scale(1, 1, 1.17), im = new T.InstancedMesh(g, hopM, hp.length), m4 = new T.Matrix4(); hp.forEach((q, i) => im.setMatrixAt(i, m4.makeTranslation(...q))); im.computeBoundingSphere(); G.add(reg(im, P));
+      const pp = []; for (const z of EF) pp.push([[-56.8, 5.7, z], [54.4, 5.7, z], 0.2]); pp.push([[-56.8, 5.7, EF[2]], [-56.8, 5.7, EF[0]], 0.28]); bars(pp, steel, 'asche', 10); }
+    // Treppenturm am Westende
+    { const l = [], b = [], X0 = -61.2, X1 = -58, Z0 = -82, Z1 = -74, H = 3.8; for (const x of [X0, X1]) for (const z of [Z0, Z1]) l.push([[x, 0.1, z], [x, 32, z], 0.13]);
+      for (let k = 0; k < 8; k++) { const y0 = 0.2 + k * H, y1 = y0 + H, d = k % 2 ? -1 : 1, za = d > 0 ? Z0 + 1.4 : Z1 - 1.4, zb = d > 0 ? Z1 - 1.4 : Z0 + 1.4, x = d > 0 ? -60.4 : -58.8;
+        for (const s of [-0.6, 0.6]) l.push([[x + s, y0, za], [x + s, y1, zb], 0.09], [[x + s, y0 + 1.05, za], [x + s, y1 + 1.05, zb], 0.045]); for (let q = 1; q < 14; q++) { const f = q / 14; b.push([x, y0 + H * f, za + (zb - za) * f, 1.15, 0.06, 0.3]); }
+        b.push([-59.6, y1, d > 0 ? Z1 - 0.7 : Z0 + 0.7, 3.2, 0.1, 1.4]); const zr = d > 0 ? Z1 : Z0; l.push([[X0, y1 + 1.05, zr], [X1, y1 + 1.05, zr], 0.045]); }
+      b.push([-57, 30.6, Z0 + 0.7, 2, 0.1, 1.4]); bars(l, grau, P, 6); boxes(b, blau, P); }
     // Staub: strömt mit dem Gas ein, wandert zu den Platten und fällt beim Abklopfen in die Trichter
     const pos = new Float32Array(staub.n * 3), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); staub.m = new T.PointsMaterial({ color: 0xf0a850, size: 0.62, transparent: true, opacity: 0, depthWrite: false }); staub.p = new T.Points(g, staub.m); staub.p.frustumCulled = false; G.add(staub.p);
   }
   const layStaub = (t) => { const p = staub.p.geometry.attributes.position; for (let i = 0; i < staub.n; i++) {
-    const h1 = (i * 0.61803) % 1, h2 = (i * 0.75487) % 1, h3 = (i * 0.56984) % 1, f = (t * 0.07 + h3) % 1, cap = 0.06 + 0.6 * h2, vorn = i % 3 === 0, lane = vorn ? 7 : Math.floor(h1 * 18), c0 = vorn ? EC[2] : EC[i % 4], q = Math.min(1, f / cap);
-    const x = c0 - 11.05 + lane * 1.3 + 0.55 * q * (vorn || i & 1 ? -1 : 1), y0 = EY + 13.5 + 14.5 * ((i * 0.4142) % 1), z = -58.4 - 23 * Math.min(f, cap) / 0.7, d = Math.max(0, (f - cap) / (1 - cap));
-    p.setXYZ(i, x, y0 + (EY + 6.5 - y0) * d * d, z); } p.needsUpdate = true; };
+    const h1 = (i * 0.61803) % 1, h2 = (i * 0.75487) % 1, h3 = (i * 0.56984) % 1, f = (t * 0.07 + h3) % 1, cap = 0.06 + 0.6 * h2, vorn = i % 3 === 0, lane = vorn ? 10 : Math.floor(h1 * 18), c0 = vorn ? EC[2] : EC[i % 4], q = Math.min(1, f / cap);
+    const x = c0 - 11.05 + lane * 1.3 + 0.55 * q * (vorn || i & 1 ? -1 : 1), y0 = 16 + 11.8 * ((i * 0.4142) % 1), z = -61.2 - 20.4 * Math.min(f, cap) / 0.66, d = Math.max(0, (f - cap) / (1 - cap));
+    p.setXYZ(i, x, y0 + (8.6 - y0) * d * d, z); } p.needsUpdate = true; };
   layStaub(0);
   /* ---------- Saugzuggebläse ---------- */
-  const FX = [5, 42];
+  // Der Kanal eines Filters kommt über das Dach, fällt ins Gebäude, läuft waagerecht durch das Axialgebläse und steigt wieder auf das Dach zum Kühler
+  const FX = [5, 52], FZ = -100.6;
   {
-    const b1 = (x0, x1, y0, y1, z0, z1, part) => add(edges(mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), ductS, part, { shell: true })), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-    b1(-45.5, 8.5, 16.5, 23.5, -90.5, -86.02, 'saugzug'); b1(11.5, 45.5, 16.5, 23.5, -90.5, -86.02, 'saugzug');
-    hull(-45, 66, 2.6, 18, -118, -94, '#2c5a86', 'saugzug'); span(-45.4, 66.4, 0.2, 2.6, -118.4, -93.6, con, 'saugzug');
-    const fm = paint(0x3f7aa8), bl = M.steel();
-    for (const x of FX) {
-      b1(x - 3.5, x + 3.5, 5.5, 23.5, -93.96, -90.52, 'saugzug'); b1(x - 3.5, x + 3.5, 5.5, 12.5, -98, -93.98, 'saugzug');
-      const cs = M.shell(0x3f7aa8); add(mesh(new T.CylinderGeometry(3.5, 3.5, 12, 48, 1, true).rotateX(Math.PI / 2), cs, 'saugzug', { shell: true }), x, 9, -104.1);
-      for (const z of [-98.3, -110]) add(mesh(new T.TorusGeometry(3.55, 0.25, 10, 48), fm, 'saugzug'), x, 9, z);
-      const ro = new T.Group(); ro.position.set(x, 9, -104); G.add(ro); fans.push(ro);
-      ro.add(mesh(new T.CylinderGeometry(1.5, 1.5, 3.2, 32).rotateX(Math.PI / 2), dk, 'saugzug'));
-      for (const dz of [-0.9, 0.9]) for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, h = new T.Group(), b = mesh(new T.BoxGeometry(0.75, 1.7, 0.12), bl, 'saugzug'); b.position.y = 2.4; b.rotation.y = 0.7; h.add(b); h.position.z = dz; h.rotation.z = a; ro.add(h); }
-      span(x - 2.4, x + 2.4, 2.6, 5.3, -107, -101, con, 'saugzug');
-      b1(x - 3.5, x + 3.5, 5.5, 12.5, -119.9, -110.1, 'saugzug');
-    }
-    for (const x of [-34, -20, 18, 29, 56]) span(x - 2, x + 2, 18.02, 20.6, -110, -104, lag, 'saugzug'); // Lüftung auf dem Dach
+    const P = 'saugzug', b1 = (x0, x1, y0, y1, z0, z1, m = ductS) => add(edges(mesh(new T.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, P, { shell: true })), (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    matt(hull(-45, 66, 5.02, 18, -119.5, -97, '#1f5f86', P)); b1(-45.1, 66.1, 0.2, 5, -119.6, -96.9, M.shell(0xb0aea6));
+    { const tk = M.shell(0x1f9aa3), q = add(mesh(new T.PlaneGeometry(5, 4.4), M.shell(0x2a3238), P, { shell: true }), 66.16, 2.4, -101.5); q.rotation.y = Math.PI / 2; for (const z of [-98.7, -104.3]) { const t = add(mesh(new T.PlaneGeometry(0.5, 4.6), tk, P, { shell: true }), 66.17, 2.5, z); t.rotation.y = Math.PI / 2; } }
+    const fm = paint(0x3f7aa8), bl = M.steel(), wM = () => { const m = M.shell(0xffffff); m.map = sheet('#e4e6e4', 10, 10); return m; }, km = keep(0x5b93b8, { map: tubes(5) });
+    FX.forEach((x, i) => {
+      const C = CC[i], xf = x - 11.5; b1(C - 4.5, C + 4.5, 5.5, 18.65, FZ - 3.4, FZ + 3.4); b1(C + 4.52, xf - 5.32, 5.5, 12.5, FZ - 3.4, FZ + 3.4); b1(xf + 5.32, x - 3.52, 5.5, 12.5, FZ - 3.4, FZ + 3.4); b1(x - 3.5, x + 3.5, 5.5, 18.08, FZ - 3.4, FZ + 3.4);
+      add(mesh(new T.CylinderGeometry(3.4, 3.4, 10.6, 48, 1, true).rotateZ(Math.PI / 2), M.shell(0x3f7aa8), P, { shell: true }), xf, 9, FZ);
+      for (const d of [-5.2, 5.2]) add(mesh(new T.TorusGeometry(3.4, 0.22, 10, 48).rotateY(Math.PI / 2), fm, P), xf + d, 9, FZ);
+      const q = new T.Group(), ro = new T.Group(); q.position.set(xf, 9, FZ); q.rotation.y = Math.PI / 2; G.add(q); q.add(ro); fans.push(ro);
+      ro.add(mesh(new T.CylinderGeometry(1.5, 1.5, 3.2, 32).rotateX(Math.PI / 2), dk, P));
+      for (const dz of [-0.9, 0.9]) for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, h = new T.Group(), b = mesh(new T.BoxGeometry(0.75, 1.7, 0.12), bl, P); b.position.y = 2.4; b.rotation.y = 0.7; h.add(b); h.position.z = dz; h.rotation.z = a; ro.add(h); }
+      span(xf - 3, xf + 3, 0.2, 5.3, FZ - 2.2, FZ + 2.2, con, P);
+      // Rauchgaskühler in den weißen Kanälen auf dem Dach
+      b1(x - 5, x + 5, 18.1, 28, -119.9, FZ + 3.4, wM()); boxes([-107, -110, -113, -116].map((z) => [x, 23, z, 9.2, 8.8, 1.2]), km, P);
+    });
+    for (const x of [-40, -20, 16, 27]) span(x - 2, x + 2, 18.02, 20.6, -115, -109, lag, P); // Lüftung auf dem Dach
   }
   /* ---------- Rauchgaswäsche (REA) ---------- */
   const AX = [10, 42], AZ = -172, AR = 8.5, PY = 55.5;
@@ -580,7 +594,7 @@ export function modelKohle(c) {
       add(mesh(new T.CylinderGeometry(AR, AR, 37, 56, 1, true), am, 'rea', { shell: true }), x, 19, AZ);
       add(mesh(new T.CylinderGeometry(4.5, AR, 5, 56, 1, true), am, 'rea', { shell: true }), x, 40.02, AZ);
       cyl(x, 0.6, 5, AZ, AR - 0.25, AR - 0.25, sl, 'rea', 48);                         // Sumpf mit Kalksteinsuspension
-      const fx = FX[i]; add(edges(mesh(new T.BoxGeometry(7, 7, 43.6), ductS, 'rea', { shell: true })), fx, 9, -141.75);
+      const fx = FX[i]; add(edges(mesh(new T.BoxGeometry(7, 7, 30), ductS, 'rea', { shell: true })), fx, 23, -134.95); add(edges(mesh(new T.BoxGeometry(7, 21, 7), ductS, 'rea', { shell: true })), fx, 16, -153.47); loft('z', [x - 3.5, x + 3.5, 5.5, 12.5, -164.5], [fx - 3.5, fx + 3.5, 5.5, 12.5, -157], ductS, 'rea', true);
       for (const y of [21, 24, 27, 30]) { const l = [[[x - 7.8, y, AZ], [x + 7.8, y, AZ], 0.28]]; for (let d = -6.5; d <= 6.6; d += 2.2) { const q = Math.sqrt(60 - d * d); l.push([[x + d, y, AZ - q], [x + d, y, AZ + q], 0.13]); } bars(l, pi, 'rea');
         const sn = []; for (let d = -5.4; d <= 5.5; d += 2.7) for (let e = -5.4; e <= 5.5; e += 2.7) if (d * d + e * e < 46) sn.push([d, e]);
         const im = new T.InstancedMesh(new T.ConeGeometry(1.3, 2.3, 14, 1, true), sprayM, sn.length), m4 = new T.Matrix4(); sn.forEach(([d, e], k) => im.setMatrixAt(k, m4.makeTranslation(x + d, y - 1.35, AZ + e))); im.renderOrder = 4; im.userData.fx = true; G.add(im); }
@@ -624,7 +638,7 @@ export function modelKohle(c) {
   for (let i = 0; i < 54; i++) { const m = new T.SpriteMaterial({ map: softTex, color: 0xf2f4f6, transparent: true, opacity: 0, depthWrite: false, rotation: i }); const s = new T.Sprite(m); s.renderOrder = 5; s.userData = { f: i / 54, a: i * 2.4, r: 8 + (i * 7) % 26 }; G.add(s); plume.push(s); }
 
   /* ================= Asche ================= */
-  const pAS = [[-56.8, 12.9, -70], [-62, 12.9, -70], [-62, 34, -70], [-62, 34, -78], [-70.7, 34, -78], [-70.7, 31.8, -78]];
+  const pAS = [[-56.8, 5.7, -71.5], [-62.6, 5.7, -71.5], [-62.6, 34, -71.5], [-62.6, 34, -78], [-70.7, 34, -78], [-70.7, 31.8, -78]];
   {
     const am = paint(0xb9bfc4);
     for (const z of [-94, -78]) { cyl(-70.7, 6, 30, z, 6, 6, am, 'asche', 48); cyl(-70.7, 30, 32, z, 6, 1.2, am, 'asche', 48); cyl(-70.7, 2.6, 5.98, z, 1.2, 6, am, 'asche', 48);
@@ -965,12 +979,12 @@ export function modelKohle(c) {
   };
   const F = [], fl = (k, pts, r, color, rep, o = {}) => { const u = flow(pts, r, color, rep, o.rb || r / 1.12); F.push({ u, k, sp: o.sp || 1, a: o.a || 1, ph: o.ph }); };
   for (const s of [-1, 1]) {
-    fl('gas', [[s * 6, 139.6, -10], [s * 6, 142, -22], [s * 6, 128.6, -36.3], [s * 6, 62, -36.3], [s * 8.3, 41, -40.7], [s * 8.3, 24.3, -40.7], [s * 8.3, 24.3, -50]], 1.5, 0xff8a3a, 9);
-    fl('gas', [[s * 5, 72, -36.4], [s * 5, 69.6, -46.6], [s * 5, 25.4, -46.6], [s * 5, 25.4, -52], [s * 42, 25.4, -52]], 1.4, 0xffb070, 8);
+    fl('gas', [[s * 6, 139.6, -10], [s * 6, 142, -22], [s * 6, 128.6, -36.3], [s * 6, 62, -36.3], [s * 8.3, 41, -40.7], [s * 8.3, 24, -40.7], [s * 8.3, 24, -46.5], [s * 36, 24, -46.5]], 1.5, 0xff8a3a, 9);
+    fl('gas', [[s * 5, 72, -36.4], [s * 5, 69.6, -46.6], [s * 5, 29, -46.6]], 1.4, 0xffb070, 8);
     fl('luft', [[s * 16, 5, -44], [s * 16, 5, -35], [s * 16, 25.6, -35], [s * 9, 25.6, -35.4], [s * 9, 34.4, -35.4], [s * 15.7, 34.4, -35.8], [s * 15.7, 55.5, -35.8], [s * 15.7, 55.5, -28]], 0.8, 0x7ec8ff, 6);
     for (const k of [0, 1, 2, 3]) if ((k < 2) === (s < 0)) for (const v of [-MV, MV]) { const P = wandK(k); fl('gas', [P(14.5, 77, v), P(16.4, 77, v), P(22.4, 61.5, v), P(22.4, 16, v)], 1.42 * 1.32, 0xff8a3a, 5, { a: 0.28 }); }
   }
-  FX.forEach((x, i) => { fl('gas', [[i ? 15 : -42, 20, -88.2], [x, 20, -88.2], [x, 20, -92.2], [x, 9, -92.2], [x, 9, -119], [x, 9, -163]], 1.7, 0xd9d0c4, 7, { a: 0.7 });
+  FX.forEach((x, i) => { fl('gas', [[CC[i], 22.8, -93], [CC[i], 22.8, FZ], [CC[i], 9, FZ], [x, 9, FZ], [x, 23, FZ], [x, 23, -153.5], [x, 9, -153.5], [AX[i], 9, -164]], 1.7, 0xd9d0c4, 7, { a: 0.7 });
     fl('gas', [[AX[i], 13, AZ], [AX[i], 40, AZ]], 2.4, 0xbfe0ff, 3); fl('gas', [[AX[i], 45.6, AZ], [AX[i], PY, AZ], [AX[i], PY, -262]], 4.66, 0xffffff, 6, { a: 0.5 }); });
   fl('dampf', pHD, 0.66, 0xffffff, 12, { a: 0.7 }); fl('dampf', pKZ, 0.82, 0x9fc4ff, 11); fl('dampf', pHZ, 0.82, 0xffd9b0, 11, { rb: 0.7 }); fl('dampf', pHZ2, 0.82, 0xffd9b0, 11, { rb: 0.7 }); fl('wasser', pSW, 0.56, 0x56b4ff, 14);
   fl('dampf', [[0.4, SY + 2.5, MZc], [0.4, UY, MZc], [33.3, UY, MZc]], 1.17, 0xffffff, 5, { a: 0.28 });
@@ -1006,7 +1020,8 @@ export function modelKohle(c) {
   faeden('wasser', [-39.2, -37.8, -36.4, -35, -33.6].flatMap((x) => [-3.2, -1.6, 0, 1.6, 3.2].map((z) => [[x, 3.7, SPZ + z], [x, 3.1, SPZ + z], [x, 2.45, SPZ + z]])), 0.045, 0x56b4ff, 1, { seg: 5 });
   faeden('wasser', spirale(12, -28.9, -24.7, () => 1.12, 2.2, SPY, SPZ), 0.04, 0x56b4ff, 3); faeden('wasser', spirale(8, -19.2, -16.8, () => 0.96, 2, SPY, SPZ), 0.04, 0x56b4ff, 2);
   // Rauchgas im Elektrofilter: waagerecht von Süden nach Norden durch die Gassen, am Ende sauber
-  for (const c0 of EC) faeden('gas', [-10.7, -8.1, -5.5, -2.2, 0.5, 2.1, 5.7, 8.3, 10.9].flatMap((d) => [25.6, 30, 34.4, 38.4].map((y) => [[c0 + d * 0.42, 22.4 + (y - 25) * 0.5, -52.5], [c0 + d * 0.55, 22.6 + (y - 25) * 0.62, -54.6], [c0 + d, y, -58.4], [c0 + d, y, -66], [c0 + d, y, -74], [c0 + d, y, -81.6], [c0 + d * 0.3, 20 + (y - 32) * 0.35, -86], [c0 + d * 0.3, 20 + (y - 32) * 0.35, -89]])), 0.075, 0xff9a48, 3.5, { c2: 0x9cc4ea, a: 0.8, seg: 40, sp: 1.2 });
+  EC.forEach((c0, n) => { const C = CC[n >> 1], o = n % 2 ? 1 : -1; faeden('gas', [0, 2, 4, 6, 8, 10, 12, 14, 17].flatMap((k) => [0.05, 0.35, 0.65, 0.95].map((f) => { const d = -10.8 + k * 1.3, u = d / 13.3, y = 16 + f * 12, a = 18.7 + f * 7.6, b = 19.4 + f * 6.9;
+    return [[C + o * 5.55 + u * 5, a, -50.4], [C + o * 10.5 + u * 4.5, a, -54.6], [c0 + d, y, -61], [c0 + d, y, -68], [c0 + d, y, -75], [c0 + d, y, -82], [C + o * 8 + u * 3.8, b, -88], [C + o * 3.42 + u * 2.9, b, -92.5], [C + o * 3.42 + u * 2.9, b, -97]]; })), 0.07, 0xff9a48, 3.5, { c2: 0x9cc4ea, a: 0.8, seg: 48, sp: 1.2 }); });
   // Kessel: Wasser steigt in den Wandrohren auf, Rauchgas zieht zwischen den Rohrbündeln nach oben
   faeden('wasser', Array.from({ length: 24 }, (_, i) => { const z = ZN + 0.8 + i * 1.06; return [[12.86, 24.5, z], [12.86, 45, z], [12.86, 66, z], [12.86, 83.6, z]]; }), 0.06, 0x56b4ff, 5, { c2: 0xffffff, a: 0.55, seg: 8 });
   faeden('gas', Array.from({ length: 14 }, (_, i) => { const z = ZN + 2 + i * 1.7; return [[-13.05, 78, z], [-13.05, 98, z], [-13.05, 118, z], [-13.05, 138, z]]; }), 0.1, 0xff8a3a, 5, { a: 0.5, seg: 8 });
@@ -1024,7 +1039,7 @@ export function modelKohle(c) {
   // Die Warte ist nachts beleuchtet: ihre Flächen leuchten dann schwach in der eigenen Farbe
   const raum = [...c.PARTS.leitwarte.mats].filter((m) => m.emissive && !c.PARTS.leitwarte.meshes.some((q) => q.instanceColor && q.material === m) && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0);
   for (const m of raum) { m.emissive.copy(m.color); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.needsUpdate = true; }
-  const plane = new T.Plane(V3(1, 0, 0), 1e4), CUTS = { kessel: [1, 0, 13.2, 75], luvo: [1, 0, 13.2, 75], efilter: [-1, 0, 13.2, 75], speisepumpe: [0, -1, 50.9, 125], kondensator: [0, -1, 87.4, 125] }; // je Bauteil: Normale x, z, Abstand geschnitten und offen
+  const plane = new T.Plane(V3(1, 0, 0), 1e4), CUTS = { kessel: [1, 0, 13.2, 75], luvo: [1, 0, 13.2, 75], efilter: [-1, 0, 17.3, 75], saugzug: [0, 1, 119.75, 340], speisepumpe: [0, -1, 50.9, 125], kondensator: [0, -1, 87.4, 125] }; // je Bauteil: Normale x, z, Abstand geschnitten und offen
   let nacht = 0, offen = 0, zu = 1, schnitt = null, cutN = CUTS.kessel, cutD = 75;
   renderer.localClippingEnabled = true;
   for (const m of [...c.PARTS.kessel.mats, ...c.PARTS.leitwarte.mats]) if (!m.userData.keepColor) m.userData.lampMat = true; // hier sprechen die echten Farben, kein Orange
@@ -1040,12 +1055,12 @@ export function modelKohle(c) {
     HOME: { t: W(8, 74, -84), p: W(-520, 250, 480) }, maxDist: 1300, shadowMax: 300, near: 1.2,
     VIEW: {
       haus: v([0, 62, 30], [-0.75, 0.35, 1], 390), bekohlung: v([-40, 52, -110], [-1, 0.42, 0.35], 300), muehle: v([18, 17, -8], [1, 0.1, 0.3], 82), kessel: v([-13, 77, -10], [-1, 0.05, 0.1], 305),
-      luvo: v([-13, 38, -36], [-1, 0.1, 0.05], 150), efilter: v([13, 28, -70], [1, 0.16, -0.14], 88), saugzug: v([23, 9, -104], [0.55, 0.95, -0.45], 100), rea: v([26, 28, -168], [1, 0.4, 0.55], 175),
+      luvo: v([-13, 38, -36], [-1, 0.1, 0.05], 150), efilter: v([17, 18, -73], [1, 0.17, -0.06], 84), saugzug: v([39, 13, -104], [-0.28, 0.42, -1], 64), rea: v([26, 28, -168], [1, 0.4, 0.55], 175),
       kuehlturm: v([TX, 92, TZ], [0.95, 0.22, 0.75], 500), asche: v([-68, 16, -84], [-1, 0.4, -0.55], 88), leitwarte: v([-55.5, 14.4, 101.4], [0.34, 1.05, 1], 50), hdmd: v([-7, SY, MZc - 1], [-0.25, 0.5, 1], 40), nd: v([18.5, SY + 1.4, MZc], [0.22, 0.42, 1], 48),
       kondensator: v([19, 9, MZc], [0.3, 0.2, 1], 52), speise: v([0, 32, 42], [-0.4, 0.32, 1], 100), speisepumpe: v([-31, 12.2, 43], [0.16, 0.2, 1], 44), generator: v([45, SY, MZc], [0.3, 0.42, 1], 36), trafo: v([29, 6, 118], [0.5, 0.45, 1], 88), netz: v([29, 22, 165], [1, 0.3, 0.35], 135),
     },
     anchor: {
-      haus: W(-34, 178, 20), bekohlung: W(-52, 60, -110), muehle: W(22.4, 10, -1.7), kessel: W(-13, 60, -8), luvo: W(8.3, 34, -37.9), efilter: W(13, 45, -70), saugzug: W(42, 21, -104), rea: W(42, 60.6, -180),
+      haus: W(-34, 178, 20), bekohlung: W(-52, 60, -110), muehle: W(22.4, 10, -1.7), kessel: W(-13, 60, -8), luvo: W(8.3, 34, -37.9), efilter: W(17, 35, -71.5), saugzug: W(40.5, 13.6, -100.6), rea: W(42, 60.6, -180),
       kuehlturm: W(TX, KH + 5, TZ), asche: W(-70.7, 34, -94), leitwarte: W(-57, 18.4, 104), hdmd: W(-8.9, SY + 2.6, MZc), nd: W(19, SY + 8.6, MZc), kondensator: W(19, 5, 81.4), speise: W(0, 52.6, 42.5), speisepumpe: W(-26.8, 19.6, 42), generator: W(43, SY + 3, MZc), trafo: W(7, 12.5, 129), netz: W(29, 57, 192),
     },
     DOTR: { leitwarte: 420, muehle: 330, luvo: 330, hdmd: 260, nd: 260, kondensator: 260, generator: 260, speise: 330, speisepumpe: 300, saugzug: 330, asche: 380, kessel: 420 },
@@ -1059,7 +1074,7 @@ export function modelKohle(c) {
     },
     hidden: (p) => plane.distanceToPoint(p) < 0,
     xray(camera, sel, INNER) {
-      schnitt = CUTS[sel] || null; if (schnitt && schnitt !== cutN) { if (schnitt[0] !== cutN[0]) cutD = schnitt[3]; cutN = schnitt; } // Filter von Osten: Das Gas strömt von links nach rechts. Pumpe und Kondensator von Süden
+      schnitt = CUTS[sel] || null; if (schnitt && schnitt !== cutN) { if (schnitt[0] !== cutN[0] || schnitt[1] !== cutN[1]) cutD = schnitt[3]; cutN = schnitt; } // Filter von Osten: Das Gas strömt von links nach rechts. Pumpe und Kondensator von Süden
       if (sel) return offen = INNER.has(sel) ? 1 : 0;
       local.set(camera.position.x - OX, camera.position.y, camera.position.z - OZ);
       return offen = dist(local, [-45, 45, 0, 162, -45, 33]) < 45 || dist(local, [-45, 56, 0, 57, 33, 95]) < 30 || dist(local, [-56, 66, 0, 45, -198, -58]) < 25 ? 1 : 0;
