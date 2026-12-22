@@ -471,7 +471,7 @@ export const GAS = {
     halle: {
       t: 'Maschinenhalle', k: 'Hier stehen Gasturbine, Generator und Dampfturbine, 50 Meter Maschine in einer Reihe.',
       p: [
-        'Die Gebäude stehen in einer Reihe: im Westen das Mehrzweckgebäude mit der Fernwärmestation, dann die rund 30 Meter hohe Maschinenhalle mit der ganzen Wellenlinie, dahinter das gut 45 Meter hohe Kesselhaus und am Ende der 58 Meter hohe Glasturm. An der Südseite der Halle liegt ein schwarzer Sockelbau mit abgerundeter Ecke, auf ihm das weiße Ansaughaus.',
+        'Die Gebäude stehen in einer Reihe: im Westen das Mehrzweckgebäude mit der Fernwärmestation, dann die gut 30 Meter hohe Maschinenhalle mit der ganzen Wellenlinie, dahinter das rund 42 Meter hohe Kesselhaus und am Ende der 58 Meter hohe Glasturm. Auf der Rückseite liegen ein schwarzer Sockelbau mit abgerundeter Ecke, auf ihm das weiße Ansaughaus, und davor die Gasstation.',
         'Gasturbine, Generator und Dampfturbine stehen hintereinander auf einem massiven Betontisch. Er ist vom Hallenboden entkoppelt, damit sich Schwingungen der Maschinen nicht ins Gebäude übertragen.',
         'Unter dem Dach läuft ein Brückenkran. Bei einer Revision hebt er Gehäusehälften und Läufer heraus, die einzelnen Teile wiegen bis zu einigen hundert Tonnen.',
         'Außen sind die Gebäude mit hellgrauen, silbern beschichteten Blechkassetten verkleidet. In festem Abstand von gut sechs Metern laufen schmale, dunkle Fugen vom Boden bis zum Dach. In ihnen sitzen LED-Leisten, nachts leuchten sie grün und zeichnen das Raster nach (Mond-Knopf am Modell). Drinnen fallen die blaue Schallhaube der Dampfturbine, gelbe Geländer und der gelbe Hallenkran auf. Komm näher heran, dann wird die Hülle im Modell durchsichtig.',
@@ -482,7 +482,7 @@ export const GAS = {
     ansaug: {
       t: 'Ansaughaus', k: 'Hier atmet die Gasturbine: rund 850 kg Luft pro Sekunde.',
       p: [
-        'Die Turbine saugt etwa dreimal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Südseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
+        'Die Turbine saugt etwa dreimal so viel Luft an, wie zum Verbrennen nötig wäre. Der Überschuss kühlt die Verbrennungsgase so weit, dass die Schaufeln sie aushalten. Das Ansaughaus mit seinen weißen Wetterschutzhauben sitzt in Düsseldorf auf dem schwarzen Sockelbau an der Rückseite der Halle, ein Kanal führt die Luft quer durch die Halle zur Turbine.',
         'Mehrere Filterstufen holen Staub, Pollen und Salz aus der Luft. Schon eine dünne Schmutzschicht auf den Verdichterschaufeln kostet messbar Leistung. Schalldämpfer-Kulissen im Kanal fangen das Fauchen des Verdichters ab.',
         'Kalte Luft ist dichter: An einem Wintertag schafft die Turbine einige Prozent mehr Leistung als im Hochsommer.',
       ],
@@ -598,7 +598,7 @@ export const GAS = {
     gas: {
       t: 'Gasversorgung', k: 'Erdgas kommt mit 42 bar aus der Fernleitung.',
       p: [
-        'In der Gasstation wird das Gas gefiltert, gemessen und vorgewärmt. Vorwärmen ist nötig, weil sich Gas beim Entspannen abkühlt, und weil warmes Gas den Wirkungsgrad leicht verbessert.',
+        'In der Gasstation wird das Gas gefiltert, gemessen und vorgewärmt. Vorwärmen ist nötig, weil sich Gas beim Entspannen abkühlt, und weil warmes Gas den Wirkungsgrad leicht verbessert. Die Station steht auf der Rückseite der Anlage, eine schwarze Fachwerkbrücke trägt die Leitung über den Sockelbau in die Halle.',
         'Bei Volllast fließen rund 105.000 Kubikmeter pro Stunde. Ein Einfamilienhaus mit Gasheizung braucht im Jahr etwa 2.000 m³, der Block verbrennt das in gut einer Minute.',
         'Leitungen für Brenngas sind in Deutschland gelb gestrichen.',
       ],
