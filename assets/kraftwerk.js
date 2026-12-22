@@ -1343,7 +1343,7 @@ function modelGas(c) {
     R(116, -30, 140, 30, '#35373a'); g.strokeStyle = 'rgba(230,230,220,.7)'; g.lineWidth = 1.5;
     for (let z = -28; z < 28; z += 2.6) { g.beginPath(); g.moveTo(X(116), Z(z)); g.lineTo(X(121), Z(z)); g.moveTo(X(135), Z(z)); g.lineTo(X(140), Z(z)); g.stroke(); }
     // Gleise der alten Kohlebahn im Norden
-    g.lineWidth = 2.4 * PX; for (const [f, d] of [['#6b645a', []], ['#4b4741', [0.28 * PX, 0.32 * PX]]]) { g.strokeStyle = f; g.setLineDash(d); g.beginPath(); g.moveTo(X(-150), Z(-80)); g.lineTo(X(140), Z(-74)); g.stroke(); } g.setLineDash([]);
+    g.lineWidth = 2.4 * PX; for (const [f, d] of [['#6b645a', []], ['#4b4741', [0.28 * PX, 0.32 * PX]]]) { g.strokeStyle = f; g.setLineDash(d); g.beginPath(); g.moveTo(X(-150), Z(-80)); g.lineTo(X(140), Z(-74)); g.stroke(); } g.setLineDash([]); R(104, -76.4, 111.5, -73, '#3b3d41'); // Bahnübergang
     g.strokeStyle = '#8b8f94'; g.lineWidth = 1.4; for (const o of [-0.72, 0.72]) { g.beginPath(); g.moveTo(X(-150), Z(-80 + o)); g.lineTo(X(140), Z(-74 + o)); g.stroke(); }
     const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     const gm = new T.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0, alphaTest: 0.5 });
@@ -1942,7 +1942,7 @@ function modelGas(c) {
   return {
     HOME: { t: V3(-4, 19, 2), p: V3(196, 62, 208) }, maxDist: 650,
     // Lage an der Lausward: der Rhein im Nordwesten, Hafenbecken im Süden, die Stadt mit dem Rheinturm im Osten
-    umgebung: { feld: [-155, -120, 145, 120], seed: 41, mond: [-0.8, 0.085, -0.6], fluss: { n: [-0.6, -0.8], ab: 270, breit: 330 },
+    umgebung: { schranken: [{ x: 107.75, z: -74.7, b: 7.5, d: 3.6, quer: true }], feld: [-155, -120, 145, 120], seed: 41, mond: [-0.8, 0.085, -0.6], fluss: { n: [-0.6, -0.8], ab: 270, breit: 330 },
       becken: [[190, 250, 1150, 325], [60, 480, 1150, 555]], platten: [platte],
       wege: [{ b: 7.5, p: [[140, 43.75], [1500, 43.75]] }, { b: 7.5, p: [[-150, 43.75], [-240, 43.75], [-340, 260], [-480, 900], [-700, 2600]] }, { b: 7.5, p: [[107.75, -110], [107.75, -220], [260, -330], [900, -540], [2000, -900]] },
         { b: 2.4, gleis: true, p: [[140, -74], [420, -68], [1500, -30]] }, { b: 2.4, gleis: true, p: [[-150, -80], [-250, -80], [-385, 200], [-540, 900], [-790, 2600]] }],

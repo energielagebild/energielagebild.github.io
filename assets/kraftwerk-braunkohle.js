@@ -1196,7 +1196,7 @@ export function modelKohle(c) {
     keepColors: true, // Auswahl hellt nur auf, die echten Farben der Bauteile bleiben sichtbar
     HOME: { t: W(-62, 74, -84), p: W(-640, 236, 640) }, maxDist: 1600, shadowMax: 380,
     // Rheinisches Revier: Felder, Wäldchen und Dörfer, das Kohlegleis führt nach Süden, die Freileitung ebenso
-    umgebung: { feld: [-380 + OX, -365 + OZ, 190 + OX, 205 + OZ], seed: 29, mond: [0.46, 0.078, -0.89], platten: [platte], loch: [-305 + OX, -160 + OZ, -265 + OX, 40 + OZ],
+    umgebung: { schranken: [{ x: -291 + OX, z: 58 + OZ, b: 8, d: 6.4, zu: true }, { x: -301, z: 693, b: 8, d: 6.4, zu: true }], feld: [-380 + OX, -365 + OZ, 190 + OX, 205 + OZ], seed: 29, mond: [0.46, 0.078, -0.89], platten: [platte], loch: [-305 + OX, -160 + OZ, -265 + OX, 40 + OZ],
       wege: [{ b: 8, p: [[190 + OX, 150 + OZ], [420, 255], [900, 390], [2600, 420]] }, { b: 8, p: [[-380 + OX, 58 + OZ], [-620, 163], [-1100, 60], [-2600, -90]] }, { b: 8, p: [[-96 + OX, -365 + OZ], [-106, -420], [-190, -700], [-190, -1250], [-60, -2700]] },
         { b: 8, p: [[190 + OX, -196 + OZ], [340, -91], [620, -30], [1400, 10], [2700, -120]] }, { b: 10, gleis: true, p: [[-291 + OX, 205 + OZ], [-301, 1400], [-900, 3200]] }, { b: 8, p: [[-2600, 640], [2600, 760]] }],
       haine: [[-620, -330, 130, 70], [-600, 330, 70, 45], [420, -380, 150, 80], [120, -620, 210, 70], [-420, -760, 160, 90], [520, 260, 90, 60], [980, -200, 200, 120], [-1150, 80, 220, 110], [-1300, -900, 260, 140], [700, -1100, 260, 120], [1500, -900, 250, 160], [-300, 1050, 160, 70], [600, 1150, 190, 90], [-1100, 1000, 230, 120], [1700, 300, 240, 130], [0, -1700, 380, 130]],

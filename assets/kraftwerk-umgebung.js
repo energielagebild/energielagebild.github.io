@@ -105,7 +105,7 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
     q.forEach(([x, z], i) => { const v = q[Math.max(0, i - 1)], n = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(n[0] - v[0], n[1] - v[1]), dx = (n[0] - v[0]) / l, dz = (n[1] - v[1]) / l; if (i) L += Math.hypot(x - v[0], z - v[1]);
       for (const s of [-1, 1]) { po.push(x - dz * s * b / 2, 0.05, z + dx * s * b / 2); uv.push((s + 1) / 2, L / 6); no.push(0, 1, 0); } if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(po, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new T.Float32BufferAttribute(no, 3)); g.setIndex(ix);
-    const m = new T.Mesh(g, draussen(new T.MeshLambertMaterial({ map: belag(b, gleis), side: T.DoubleSide, color: hell }))); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
+    const m = new T.Mesh(g, draussen(new T.MeshLambertMaterial({ map: belag(b, gleis), side: T.DoubleSide, color: hell, polygonOffset: true, polygonOffsetUnits: gleis ? -20 : 0 }))); m.receiveShadow = true; m.frustumCulled = false; root.add(m); }
 
   /* ---------- Bäume, Häuser, Hallen, Stadt ---------- */
   const m4 = new T.Matrix4(), qt = new T.Quaternion(), UP = V3(0, 1, 0), LICHT = [];
@@ -132,6 +132,18 @@ export function umgebung({ T, renderer, scene, sonne }, cfg) {
       if (i < n) for (const [y, w] of [[34, 15], [34, 8], [44, 11]]) for (const s of [-1, 1]) for (let k = 0; k < 12; k++) { const f = (t) => y - 2.5 - 9 * 4 * t * (1 - t); seil.push(x + s * w, f(k / 12), Z + dz * k / 12, x + s * w, f((k + 1) / 12), Z + dz * (k + 1) / 12); } }
     const im = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 5), matt(0x8d959c), stab.length); stab.forEach(([a, b, c, d, e, f, r], i) => { const A = V3(a, b, c), D = V3(d, e, f).sub(A), L = D.length(); im.setMatrixAt(i, m4.compose(A.addScaledVector(D, 0.5), qt.setFromUnitVectors(UP, D.normalize()), V3(r, L, r))); }); im.frustumCulled = false; root.add(im);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(seil, 3)); const lm = new T.LineBasicMaterial({ color: 0x30363c, transparent: true, opacity: 0.55 }); root.add(new T.LineSegments(g, lm)); }
+  // Bahnübergänge mit Halbschranken und Andreaskreuz. x, z = Mitte, b = Straßenbreite, d = Abstand zum Gleis, zu = geschlossen. Die Straße läuft in x-Richtung, quer = in z-Richtung.
+  { const kl = [], rot = [], X = V3(1, 0, 0), ROT = 0xc8241c, WEISS = 0xf1f1ee, GRAU = 0x5c6268;
+    for (const { x, z, b, d, zu, quer } of cfg.schranken || []) { const G = new T.Matrix4().makeRotationY(quer ? Math.PI / 2 : 0).setPosition(x, 0, z), teil = (M, w, h, t, f, l = kl) => l.push([G.clone().multiply(M).scale(V3(w, h, t)), f]), T3 = (a, c, e) => new T.Matrix4().makeTranslation(a, c, e);
+      for (const s of [-1, 1]) { const r = -s, z0 = r * (b / 2 + 1), L = b / 2 + 0.8, n = 5; // rechte Fahrspur in Richtung Gleis
+        teil(T3(s * d, 0.6, z0), 0.45, 1.2, 0.6, GRAU);
+        const arm = T3(s * d, 1.15, z0).multiply(new T.Matrix4().makeRotationAxis(X, zu ? 0 : r * 1.35)); // Baum dreht um den Pfosten
+        for (let k = 0; k < n; k++) teil(arm.clone().multiply(T3(0, 0, -r * (k + 0.5) * L / n)), 0.16, 0.2, L / n, k % 2 ? WEISS : ROT);
+        teil(arm.clone().multiply(T3(0, 0, r * 0.6)), 0.3, 0.4, 0.7, GRAU);
+        const kx = s * (d + 1.1), kz = r * (b / 2 + 1.9); teil(T3(kx, 1.5, kz), 0.12, 3, 0.12, GRAU);
+        for (const w of [-1, 1]) { const K = T3(kx + s * 0.09, 3, kz).multiply(new T.Matrix4().makeRotationAxis(X, w * Math.PI / 4)); teil(K, 0.05 + w * 0.01, 0.26, 1, WEISS); for (const e of [-1, 1]) teil(K.clone().multiply(T3(0, 0, e * 0.72)), 0.05 + w * 0.01, 0.26, 0.44, ROT); }
+        teil(T3(kx + s * 0.12, 2, kz), 0.14, 0.7, 0.5, 0x1c1f22); if (zu) teil(T3(kx + s * 0.2, 2.1, kz), 0.06, 0.26, 0.26, 0xff2a1a, rot); } }
+    for (const [l, mat] of [[kl, matt(0xffffff)], [rot, new T.MeshBasicMaterial({ color: 0xffffff })]]) if (l.length) { const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, l.length); l.forEach(([M, f], i) => { im.setMatrixAt(i, M); im.setColorAt(i, new T.Color(f)); }); im.frustumCulled = false; im.castShadow = true; root.add(im); } }
   // Lichter in Häusern und Straßen, nur nachts
   const lp = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(LICHT.flat(), 3)), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: U,
     vertexShader: 'varying float vF; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; float d = -q.z; gl_PointSize = clamp(2600. / d, 1.6, 9.); vF = clamp(1.25 - d / 4200., .15, 1.); }',
