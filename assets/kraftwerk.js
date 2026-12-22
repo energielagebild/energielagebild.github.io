@@ -545,7 +545,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const hits = ray.intersectObjects(pickables, false);
-    for (const h of hits) { if (h.object.userData.shell && xray > 0.5 && !(h.object.userData.schnitt && mdl.wand(h.point))) continue; if (!h.object.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
+    for (const h of hits) { if (h.object.userData.shell && xray > 0.5 && !(h.object.userData.schnitt && mdl.wand(h.point))) continue; if (!h.object.visible || !h.object.parent.visible || (mdl.hidden && mdl.hidden(h.point))) continue; return h.object.userData.part; }
     return null;
   }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
