@@ -1,6 +1,73 @@
 {
- "stand": "2026-12-23T06:23:57Z",
+ "stand": "2026-12-23T09:23:09Z",
  "rows": [
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T09:13:00+00:00",
+   "titel": "Jahresrückblick 2026: Bundeswirtschaftsministerium konkretisiert Wertschöpfungsbonus für Wärmepumpen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-bundeswirtschaftsministerium-konkretisiert-wertschoepfungsbonus-fuer-waermepumpen/",
+   "teaser": "Wärmepumpen aus der EU und 85 weiteren \"assoziierten\" Märkten sollen ab Juli 2027 einen 15-prozentigen Wertschöpfungsbonus erhalten, sofern die Endmontage laut Hersteller in einem der gelisteten Länder erfolgt ist. Gleichzeitig wird die Grundförderung um 15 Prozent reduziert. Das Bundeswirtschaftsministerium will nun wissen, ob die Formulierung und der bürokratische Aufwand angemessen sind."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T08:40:00+00:00",
+   "titel": "IEA Chief Warns Iran War Will Reshape Global Energy for 25 Years",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/IEA-Chief-Warns-Iran-War-Will-Reshape-Global-Energy-for-25-Years.html",
+   "teaser": "The war between the United States and Israel with Iran has created a “new energy world” and will continue to affect the global energy system in 2027 in an even more obvious way, the head of the International Energy Agency, Fatih Birol, told the Financial Times.",
+   "titel_de": "IEA-Chef warnt: Ein Krieg mit dem Iran wird die globale Energieversorgung 25 Jahre lang verändern",
+   "teaser_de": "Der Krieg zwischen den Vereinigten Staaten und Israel einerseits und dem Iran andererseits hat eine „neue Energiewelt“ geschaffen und wird sich 2027 auf noch deutlichere Weise auf das globale Energiesystem auswirken, sagte der Direktor der Internationalen Energieagentur, Fatih Birol, der Financial Times."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T08:20:23+00:00",
+   "titel": "Zahlreiche Raketeneinschläge in Kiew gemeldet - Tote in Saporischschja",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
+   "teaser": "Kurz vor der geplanten Weihnachtswaffenruhe hat Russland die Ukraine massiv angegriffen. In Saporischschja starben mindestens neun Menschen, in Kiew zwei. In beiden Städten fiel teils der Strom aus."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T08:03:38+00:00",
+   "titel": "\"Die Volatilität wird ein Stück weit das neue Normal bleiben\"",
+   "region": "Industrie",
+   "quelle": "Vattenfall",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOMlZqWmpWWFFSd3YxaXFqQ2N6ejh0RXFXUVBIRmdIQWtvZVR4clpMRU4xZWx4TUlKWkpYQUNnVzhvd05wOEk0Z2Q1UzlWR3NDWkhhR0czVElmSkFxanJqTXBmUmhLZEdfcXlCMlhsVWFWcXFsdFRkaHlQT3YzT1htNjc0N29QNjc0WVBhOE9tYU9MM3dKbmlkSGdpbTh3MFRpdjViTFNqSW9IeXpJcmlz?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T08:00:00+00:00",
+   "titel": "heise+ | Heizung, Strom, Förderung: Planungsleitfaden für 2027",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/hintergrund/Heizung-Strom-Foerderung-Planungsleitfaden-fuer-2027-11554427.html?wt_mc=rss.red.ho.ho.atom.beitrag_plus.beitrag_plus",
+   "teaser": "Das Jahr 2027 setzt bekannte Entwicklungen fort, wirft aber auch ein paar neue Fragen auf. Ein kleiner Planungsleitfaden für die wichtigsten Punkte."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T07:35:00+00:00",
+   "titel": "Woodside Ships First LNG From $12.5 Billion Scarborough Project",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Woodside-Ships-First-LNG-From-125-Billion-Scarborough-Project.html",
+   "teaser": "Woodside Energy has started shipping liquefied gas from the Scarborough LNG project in Western Australia, with the first cargo headed for Japan, Bloomberg reported today, citing a regulatory filing. The facility is worth $12.5 billion and will have an annual capacity of 8 million tons of liquefied natural gas.",
+   "titel_de": "Woodside liefert erstes LNG aus dem 12,5 Mrd. USD teuren Scarborough-Projekt",
+   "teaser_de": "Woodside Energy hat mit dem Versand von Flüssiggas aus dem Scarborough-LNG-Projekt in Westaustralien begonnen, wobei die erste Ladung nach Japan unterwegs ist, berichtete Bloomberg heute unter Berufung auf eine behördliche Meldung. Die Anlage hat einen Wert von 12,5 Milliarden US-Dollar und wird eine Jahreskapazität von 8 Millionen Tonnen Flüssigerdgas haben."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T07:04:00+00:00",
+   "titel": "Jahresrückblick 2026: BSI empfiehlt Schutzmaßnahmen für mit dem Internet verbundene Photovoltaik-Anlagen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-bsi-empfiehlt-schutzmassnahmen-fuer-mit-dem-internet-verbundene-photovoltaik-anlagen/",
+   "teaser": "Das Bundesamt für Sicherheit in der Informationstechnik fordert Betreiber auf, vernetzte Steuerungssysteme besser gegen Cyberangriffe abzusichern. Die Empfehlungen gelten ausdrücklich für Photovoltaik-Anlagen jeder Größe. Neben direkten Internetzugängen nimmt die Behörde auch Fernwartungsverbindungen und Hersteller-Clouds in den Blick. Dieser Artikel wurde erstmals am 16. Oktober 2026 veröffentlicht."
+  },
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T05:38:00+00:00",
@@ -8,7 +75,9 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Fall-as-Trump-Signals-No-Immediate-Strikes-on-Iran.html",
-   "teaser": "Crude oil prices moved lower today after President Trump said there were no immediate plans to resume strikes on Iran. At the time of writing, Brent crude was trading at $92.95 per barrel, and West Texas Intermediate was trading at $83.73, both down from Tuesday’s close but higher than they were at the start of the week as tanker attacks continued, affecting the rate of oil flows out of the Middle East."
+   "teaser": "Crude oil prices moved lower today after President Trump said there were no immediate plans to resume strikes on Iran. At the time of writing, Brent crude was trading at $92.95 per barrel, and West Texas Intermediate was trading at $83.73, both down from Tuesday’s close but higher than they were at the start of the week as tanker attacks continued, affecting the rate of oil flows out of the Middle East.",
+   "titel_de": "Ölpreise fallen, da Trump keine unmittelbaren Angriffe auf den Iran ankündigt",
+   "teaser_de": "Die Rohölpreise sind heute gesunken, nachdem Präsident Trump erklärt hatte, es gebe keine unmittelbaren Pläne, die Angriffe auf den Iran wieder aufzunehmen. Zum Zeitpunkt der Erstellung dieses Artikels wurde Brent-Rohöl zu 92,95 US-Dollar pro Barrel gehandelt, und West Texas Intermediate zu 83,73 US-Dollar. Beide Preise lagen unter dem Schlusskurs vom Dienstag, aber über dem Niveau vom Wochenanfang, da die Angriffe auf Tanker anhielten und sich auf die Menge der aus dem Nahen Osten ausgeführten Ölmengen auswirkten."
   },
   {
    "datum": "2026-12-23",
@@ -45,34 +114,13 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T22:00:00+00:00",
-   "titel": "US Petroleum Inventories See Big Gains",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Petroleum-Inventories-See-Big-Gains.html",
-   "teaser": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States rose 2.484 million barrels in the week ending December 18. In the week prior, US crude oil inventories fell 1.432 million barrels.",
-   "titel_de": "US-Erdölvorräte verzeichnen große Zuwächse",
-   "teaser_de": "Das American Petroleum Institute (API) schätzte, dass die Rohölvorräte in den Vereinigten Staaten in der Woche bis zum 18. Dezember um 2,484 Millionen Barrel gestiegen sind. In der Woche davor gingen die Rohölvorräte in den USA um 1,432 Millionen Barrel zurück."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T21:00:00+00:00",
-   "titel": "OPEC Loses Its Grip on Oil Markets After Iran War",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/OPEC-Loses-Its-Grip-on-Oil-Markets-After-Iran-War.html",
-   "teaser": "The year 2026 began with expectations of an oversupplied oil market, where OPEC and the wider OPEC+ group would keep production in check to prevent a price slide. Just two months into 2026, the market was hurled into the Iran war, which upended supply and demand outlooks and eroded OPEC's ability to influence supply, as its critical export outlet, the Strait of Hormuz, was closed for months.",
-   "titel_de": "Die OPEC verliert nach dem Iran-Krieg die Kontrolle über die Ölmärkte",
-   "teaser_de": "Das Jahr 2026 begann mit der Erwartung eines überversorgten Ölmarktes, auf dem die OPEC und die erweiterte OPEC+-Gruppe die Produktion unter Kontrolle halten würden, um einen Preisverfall zu verhindern. Nur zwei Monate nach Beginn des Jahres 2026 wurde der Markt in den Iran-Krieg hineingerissen, der die Prognosen für Angebot und Nachfrage auf den Kopf stellte und die Fähigkeit der OPEC, das Angebot zu beeinflussen, untergrub, da ihr wichtiger Exportweg, die Straße von Hormus, monatelang gesperrt war."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T17:30:00+00:00",
-   "titel": "Shell Ditches More Renewable Energy Assets",
+   "ts": "2026-12-22T17:39:20+00:00",
+   "titel": "Michigan sues BP, Exxon Mobil, Shell over alleged renewable energy conspiracy",
    "region": "Industrie",
-   "quelle": "Crude Oil Prices Today | OilPrice.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPQkQtZjVpRXNBQnY3YXY4MU9tcm1NanJoTm5hSV85N01vbTlFQUU2andrS3pydE5sV0FJWDNpT2lCclM4ZENoc2pSVVBrd2dnWmVkUUthbzktSHFkOVhGYzB1VElGSzJwU09kVHBOdDU0Vzl5RllYMjJUSk5oSGVGamVYUkJGakVpTlJnZEtXOHVuWUNqZTJQUE9fbF9za2vSAaQBQVVfeXFMUHBZR3JxRUhPTFBCQVVRMndEcEpSZDJ2aGRyRWpIMk9jcGtPWUxNRGxtOERHZUNYOFFsVnA5dXlOVEhoY3IydFV1OE9Dd1NWaDU1Nk9TdmRzOTVVQ1ZNSUhBVHlKYVJ4al9JTEFEWHdqRkNUaTN1a0QyZ3RIR2JqNjZGeUJ4QmJMdkFZRXEyWmFuamc0WTNMWDA5VGFvMWhjOFI4eUk?oc=5",
-   "teaser": ""
+   "quelle": "9and10News.com",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQeXNRVXBmTWdoRzd0Mzl3RzJyVmdOamRIVFVObkQ2SWVKZWI2VU9HN3pPejVndEJMRmRaMTgybS1rWWNqSlJ4TEJnTk5DTVpJRFFLck5ENUo1SHdXOWpkSUJxVE1HOHFWd3FNaU5oeW5SajZqUFZLYkRFRV9ld3JpSUlZaWltaHhZYWJFa2NPeGYwMERuNFZZbmxBS0ZndXY2UGRJeGo1VGw2aS0wclRfS1Vkem0?oc=5",
+   "teaser": "",
+   "titel_de": "Michigan verklagt BP, Exxon Mobil und Shell wegen angeblicher Verschwörung im Bereich erneuerbare Energien"
   },
   {
    "datum": "2026-12-22",
@@ -99,7 +147,8 @@
    "region": "Industrie",
    "quelle": "Nasdaq",
    "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOZU5PbjF6NmFiaGNYUnBFbE5xR1RwOGdyQ2ZYbXRDM0JYMUdYY3Jwai1BYnhkSXA4Z1BLbmZtMmxWcHpwZmRYOVltckJGY0IxS2liWmJaanBvMmRaTFU1TEdHODhWSlV2SzJBVktkWVhQRS1zSF9nSjRzU05GUWVvWUN2VnlWV2Z4OVI0eXln?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "Hohe Ölpreise halten an: Wird das Energiegeschäft von BP davon profitieren?"
   },
   {
    "datum": "2026-12-22",
@@ -130,6 +179,16 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T12:30:00+00:00",
+   "titel": "Shell completes sale of Sprng Energy group",
+   "region": "Industrie",
+   "quelle": "Shell Global",
+   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
+   "teaser": "",
+   "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-22T11:32:40+00:00",
    "titel": "EU prüft Gebäudemodernisierungsgesetz",
    "region": "Deutschland",
@@ -156,34 +215,6 @@
    "teaser": "Die letzte Ausschreibungsrunde für die großen Photovoltaik-Anlagen war etwa doppelt überzeichnet. Der mengengewichtete durchschnittliche Zuschlagswert sank gegenüber der Vorrunde nochmals deutlich auf 4,48 Cent pro Kilowattstunde."
   },
   {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T09:16:00+00:00",
-   "titel": "VDE vs. VdS – Der Umgang mit widersprüchlichen Regelwerken",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/22/vde-vs-vds-der-umgang-mit-widerspruechlichen-regelwerken/",
-   "teaser": "Ein EPC-Unternehmen oder Installateur errichtet eine schlüsselfertige Photovoltaik-Anlage auf einem Hallendach. Es gibt keine ausdrückliche Vereinbarung, nach welchen technischen Regeln die Anlage zu errichten ist. Die Anlage entspricht bei der Abnahme den allgemein anerkannten Regeln der Technik."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T08:31:00+00:00",
-   "titel": "Winterliche Marktbedingungen: Batterieerlöse im November",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/22/winterliche-marktbedingungen-batterieerloese-im-november/",
-   "teaser": "Im November stellte sich der deutsche Strommarkt deutlich auf winterliche Bedingungen um. Gleichzeitig gingen die Batterieerlöse sowohl im Großhandel als auch an den Regelenergiemärkten weiter zurück. Lennard Wilkening, CEO und Mitgründer von Suena Energy, beleuchtet die Entwicklungen im November und ordnet ein, was die veränderten Marktbedingungen für den Batteriehandel im weiteren Winterverlauf bedeuten."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T16:47:35+00:00",
-   "titel": "ExxonMobil threatens to end FuelCell Energy deal over patent dispute",
-   "region": "Industrie",
-   "quelle": "Hartford Business Journal",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQYzNwMl9xdW1iMXliZWVyMFZZMUM0eGNnSHRYT21zVFR4RDc3QTBmOUdzNGJuRzRZVmJ1YXhGdVhPSUZKWHdyYWEtMm51ajhwLVZiMlFsU3NYNzQ0Ym9aWnJvZlNwQVZMMlJVS2hSQmJua2hpWXpDZ2tSZk5UOUtIWUFKRGFlUUhndDR1cGFURmdnQWVCWi14VHRDSi0waGJ5WW5vOE1IQUs4QQ?oc=5",
-   "teaser": "",
-   "titel_de": "ExxonMobil droht damit, den Vertrag mit FuelCell Energy wegen eines Patentstreits zu beenden"
-  },
-  {
    "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
@@ -200,15 +231,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T14:23:16+00:00",
-   "titel": "Senkt mehr Kooperation zwischen Stadtwerken die Stromkosten?",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/wirtschaft/energie/stadtwerke-stromkosten-kooperationen-100.html",
-   "teaser": "Mehr als 850 Netzbetreiber bringen in Deutschland den Strom in jeden Haushalt - historisch gewachsen und oft ineffizient. Kooperationen und Fusionen könnten die Kosten für Verbraucher senken. Doch es gibt auch Bedenken. Von Steffen Clement."
   },
   {
    "datum": "2026-12-20",
@@ -238,22 +260,14 @@
    "teaser": "Egal, ob Macbook oder Windows-Laptop: Anschlüsse für LAN, USB-A oder HDMI sind Mangelware. Wir zeigen die zehn besten USB-C-Dockingstations."
   },
   {
-   "datum": "2026-12-19",
-   "ts": "2026-12-19T16:54:00+00:00",
-   "titel": "Baugenehmigung für Gigawatt-Batteriespeicher in Baden-Württemberg erteilt",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Europas-XXL-Batteriespeicher-kommt-nach-Baden-Wuerttemberg-11567026.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Ein gigantischer Batteriespeicher bei Pulverdingen soll eine Strommenge vorhalten, die dem Tagesstromverbrauch hunderttausender Einfamilienhäuser entspricht."
-  },
-  {
    "datum": "2026-12-18",
    "ts": "2026-12-18T19:01:35+00:00",
    "titel": "Equinor chooses Wisting development concept",
    "region": "Industrie",
    "quelle": "Oil & Gas Journal",
    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLUFOSHB6TF9iMnM3cW9hWXpOR0dEci10YUJIVDhoeTRRLUJreUk4YmhGeWl0T2F1Y1gyeE9FOFRfSmU2ZjJQWHFrTWl3dXpCeHpuUHFoSGlaN2JjR1JHQ0JSRkpNWjlhWEFZMGYweFRZdllHaWJmRFNGSTB2MzBpdTBOd0RTbEhxeE1rZUdhYWRjZEgyaHhGV2laa0V4TUxqSG5V?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "Equinor entscheidet sich für das Entwicklungskonzept für Wisting"
   },
   {
    "datum": "2026-12-18",
@@ -319,15 +333,6 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T09:46:00+00:00",
-   "titel": "EnBW baut 2,7 Gigawattstunden-Speicher auf ehemaliger AKW-Kühlturmfläche",
-   "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQWFkNTZCT29odFVZYmlYczJLNFhwYzhIOUZjQUxJRldnVHc5VmhHWnNFOXRnbHRqdDFjcEFqX2FlQ0xOczNRcVlLQkliVDhZMUUwTWZsaVd3QTJFanA4b0JVMUdlSUhrSG5oREJLUTdScGpvQVRsUGVfbkhlekZ5N2JoRFV3VjhxamhfREFVNTg5M01SQXhBczI3YVRJQ05VYjdrUEZXYkVETEhrendvQUlR?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-17",
