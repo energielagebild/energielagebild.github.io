@@ -1299,6 +1299,7 @@ html{scroll-padding-top:76px}
 .nz-bt button{all:unset;cursor:pointer;grid-column:1/-1;display:flex;gap:12px;align-items:baseline}
 .nz-bt button::after{content:"";position:absolute;inset:0}
 .nz-bt button:focus-visible::after{outline:2px solid var(--fg);outline-offset:-2px;border-radius:8px}
+.gz-bt button b{display:inline-flex;align-items:center;gap:10px;min-height:32px;--lh:22px}.gz-bt button{align-items:center}.gz-bt .lg{color:var(--c);max-height:32px}
 @media(min-width:1100px){.gz-bt:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:center}.gz-bt li{align-content:start}.gz-bt button{flex-wrap:wrap;gap:0 12px}.gz-bt .km{white-space:nowrap}.gz-bt li:last-child{grid-column:1/-1}}
 .h2n-h{margin:0 0 10px;font-weight:600;font-size:15px}
 .h2n-j{list-style:none;margin:0;padding:0}

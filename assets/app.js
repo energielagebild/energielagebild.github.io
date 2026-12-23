@@ -2256,6 +2256,8 @@
   /* Häfen mit LNG-Terminal ohne eigenen Punkt, dort steht schon das Zeichen für das Terminal */
   const GZ_ORTE = [['Emden', 7.2, 53.37], ['Wilhelmshaven', 8.1, 53.64, 1], ['Brunsbüttel', 9.17, 53.89, 1], ['Mukran', 13.59, 54.48, 1], ['Stade', 9.51, 53.65, 1], ['Lubmin', 13.62, 54.13], ['Waidhaus', 12.5, 49.64]];
   S.gzMode = 'alle'; S.gzOp = null;
+  /* Kennung des Firmenlogos (assets/logos.js); ohne Logo bleibt der Name stehen */
+  const firmenlogo = (n) => (window.LOGOS ? LOGOS.finde(n).slice(0, 1) : null);
   function drawGasNetz() {
     const box = $('#c-gasnetz'); if (!box) return;
     segInit('#gz-seg', 'gzMode', () => box._netz && box._netz.mode());
@@ -2285,10 +2287,13 @@
           pts.forEach((q) => { if (!ptOn() && q.pt !== 2) return; const [x, y] = q.p; g.beginPath(); if (q.pt === 2) { g.fillStyle = ptOn() ? '#6ff0ff' : '#fff'; g.arc(x, y, r * (ptOn() ? 1.45 : 1), 0, 7); } else { g.fillStyle = '#fff'; g.rect(x - r, y - r, 2 * r, 2 * r); } g.fill(); g.stroke(); });
         },
         info: (l) => (l.pt ? [[l.n], [l.pt === 2 ? 'LNG-Terminal' : 'Gasspeicher', '', l.pt === 2 ? '#6ff0ff' : '#fff']]
-          : [[l.n || 'Ferngasleitung'], ...GZV.filter((v) => l.m & v.b).map((v) => [v.n, v.t, v.c]), ...l.ops.map((o) => [o, 'Betreiber', ...(byOp() ? [GZB[key(o)] || GZX] : [])])]),
+          : [[l.n || 'Ferngasleitung'], ...GZV.filter((v) => l.m & v.b).map((v) => [v.n, v.t, v.c]), ...l.ops.map((o) => [o, 'Betreiber', byOp() ? GZB[key(o)] || GZX : null, firmenlogo(o)])]),
       });
       const bl = $('#gz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
-      rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', GZB[n] || GZX); const b = r.querySelector('button'); if (b) b.onclick = () => { S.gzOp = S.gzOp === n ? null : n; K.mode(); }; });
+      rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', GZB[n] || GZX); const b = r.querySelector('button'); if (!b) return; b.onclick = () => { S.gzOp = S.gzOp === n ? null : n; K.mode(); };
+        /* Logo in der Farbe der Leitungen statt des Namens; Bildzeichen mit zu kleiner Schrift behalten den Namen daneben */
+        const [id] = firmenlogo(n) || [], t = b.querySelector('b'); if (!id || t.querySelector('.lg')) return;
+        const im = new Image(); im.onload = () => { const z = LOGOS.zeichen(id), lg = LOGOS.el(id, z); if (!z) lg.setAttribute('aria-label', n); t.replaceChildren(lg, ...(z ? [n] : [])); }; im.src = LOGOS.src(id); });
       K.mode = () => { K.clear(); K.redraw(); bl.hidden = !byOp(); $('#gz-stufen').hidden = byOp();
         rows.forEach((r) => { r.classList.toggle('off', !!S.gzOp && S.gzOp !== r.dataset.op); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.gzOp === r.dataset.op); });
         $$('#gz-stufen [data-b]').forEach((r) => { const b = +r.dataset.b; r.classList.toggle('off', b ? !(b & on()) : !ptOn()); }); };
