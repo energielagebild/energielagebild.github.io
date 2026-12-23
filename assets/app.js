@@ -648,7 +648,7 @@
     /* verschwindet, sobald der Zeiger den Graphen verlässt */
     if (!box._tipOff) { box._tipOff = true; const off = () => { const q = box.querySelector('.tip'); if (q) q.style.opacity = 0; }; box.addEventListener('pointerleave', off); box.addEventListener('mouseleave', off); }
     t.replaceChildren();
-    lines.forEach(([a, b, c, lg]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } if (lg) d.append(...lg.map((id) => LOGOS.el(id, true))); d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
+    lines.forEach(([a, b, c, lg]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } /* Schriftzug allein genügt, wenn der Name genau dem Logo entspricht */ const nur = lg && lg.length === 1 && a === LOGOS.name(lg[0]) && !LOGOS.zeichen(lg[0]); if (lg) d.append(...lg.map((id) => LOGOS.el(id, !nur))); if (!nur) d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
     /* oberhalb des Graphen (CSS), waagerecht am Zeiger: verdeckt weder Graph noch Zeiger */
     const w = t.offsetWidth || 160; t.style.left = Math.min(Math.max(0, x - w / 2), Math.max(0, box.clientWidth - w)) + 'px'; t.style.opacity = 1;
   }

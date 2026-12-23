@@ -21,7 +21,6 @@ export const ELY = {
   kurz: 'Der Trailblazer in Oberhausen spaltet seit 2024 Wasser mit Strom in Wasserstoff und Sauerstoff und speist beide Gase in bestehende Rohrnetze ein. Die 24 Stacks stammen von Omterra, bis 2026 Siemens Energy. Klick auf ein Bauteil oder einen Punkt.',
   kpi: [['20', 'MW', 'Anlage'], ['24', '', 'Stacks'], ['335', 'kg/h', 'Wasserstoff'], ['75,5', '%', 'Wirkungsgrad (Brennwert)']],
   fakten: [
-    ['Betreiber', 'Air Liquide'],
     ['Elektrolyseur', 'Elyzer P-300, laut Datenblatt 17,5 MW mit Trafo und Gleichrichter, damit rechnet der Regler'],
     ['Verfahren', 'PEM: Protonen-Austausch-Membran'],
     ['Wasserstoff im Jahr', 'bis zu 2.900 t'],

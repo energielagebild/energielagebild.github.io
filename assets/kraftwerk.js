@@ -118,7 +118,7 @@ function mountPlant(A, host, zurueckZu) {
   const srcLine = (ids) => '<p class="pp-src">' + (ids.length > 1 ? 'Quellen: ' : 'Quelle: ') + ids.map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${esc(QUELLEN[i][0])}</a>`).join(', ') + '</p>';
   const LG = window.LOGOS || { html: () => '', finde: () => [], zeichen: () => false };
   // Zeile einer Tabelle: Logos der genannten Unternehmen stehen über dem Text
-  const zeile = ([k, v]) => { const f = LG.finde(v).slice(0, 2); return `<dt>${esc(k)}</dt><dd>${f.length ? `<span class="lgs">${f.map((id) => LG.html(id, true)).join('')}</span>` : ''}${esc(v)}</dd>`; };
+  const zeile = ([k, v]) => { const f = LG.finde(v.replace(/\blaut .*/, '')).slice(0, 2); return `<dt>${esc(k)}</dt><dd>${f.length ? `<span class="lgs">${f.map((id) => LG.html(id, true)).join('')}</span>` : ''}${esc(v)}</dd>`; };
   // Betreiber und Hersteller: Schriftzug allein, Bildzeichen (Huawei) mit Namen, ohne Logo nur der Name
   const firmen = () => (A.firmen ? `<ul class="pp-fi">${A.firmen.map(([rolle, name]) => { const [id] = LG.finde(name); return `<li>${id ? `<span class="fl">${LG.html(id, true)}</span>` : ''}<b${id ? ` class="${LG.zeichen(id) ? 'mit' : 'nur'}"` : ''}>${esc(name)}</b><span>${esc(rolle)}</span></li>`; }).join('')}</ul>` : '');
   function renderInfo() {
@@ -126,7 +126,7 @@ function mountPlant(A, host, zurueckZu) {
       info.innerHTML = `<p class="pp-lead">${esc(A.kurz)}</p>
         <div class="pp-kpis">${A.kpi.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
         ${firmen()}
-        <dl class="pp-dl">${A.fakten.map(zeile).join('')}</dl>
+        <dl class="pp-dl">${A.fakten.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         <div class="pp-chips">${ORDER.map((id, i) => `<button type="button" data-p="${id}"><i>${i + 1}</i>${esc(A.teile[id].t)}</button>`).join('')}</div>
         ${srcLine(A.src)}`;
     } else {
