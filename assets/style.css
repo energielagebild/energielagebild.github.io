@@ -1277,6 +1277,37 @@ html{scroll-padding-top:76px}
 @media(max-width:900px){.wx{grid-template-columns:1fr}}
 @media(max-width:560px){.wx-o b{font-size:13px}.wx-o span{font-size:9px}}
 
+/* ---------- Neo-Swiss ----------
+   Ergänzt Wärmebild und Glas: eine Schrift, Haarlinien, Abschnittsköpfe auf einem 12er-Raster, große Zahlen.
+   Das ruhigere Wärmebild dazu steht in bg.js. */
+:root{--mono:var(--sans);--r:16px;--r2:10px;--hair:rgba(255,255,255,.34)}
+body{font-variant-numeric:tabular-nums}
+:is(h1,h2,h3),.k .val{font-variant-numeric:normal}
+/* Beschriftungen in normaler Schreibweise statt gesperrter Großbuchstaben */
+:is(.eyebrow,.kpi .l,.strip-h,.tag,.minis div>span,.k .lab,.filter button,.news .when,.news .reg,.foot h4,.crumbs,.btn,.vgl-h,.sek h4,
+  .tl-read span,.mo-k span,.fs-st .k,.rank #eu-rank small,.law-st .st,.zl-w,.zl-now,.mode-h small,.wx-tab thead th,
+  .pp-kpis span,.pp-ws label,.pp-read span,.tk-soon){text-transform:none!important;letter-spacing:-.005em!important}
+/* Kopf */
+.hero{align-items:end;padding-bottom:clamp(32px,5.5vh,96px)}
+h1{font-size:clamp(50px,5.8vw,88px);line-height:.9;letter-spacing:-.065em;font-weight:650;margin:0}
+.grad{animation:none;background:none;-webkit-text-fill-color:var(--fg);color:var(--fg)}
+.hero-txt .eyebrow{border-top:1px solid var(--hair);padding-top:12px;margin:0 0 clamp(28px,7vh,72px)}
+.lede{border-top:1px solid var(--hair);padding-top:14px;margin-top:clamp(28px,5vh,52px);max-width:none;color:var(--fg)}
+/* Abschnitte: Nummer, Titel und Text nebeneinander unter einer Linie */
+.sec-h{grid-template-columns:repeat(12,minmax(0,1fr));gap:0 18px;align-items:start;border-top:1px solid var(--hair);padding-top:16px;margin-bottom:44px}
+.sec-h .no{grid-column:span 2;justify-self:start;align-self:start;padding:0;border:0;background:none;font:600 15px/1.2 var(--sans);color:var(--fg)}
+.sec-h h2{grid-column:3/span 6;font-size:clamp(38px,4.3vw,60px);line-height:.96;letter-spacing:-.06em;font-weight:650;text-wrap:balance}
+.sec-h p{grid-column:9/-1;margin:0;font-size:15px;line-height:1.45;color:var(--fg)}
+/* Karten */
+.c h3{font-size:20px;letter-spacing:-.03em}
+.c>.c-h{border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:14px;margin-bottom:16px}
+.k .val{font-size:clamp(40px,4.4vw,60px);letter-spacing:-.06em;line-height:.95}
+.k .lab{font-size:14px;color:var(--fg)}
+@media(max-width:900px){.sec-h{gap:12px 18px;margin-bottom:28px}.sec-h :is(.no,h2,p){grid-column:1/-1}}
+@media(max-width:720px){h1{font-size:clamp(50px,15vw,72px)}.hero-txt .eyebrow{margin-bottom:28px}}
+@media(max-width:420px){.filter button{padding-inline:10px}}
+.vgl-h>:last-child{justify-self:end}
+
 /* ---------- Glas (assets/glass.js) ----------
    Mit WebGL zeichnet glass.js jede Glasfläche als echte Linse: Mitte klar, Rand gewölbt und lichtbrechend.
    Tönung, Rand und Glanz kommen dann aus dem Shader, die Karte selbst ist durchsichtig und wirft nur noch

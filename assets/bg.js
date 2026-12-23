@@ -68,7 +68,7 @@ vec3 scene(vec2 fc){
   col=mix(col,mix(vec3(.62,0.,.03),vec3(1.,.16,.04),smoothstep(.35,.75,amb)),hot*.75);
   col*=.56+.46*smoothstep(.74,.93,idx);
   /* kräftiger, wie unter dem Glas: Sättigung und Helligkeit angehoben, keine Höhenlinien mehr */
-  float lu=dot(col,vec3(.2126,.7152,.0722));col=max(mix(vec3(lu),col,1.6),0.)*1.1;
+  float lu=dot(col,vec3(.2126,.7152,.0722));col=max(mix(vec3(lu),col,1.42),0.)*.8;
   return col;
 }
 `;
