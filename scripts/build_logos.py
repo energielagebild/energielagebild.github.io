@@ -5,9 +5,10 @@ Je Logo entsteht <id>.webp: nur die Form (Deckkraft), eingefärbt wird im Browse
 Danach gibt das Skript das Seitenverhältnis aus, es gehört in die Liste in assets/logos.js.
 Dateien <id>-farbe.png werden farbig übernommen, dunkle Teile werden weiß (Negativfassung für dunklen Grund).
 
-Herkunft der Originale: Amprion, 50Hertz, TransnetBW und ECO STOR von den eigenen Webseiten, Ferngasnetzbetreiber von
+Herkunft der Originale: Amprion, 50Hertz, TransnetBW, ECO STOR, EnBW, LEAG, Nordex, Stadtwerke Düsseldorf,
+KSB, JinkoSolar, BASF und Equinor von den eigenen Webseiten, TenneT von netztransparenz.de, Ferngasnetzbetreiber von
 fnb-gas.de, Vattenfall und ENGIE aus deren Designpaketen auf npm, BYD aus car-brand-logos (MIT), Siemens, Shell, Huawei,
-Volkswagen, Aral, Deutsche Bahn, ABB, Tesla, Schneider Electric und Hitachi aus Simple Icons (CC0), alle übrigen von
+Volkswagen, Aral, Deutsche Bahn, ABB, Tesla, Schneider Electric und Hitachi aus Simple Icons (CC0), RWE von
 Wikimedia Commons.
 Die Zeichen sind Marken der jeweiligen Unternehmen und stehen hier nur, um diese zu benennen."""
 import pathlib, sys
