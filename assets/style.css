@@ -126,6 +126,13 @@ p{text-wrap:pretty}
 .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:clamp(28px,4vw,64px);align-items:center;padding:calc(var(--top) + 24px) 0 48px}
 .hero-txt .eyebrow{gap:10px}
 .hero-txt .eyebrow b{color:var(--fg)}
+/* Schalter „Automatisch aktualisieren“ neben dem Datenstand */
+.auto{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:5px 11px 5px 6px;border-radius:99px;border:1px solid var(--line2);font:500 11.5px var(--sans);letter-spacing:0;text-transform:none;color:var(--mute);transition:color .2s,border-color .2s}
+.auto i{width:24px;height:14px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:background .2s}
+.auto i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
+.auto[aria-checked="true"] i{background:var(--t6)}.auto[aria-checked="true"] i::after{transform:translateX(10px)}
+.auto:hover{color:var(--fg);border-color:var(--mute)}.auto:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media(max-width:480px){.hero-txt .eyebrow{flex-wrap:wrap}}
 h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spacing:-.055em;margin:20px 0 0}
 .grad{background:linear-gradient(90deg,var(--t3),var(--t4),var(--t5),var(--t6),var(--t7),var(--t6),var(--t5));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:heatshift 10s ease-in-out infinite alternate}
 @keyframes heatshift{to{background-position:100% 0}}
@@ -758,6 +765,7 @@ svg text{font-family:var(--mono)}
 .js .rv:not(.in) .coins .coin{opacity:0;transform:translateY(-18px)}
 .coins .cv{font-size:11px;fill:var(--fg)}
 .coins .note{margin:6px 0 10px}
+.sp-f{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--mute)}.sp-f b{color:var(--fg);font-weight:600}
 /* Gas-Karte */
 .g-fig svg{display:block;width:100%;border-radius:14px;background:radial-gradient(120% 90% at 60% 40%,rgba(31,124,240,.07),transparent 70%)}
 .gasflow .cty{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.12);stroke-width:.7}
@@ -778,16 +786,18 @@ svg text{font-family:var(--mono)}
 .gasflow .hub-ring{fill:none;stroke:rgba(255,255,255,.25);animation:pulse 2.8s var(--ease) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{0%{transform:scale(.7);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 .gasflow .hl{font-size:11px;font-weight:600;fill:#fff}
-/* Treibhausgas-Wolken */
-.b-fig svg{display:block;width:100%;max-width:460px;margin:0 auto;overflow:visible}
-.thg .bub{transition:opacity .6s var(--ease) var(--d),transform .7s var(--ease) var(--d);transform-box:fill-box;transform-origin:center}
-.js .rv:not(.in) .thg .bub{opacity:0;transform:scale(.85)}
-.thg .bub>g{animation:float var(--f,6s) ease-in-out infinite}
-@keyframes float{50%{translate:0 -3px}}
-.thg .bn{font-size:11px;fill:var(--mute);font-family:var(--sans)}
-.thg .bv{font-size:14px;font-weight:600;fill:var(--fg)}
-.thg .bv .up{fill:var(--t6);font-size:10.5px;font-weight:400}
-.thg .bv .dn{fill:var(--t3);font-size:10.5px;font-weight:400}
+/* Treibhausgas-Wolken (Leinwand, Beschriftung als HTML darüber) */
+.thg{position:relative}
+.b-fig{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:6/5}
+.b-fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.b-fig .bl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.b-fig .bl>div{position:absolute;transform:translate(-50%,-50%);text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.b-fig .bn{font:400 12px/1.2 var(--sans);color:var(--fg)}
+.b-fig .bv{font:600 19px/1.25 var(--sans);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b-fig .bv small{font-size:.62em;font-weight:500;margin-left:3px}
+.b-fig .bd{font:500 11.5px/1.2 var(--mono);color:var(--fg);transition:opacity .5s var(--ease)}
+.b-fig .bl:not(.da) .bd{opacity:0}
+@media(max-width:480px){.b-fig{aspect-ratio:1}.b-fig .bv{font-size:16px}.b-fig .bd{font-size:10.5px}}
 /* Symbole in den Kennzahl-Kacheln */
 .k.has-ico{position:relative}
 .k .ico{position:absolute;top:16px;right:16px;width:34px;height:34px;fill:none;stroke:var(--ic);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ic) 45%,transparent))}
@@ -809,6 +819,7 @@ svg text{font-family:var(--mono)}
 /* Leistung (20.12.): Glas nur für sichtbare Karten, keine Unschärfe auf kleinen Einblendungen,
    Animationen außerhalb des Bildes angehalten, entfernte Abschnitte werden nicht gezeichnet. */
 .tip,.globe-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,10,16,.92)!important}
+.search,.search input{cursor:pointer}.search:focus-within,.search input:focus{cursor:text}.search:hover{border-color:var(--mute)}.search:hover svg{stroke:var(--fg)}
 .filter,.search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,14,22,.6)!important}
 .sec.idle *,.sec.idle *::before,.sec.idle *::after{animation-play-state:paused!important}
 .sec{padding-top:clamp(84px,11vw,150px)}
@@ -825,7 +836,8 @@ ul.vgl .l{font:500 13px var(--mono);color:var(--fg)}
 ul.vgl li:first-child .l{color:var(--o3)}
 ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .vbar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.04)}
-.vbar i{display:block;height:100%;transition:transform .9s var(--ease);transform-origin:left;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
+.vbar i{display:block;flex:0 1 0;min-width:0;height:100%;transition:transform .9s var(--ease);transform-origin:left;box-shadow:inset -1px 0 0 rgba(0,0,0,.35)}
+.vbar i:last-child{box-shadow:none}
 .js .rv:not(.in) .vbar i{transform:scaleX(0)}
 @media(max-width:600px){.vgl-h,ul.vgl li{grid-template-columns:52px 1fr 40px;gap:8px}.vbar{height:18px}}
 /* Kraftwerkskarte */
@@ -1185,7 +1197,7 @@ html{scroll-padding-top:76px}
 .nbar .brand{flex:none}
 .nbar .links{display:flex;flex:1 1 auto;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .nbar .links::-webkit-scrollbar{display:none}
-.nbar .links a{padding:0 clamp(8px,.9vw,13px);flex:none}
+.nbar .links a{padding:0 clamp(6px,calc(2.4vw - 22px),13px);flex:none}
 .nbar .cur,.nbar .menu-btn{display:none}
 .nbar .hz{flex:none}
 .nbar .prog{left:0;right:0;bottom:-1px;top:auto;height:2px;width:auto;border-radius:0}
@@ -1263,3 +1275,26 @@ html{scroll-padding-top:76px}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.7)}
 .modal.lens::backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
 .modal.lens::before{content:"";position:absolute;inset:16px;z-index:-1;border-radius:20px;background:rgba(10,10,16,.66);filter:blur(12px)}
+
+/* Kraftwerkskarte: nach Art filtern */
+.kw-fl{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.kw-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:500 13px var(--sans);color:var(--mute);transition:background .2s,color .2s,transform .15s var(--ease)}
+.kw-b i{width:9px;height:9px;border-radius:2px}
+.kw-b span{font:400 11.5px var(--mono);color:var(--faint)}
+.kw-b[aria-pressed=true]{background:var(--fg);color:#000;text-shadow:none}.kw-b[aria-pressed=true] span{color:#55555f}
+.kw-b:active{transform:scale(.97)}
+.kw-m{all:unset;cursor:pointer;display:flex;flex-direction:column}
+.kw-m>span{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);transition:color .2s}
+.kw-m[aria-pressed=true]>span{color:var(--fg)}
+.kw-b:focus-visible,.kw-m:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.kwmap.flt .kw-in{transition-duration:.4s;transition-delay:0s}
+.kwmap .kw-c.off{pointer-events:none}.kwmap .kw-c.off .kw-in{transform:scaleY(0);opacity:0;transition:transform .3s var(--ease),opacity .3s}
+@media(hover:hover){.kw-b:not([aria-pressed=true]):hover{background:rgba(255,255,255,.12);color:var(--fg)}.kw-m:hover>span{color:var(--fg)}}
+
+/* Wettertabelle: Spaltenköpfe sortieren */
+.wx-tab thead th{padding:0}
+.wx-tab thead button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:8px 0 6px;white-space:nowrap;transition:color .2s}
+.wx-tab thead button:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:4px}
+.wx-tab thead svg{width:11px;height:11px;margin-left:4px;vertical-align:-1.5px;opacity:.55}
+.wx-tab thead th[aria-sort]{color:var(--fg)}.wx-tab thead th[aria-sort] svg{opacity:1}
+@media(hover:hover){.wx-tab thead button:hover{color:var(--fg)}}

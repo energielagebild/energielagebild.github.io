@@ -42,3 +42,7 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 - `assets/bg.js` zeichnet den animierten Wärmebild-Hintergrund (WebGL, ohne Bibliothek). Die „Temperatur“ wechselt je Abschnitt; oben folgt sie dem heutigen Börsenstrompreis. Ohne WebGL oder bei „Animationen aus“ bleibt ein ruhiges Bild.
 - Der Europa-Globus nutzt `assets/geo.json` (Ländergrenzen aus Natural Earth über `world-atlas`). Neu erzeugen: `npm install` und `npm run geo`.
+
+## Benachrichtigungen
+
+`assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke in der Leiste): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.

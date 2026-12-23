@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 26.0,
+  "wert": 25.0,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 22:00 Uhr · zuletzt 15 %",
+  "kontext": "Tagesmittel bis 06:15 Uhr · zuletzt 16 %",
   "bewertung": "schlecht",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -22,11 +22,11 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 181.09,
+  "wert": 146.82,
   "einheit": "€/MWh",
-  "kontext": "Spanne 143–220 €/MWh",
+  "kontext": "Spanne 40–194 €/MWh",
   "bewertung": "neutral",
-  "quelle": "Energy-Charts / BNetzA SMARD, DE-LU, 22.12.2026",
+  "quelle": "Energy-Charts / BNetzA SMARD, DE-LU, 23.12.2026",
   "link": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=de&c=DE"
  },
  {
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 91.46,
+  "wert": 90.54,
   "einheit": "$/bbl",
-  "kontext": "+2,3 % in 30 Tagen",
+  "kontext": "+1,3 % in 30 Tagen",
   "bewertung": "neutral",
-  "quelle": "ICE Future via Yahoo Finance, 22.12.2026 22:45",
+  "quelle": "ICE Future via Yahoo Finance, 23.12.2026 07:17",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {
