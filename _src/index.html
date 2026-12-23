@@ -279,9 +279,9 @@
       <article class="c glass s12 rv" id="card-gasnetz" data-upd="gasnetz">
         <div class="c-h"><h3>Das deutsche Gasnetz</h3><span class="tag">rund 43.500 km</span></div>
         <p class="sub">Das Ferngasnetz bringt Erdgas von Grenzen, Häfen und Speichern zu Städten, Kraftwerken und Fabriken. Es liegt fast ganz unter der Erde.</p>
-        <div class="c-ctl"><div class="seg" id="gz-seg" role="tablist" aria-label="Ansicht"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="h">H-Gas</button><button type="button" role="tab" aria-selected="false" data-v="l">L-Gas</button><button type="button" role="tab" aria-selected="false" data-v="betreiber">Betreiber</button></div></div>
+        <div class="c-ctl"><div class="seg" id="gz-seg" role="tablist" aria-label="Ansicht"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="h">H-Gas</button><button type="button" role="tab" aria-selected="false" data-v="l">L-Gas</button><button type="button" role="tab" aria-selected="false" data-v="betreiber">Betreiber</button><button type="button" role="tab" aria-selected="false" data-v="druck">Druck</button></div></div>
         <div class="wx">
-          <div class="wx-l"><div class="chart" id="c-gasnetz" role="img" aria-label="Karte: Ferngasleitungen in Deutschland nach Gasart und Betreiber"></div></div>
+          <div class="wx-l"><div class="chart" id="c-gasnetz" role="img" aria-label="Karte: Ferngasleitungen in Deutschland nach Gasart, Betreiber und Druck"></div></div>
           <ol class="nz-st" id="gz-stufen">
             <li data-b="1" style="--c:#ff8a1f"><b>H-Gas</b><span class="km">hoher Brennwert</span><p>Der größte Teil des Netzes. Das Gas kommt aus Norwegen, über Belgien und die Niederlande und als Flüssiggas. Rund 400 km von Lubmin bis Bitterfeld führen seit Ende 2025 Wasserstoff und stehen deshalb in der Wasserstoffkarte.</p></li>
             <li data-b="2" style="--c:#ffe04a"><b>L-Gas</b><span class="km">niedriger Brennwert</span><p>Aus deutscher Förderung und den Niederlanden, nur im Nordwesten. Bis 2029 werden alle Gebiete auf H-Gas umgestellt.</p></li>
@@ -304,6 +304,19 @@
             <li data-op="GTG Nord"><button type="button" aria-pressed="false"><b>GTG Nord</b><span class="km">400 km</span></button><p>Der Nordwesten rund um Oldenburg.</p></li>
             <li data-op="Ferngas"><button type="button" aria-pressed="false"><b>Ferngas</b><span class="km">214 km</span></button><p>Einzelne Leitungen in Thüringen und Bayern.</p></li>
             <li data-op="sonst"><b>Weitere</b><p>Gassco in der Nordsee und Leitungen ohne eindeutige Angabe. Zweifarbige Leitungen gehören mehreren Betreibern und zählen bei jedem mit.</p></li>
+          </ul>
+          <ul class="nz-st nz-bt gz-bt" id="gz-druck" hidden>
+            <li data-p="6" style="--c:#ffffff"><button type="button" aria-pressed="false"><b>um 160 bar</b><span class="km">Nordsee</span></button><p>So kommt das Gas aus der Europipe in Dornum an. Dort wird es auf etwa 80 bar entspannt.</p></li>
+            <li data-p="5" style="--c:#ff3d3d"><button type="button" aria-pressed="false"><b>90 bis 100 bar</b></button><p>Die großen Fernleitungen, etwa EUGAL, MIDAL und ZEELINK.</p></li>
+            <li data-p="4" style="--c:#ff962e"><button type="button" aria-pressed="false"><b>76 bis 89 bar</b></button><p>Zum Beispiel MEGAL Nord und DEUDAN.</p></li>
+            <li data-p="3" style="--c:#ffe04a"><button type="button" aria-pressed="false"><b>65 bis 75 bar</b></button><p>Sehr verbreitet im Westen, Norden und Süden, etwa bei der TENP.</p></li>
+            <li data-p="2" style="--c:#27d3a2"><button type="button" aria-pressed="false"><b>51 bis 64 bar</b></button><p>Vor allem im Osten und in Baden-Württemberg.</p></li>
+            <li data-p="1" style="--c:#4d8dff"><button type="button" aria-pressed="false"><b>bis 50 bar</b></button><p>Vor allem im Nordosten, dazu einzelne Leitungen im Westen.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>Hochdruck</b><span class="km">über 1 bar</span><p>Regionale Leitungen, sie versorgen Städte und Fabriken.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>Mitteldruck</b><span class="km">0,1 bis 1 bar</span><p>Leitungen im Ort.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>Niederdruck</b><span class="km">bis 100 Millibar</span><p>Leitungen in der Straße bis zum Haus.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>Im Haus</b><span class="km">rund 23 Millibar</span><p>So viel lässt der Druckregler zur Heizung und zum Herd durch.</p></li>
+            <li style="--c:#6d5f55"><b>So liest du die Karte</b><p>Angegeben ist der höchste zulässige Druck, im Betrieb ist er meist niedriger und schwankt. Blasse Leitungen sind nur ungefähr bekannt (Stand 2017), bei grauen fehlt ein verlässlicher Wert. Alles unterhalb des Ferngasnetzes ist zu fein für diese Karte.</p></li>
           </ul>
         </div>
       </article>
