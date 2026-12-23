@@ -2264,7 +2264,10 @@
   const GZB = { OGE: '#2f7fe0', ONTRAS: '#ffffff', 'Gasunie Deutschland': '#a3a3ad', Thyssengas: '#5b54ff', GASCADE: '#d6124f', 'terranets bw': '#ffb300', bayernets: '#ff7a3a', Nowega: '#6f9cc0', 'NaTran Deutschland': '#ffe95c', Fluxys: '#a9a4f5', 'GTG Nord': '#00a0b8', Ferngas: '#19c3ff' }, GZX = '#6d5f55';
   /* Häfen mit LNG-Terminal ohne eigenen Punkt, dort steht schon das Zeichen für das Terminal */
   const GZ_ORTE = [['Emden', 7.2, 53.37], ['Wilhelmshaven', 8.1, 53.64, 1], ['Brunsbüttel', 9.17, 53.89, 1], ['Mukran', 13.59, 54.48, 1], ['Stade', 9.51, 53.65, 1], ['Lubmin', 13.62, 54.13], ['Waidhaus', 12.5, 49.64]];
-  S.gzMode = 'alle'; S.gzOp = null;
+  /* Höchster zulässiger Druck in bar: Stufen von unten nach oben, d = [von, bis], negativ = nur ungefähr */
+  const GZP = [[50, '#4d8dff'], [64.9, '#27d3a2'], [75.9, '#ffe04a'], [89.9, '#ff962e'], [120, '#ff3d3d'], [999, '#ffffff']];
+  const gzDruck = (d) => { if (d == null) return null; const v = [].concat(d).map(Math.abs), i = GZP.findIndex(([w]) => Math.max(...v) <= w), z = (x) => nf(x, x % 1 ? 1 : 0); return { s: i + 1, c: GZP[i][1], ca: d < 0, t: (d < 0 ? 'etwa ' : '') + v.map(z).join(' bis ') + ' bar' }; };
+  S.gzMode = 'alle'; S.gzOp = null; S.gzP = null;
   /* Kennung des Firmenlogos (assets/logos.js); ohne Logo bleibt der Name stehen */
   const firmenlogo = (n) => (window.LOGOS ? LOGOS.finde(n).slice(0, 1) : null);
   function drawGasNetz() {
@@ -2274,36 +2277,43 @@
       let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-gas')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
       if (nzDa(box)) return;
       const key = (o) => (o.startsWith('Fluxys') ? 'Fluxys' : o), ops = D.ops.map((s) => (s ? s.split(', ') : []));
-      const lines = D.l.map(([m, o, n, c]) => ({ m, n, c, ops: ops[o], k: ops[o].map(key).filter((x) => GZB[x]), grp: n || undefined }));
+      const lines = D.l.map(([m, o, n, c, d]) => ({ m, n, c, d: gzDruck(d), ops: ops[o], k: ops[o].map(key).filter((x) => GZB[x]), grp: n || undefined }));
       const pts = D.s.map(([x, y, art, n]) => ({ pt: art, n, c: [x, y, 0, 0] }));
-      const MASK = { alle: 7, h: 1, l: 2, betreiber: 7 }, on = () => MASK[S.gzMode] || 7, byOp = () => S.gzMode === 'betreiber', opOn = (l) => !S.gzOp || l.k.includes(S.gzOp), ptOn = () => S.gzMode === 'alle' || S.gzMode === 'h';
+      const MASK = { alle: 7, h: 1, l: 2, betreiber: 7, druck: 7 }, on = () => MASK[S.gzMode] || 7, byOp = () => S.gzMode === 'betreiber', opOn = (l) => !S.gzOp || l.k.includes(S.gzOp), byP = () => S.gzMode === 'druck', pOn = (l) => !S.gzP || !!l.d && l.d.s === S.gzP, ptOn = () => S.gzMode === 'alle' || S.gzMode === 'h';
       /* Führt eine Trasse beide Gasarten, zählt in der Gesamtansicht das L-Gas */
-      const top = (m) => (m & 4 ? 4 : m & 2 ? 2 : 1); const P = {}, OP = new Map(); let ready = false;
+      const top = (m) => (m & 4 ? 4 : m & 2 ? 2 : 1); const P = {}, OP = new Map(), DP = new Map(); let ready = false;
       const build = () => { if (ready) return; ready = true; GZV.forEach((v) => { P[v.b] = new Path2D(); P['a' + v.b] = new Path2D(); });
-        lines.forEach((l) => { nzTrace(P['a' + top(l.m)], l.p); GZV.forEach((v) => { if (l.m & v.b) nzTrace(P[v.b], l.p); }); const s = l.k.join('|'); if (!OP.has(s)) OP.set(s, { k: l.k, p: new Path2D() }); nzTrace(OP.get(s).p, l.p); }); };
+        lines.forEach((l) => { nzTrace(P['a' + top(l.m)], l.p); GZV.forEach((v) => { if (l.m & v.b) nzTrace(P[v.b], l.p); }); const s = l.k.join('|'); if (!OP.has(s)) OP.set(s, { k: l.k, p: new Path2D() }); nzTrace(OP.get(s).p, l.p); const t = l.d ? l.d.s * 2 + !l.d.ca : 0; if (!DP.has(t)) DP.set(t, { d: l.d, p: new Path2D() }); nzTrace(DP.get(t).p, l.p); }); };
       const strich = (g, p, c, w, z) => { g.strokeStyle = c; g.globalAlpha = .16; g.lineWidth = w * 4 / z; g.stroke(p); g.globalAlpha = 1; g.lineWidth = w / z; g.stroke(p); };
       /* Gemeinsame Leitungen: Farben der Betreiber wechseln sich ab */
       const drawOps = (g, z, w) => [...OP.values()].sort((a, b) => opOn(a) - opOn(b) || a.k.length - b.k.length).forEach(({ k, p }) => {
         if (S.gzOp && !k.includes(S.gzOp) || !k.length) { g.strokeStyle = S.gzOp ? NZX : GZX; g.globalAlpha = S.gzOp ? .3 : 1; g.lineWidth = w * (S.gzOp ? .6 : .8) / z; g.stroke(p); g.globalAlpha = 1; return; }
         const f = S.gzOp ? [S.gzOp] : k, d = 7 / z; strich(g, p, GZB[f[0]], w, z); g.lineCap = 'butt';
         for (let i = 1; i < f.length; i += 1) { g.setLineDash([d, d * (f.length - 1)]); g.lineDashOffset = -d * i; g.strokeStyle = GZB[f[i]]; g.stroke(p); } g.setLineDash([]); g.lineDashOffset = 0; g.lineCap = 'round'; });
+      /* Hoher Druck liegt oben, ungefähre Werte bleiben blass, ohne Angabe grau */
+      const drawP = (g, z, w) => [...DP.entries()].sort((a, b) => pOn(a[1]) - pOn(b[1]) || a[0] - b[0]).forEach(([, { d, p }]) => {
+        if (d && !d.ca && pOn({ d })) return strich(g, p, d.c, w, z);
+        const an = pOn({ d }); g.strokeStyle = d && an ? d.c : GZX; g.globalAlpha = an ? (d ? .5 : 1) : .3; g.lineWidth = w * (d && an ? .9 : an ? .8 : .6) / z; g.stroke(p); g.globalAlpha = 1; });
       const K = netzKarte(box, geo, [...lines, ...pts], {
-        orte: [...GZ_ORTE, ...NZ_ORTE.filter(([n]) => n !== 'Rostock')], prio: (l) => (l.pt ? .2 : 1), pick: (l) => (l.pt ? ptOn() || l.pt === 2 : !!(l.m & on()) && (!byOp() || opOn(l))),
+        orte: [...GZ_ORTE, ...NZ_ORTE.filter(([n]) => n !== 'Rostock')], prio: (l) => (l.pt ? .2 : 1), pick: (l) => (l.pt ? ptOn() || l.pt === 2 : !!(l.m & on()) && (!byOp() || opOn(l)) && (!byP() || pOn(l))),
         draw: (g, k, W) => {
           build(); const z = Math.pow(k, .62), f = .55 + .45 * Math.min(1, W / 620), w = 1.7 * f;
-          if (byOp()) drawOps(g, z, w); else GZV.forEach((v) => { if (on() & v.b) strich(g, P[(on() === 7 ? 'a' : '') + v.b], v.c, w, z); });
+          if (byOp()) drawOps(g, z, w); else if (byP()) drawP(g, z, w); else GZV.forEach((v) => { if (on() & v.b) strich(g, P[(on() === 7 ? 'a' : '') + v.b], v.c, w, z); });
           const r = 2.7 * f * Math.pow(k, .4) / k; g.strokeStyle = 'rgba(8,8,14,.9)'; g.lineWidth = 1.2 * f * Math.pow(k, .4) / k;
           pts.forEach((q) => { if (!ptOn() && q.pt !== 2) return; const [x, y] = q.p; g.beginPath(); if (q.pt === 2) { g.fillStyle = ptOn() ? '#6ff0ff' : '#fff'; g.arc(x, y, r * (ptOn() ? 1.45 : 1), 0, 7); } else { g.fillStyle = '#fff'; g.rect(x - r, y - r, 2 * r, 2 * r); } g.fill(); g.stroke(); });
         },
         info: (l) => (l.pt ? [[l.n], [l.pt === 2 ? 'LNG-Terminal' : 'Gasspeicher', '', l.pt === 2 ? '#6ff0ff' : '#fff']]
-          : [[l.n || 'Ferngasleitung'], ...GZV.filter((v) => l.m & v.b).map((v) => [v.n, v.t, v.c]), ...l.ops.map((o) => [o, 'Betreiber', byOp() ? GZB[key(o)] || GZX : null, firmenlogo(o)])]),
+          : [[l.n || 'Ferngasleitung'], ...(l.d ? [[l.d.t, l.m === 4 ? 'an der Küste' : 'höchstens zulässig', byP() ? l.d.c : null]] : byP() ? [['Druck nicht bekannt']] : []), ...GZV.filter((v) => l.m & v.b).map((v) => [v.n, v.t, byP() ? null : v.c]), ...l.ops.map((o) => [o, 'Betreiber', byOp() ? GZB[key(o)] || GZX : null, firmenlogo(o)])]),
       });
       const bl = $('#gz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
       rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', GZB[n] || GZX); const b = r.querySelector('button'); if (!b) return; b.onclick = () => { S.gzOp = S.gzOp === n ? null : n; K.mode(); };
         /* Logo in der Farbe der Leitungen statt des Namens; Bildzeichen mit zu kleiner Schrift behalten den Namen daneben */
         const [id] = firmenlogo(n) || [], t = b.querySelector('b'); if (!id || t.querySelector('.lg')) return;
         const im = new Image(); im.onload = () => { const z = LOGOS.zeichen(id), lg = LOGOS.el(id, z); if (!z) lg.setAttribute('aria-label', n); t.replaceChildren(lg, ...(z ? [n] : [])); }; im.src = LOGOS.src(id); });
-      K.mode = () => { K.clear(); K.redraw(); bl.hidden = !byOp(); $('#gz-stufen').hidden = byOp();
+      const dl = $('#gz-druck'), dr = [...dl.querySelectorAll('[data-p]')];
+      dr.forEach((r) => { const n = +r.dataset.p; r.querySelector('button').onclick = () => { S.gzP = S.gzP === n ? null : n; K.mode(); }; });
+      K.mode = () => { K.clear(); K.redraw(); bl.hidden = !byOp(); dl.hidden = !byP(); $('#gz-stufen').hidden = byOp() || byP();
+        dr.forEach((r) => { const n = +r.dataset.p; r.classList.toggle('off', !!S.gzP && S.gzP !== n); r.querySelector('button').setAttribute('aria-pressed', S.gzP === n); });
         rows.forEach((r) => { r.classList.toggle('off', !!S.gzOp && S.gzOp !== r.dataset.op); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.gzOp === r.dataset.op); });
         $$('#gz-stufen [data-b]').forEach((r) => { const b = +r.dataset.b; r.classList.toggle('off', b ? !(b & on()) : !ptOn()); }); };
       K.mode();
@@ -2423,6 +2433,10 @@
     osm: ['OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0'],
     fnb: ['FNB Gas (Wasserstoff-Kernnetz)', 'https://fnb-gas.de/wasserstofftransport/wasserstoff-kernnetz/', 'zitiert'],
     fnbg: ['FNB Gas (Netzentwicklungsplan 2025, Infoblatt 04/2026)', 'https://fnb-gas.de/netzentwicklungsplaene/', 'zitiert'],
+    gascade: ['GASCADE', 'https://www.gascade.de/ueber-uns/unsere-infrastruktur', 'zitiert'],
+    europipe: ['Wikipedia (Europipe)', 'https://de.wikipedia.org/wiki/Europipe_(Pipeline)', 'CC BY-SA 4.0'],
+    enbw: ['EnBW', 'https://www.enbw.com/unternehmen/themen/netze/gasnetz.html', 'zitiert'],
+    regionetz: ['Regionetz', 'https://www.regionetz.de/fileadmin/regionetz/content/Dokumente/TAB/Regionetz_TAB-Gas2021_final.pdf', 'zitiert'],
     lkd: ['DIW Berlin (LKD-EU)', 'https://zenodo.org/record/1044463', 'CC BY 4.0'],
     bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert'],
     ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert'],
@@ -2464,7 +2478,7 @@
     live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], wx: ['dwd', 'om'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew', 'bmwe'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
-    netz: ['osm', 'bnetza'], gasnetz: ['osm', 'fnbg', 'lkd', 'bnetza'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
+    netz: ['osm', 'bnetza'], gasnetz: ['osm', 'fnbg', 'lkd', 'gascade', 'bnetza', 'enbw', 'regionetz', 'europipe'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
     km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };
   /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */

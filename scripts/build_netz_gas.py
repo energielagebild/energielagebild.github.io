@@ -5,20 +5,23 @@ Quellen
   Netzentwicklungsplan Gas und Wasserstoff 2025, Entwurf vom 3. März 2026, Abbildung 13 (Stand 1. September 2025): alle Leitungen als
     Vektorlinien nach H-Gas und L-Gas. Schließt die Lücken in OpenStreetMap, rund 2 km genau, parallele Leitungen liegen dort nebeneinander.
   LKD-EU, DIW Data Documentation 92 (zenodo.org/record/1044463, CC BY 4.0): Betreiber je Abschnitt, wo OpenStreetMap keinen nennt
+  Druck: Strecken mit Auslegungsdruck aus den Anhängen 5 und 6 des Netzentwicklungsplans (scripts/netz_gas_druck.json: Strecke, Anfang, Ende, km,
+    bar, Eigentümer; Orte von Hand verortet), OpenStreetMap (pressure), GASCADE (Verdichterstationen), ersatzweise ungefähr aus LKD-EU
 
 Selten nötig, etwa mit jedem neuen Netzentwicklungsplan:
   osmium tags-filter germany-latest.osm.pbf w/man_made=pipeline -o gas.osm.pbf
   osmium export gas.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o gas.geojsonseq
-  pip install pymupdf pyproj shapely pyshp numpy
+  pip install pymupdf pyproj shapely pyshp numpy networkx
   python3 scripts/build_netz_gas.py gas.geojsonseq <Netzentwicklungsplan.pdf> <pipelines.shp>
 
-Format: {stand, ops: [...], l: [[maske, betreiber, name, [x0, y0, dx, dy, …]]], s: [[x, y, art, name]]}, mehrere Betreiber mit Komma getrennt
+Format: {stand, ops: [...], l: [[maske, betreiber, name, [x0, y0, dx, dy, …], druck]], s: [[x, y, art, name]]}, mehrere Betreiber mit Komma getrennt
 Koordinaten in Tausendstel Grad, ab dem zweiten Punkt als Differenz. Maske: 1 = H-Gas, 2 = L-Gas, 4 = Pipeline durch die Nordsee.
+druck: höchster zulässiger Druck in bar, [von, bis] bei zwei Werten, negativ = nur ungefähr, fehlt = kein verlässlicher Wert
 s: 1 = Speicher am Fernleitungsnetz, 2 = LNG-Terminal in Betrieb
 """
 import collections, json, math, pathlib, re, sys
 
-import numpy as np, pymupdf, pyproj, shapefile, shapely, shapely.ops
+import networkx as nx, numpy as np, pymupdf, pyproj, shapefile, shapely, shapely.ops
 from shapely.geometry import LineString, shape
 
 from build_netz import ketten, kodiere, rdp
@@ -309,18 +312,103 @@ def main():
     for m, op, _, g in fertig:
         c[op] += g.length / 1e3
     print({k: round(v) for k, v in c.most_common()})
-    schreibe(fertig)
+    schreibe(druck(fertig, sys.argv[1], sys.argv[3]))
+
+
+def druck(fertig, osm_datei, lkd_datei):
+    """Teilt die Leitungen nach dem höchsten zulässigen Druck auf: [maske, betreiber, name, linie, druck]"""
+    fertig = [[m, op, n, t] for m, op, n, g in fertig for t in shapely.get_parts(g) if t.geom_type == "LineString" and t.length > 1]
+    # Netz aus Punkten alle 500 m; Übergänge zwischen Leitungen kosten extra, Lücken zwischen Teilnetzen mehr
+    G, punkte, start = nx.Graph(), [], []
+    for m, op, n, g in fertig:
+        k, b = max(2, round(g.length / 500) + 1), len(punkte)
+        start.append(b)
+        punkte += list(shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, g.length, k))))
+        nx.add_path(G, range(b, b + k), l=g.length / (k - 1), w=g.length / (k - 1) * (3 if op == "GASCADE" else 1))
+    P = np.array(punkte)
+    wem = np.repeat(range(len(fertig)), np.diff(start + [len(P)]))
+    baum = shapely.STRtree(shapely.points(P))
+    for weit, mal, plus in (800, 2, 300), (3000, 4, 1000):
+        teil = {n: i for i, c in enumerate(nx.connected_components(G)) for n in c}
+        for i, j in zip(*baum.query(shapely.points(P), predicate="dwithin", distance=weit)):
+            if i < j and wem[i] != wem[j] and (weit == 800 or teil[i] != teil[j]) and not G.has_edge(i, j):
+                d = math.dist(P[i], P[j])
+                G.add_edge(int(i), int(j), l=d, w=d * mal + plus)
+    # Strecken des Netzentwicklungsplans: kürzester Weg zwischen den Orten, zählt nur bei passender Länge
+    plan_druck, passt = {}, 0
+    strecken = json.loads((ROOT / "scripts/netz_gas_druck.json").read_text())
+    for name, von, bis, km, bar, wer in strecken:
+        for ort, k in ("A", von), ("Z", bis):
+            q = shapely.Point(*NACH_M(*k))
+            G.add_node(ort)
+            for i in baum.query(q, predicate="dwithin", distance=9000):
+                G.add_edge(ort, int(i), l=0, w=1.5 * math.dist((q.x, q.y), P[i]))
+        weg = nx.shortest_path(G, "A", "Z", weight="w")[1:-1] if nx.has_path(G, "A", "Z") else []
+        G.remove_nodes_from("AZ")
+        ist = sum(G[a][b]["l"] for a, b in zip(weg, weg[1:])) / 1e3
+        if not .75 * km - 5 < ist < 1.2 * km + 7:
+            print("  Länge passt nicht:", name, km, round(ist))
+            continue
+        passt += 1
+        for i in weg:
+            if fertig[wem[i]][1] != "GASCADE" or "GASCADE" in wer:
+                # Anhang 5 nennt den Eigentümer und geht vor, sonst entscheidet die besser passende Länge
+                plan_druck[i] = min(plan_druck.get(i, (9,)), (not wer, abs(ist - km) / km, bar))
+    print("Druck: Strecken des Netzentwicklungsplans", passt, "von", len(strecken))
+    getaggt = []
+    for zeile in open(osm_datei, encoding="utf-8"):
+        f = json.loads(zeile.strip().lstrip("\x1e"))
+        v = re.fullmatch(r"(\d+(?:[.,]\d+)?)( bar)?", f["properties"].get("pressure") or "")
+        if v and f["geometry"]["type"] == "LineString" and 10 <= float(v[1].replace(",", ".")) <= 120:
+            getaggt.append((float(v[1].replace(",", ".")), LineString(list(zip(*NACH_M(*zip(*f["geometry"]["coordinates"])))))))
+    baum_t = shapely.STRtree([g for _, g in getaggt])
+    r = shapefile.Reader(lkd_datei, encoding="latin1")
+    um = pyproj.Transformer.from_crs(pyproj.CRS.from_wkt(open(lkd_datei[:-3] + "prj").read()), 25832, always_xy=True).transform
+    # Vom DIW selbst geschätzte Werte (PRESS_EST = 1) weichen zu oft von den amtlichen ab und bleiben außen vor
+    modell = Naehe([((LKD[s.record["OPERATOR"]], s.record["PRESSURE"] if str(s.record["PRESS_EST"]) != "1" and 10 < (s.record["PRESSURE"] or 0) <= 120 else None),
+                     LineString(list(zip(*um(*zip(*s.shape.points)))))) for s in r.shapeRecords() if s.record["OPERATOR"] in LKD])
+    out, art = [], collections.Counter()
+    for (m, op, name, g), b in zip(fertig, start):
+        k = max(2, round(g.length / 500) + 1)
+        if m == SEE:
+            # Ankunft in Dornum mit etwa 160 bar (Europipe); für Norpipe ist kein Wert veröffentlicht
+            out.append([m, op, name, g, -160 if name.startswith("Europipe") else None])
+            continue
+        p, w, firmen = P[b:b + k], [], {o.split()[0] for o in op.split(", ") if o}
+        for i in range(k):
+            t = baum_t.query(shapely.Point(p[i]), predicate="dwithin", distance=60)
+            r = p[min(i + 2, k - 1)] - p[max(i - 2, 0)]
+            if len(t):
+                v = getaggt[t[0]][0]
+            elif b + i in plan_druck:
+                v = plan_druck[b + i][2]
+                v = v[0] if min(v) == max(v) else (min(v), max(v))
+            elif op == "GASCADE" or name in ("EUGAL", "OPAL", "NEL"):
+                v = (90, 100) if op == "GASCADE" else 100
+            else:
+                nah = modell(p[i], r / max(math.hypot(*r), 1e-9), 9000, 0, .75)
+                v = next((-x[1] if x[1] else None for _, x in nah if {o.split()[0] for o in x[0].split(", ")} & firmen), None)
+            w.append(v)
+        w = glatt(w, 8)
+        s, R = np.linspace(0, g.length, k), laeufe(w)
+        for i, (x, y, v) in enumerate(R):
+            von, bis = 0 if i == 0 else (s[R[i - 1][1]] + s[x]) / 2, g.length if i == len(R) - 1 else (s[y] + s[R[i + 1][0]]) / 2
+            out.append([m, op, name, shapely.ops.substring(g, von, bis), v])
+            art["unbekannt" if v is None else "ungefähr" if not isinstance(v, tuple) and v < 0 else "belegt"] += (bis - von) / 1e3
+    print("Druck km", {k: round(v) for k, v in art.items()})
+    return out
 
 
 def schreibe(fertig):
-    wege = [(m, op, 0, name, [(round(x, 6), round(y, 6)) for x, y in zip(*NACH_GRAD(*g.xy))]) for m, op, name, g in fertig]
+    wege = [(m, (op, d), 0, name, [(round(x, 6), round(y, 6)) for x, y in zip(*NACH_GRAD(*g.xy))]) for m, op, name, g, d in fertig if g.geom_type == "LineString"]
+    ganz = lambda v: int(v) if v == int(v) else v
     ops, out = [], []
-    for (m, op, _, name), p in sorted(ketten(wege), key=lambda t: (t[0], t[1])):
+    for (m, (op, d), _, name), p in sorted(ketten(wege), key=lambda t: (t[0][0], t[0][1][0], str(t[0][1][1]))):
         c = kodiere(rdp(p, .0016))
         if c:
             if op not in ops:
                 ops.append(op)
-            out.append([m, ops.index(op), name, c])
+            out.append([m, ops.index(op), name, c] + ([] if d is None else [[ganz(v) for v in d] if isinstance(d, tuple) else ganz(d)]))
     s = [[round(v * 1000) for v in NACH_GRAD(*(np.array([x, y, 1]) @ KARTE))] + [1, n] for n, x, y in SPEICHER] + [[round(x * 1000), round(y * 1000), 2, n] for n, x, y in LNG]
     f = ROOT / "assets/netz-gas.json"
     f.write_text(json.dumps({"stand": "2025-09-01", "ops": ops, "l": out, "s": s}, ensure_ascii=False, separators=(",", ":")))
