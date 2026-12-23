@@ -1,14 +1,52 @@
 {
- "stand": "2026-12-23T11:20:18Z",
+ "stand": "2026-12-23T12:30:55Z",
  "rows": [
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T11:14:26+00:00",
+   "ts": "2026-12-23T12:30:00+00:00",
+   "titel": "heise+ | Raus aus Öl und Gas? Die Energiewende 2026 im Realitätscheck",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/hintergrund/Raus-aus-Oel-und-Gas-Die-Energiewende-2026-im-Realitaetscheck-11543726.html?wt_mc=rss.red.ho.ho.atom.beitrag_plus.beitrag_plus",
+   "teaser": "Erneuerbare liefern 2026 so viel Strom wie nie. Doch das Rekordjahr zeigte auch alte und neue Schwächen beim Umbau des deutschen Energiesystems auf."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T12:27:25+00:00",
    "titel": "AgNes-Festlegung veröffentlicht – Bestandsschutz für Großspeicher nur noch bis 31.12.",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/23/agnes-festlegung-veroeffentlicht-bestandsschutz-fuer-grossspeicher-nur-noch-bis-31-12/",
    "teaser": "In der nun veröffentlichten Festlegung zur Reform der Allgemeinen Netzentgeltsystematik Strom (AgNes) gibt es nur wenige Änderungen zum vorher konsultierten Entwurf. Die gemeinschaftliche Gebäudeversorgung erwirkt die Gleichstellung mit Mieterstrom, Datum für finale Investitionsentscheidung bleibt der 31.12. Wir geben einen Überblick über die neue Systematik."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T12:21:00+00:00",
+   "titel": "Jahresrückblick 2026: Deutschland erreicht beim Photovoltaik-Ausbau das EEG-Zwischenziel für 2026",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/deutschland-erreicht-beim-photovoltaik-ausbau-das-eeg-zwischenziel-fuer-2026-2/",
+   "teaser": "Derzeit sind 128 Gigawatt Photovoltaik-Leistung installiert. Um das Ziel für 2030 zu erreichen, muss in den nächsten Jahren mehr Leistung zugebaut werden als dies zuletzt der Fall war. Der Bundesverband Solarwirtschaft warnt, dass EEG-Novelle und Netzpaket gegenteilig wirken werden. Dieser Artikel wurde erstmals am 20. August 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T12:00:00+00:00",
+   "titel": "European Gas Prices Jump as Two LNG Tankers Are Hit Near Hormuz",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/European-Gas-Prices-Jump-as-Two-LNG-Tankers-Are-Hit-Near-Hormuz.html",
+   "teaser": "Europe’s benchmark natural gas prices jumped by nearly 2% early on Wednesday in Amsterdam after two LNG carriers were struck near the Strait of Hormuz on Tuesday. The front-month price at the Dutch Title Transfer Facility (TTF), the benchmark for Europe’s gas trading, jumped by 1.7% to top 70 euros per megawatt-hour (MWh) again.",
+   "titel_de": "Europäische Gaspreise steigen, nachdem zwei LNG-Tanker in der Nähe von Hormuz getroffen wurden",
+   "teaser_de": "Die europäischen Referenzpreise für Erdgas stiegen am frühen Mittwochmorgen in Amsterdam um fast 2 %, nachdem am Dienstag zwei LNG-Tanker in der Nähe der Straße von Hormus angegriffen worden waren. Der Frontmonatspreis an der niederländischen Title Transfer Facility (TTF), dem Benchmark für den europäischen Gashandel, stieg um 1,7 % und erreichte damit erneut über 70 Euro pro Megawattstunde (MWh)."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T11:53:00+00:00",
+   "titel": "Helmholtz-Forscher entwickeln Salzbatterie ohne kritische Rohstoffe",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Forschungsteam-entwickelt-Salzbatterie-ohne-Nickel-11570735.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Ein deutsch-schweizerisches Team will die bewährten Salzbatterien verbessern, indem es einen kritischen Rohstoff ersetzt."
   },
   {
    "datum": "2026-12-23",
@@ -138,17 +176,6 @@
    "teaser_de": "Die Ölpreise sind aufgrund von Berichten über ein anhaltendes Wachstum der Exporte aus dem Nahen Osten erneut gesunken, und alle scheinen sich auf ein Überangebot vorzubereiten – mit Ausnahme der Führungskräfte der Energiebranche und der Banken, die der Branche Kredite gewähren. Sie gehen davon aus, dass die höheren Preise bis ins nächste Jahr und darüber hinaus anhalten werden."
   },
   {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T00:00:00+00:00",
-   "titel": "Iranian Oil Still Moved Through Iraq in November Despite U.S. Blockade, FGE Says",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Iranian-Oil-Still-Moved-Through-Iraq-in-November-Despite-US-Blockade-FGE-Says.html",
-   "teaser": "As Washington boasts that its naval blockade has choked off Iran's oil exports, Iranian crude is reportedly still slipping out through Iraq, where smugglers spent years blending it with Iraqi oil, forging the paperwork and bribing officials to pass it off as Iraqi, according to the U.S. Treasury. U.S.",
-   "titel_de": "Laut FGE wurde im November trotz US-Blockade immer noch iranisches Öl durch den Irak transportiert",
-   "teaser_de": "Während Washington damit prahlt, dass seine Seeblockade die iranischen Ölexporte zum Erliegen gebracht hat, schlüpft Berichten zufolge noch immer iranisches Rohöl durch den Irak, wo Schmuggler jahrelang damit verbracht haben, es mit irakischem Öl zu vermischen, die Papiere zu fälschen und Beamte zu bestechen, um es als irakisch auszugeben, so das US-Finanzministerium. UNS."
-  },
-  {
    "datum": "2026-12-22",
    "ts": "2026-12-22T17:30:00+00:00",
    "titel": "Shell Ditches More Renewable Energy Assets",
@@ -197,15 +224,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T14:00:00+00:00",
-   "titel": "Der Rahmen steht – jetzt folgt die Umsetzung",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/22/der-rahmen-steht-jetzt-folgt-die-umsetzung/",
-   "teaser": "23 Gigawattstunden an Heimspeichern und 3,3 Millionen Elektroautos können künftig am Strommarkt teilnehmen. Die Regeln sind seit dem 7. Oktober in Kraft, ihre praktische Anwendung wird aber noch Zeit benötigen."
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T12:30:00+00:00",
    "titel": "Shell completes sale of Sprng Energy group",
    "region": "Industrie",
@@ -231,24 +249,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T19:00:00+00:00",
-   "titel": "Top 10: Die beste Powerstation im Test – Energie für Stromausfall & Camping",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T07:08:00+00:00",
-   "titel": "Über 3 Millionen Batteriespeicher in Deutschland registriert",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Ueber-3-Millionen-Batteriespeicher-in-Deutschland-registriert-11567020.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "In Deutschland sind über drei Millionen Batteriespeicher aktiv. Vor allem Großspeicher verzeichnen laut Branchenverband BSB ein Rekordplus."
   },
   {
    "datum": "2026-12-19",
