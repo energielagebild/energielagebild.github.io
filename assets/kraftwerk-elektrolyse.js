@@ -15,7 +15,7 @@ export function modelEly(c) {
 
   /* ---------- Materialien: je Bauteil eine eigene Kopie, damit beim Auswählen nur dieses Teil aufleuchtet ---------- */
   const FARBEN = { weiss: [0xe6e8e7, 0.05, 0.45], hell: [0xb9bfc3, 0.2, 0.45], grau: [0x8c949a, 0.3, 0.45], dunkel: [0x3b4147, 0.35, 0.5], schwarz: [0x191b1e, 0.1, 0.6], edel: [0x868f96, 0.75, 0.34], stahl: [0x69727a, 0.7, 0.42], kupfer: [0xb87333, 0.85, 0.34], alu: [0xc3c8cc, 0.8, 0.32],
-    beton: [0xa9a69e, 0, 0.92], tgruen: [0x5d6a55, 0.25, 0.5], porzellan: [0x7a4030, 0, 0.25], gelb: [0xe3b01c, 0.05, 0.5], rot: [0xb3261e, 0.05, 0.45], blau: [0x2a62ad, 0.1, 0.45], eisen: [0x565c64, 0.6, 0.5], titan: [0x9aa0a4, 0.7, 0.4] };
+    beton: [0xa9a69e, 0, 0.92], tgruen: [0x5d6a55, 0.25, 0.5], porzellan: [0x7a4030, 0, 0.25], gelb: [0xe3b01c, 0.05, 0.5], rot: [0xb3261e, 0.05, 0.45], blau: [0x2a62ad, 0.1, 0.45], eisen: [0x565c64, 0.6, 0.5], titan: [0x9aa0a4, 0.7, 0.4], mskabel: [0x9c2f26, 0, 0.6], gummi: [0x23262a, 0, 0.7], platine: [0x2c6e49, 0.1, 0.5], harz: [0x8a3b22, 0, 0.4] };
   const mats = new Map(), mat = (part, f) => { const k = part + '|' + f; let m = mats.get(k); if (!m) { m = M.cab(); const [hex, me, ro] = FARBEN[f]; m.color.set(hex); m.metalness = me; m.roughness = ro; mats.set(k, m); } return m; };
   const glasM = new Map(), glas = (part, hex) => { const k = part + hex; let m = glasM.get(k); if (!m) glasM.set(k, m = M.shell(hex)); return m; };
 
@@ -58,7 +58,21 @@ export function modelEly(c) {
     if (f) { const o = new T.Mesh(verbinde(l.map((w) => rohrGeo(w, r, seg, bogen))), m || mat(part, f)); world.add(c.reg(o, part)); }
     if (farbe) { const u = flow(verbinde(l.map((w) => rohrGeo(w, r + 0.008, seg, bogen))), r, farbe, world, je, { deck: true, amp: 0.92 }); FL.push([u, tempo, reihe]); }
   };
+  // Kabel: wie Rohre, aber mit weiteren Bögen und ohne Streifen
+  const kabel = (part, wege, r, f = 'gummi', o = {}) => { const l = Array.isArray(wege[0][0]) ? wege : [wege], m = new T.Mesh(verbinde(l.map((w) => rohrGeo(w, r, 8, o.bogen || 0.2))), mat(part, f)); world.add(m); if (part) c.reg(m, part); if (o.innen) innenTeile.push(m); };
+  const ende = (part, x, y, z, o = {}) => { stab(part, 'harz', [x, y, z], [x, y + 0.42, z], 0.075, { geo: isoG, ...o }); stab(part, 'alu', [x, y + 0.42, z], [x, y + 0.5, z], 0.028, o); }; // Kabelendverschluss
+  // Kabelkanal auf dem Gelände: zwei Betonborde links und rechts des Wegs; deckel = Anteil der Strecke unter Platten
+  const kanal = (weg, b, deckel = [0, 0]) => {
+    const n = weg.length, R = weg.slice(1).map((q, i) => [Math.sign(q[0] - weg[i][0]), Math.sign(q[1] - weg[i][1])]);
+    for (const e of [-1, 1]) { const P = weg.map((q, i) => { const a = R[Math.max(0, i - 1)], d = R[Math.min(n - 2, i)], k = i === 0 || i === n - 1 ? 0.5 : 1; return a === d ? [q[0] - a[1] * e * b / 2, q[1] + a[0] * e * b / 2] : [q[0] - (a[1] + d[1]) * k * e * b / 2, q[1] + (a[0] + d[0]) * k * e * b / 2]; }); for (let i = 1; i < n; i++) kasten('', 'beton', Math.min(P[i - 1][0], P[i][0]) - 0.04, Math.max(P[i - 1][0], P[i][0]) + 0.04, 0.08, 0.3, Math.min(P[i - 1][1], P[i][1]) - 0.04, Math.max(P[i - 1][1], P[i][1]) + 0.04); }
+    const ges = weg.slice(1).reduce((q, w, i) => q + Math.abs(w[0] - weg[i][0]) + Math.abs(w[1] - weg[i][1]), 0); let l = 0;
+    for (let i = 1; i < n; i++) { const [a, d] = [weg[i - 1], weg[i]], L = Math.abs(d[0] - a[0]) + Math.abs(d[1] - a[1]), [u, w] = R[i - 1]; kasten('', 'dunkel', Math.min(a[0], d[0]) - (w ? b / 2 : 0), Math.max(a[0], d[0]) + (w ? b / 2 : 0), 0.085, 0.1, Math.min(a[1], d[1]) - (u ? b / 2 : 0), Math.max(a[1], d[1]) + (u ? b / 2 : 0));
+      for (let t = b / 2; t + 0.96 < L - b / 2; t += 1) { const g = (l + t) / ges; if (g < deckel[0] || g > deckel[1]) continue; const x = a[0] + u * t, z = a[1] + w * t; kasten('', 'beton', Math.min(x, x + u * 0.96) - (w ? b / 2 + 0.04 : 0), Math.max(x, x + u * 0.96) + (w ? b / 2 + 0.04 : 0), 0.3, 0.35, Math.min(z, z + w * 0.96) - (u ? b / 2 + 0.04 : 0), Math.max(z, z + w * 0.96) + (u ? b / 2 + 0.04 : 0)); } l += L; }
+  };
   const flansch = (part, p, achse, r, f = 'stahl') => { const d = { x: [0.035, 0, 0], y: [0, 0.035, 0], z: [0, 0, 0.035] }[achse]; stab(part, f, p.map((v, i) => v - d[i]), p.map((v, i) => v + d[i]), r * 1.5, { geo: zyl }); };
+
+  // Absperrventil in einer Leitung: Körper, zwei Flansche, Spindel und Handrad
+  const ventil = (part, p, achse, r, hoch = [0, 1, 0]) => { const d = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[achse], l = r * 1.7, q = (a, k) => a.map((v, i) => v + d[i] * k), h = (k) => p.map((v, i) => v + hoch[i] * k); stab(part, 'blau', q(p, -l), q(p, l), r * 1.35, { geo: zyl }); flansch(part, q(p, -l), achse, r); flansch(part, q(p, l), achse, r); stab(part, 'stahl', h(r), h(r * 2 + 0.16), Math.max(0.014, r * 0.18)); stab(part, 'rot', h(r * 2 + 0.16), h(r * 2 + 0.185), r * 1.1 + 0.03, { geo: zyl }); };
 
   /* ---------- Gelände ---------- */
   const GX0 = -46, GX1 = 58, GZ0 = -28, GZ1 = 26, PX = 16, X = (x) => (x - GX0) * PX, Z = (z) => (z - GZ0) * PX;
@@ -72,7 +86,7 @@ export function modelEly(c) {
   const Y0 = 0.1;
 
   /* ---------- Halle: 30 × 18 × 8 m. In der Innenansicht verschwinden Dach und vordere Hälfte, die Rückwand bleibt ---------- */
-  const HX = 15, HZ = 9, HH = 8, vorn = []; // vorn: wird ausgeblendet
+  const HX = 15, HZ = 9, HH = 8, TY = 3.95, vorn = []; // vorn: wird ausgeblendet
   {
     const P = 'sicherheit', rippe = canvasTex(128, 16, (g) => { for (let x = 0; x < 128; x += 16) { const v = g.createLinearGradient(x, 0, x + 16, 0); v.addColorStop(0, '#c4cacd'); v.addColorStop(0.45, '#eef1f2'); v.addColorStop(0.55, '#dfe3e5'); v.addColorStop(1, '#b4babd'); g.fillStyle = v; g.fillRect(x, 0, 16, 16); } }); rippe.wrapS = rippe.wrapT = T.RepeatWrapping;
     const blech = (l, hex) => { const t = rippe.clone(); t.repeat.set(l / 2, 1); return new T.MeshStandardMaterial({ map: t, color: hex, roughness: 0.5, metalness: 0.25 }); };
@@ -85,7 +99,9 @@ export function modelEly(c) {
     wand(-HX - 0.15, HX + 0.15, HH, HH + 0.25, -HZ - 0.15, HZ + 0.15, true, 0xc9ced0);
     // Bodenplatte, Stützen der Rückwand, Trennwand zum Elektroraum (nur hintere Hälfte bleibt stehen)
     kasten('', 'beton', -HX, HX, 0.05, Y0 + 0.04, -HZ, HZ); for (let k = 0; k <= 5; k++) { const x = -HX + 0.25 + k * (2 * HX - 0.5) / 5; kasten('', 'stahl', x - 0.1, x + 0.1, 0.14, HH, -HZ + 0.12, -HZ + 0.36); }
-    const tw = (z0, z1, y0, y1, v) => wand(-9.1, -8.95, y0, y1, z0, z1, v, 0xd9dcdc, new T.MeshStandardMaterial({ color: 0xd3d7d8, roughness: 0.75 })); tw(-HZ + 0.12, -3.7, 0.14, HH, false); tw(-3.7, -1.9, 1.9, HH, false); tw(-1.9, 0, 0.14, HH, false); tw(0, HZ - 0.12, 0.14, HH, true); // Durchlass für die Gleichstromschienen
+    const tw = (z0, z1, y0, y1, v) => wand(-9.1, -8.95, y0, y1, z0, z1, v, 0xd9dcdc, new T.MeshStandardMaterial({ color: 0xd3d7d8, roughness: 0.75 })); tw(-HZ + 0.12, -3.7, 0.14, HH, false); tw(-3.7, -1.9, 1.9, HH, false); tw(-1.9, 0, 0.14, HH, false); tw(0, 1.9, 0.14, HH, true); tw(1.9, 3.7, 1.9, HH, true); tw(3.7, HZ - 0.12, 0.14, HH, true); // Durchlass für die Gleichstromschienen
+    for (const e of [-1, 1]) wand(-HX - 0.05, -HX + 0.17, TY - 0.32, TY + 0.32, e > 0 ? 0.5 : -1.85, e > 0 ? 1.85 : -0.5, e > 0, 0, new T.MeshStandardMaterial({ color: 0x9aa2a7, roughness: 0.4, metalness: 0.6 })); // Durchführungsplatten für die Drehstromschienen
+    kasten('', 'dunkel', -9.18, -8.87, 5.02, 5.5, -8.72, -8.08); // Brandschott der Kabelpritsche
     // Dachlüfter
     for (const x of [-4, 1.5, 7, 12]) { const o = new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 0.7, 28), new T.MeshStandardMaterial({ color: 0xb4bbbf, roughness: 0.45, metalness: 0.4, transparent: true })), d = new T.Mesh(new T.ConeGeometry(1.05, 0.35, 28), new T.MeshStandardMaterial({ color: 0x8c949a, roughness: 0.5, metalness: 0.4, transparent: true })); add(o, x, HH + 0.6, 0); add(d, x, HH + 1.25, 0); for (const q of [o, d]) { c.reg(q, P, { shell: true }); vorn.push(q); } }
     // Wasserstoffsensoren an der Rückwand unter dem Dach
@@ -102,7 +118,11 @@ export function modelEly(c) {
       const x = SX(i), z = s * SZ; im.setMatrixAt(n++, new T.Matrix4().setPosition(x, SY, z));
       for (const e of [-1, 1]) { kasten(S, 'stahl', x + e * (SL / 2 + 0.05) - 0.045, x + e * (SL / 2 + 0.05) + 0.045, SY - 0.46, SY + 0.46, z - 0.46, z + 0.46); kasten(S, 'kupfer', x + e * (SL / 2 + 0.1) - 0.005, x + e * (SL / 2 + 0.1) + 0.02, SY - 0.09, SY + 0.09, z - 0.16, z + 0.16); }
       for (const a of [-0.43, 0.43]) for (const b of [-0.3, 0, 0.3]) { stab(S, 'edel', [x - 0.36, SY + a, z + b], [x + 0.36, SY + a, z + b], 0.014); stab(S, 'edel', [x - 0.36, SY + b, z + a], [x + 0.36, SY + b, z + a], 0.014); }
-      for (const e of [-1, 1]) for (const b of [-0.34, 0.34]) stab(S, 'porzellan', [x + e * 0.27, 0.62, z + b], [x + e * 0.27, SY - 0.46, z + b], 0.045, { geo: isoG }); // Stacks stehen unter Spannung, deshalb auf Isolatoren
+      for (const e of [-1, 1]) for (const b of [-0.34, 0.34]) stab(S, 'porzellan', [x + e * 0.27, 0.62, z + b], [x + e * 0.27, SY - 0.46, z + b], 0.045, { geo: isoG }); /* Stacks stehen unter Spannung, deshalb auf Isolatoren */
+      for (const a of [-0.43, 0.43]) for (const b of [-0.3, 0, 0.3]) for (const e of [-1, 1]) { stab(S, 'stahl', [x + e * 0.32, SY + a, z + b], [x + e * 0.345, SY + a, z + b], 0.03); stab(S, 'stahl', [x + e * 0.32, SY + b, z + a], [x + e * 0.345, SY + b, z + a], 0.03); } // Muttern der Zuganker
+      for (const e of [-1, 1]) for (const b of [-0.22, 0.22]) kasten(S, 'stahl', x + e * 0.315 - 0.02, x + e * 0.315 + 0.02, SY - 0.38, SY + 0.38, z + b - 0.02, z + b + 0.02); // Rippen der Endplatten
+      kasten(S, 'platine', x - SL / 2 + 0.02, x + SL / 2 - 0.02, SY - 0.12, SY + 0.02, z + s * 0.405 - 0.008, z + s * 0.405 + 0.008); kasten(S, 'dunkel', x - 0.07, x + 0.07, SY - 0.16, SY - 0.02, z + s * 0.43 - 0.018, z + s * 0.43 + 0.018); // Messleiste der Zellspannungen
+      kabel(S, [[x, SY - 0.15, z + s * 0.43], [x, 0.6, z + s * 0.43], [x, 0.6, z + s * 0.52]], 0.012, 'gummi', { bogen: 0.05 });
       kasten(R, 'dunkel', x - 0.33, x + 0.33, 0.52, 0.62, z - 0.42, z - 0.28); kasten(R, 'dunkel', x - 0.33, x + 0.33, 0.52, 0.62, z + 0.28, z + 0.42);
     }
     im.frustumCulled = false; world.add(c.reg(im, S));
@@ -123,8 +143,14 @@ export function modelEly(c) {
       leitung('h2', [[-5.6, 2.1, z + s * 0.15], [10.6, 2.1, z + s * 0.15], [10.6, 2.1, s * 0.42]], 0.085, H2, { ...r, tempo: 1.1 });
       for (const x of ix) { flansch(R, [x - 0.12, 1.86, z - s * 0.2], 'y', 0.06); flansch('h2', [x + 0.12, 1.86, z + s * 0.15], 'y', 0.035); }
     }
+    // Isolierstücke: Die Stacks stehen unter Spannung, die Metallrohre sind geerdet
+    for (const s of [-1, 1]) for (let i = 0; i < 12; i++) { const x = SX(i), z = s * SZ; for (const [xx, zz, y, l, q] of [[x - 0.12, z, 0.56, 0.16, 0.058], [x - 0.12, z - s * 0.2, 1.96, 0.24, 0.07], [x + 0.12, z + s * 0.15, 1.72, 0.1, 0.045]]) { stab(R, 'weiss', [xx, y, zz], [xx, y + l, zz], q); for (const e of [y, y + l]) stab(R, 'stahl', [xx, e - 0.012, zz], [xx, e + 0.012, zz], q + 0.01); } }
+    // Messkabel der Zellspannungen: je Reihe eine Rinne, durch die Trennwand zu den Leittechnikschränken
+    for (const s of [-1, 1]) { const z = s * (SZ + 0.52), xe = s > 0 ? -9.3 : -9.45, ze = s > 0 ? -8.35 : -8.15; kasten(R, 'alu', RX0 - 0.1, 8, 0.555, 0.57, z - 0.05, z + 0.05); kabel(R, [[7.65, 0.6, z], [xe, 0.6, z], [xe, 0.2, z], [xe, 0.2, ze], [-10.05, 0.2, ze]], 0.026); }
+    kasten(R, 'alu', -9.53, -9.22, 0.14, 0.17, -8.42, 3.2);
+    ventil(R, [2.5, 0.3, 1.3], 'z', 0.1); ventil(R, [2.5, 0.3, -1.3], 'z', 0.1);
     // Fallrohr, Wärmetauscher, Verteilung unter den Stacks
-    leitung(R, [[6.2, 2.38, 0], [6.2, 1.22, 0]], 0.14, WASSER, { tempo: 0.6 }); stab(R, 'grau', [2.05, 0.9, 0], [6.65, 0.9, 0], 0.34); for (const x of [2.05, 6.65]) flansch(R, [x, 0.9, 0], 'x', 0.27); stab(R, 'grau', [1.45, 0.9, 0], [2.02, 0.9, 0], 0.32);
+    leitung(R, [[6.2, 2.38, 0], [6.2, 1.22, 0]], 0.14, WASSER, { tempo: 0.6 }); stab(R, 0, [2.05, 0.9, 0], [6.65, 0.9, 0], 0.34, hk(R, 0x8c949a)); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (a * a + b * b < 7) stab(R, 'edel', [2.05, 0.9 + a * 0.11, b * 0.11], [6.45, 0.9 + a * 0.11, b * 0.11], 0.028, I); for (let k = 0; k < 6; k++) kasten(R, 'stahl', 2.95 + k * 0.55, 2.965 + k * 0.55, k % 2 ? 0.66 : 0.8, k % 2 ? 1.0 : 1.14, -0.24, 0.24, I); for (const x of [2.05, 6.65]) flansch(R, [x, 0.9, 0], 'x', 0.27); stab(R, 'grau', [1.45, 0.9, 0], [2.02, 0.9, 0], 0.32);
     for (const x of [2.7, 5.9]) kasten(R, 'dunkel', x - 0.08, x + 0.08, 0.14, 0.62, -0.28, 0.28); leitung(R, [[2.5, 0.6, 0], [2.5, 0.3, 0]], 0.13, WASSER, { tempo: 0.6 });
   }
 
@@ -132,7 +158,7 @@ export function modelEly(c) {
   for (const s of [-1, 1]) {
     const z = s * SZ, G = 'gleichrichter', x1 = SX(0) - 0.34, x2 = SX(11) + 0.34, h = 0.09;
     const xa = -10.1, yr = 0.72; // yr Höhe des Rückleiters
-    kasten(G, 'kupfer', xa, x1, SY - h, SY + h, z - 0.03, z + 0.03); for (let i = 0; i < 11; i++) kasten('stack', 'kupfer', SX(i) + 0.34, SX(i + 1) - 0.34, SY - 0.06, SY + 0.06, z - 0.05, z + 0.05);
+    kasten(G, 'kupfer', xa, x1, SY - h, SY + h, z - 0.03, z + 0.03); for (let i = 0; i < 11; i++) { for (let q = 0; q < 5; q++) kasten('stack', 'kupfer', SX(i) + 0.34, SX(i + 1) - 0.34, SY - 0.075, SY + 0.075, z - 0.062 + q * 0.027, z - 0.046 + q * 0.027); for (const x of [SX(i) + 0.38, SX(i + 1) - 0.38]) for (const y of [-0.04, 0.04]) stab('stack', 'stahl', [x, SY + y, z - 0.085], [x, SY + y, z + 0.085], 0.014); } // Dehnungsbänder, verschraubt
     kasten(G, 'kupfer', x2, x2 + 0.22, SY - h, SY + h, z - 0.03, z + 0.03); kasten(G, 'kupfer', x2 + 0.16, x2 + 0.22, yr - h, SY + h, z - 0.03, z + 0.03); kasten(G, 'kupfer', x2 + 0.16, x2 + 0.22, yr - h, yr + h, Math.min(z, s * RZ) - 0.03, Math.max(z, s * RZ) + 0.03); kasten(G, 'kupfer', xa, x2 + 0.22, yr - h, yr + h, s * RZ - 0.03, s * RZ + 0.03);
     for (let k = 0; k < 7; k++) stab(G, 'porzellan', [-7.4 + k * 2.35, 0.14, s * RZ], [-7.4 + k * 2.35, yr - h, s * RZ], 0.05, { geo: isoG });
     const DCW = [[[-10.6, SY, z], [x1, SY, z]], ...Array.from({ length: 11 }, (_, i) => [[SX(i) + 0.34, SY, z], [SX(i + 1) - 0.34, SY, z]]), [[x2, SY, z], [x2 + 0.19, SY, z], [x2 + 0.19, yr, z], [x2 + 0.19, yr, s * RZ], [-10.6, yr, s * RZ]]];
@@ -140,7 +166,7 @@ export function modelEly(c) {
   }
 
   /* ---------- Gleichrichter im Elektroraum ---------- */
-  const XK = (k) => -11.2 - k * 0.95, TY = 3.35, TZ = (s, k) => s * (0.75 + k * 0.42), GRX0 = -13.9, GRX1 = -10.3; // XK Phasenanschlüsse über dem Schrank
+  const XK = (k) => -11.2 - k * 0.95, TZ = (s, k) => s * (0.75 + k * 0.42), GRX0 = -13.9, GRX1 = -10.3; // XK Phasenanschlüsse über dem Schrank
   for (const s of [-1, 1]) {
     const G = 'gleichrichter', z = s * SZ, z0 = Math.min(z - s * 0.6, z + s * 0.95), z1 = Math.max(z - s * 0.6, z + s * 0.95);
     kasten(G, 'dunkel', GRX0, GRX1, 0.14, 0.3, z0, z1); kasten(G, 0, GRX0, GRX1, 0.3, 2.45, z0, z1, hk(G, 0xdfe3e4)); kasten(G, 0, GRX0 - 0.05, GRX1 + 0.05, 2.45, 2.53, z0 - 0.05, z1 + 0.05, hk(G, 0xb9c0c3));
@@ -151,39 +177,99 @@ export function modelEly(c) {
       for (const [zz, a, b] of [[z, 1.4, 2.02], [zp, 0.77, 1.3]]) { stab(G, 'kupfer', [x, a, zz], [x, b, zz], 0.035, I); const m = (a + b) / 2; stab(G, 'weiss', [x, m - 0.05, zz], [x, m + 0.05, zz], 0.13, I); for (const e of [-1, 1]) kasten(G, 'alu', x - 0.17, x + 0.17, m + e * 0.12 - 0.05, m + e * 0.12 + 0.05, zz - 0.15, zz + 0.15, I); }
       stab(G, 'kupfer', [x, 1.4, z + s * 0.24], [x, 2.6, z + s * 0.24], 0.035, I); }
     // Glättungsdrossel in der Plusleitung: Schiene hinunter, durch die Spule, hinaus zum Stack
-    kasten(G, 'kupfer', -10.8, -10.7, 1.7, 2.12, z - 0.03, z + 0.03, I); stab(G, 'kupfer', [-10.75, 1.0, z], [-10.75, 1.7, z], 0.24, I); kasten(G, 'kupfer', -10.75, -10.1, SY - 0.09, SY + 0.09, z - 0.03, z + 0.03, I); kasten(G, 'kupfer', -10.6, -10.1, 0.63, 0.81, s * RZ - 0.03, s * RZ + 0.03, I); kasten(G, 'kupfer', -10.65, -10.55, 0.63, 0.81, Math.min(z + s * 0.45, s * RZ) - 0.03, Math.max(z + s * 0.45, s * RZ) + 0.03, I);
+    kasten(G, 'kupfer', -10.8, -10.7, 1.7, 2.12, z - 0.03, z + 0.03, I); { const q = []; for (let i = 0; i <= 140; i++) { const a = i / 140 * TAU * 7; q.push(V3(-10.75 + Math.sin(a) * 0.2, 1.68 - i / 140 * 0.72, z + Math.cos(a) * 0.2)); } const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q), 280, 0.036, 7), mat(G, 'kupfer')); world.add(c.reg(o, G)); innenTeile.push(o); } // Spule mit sieben Windungen: oben hinein, unten hinaus
+    kasten(G, 'kupfer', -10.8, -10.7, 1.64, 1.72, z - 0.03, z + 0.24, I); kasten(G, 'kupfer', -10.8, -10.36, 0.9, 0.98, z + 0.14, z + 0.2, I); kasten(G, 'kupfer', -10.42, -10.36, 0.9, SY + 0.09, z + 0.14, z + 0.2, I); kasten(G, 'kupfer', -10.42, -10.36, SY - 0.09, SY + 0.09, z - 0.03, z + 0.2, I); kasten(G, 'kupfer', -10.42, -10.1, SY - 0.09, SY + 0.09, z - 0.03, z + 0.03, I); kasten(G, 'kupfer', -10.6, -10.1, 0.63, 0.81, s * RZ - 0.03, s * RZ + 0.03, I); kasten(G, 'kupfer', -10.65, -10.55, 0.63, 0.81, Math.min(z + s * 0.45, s * RZ) - 0.03, Math.max(z + s * 0.45, s * RZ) + 0.03, I);
+    // Ansteuerkarte je Zweigpaar mit Zündleitungen zu beiden Thyristoren, dazu der Stromwandler um die Minusschiene
+    for (let k = 0; k < 3; k++) { const x = XK(k) + 0.42, zc = z - s * 0.42; kasten(G, 'platine', x - 0.14, x + 0.14, 1.15, 1.6, zc - 0.012, zc + 0.012, I); for (let q = 0; q < 3; q++) kasten(G, 'schwarz', x - 0.1 + q * 0.08, x - 0.05 + q * 0.08, 1.25, 1.45, zc, zc + s * 0.04, I); kabel(G, [[[x, 1.58, zc], [x, 1.71, zc], [x, 1.71, z], [XK(k) + 0.13, 1.71, z]], [[x, 1.17, zc], [x, 1.035, zc], [x, 1.035, z + s * 0.45], [XK(k) + 0.13, 1.035, z + s * 0.45]]], 0.01, 'weiss', { bogen: 0.05, innen: true }); }
+    kasten(G, 'dunkel', -10.27, -10.13, 0.55, 0.62, s * RZ - 0.12, s * RZ + 0.12, I); kasten(G, 'dunkel', -10.27, -10.13, 0.82, 0.89, s * RZ - 0.12, s * RZ + 0.12, I); for (const e of [-1, 1]) kasten(G, 'dunkel', -10.27, -10.13, 0.62, 0.82, s * RZ + e * 0.085 - 0.035, s * RZ + e * 0.085 + 0.035, I);
     for (let k = 0; k < 3; k++) stab(G, 'porzellan', [XK(k), 2.5, z + s * 0.24], [XK(k), 2.72, z + s * 0.24], 0.11, { geo: isoG });
   }
-  for (let k = 0; k < 4; k++) kasten('gleichrichter', 'hell', -14.6 + k * 1.15, -13.55 + k * 1.15, 0.14, 2.3, -8.7, -8.0); // Leittechnikschränke
+  for (let k = 0; k < 4; k++) kasten('gleichrichter', 'hell', -14.6 + k * 1.15, -13.55 + k * 1.15, 0.14, 2.3, -8.7, -8.0); // Leittechnik und Niederspannung
+  for (let k = 0; k < 4; k++) { kasten('gleichrichter', 'dunkel', -14.1 + k * 1.15, -14.06 + k * 1.15, 0.3, 2.2, -8.0, -7.985); kasten('gleichrichter', 'blau', -13.95 + k * 1.15, -13.7 + k * 1.15, 1.6, 1.8, -8.0, -7.985); }
+  for (const s of [-1, 1]) { for (const z of [0.5, 1.85]) kasten('trafo', 'stahl', -14.35, -14.25, 0.14, TY - 0.15, s * z - 0.05, s * z + 0.05); kasten('trafo', 'stahl', -14.35, -14.25, TY - 0.25, TY - 0.15, Math.min(s * 0.45, s * 1.9), Math.max(s * 0.45, s * 1.9)); for (let k = 0; k < 3; k++) { stab('trafo', 'porzellan', [-14.3, TY - 0.15, TZ(s, k)], [-14.3, TY - 0.06, TZ(s, k)], 0.05); stab('trafo', 'porzellan', [-15.3, TY, TZ(s, k)], [-14.6, TY, TZ(s, k)], 0.12, { geo: isoG }); } }
 
-  /* ---------- Transformator: eine Oberspannungs- und zwei Unterspannungswicklungen je Schenkel ---------- */
-  const TX = -20.2, ACW = [[], [], []], MSW = [[], [], []];
+  /* ---------- Transformator: je Schenkel innen zwei Unterspannungswicklungen übereinander, außen die Oberspannung in zwei parallelen Hälften ----------
+     Oberspannung im Stern. Obere Unterspannungswicklungen im Stern zum südlichen, untere im Dreieck zum nördlichen Gleichrichter */
+  const TX = -20.2, ACW = [[], [], []], XB = (s) => TX + (s > 0 ? 0.6 : 0.9), ZS = [-1.5, 0, 1.5], YT = 3.35; // XB Durchführungen je System, ZS Schenkel, YT Deckel
   {
-    const P = 'trafo'; for (const z of [-4.3, 4.1]) kasten(P, 'beton', -23.6, -16.9, 0.08, 0.5, z, z + 0.2); for (const x of [-23.6, -17.1]) kasten(P, 'beton', x, x + 0.2, 0.08, 0.5, -4.1, 4.1); for (const z of [-1.4, 1.1]) kasten(P, 'beton', TX - 1.2, TX + 1.2, 0.08, 0.55, z, z + 0.3);
-    kasten(P, 0, TX - 1, TX + 1, 0.55, 2.75, -2.2, 2.2, hk(P, 0x7b8a86)); kasten(P, 0, TX - 1.08, TX + 1.08, 2.75, 2.83, -2.28, 2.28, hk(P, 0x6d7b78));
-    kasten(P, 'eisen', TX - 0.28, TX + 0.28, 0.68, 1.02, -1.75, 1.75, I); kasten(P, 'eisen', TX - 0.28, TX + 0.28, 2.3, 2.64, -1.75, 1.75, I);
-    for (const z of [-1.32, 0, 1.32]) { stab(P, 'eisen', [TX, 1.02, z], [TX, 2.3, z], 0.26, I); for (const [a, b] of [[1.08, 1.62], [1.7, 2.24]]) stab(P, 'kupfer', [TX, a, z], [TX, b, z], 0.42, I); const w = new T.Mesh(new T.CylinderGeometry(0.58, 0.58, 1.14, 36, 1, true, 0.4, TAU * 0.68), new T.MeshStandardMaterial({ color: 0x9a6038, metalness: 0.55, roughness: 0.45, side: T.DoubleSide })); add(w, TX, 1.66, z); c.reg(w, P); innenTeile.push(w); }
-    for (const s of [-1, 1]) { for (let k = 0; k < 10; k++) kasten(P, 'grau', TX - 0.92 + k * 0.2, TX - 0.88 + k * 0.2, 0.85, 2.5, s > 0 ? 2.5 : -3.4, s > 0 ? 3.4 : -2.5); for (const y of [0.98, 2.38]) { stab(P, 'grau', [TX - 0.95, y, s * 2.95], [TX + 0.95, y, s * 2.95], 0.07); stab(P, 'grau', [TX, y, s * 2.2], [TX, y, s * 2.95], 0.07); } }
-    stab(P, 'hell', [TX - 0.35, 3.75, -1.6], [TX - 0.35, 3.75, 1.0], 0.32); for (const z of [-1.3, 0.7]) kasten(P, 'grau', TX - 0.42, TX - 0.28, 2.83, 3.5, z - 0.05, z + 0.05);
-    for (let k = 0; k < 3; k++) { const z = -1.1 + k * 1.1, x = TX - 0.75; iso(P, [x, 2.83, z], [x, 3.35, z], 0.13); stab(P, 'schwarz', [x, 3.35, z], [x - 0.9, 3.35, z], 0.045); stab(P, 'schwarz', [x - 0.9, 3.35, z], [x - 0.9, 0.2, z], 0.045); }
+    const P = 'trafo'; for (const z of [-4.3, 4.1]) kasten(P, 'beton', -23.6, -16.9, 0.08, 0.5, z, z + 0.2); for (const x of [-23.6, -17.1]) kasten(P, 'beton', x, x + 0.2, 0.08, 0.5, -4.1, 4.1); for (const z of [-1.6, 1.3]) kasten(P, 'beton', TX - 1.3, TX + 1.3, 0.08, 0.55, z, z + 0.3);
+    kasten(P, 0, TX - 1.15, TX + 1.15, 0.55, YT - 0.08, -2.45, 2.45, hk(P, 0x7b8a86)); kasten(P, 0, TX - 1.23, TX + 1.23, YT - 0.08, YT, -2.53, 2.53, hk(P, 0x6d7b78)); for (let k = 0; k < 7; k++) for (const e of [-1, 1]) kasten(P, 0, TX + e * 1.19 - 0.04, TX + e * 1.19 + 0.04, 0.65, YT - 0.1, -2.2 + k * 0.72, -2.14 + k * 0.72, hk(P, 0x6d7b78));
+    for (const [a, b] of [[0.72, 1.17], [2.78, 3.2]]) { kasten(P, 'eisen', TX - 0.26, TX + 0.26, a, b, -1.8, 1.8, I); for (const e of [-1, 1]) kasten(P, 'dunkel', TX + e * 0.3 - 0.04, TX + e * 0.3 + 0.04, a + 0.12, a + 0.3, -1.9, 1.9, I); } // Joche mit Pressbalken
+    const cu = (...w) => { for (const l of w) for (let i = 1; i < l.length; i++) { stab(P, 'kupfer', l[i - 1], l[i], 0.028, I); if (i < l.length - 1) kasten(P, 'kupfer', l[i][0] - 0.032, l[i][0] + 0.032, l[i][1] - 0.032, l[i][1] + 0.032, l[i][2] - 0.032, l[i][2] + 0.032, I); } };
+    ZS.forEach((z, k) => {
+      stab(P, 'eisen', [TX, 1.17, z], [TX, 2.78, z], 0.26, I);
+      for (const [a, b] of [[1.27, 1.88], [2.07, 2.68]]) { stab(P, 'kupfer', [TX, a, z], [TX, b, z], 0.45, I); for (let q = 1; q < 6; q++) stab(P, 'dunkel', [TX, a + (b - a) * q / 6 - 0.006, z], [TX, a + (b - a) * q / 6 + 0.006, z], 0.453, I); const w = new T.Mesh(new T.CylinderGeometry(0.66, 0.66, b - a, 40, 1, true, 0.4, TAU * 0.68), new T.MeshStandardMaterial({ color: 0x9a6038, metalness: 0.55, roughness: 0.45, side: T.DoubleSide })); add(w, TX, (a + b) / 2, z); c.reg(w, P); innenTeile.push(w); }
+      // Oberspannung: Zuleitung in die Mitte, beide Enden an die Sternpunktschienen
+      cu([[TX - 0.92, YT, z], [TX - 0.92, 1.975, z], [TX - 0.66, 1.975, z]]); for (const [y, e] of [[1.89, -1], [2.06, 1]]) cu([[TX - 0.66, 1.975, z], [TX - 0.66, 1.975 + e * 0.1, z]]); for (const y of [1.24, 2.71]) cu([[TX - 0.66, y, z], [TX - 0.74, y, z]]);
+      // Stern: Anfang oben zur Durchführung, Ende in der Mitte an die Sternpunktschiene
+      const ys = k === 1 ? 3.0 : 3.15, zb = TZ(1, k), x1 = XB(1); cu([[x1, YT, zb], [x1, ys, zb], [x1, ys, z], [x1, 2.72, z], [TX + 0.4, 2.72, z], [TX + 0.4, 2.66, z]], [[TX + 0.42, 2.03, z + 0.12], [TX + 0.75, 2.03, z + 0.12]]);
+      // Dreieck: Anfang in der Mitte zur Durchführung, Ende unten zum Anfang des nächsten Schenkels
+      const zd = TZ(-1, 2 - k), x2 = XB(-1), za = z - 0.1; cu([[x2, YT, zd], [x2, ys, zd], [x2, ys, za], [x2, 1.92, za], [TX + 0.42, 1.92, za]]);
+      if (k < 2) cu([[TX + 0.42, 1.24, z + 0.2], [TX + 0.8, 1.24, z + 0.2], [TX + 0.8, 1.24, ZS[k + 1] - 0.1], [TX + 0.8, 1.92, ZS[k + 1] - 0.1]]); else cu([[TX + 0.42, 1.24, z + 0.2], [TX + 1.02, 1.24, z + 0.2], [TX + 1.02, 1.24, ZS[0] - 0.1], [TX + 1.02, 1.92, ZS[0] - 0.1], [x2, 1.92, ZS[0] - 0.1]]);
+    });
+    cu([[TX + 0.75, 2.03, ZS[0] + 0.12], [TX + 0.75, 2.03, ZS[2] + 0.12]], [[TX - 0.74, 1.24, ZS[0]], [TX - 0.74, 1.24, 2.28], [TX - 0.74, 2.71, 2.28], [TX - 0.74, 2.71, ZS[0]]]);
+    for (const s of [-1, 1]) { for (let k = 0; k < 15; k++) kasten(P, 0, TX - 1.07 + k * 0.15, TX - 1.03 + k * 0.15, 0.95, 3.0, s > 0 ? 2.75 : -3.65, s > 0 ? 3.65 : -2.75, hk(P, 0x8c949a)); for (const y of [1.08, 2.88]) { stab(P, 'grau', [TX - 1.1, y, s * 3.2], [TX + 1.1, y, s * 3.2], 0.07); stab(P, 'grau', [TX, y, s * 2.45], [TX, y, s * 3.2], 0.08); } }
+    // Ausdehnungsgefäß mit Buchholzrelais in der Verbindungsleitung, Ölstandsanzeige, Luftentfeuchter
+    stab(P, 'hell', [TX - 0.3, 4.4, -1.7], [TX - 0.3, 4.4, 0.9], 0.32); for (const z of [-1.5, 0.7]) kasten(P, 'grau', TX - 0.37, TX - 0.23, YT, 4.12, z - 0.05, z + 0.05); stab(P, 'grau', [TX - 0.3, YT, -0.4], [TX - 0.3, 4.12, -0.4], 0.04); kasten(P, 'rot', TX - 0.38, TX - 0.22, 3.62, 3.82, -0.5, -0.3); stab(P, 'weiss', [TX - 0.3, 4.4, 0.9], [TX - 0.3, 4.4, 0.93], 0.12); stab(P, 'grau', [TX - 0.3, 4.1, -1.62], [TX - 0.3, 3.95, -1.62], 0.02); stab(P, 'gelb', [TX - 0.3, 3.7, -1.62], [TX - 0.3, 3.95, -1.62], 0.06);
+    // Mittelspannung: Kabel im Gerüst hoch, Endverschluss, kurzes Seil zur Durchführung
+    for (const z of ZS) { iso(P, [TX - 0.92, YT, z], [TX - 0.92, 3.98, z], 0.13); ende(P, TX - 1.9, 3.5, z); stab(P, 'alu', [TX - 1.9, 4.02, z], [TX - 0.92, 4.02, z], 0.03); kasten(P, 'dunkel', TX - 1.98, TX - 1.82, 2.6, 2.68, z - 0.08, z + 0.08); stab(P, 'alu', [TX - 0.92, 3.96, z], [TX - 0.92, 4.05, z], 0.04); }
+    for (const z of [-2, 2]) kasten(P, 'stahl', TX - 2.05, TX - 1.95, 0.08, 3.5, z - 0.05, z + 0.05); for (const y of [1.4, 2.6, 3.4]) kasten(P, 'stahl', TX - 2.05, TX - 1.95, y, y + 0.08, -2, 2); for (const y of [1.42, 2.62, 3.42]) for (const z of ZS) kasten(P, 'dunkel', TX - 1.97, TX - 1.83, y, y + 0.05, z - 0.09, z + 0.09); 
     // Schienen zur Halle: je Gleichrichter drei Phasen. Die innerste geht am weitesten nach Osten, so kreuzt keine die andere
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const z = TZ(s, k), xb = TX + 0.7, zr = s * (SZ + 0.24), w = [[xb, 2.83, z], [xb, TY, z], [XK(k), TY, z], [XK(k), TY, zr], [XK(k), 2.6, zr]]; iso(P, [xb, 2.83, z], [xb, 3.12, z], 0.1); const o = new T.Mesh(rohrGeo(w, 0.06, 10, 0.12), mat(P, 'alu')); world.add(c.reg(o, P)); ACW[k].push([s, w]); }
-    for (const x of [-17.6, -15.6]) { for (const z of [-1.85, 1.85]) kasten(P, 'stahl', x - 0.05, x + 0.05, 0.08, 3.2, z - 0.05, z + 0.05); kasten(P, 'stahl', x - 0.05, x + 0.05, 3.1, 3.2, -1.85, 1.85); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) stab(P, 'porzellan', [x, 3.2, TZ(s, k)], [x, 3.29, TZ(s, k)], 0.05); }
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const z = TZ(s, k), xb = XB(s), zr = s * (SZ + 0.24), w = [[xb, YT, z], [xb, TY, z], [XK(k), TY, z], [XK(k), TY, zr], [XK(k), 2.6, zr]]; iso(P, [xb, YT, z], [xb, YT + 0.36, z], 0.1); const o = new T.Mesh(rohrGeo(w, 0.06, 10, 0.12), mat(P, 'alu')); world.add(c.reg(o, P)); ACW[k].push([s, w]); }
+    for (const x of [-17.6, -15.6]) { for (const z of [-1.85, 1.85]) kasten(P, 'stahl', x - 0.05, x + 0.05, 0.08, TY - 0.15, z - 0.05, z + 0.05); kasten(P, 'stahl', x - 0.05, x + 0.05, TY - 0.25, TY - 0.15, -1.85, 1.85); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) stab(P, 'porzellan', [x, TY - 0.15, TZ(s, k)], [x, TY - 0.06, TZ(s, k)], 0.05); }
   }
-  for (const s of [-1, 1]) ACW.forEach((l, k) => { const u = flow(rohrGeo(l.find((q) => q[0] === s)[1], 0.075, 8, 0.12), 0.07, AC, world, 0.45, { soft: true }); u.uPh.value = k / 3; FL.push([u, 0.9, s]); });
+  for (const s of [-1, 1]) ACW.forEach((l, k) => { const u = flow(rohrGeo(l.find((q) => q[0] === s)[1], 0.075, 8, 0.12), 0.07, AC, world, 0.45, { soft: true }); u.uPh.value = s > 0 ? k / 3 : (2 - k) / 3 + 1 / 12; FL.push([u, 0.9, s]); }); // Nordseite: L3 innen, L1 außen, um 30° versetzt
 
-  /* ---------- Mittelspannung: Schaltanlage und Oberschwingungsfilter ---------- */
+  /* ---------- Mittelspannung: Schaltanlage und Oberschwingungsfilter ----------
+     Felder von Nord nach Süd: Eigenbedarf, Einspeisung, Filter, Transformator, Sauerstoffstrecke, Wasserstoffverdichter. So kreuzt sich im Kabelboden nichts */
   {
-    const P = 'msv'; kasten(P, 'beton', -35, -26.5, 0.08, 0.35, -3.6, 3.6); kasten(P, 0, -34.8, -26.7, 0.35, 3.5, -3.4, 3.4, hk(P, 0xd5dadc)); kasten(P, 0, -35, -26.5, 3.5, 3.72, -3.6, 3.6, hk(P, 0x9ea6aa)); kasten(P, 0, -30.3, -29, 0.4, 2.7, 3.4, 3.46, hk(P, 0x8c949a));
-    for (let k = 0; k < 6; k++) { const z = -2.7 + k * 0.9; kasten(P, 'hell', -31.4, -29.8, 0.36, 2.65, z, z + 0.84, I); kasten(P, 'blau', -29.8, -29.77, 1.95, 2.5, z + 0.08, z + 0.76, I); kasten(P, 'dunkel', -29.8, -29.77, 1.2, 1.6, z + 0.25, z + 0.6, I); } for (const x of [-30.9, -30.6, -30.3]) stab(P, 'kupfer', [x, 2.75, -2.6], [x, 2.75, 2.6], 0.03, I);
-    // Filter: je Phase Kondensatorgestell und Luftspule in Reihe
-    for (let k = 0; k < 3; k++) { const z = 6.6 + k * 1.9; for (const x of [-34, -32.6]) iso(P, [x, 0.1, z], [x, 1.1, z], 0.1); kasten(P, 'stahl', -34.2, -32.4, 1.1, 1.18, z - 0.35, z + 0.35); for (let q = 0; q < 5; q++) { kasten(P, 'hell', -34.15 + q * 0.36, -33.87 + q * 0.36, 1.18, 1.95, z - 0.28, z + 0.28); for (const e of [-0.14, 0.14]) stab(P, 'porzellan', [-34.01 + q * 0.36, 1.95, z + e], [-34.01 + q * 0.36, 2.15, z + e], 0.04); }
-      stab(P, 'schwarz', [-34.5, 0.1, z + 0.14], [-34.5, 2.17, z + 0.14], 0.04); stab(P, 'alu', [-34.5, 2.17, z + 0.14], [-32.57, 2.17, z + 0.14], 0.025); stab(P, 'alu', [-34.01, 2.17, z - 0.14], [-29.4, 2.17, z - 0.14], 0.025); stab(P, 'alu', [-29.4, 2.17, z - 0.14], [-29.4, 2.17, z], 0.025); // Zuleitung, Kondensatoren, Spule, Sternpunkt
-      for (let q = 0; q < 3; q++) { const a = q * TAU / 3; iso(P, [-29.4 + Math.cos(a) * 0.45, 0.1, z + Math.sin(a) * 0.45], [-29.4 + Math.cos(a) * 0.45, 1.0, z + Math.sin(a) * 0.45], 0.08); } for (const r of [0.34, 0.5, 0.66]) { const o = new T.Mesh(new T.CylinderGeometry(r, r, 1.0, 32, 1, true), new T.MeshStandardMaterial({ color: 0x3f78a8, roughness: 0.6, side: T.DoubleSide })); add(o, -29.4, 1.52, z); c.reg(o, P); } kasten(P, 'alu', -30.1, -28.7, 2.02, 2.08, z - 0.03, z + 0.03); stab(P, 'alu', [-29.4, 2.05, z], [-29.4, 2.17, z], 0.03);
-      stab(P, 'schwarz', [-28.75, 1.02, z], [-28.75, 0.12, z], 0.04); kasten(P, 'alu', -29.4, -28.72, 1.0, 1.04, z - 0.03, z + 0.03); }
-    for (const [a, b, d, e] of [[-35.2, -27.6, 5.4, 5.4], [-35.2, -27.6, 11.6, 11.6], [-35.2, -35.2, 5.4, 11.6], [-27.6, -27.6, 5.4, 11.6]]) { const L = Math.hypot(b - a, e - d), n = Math.round(L / 1.55); for (let k = 0; k <= n; k++) { const x = a + (b - a) * k / n, z = d + (e - d) * k / n; stab('', 'stahl', [x, 0.08, z], [x, 1.8, z], 0.03); } for (const y of [0.5, 1.1, 1.75]) stab('', 'stahl', [a, y, d], [b, y, e], 0.015); }
-    for (let k = 0; k < 3; k++) { const z = -1.1 + k * 1.1, y = 0.2; MSW[k].push([[-46, y, -0.4 + k * 0.4], [-31.6, y, -0.4 + k * 0.4]], [[-29.6, y, -0.4 + k * 0.4], [-24.6 + k * 0.25, y, -0.4 + k * 0.4], [-24.6 + k * 0.25, y, z], [TX - 1.65, y, z], [TX - 1.65, 3.35, z], [TX - 0.75, 3.35, z]]); }
-    MSW.forEach((l, k) => { const u = flow(verbinde(l.map((w) => rohrGeo(w, 0.06, 6, 0.1))), 0.05, 0xff9a4a, world, 0.35, { soft: true }); u.uPh.value = k / 3; FL.push([u, 0.9, 0]); });
+    const P = 'msv', XP = -30.5, ZF = (k) => -2.28 + k * 0.9, ZL = (k, i) => ZF(k) + (i - 1) * 0.22, XS = (i) => -31.2 + i * 0.2, ys = 2.42, yk = 0.2;
+    kasten(P, 'beton', -35, -26.5, 0.08, 0.12, -3.6, 3.6); for (const e of [-1, 1]) { kasten(P, 'beton', -35, -26.5, 0.12, 0.35, e * 3.5 - 0.1, e * 3.5 + 0.1); } for (const [x, l] of [[-34.9, [-3.4, -1.75, -1.0, 3.4]], [-26.6, [-3.4, -2.4, -2.15, 0.05, 0.8, 1.2, 1.44, 2.1, 2.34, 3.4]]]) for (let k = 0; k < l.length; k += 2) kasten(P, 'beton', x - 0.1, x + 0.1, 0.12, 0.35, l[k], l[k + 1]);
+    kasten(P, 0, -34.8, -26.7, 0.31, 0.35, -3.4, 3.4, hk(P, 0x8f9698)); // Doppelboden, darunter die Kabel
+    kasten(P, 0, -34.8, -26.7, 0.35, 3.5, -3.4, 3.4, hk(P, 0xd5dadc)); kasten(P, 0, -35, -26.5, 3.5, 3.72, -3.6, 3.6, hk(P, 0x9ea6aa)); kasten(P, 0, -28.9, -27.6, 0.4, 2.7, 3.4, 3.46, hk(P, 0x8c949a));
+    for (let i = 0; i < 3; i++) stab(P, 'kupfer', [XS(i), ys, -2.65], [XS(i), ys, 2.6], 0.03, I); // Sammelschienen L1, L2, L3
+    for (let k = 0; k < 6; k++) { const z = ZF(k); kasten(P, 0, -31.45, -29.8, 0.36, 2.65, z - 0.42, z + 0.42, hk(P, 0xc3c9cc)); kasten(P, 'hell', -30.1, -29.79, 2.12, 2.65, z - 0.4, z + 0.4, I); kasten(P, 'blau', -29.79, -29.77, 2.2, 2.56, z - 0.34, z + 0.34, I); for (const e of [-0.41, 0.41]) for (const x of [-31.42, -29.86]) kasten(P, 'dunkel', x - 0.02, x + 0.02, 0.36, 2.65, z + e - 0.015, z + e + 0.015, I);
+      kasten(P, 'dunkel', -30.2, -29.98, 0.95, 1.42, z - 0.3, z + 0.3, I); // Antrieb des Leistungsschalters
+      for (let i = 0; i < 3; i++) { const q = ZL(k, i); stab(P, 'kupfer', [XS(i), ys, q], [XS(i), 2.05, q], 0.022, I); stab(P, 'kupfer', [XS(i), 2.05, q], [XP, 2.05, q], 0.022, I); stab(P, 'kupfer', [XP, 2.05, q], [XP, 1.88, q], 0.022, I); stab(P, 'harz', [XP, 1.3, q], [XP, 1.88, q], 0.075, I); stab(P, 'kupfer', [XP, 1.22, q], [XP, 1.3, q], 0.022, I); ende(P, XP, 0.74, q, I); stab(P, 'stahl', [XP, 1.36, q], [-30.2, 1.36, q], 0.02, I); }
+      if (k > 3) { for (let i = 0; i < 3; i++) stab(P, 'mskabel', [XP, 0.74, ZL(k, i)], [XP, 0.5, z], 0.03, I); } }
+    // Hauptweg: Netzkabel – Einspeisefeld – Sammelschiene – Trafofeld – Transformator, je Phase ein Kabel
+    for (let i = 0; i < 3; i++) { const ze = ZL(1, i), zt = ZL(3, i), xf = [-23.05, -22.75, -22.75][i], x = TX - 1.9;
+      const ein = [[-46, yk, ze], [XP, yk, ze], [XP, 0.75, ze]], aus = [[XP, 0.75, zt], [XP, yk, zt], [xf, yk, zt], [xf, yk, ZS[i]], [x, yk, ZS[i]], [x, 3.52, ZS[i]]]; kabel(P, [ein, aus], 0.042, 'mskabel');
+      const u = flow(rohrGeo([ein[0], ein[1], [XP, 2.05, ze], [XS(i), 2.05, ze], [XS(i), ys, ze], [XS(i), ys, zt], [XS(i), 2.05, zt], [XP, 2.05, zt], ...aus.slice(1, 5), [x, 4.02, ZS[i]], [TX - 0.92, 4.02, ZS[i]], [TX - 0.92, YT, ZS[i]]], 0.058, 8, 0.12), 0.05, 0xff9a4a, world, 0.35, { soft: true }); u.uPh.value = i / 3; FL.push([u, 0.9, 0]); }
+    kanal([[-46, ZF(1)], [-35, ZF(1)]], 0.7); kanal([[-26.5, ZF(3)], [-23.6, ZF(3)]], 0.7);
+    // Filterkabel: nach Westen, dann nach Süden, je Phase bis zu ihrem Kondensatorgestell
+    const ZG = [10.4, 8.5, 6.6], XF = (i) => -34.55 + i * 0.2; for (let i = 0; i < 3; i++) { const q = ZL(2, i), x = XF(i); kabel(P, [[XP, 0.75, q], [XP, yk, q], [x, yk, q], [x, yk, ZG[i]], [x, 1.62, ZG[i]]], 0.036, 'mskabel'); kasten(P, 'stahl', x - 0.16, x - 0.1, 0.08, 1.7, ZG[i] - 0.05, ZG[i] + 0.05); kasten(P, 'dunkel', x - 0.12, x + 0.06, 1.5, 1.56, ZG[i] - 0.07, ZG[i] + 0.07); ende(P, x, 1.6, ZG[i]); }
+    kanal([[-34.35, 3.6], [-34.35, 10.8]], 0.62);
+    // Filter: je Phase fünf parallele Kondensatoren, dahinter die Luftspule; die drei Spulen treffen sich am isolierten Sternpunkt
+    ZG.forEach((z, i) => { for (const x of [-33.5, -32.1]) iso(P, [x, 0.1, z], [x, 1.1, z], 0.1); kasten(P, 'stahl', -33.7, -31.9, 1.1, 1.18, z - 0.35, z + 0.35); for (let q = 0; q < 5; q++) { const x = -33.51 + q * 0.36; kasten(P, 'hell', x - 0.14, x + 0.14, 1.18, 1.95, z - 0.28, z + 0.28); for (const e of [-0.14, 0.14]) stab(P, 'porzellan', [x, 1.95, z + e], [x, 2.15, z + e], 0.04); }
+      stab(P, 'alu', [XF(i), 2.12, z], [XF(i), 2.12, z + 0.14], 0.025); stab(P, 'alu', [XF(i), 2.12, z + 0.14], [-33.8, 2.12, z + 0.14], 0.025); stab(P, 'alu', [-33.8, 2.12, z + 0.14], [-33.8, 2.17, z + 0.14], 0.025); stab(P, 'alu', [-33.8, 2.17, z + 0.14], [-32.07, 2.17, z + 0.14], 0.025);
+      stab(P, 'alu', [-33.51, 2.17, z - 0.14], [-29.4, 2.17, z - 0.14], 0.025); stab(P, 'alu', [-29.4, 2.17, z - 0.14], [-29.4, 2.17, z], 0.025);
+      for (let q = 0; q < 3; q++) { const a = q * TAU / 3; iso(P, [-29.4 + Math.cos(a) * 0.45, 0.1, z + Math.sin(a) * 0.45], [-29.4 + Math.cos(a) * 0.45, 1.0, z + Math.sin(a) * 0.45], 0.08); } for (const q of [0.34, 0.5, 0.66]) { const o = new T.Mesh(new T.CylinderGeometry(q, q, 1.0, 32, 1, true), new T.MeshStandardMaterial({ color: 0x3f78a8, roughness: 0.6, side: T.DoubleSide })); add(o, -29.4, 1.52, z); c.reg(o, P); } kasten(P, 'alu', -30.1, -28.7, 2.02, 2.08, z - 0.03, z + 0.03); kasten(P, 'alu', -29.43, -29.37, 2.02, 2.08, z - 0.66, z + 0.66); stab(P, 'alu', [-29.4, 2.05, z], [-29.4, 2.17, z], 0.03);
+      kasten(P, 'alu', -30.06, -28.42, 0.98, 1.02, z - 0.03, z + 0.03); iso(P, [-28.45, 0.1, z], [-28.45, 0.98, z], 0.07); });
+    stab(P, 'alu', [-28.45, 1.0, 6.6], [-28.45, 1.0, 10.4], 0.028);
+    for (const [a, b, d, e] of [[-35.3, -27.6, 5.4, 5.4], [-35.3, -27.6, 11.6, 11.6], [-35.3, -35.3, 5.4, 11.6], [-27.6, -27.6, 5.4, 11.6]]) { const L = Math.hypot(b - a, e - d), n = Math.round(L / 1.55); for (let k = 0; k <= n; k++) { const x = a + (b - a) * k / n, z = d + (e - d) * k / n; stab('', 'stahl', [x, 0.08, z], [x, 1.8, z], 0.03); } for (const y of [0.5, 1.1, 1.75]) stab('', 'stahl', [a, y, d], [b, y, e], 0.015); }
+    // Eigenbedarf: Gießharztransformator und Niederspannungskabel zu den Schränken im Elektroraum
+    const ZC = [-2.78, -2.28, -1.78], XT = -28.05; for (const [a, b] of [[0.45, 0.62], [1.42, 1.59]]) kasten(P, 'eisen', XT - 0.09, XT + 0.09, a, b, -2.95, -1.61, I); kasten(P, 'dunkel', XT - 0.3, XT + 0.3, 0.36, 0.45, -3.0, -1.56, I);
+    ZC.forEach((z, i) => { stab(P, 'eisen', [XT, 0.62, z], [XT, 1.42, z], 0.08, I); stab(P, 'harz', [XT, 0.68, z], [XT, 1.36, z], 0.22, I); const q = ZL(0, i), xz = -28.75; const w = [[XP, 0.75, q], [XP, yk, q], [xz, yk, q]]; if (Math.abs(q - z) > 0.01) w.push([xz, yk, z]); kabel(P, [...w, [xz, 1.2, z], [XT - 0.2, 1.2, z]], 0.026, 'mskabel', { innen: true, bogen: 0.1 }); stab(P, 'kupfer', [XT + 0.2, 0.85, z], [-27.4, 0.85, z], 0.025, I); });
+    kasten(P, 'hell', -27.4, -27.1, 0.36, 1.35, -2.95, -1.6, I); kabel(P, [[[-27.2, 0.4, -2.34], [-27.2, yk, -2.34], [-25.8, yk, -2.34], [-25.8, yk, -5.6], [-14.4, yk, -5.6], [-14.4, yk, -7.99]], [[-27.2, 0.4, -2.22], [-27.2, yk, -2.22], [-25.68, yk, -2.22], [-25.68, yk, -5.48], [-14.28, yk, -5.48], [-14.28, yk, -7.99]]], 0.036);
+    kanal([[-26.5, -2.28], [-25.74, -2.28], [-25.74, -5.54], [-15, -5.54]], 0.44, [0.3, 0.92]);
+    // Dreiadrige Kabel zur Sauerstoffstrecke und zum Wasserstoffverdichter, am Südrand der Halle entlang
+    kabel('sauerstoff', [[XP, 0.52, ZF(4)], [XP, yk, ZF(4)], [-26, yk, ZF(4)], [-26, yk, 10.8], [25, yk, 10.8], [25, yk, 8.72], [25, 0.52, 8.72]], 0.042, 'mskabel'); kabel('verdichter', [[XP, 0.52, ZF(5)], [XP, yk, ZF(5)], [-26.2, yk, ZF(5)], [-26.2, yk, 11], [36.3, yk, 11], [36.3, yk, -5.2], [36.3, 0.75, -5.2], [34.3, 0.75, -5.2], [34.3, 0.97, -5.2]], 0.042, 'mskabel');
+    kasten('', 'beton', -25.84, -25.76, 0.08, 0.3, 1.0, 2.7); kasten('', 'beton', -26.5, -25.76, 0.08, 0.3, 0.96, 1.04); kanal([[-26.1, 2.6], [-26.1, 10.9], [36.3, 10.9], [36.3, -5.5]], 0.6, [0.05, 0.86]); kanal([[25, 10.6], [25, 8.62]], 0.36);
+    kasten('sauerstoff', 'hell', 24.7, 25.3, 0.5, 1.6, 8.44, 8.9); kasten('sauerstoff', 'gelb', 24.92, 25.08, 1.25, 1.4, 8.9, 8.91); kasten('verdichter', 'grau', 34.05, 34.55, 0.95, 1.4, -5.68, -5.05, I);
+  }
+
+  /* ---------- Kabelpritsche an der Hallenrückwand: von den Schränken zu Pumpen, Ventilatoren und Sensoren ---------- */
+  {
+    const y = 5.28, x0 = -13; for (const z of [-8.62, -8.22]) kasten('', 'alu', x0, 12.4, 5.2, 5.3, z - 0.012, z + 0.012); for (let x = x0 + 0.1; x < 12.4; x += 0.35) kasten('', 'alu', x - 0.015, x + 0.015, 5.21, 5.235, -8.62, -8.22); for (const z of [-8.62, -8.22]) kasten('', 'alu', -12.95 + (z + 8.62) * 0, -12.93, 2.3, 5.2, z - 0.012, z + 0.012); for (let k = 0; k <= 5; k++) { const x = -HX + 0.25 + k * (2 * HX - 0.5) / 5; if (x < 12.4 && x > x0) kasten('', 'stahl', x - 0.04, x + 0.04, 5.1, 5.2, -8.7, -8.2); }
+    kabel('kuehlung', [[-12.85, 2.28, -8.55], [-12.85, y, -8.55], [-8.4, y, -8.55], [-8.4, y, -9.35], [-8.4, 0.5, -9.35], [-8.4, 0.5, -11.8], [-8.4, 0.86, -11.8], [-8.04, 0.86, -11.8]], 0.024);
+    kabel('wasser', [[-12.65, 2.28, -8.46], [-12.65, y, -8.46], [-2.15, y, -8.46], [-2.15, 1.5, -8.46], [-2.15, 1.5, -7.3], [-2.33, 1.5, -7.3]], 0.024, 'gummi', { bogen: 0.08 }); kabel('wasser', [[-12.45, 2.28, -8.37], [-12.45, y, -8.37], [5.02, y, -8.37], [5.02, 0.85, -8.37], [5.02, 0.85, -7.49]], 0.024);
+    kabel('kuehlung', [[-12.25, 2.28, -8.28], [-12.25, y, -8.28], [10.2, y, -8.28], [10.2, y, -15.1], [10.2, 4.05, -15.1], [9.78, 4.05, -15.1]], 0.03); kasten('kuehlung', 'hell', 9.5, 9.8, 3.7, 4.4, -15.4, -14.8); for (const x of [10.05, 10.35]) kasten('kuehlung', 'alu', x - 0.012, x + 0.012, 5.17, 5.24, -14.95, -9); for (let z = -14.8; z < -9; z += 0.35) kasten('kuehlung', 'alu', 10.05, 10.35, 5.18, 5.2, z - 0.015, z + 0.015); kasten('kuehlung', 'stahl', 10.15, 10.25, 0.08, 5.17, -12.05, -11.95);
+    // Ventilatoren: ein Strang auf dem Kühler, je Ventilator ein Schalter am Ring
+    kabel('kuehlung', [[9.65, 4.38, -15.1], [9.65, 4.6, -15.1], [9.65, 4.6, -17], [-5, 4.6, -17]], 0.022, 'gummi', { bogen: 0.08 }); for (let i = 0; i < 5; i++) for (const e of [-1, 1]) kasten('kuehlung', 'gelb', -4.97 + i * 3.2, -4.83 + i * 3.2, 4.56, 4.74, e < 0 ? -17.13 : -16.97, e < 0 ? -17.03 : -16.87);
+    for (const x of [-6, 0, 6, 12]) stab('sicherheit', 'gummi', [x, 5.24, -8.78], [x, 7.2, -8.78], 0.012); for (const x of [-6, 0, 6, 12]) stab('sicherheit', 'gummi', [x, 5.24, -8.78], [x, 5.24, -8.6], 0.012); 
+    // Messkabel der Sensoren auf der Pritsche zurück zur Leittechnik
+    kabel('sicherheit', [[12, 5.24, -8.6], [-13.0, 5.24, -8.6], [-13.0, 2.28, -8.6]], 0.012, 'gummi', { bogen: 0.08 });
   }
 
   /* ---------- Wasseraufbereitung an der Rückwand ---------- */
@@ -206,6 +292,7 @@ export function modelEly(c) {
     const P = 'kuehlung', kx = -7.3, wx = -7.75, zk = -11.6; // kalt / warm
     for (const [y, x] of [[0.74, kx], [1.08, wx]]) flansch(P, [1.42, y, 0], 'x', 0.09);
     leitung(P, [[kx, 0.74, zk], [kx, 0.74, 0], [1.45, 0.74, 0]], 0.09, WASSER, { tempo: 0.8 }); leitung(P, [[1.45, 1.08, 0], [wx, 1.08, 0], [wx, 1.08, zk]], 0.09, WARM, { tempo: 0.8 });
+    ventil(P, [kx, 0.74, -10.2], 'z', 0.09); ventil(P, [wx, 1.08, -10.7], 'z', 0.09);
     // Pumpen im warmen Strang, danach hinauf auf den Rückkühler; kalt an der Nordseite zurück
     kasten(P, 'beton', -8.6, -6.6, 0.08, 0.3, -12.9, -11.2); stab(P, 'blau', [wx, 0.86, -12.05], [wx, 0.86, -11.6], 0.3); stab(P, 'grau', [wx, 0.86, -12.7], [wx, 0.86, -12.05], 0.2); 
     leitung(P, [[wx, 1.1, -11.85], [wx, 3.35, -11.85], [wx, 3.35, -14.3], [9.2, 3.35, -14.3]], 0.09, WARM, { tempo: 0.8 }); leitung(P, [[9.2, 3.35, -19.7], [-9.3, 3.35, -19.7], [-9.3, 3.35, -13.6], [-9.3, 0.74, -13.6], [kx, 0.74, -13.6], [kx, 0.74, zk]], 0.09, WASSER, { tempo: 0.8 });
@@ -217,10 +304,14 @@ export function modelEly(c) {
   /* ---------- Wasserstoff: Abscheider, Puffer, Verdichter, Reinigung, Pipeline ---------- */
   const kolben = [];
   {
-    const P = 'h2'; kessel(P, 'edel', 10.6, 0.6, 3.4, 0, 0.46);
+    const P = 'h2'; kessel(P, 0, 10.6, 0.6, 3.4, 0, 0.46, hk(P, 0x868f96));
+    stab(P, 'edel', [10.6, 2.78, 0], [10.6, 2.96, 0], 0.42, I); stab(P, 'grau', [10.6, 2.76, 0], [10.6, 2.78, 0], 0.435, I); { const w = new T.Mesh(new T.CylinderGeometry(0.435, 0.435, 0.42, 32), new T.MeshStandardMaterial({ color: 0x2f7fd6, transparent: true, opacity: 0.55, roughness: 0.15, depthWrite: false })); add(w, 10.6, 1.02, 0); w.userData.noShadow = true; c.reg(w, P); innenTeile.push(w); } // Tropfenabscheider und Wasservorlage
+    for (const y of [0.95, 1.75]) stab(P, 'edel', [11.04, y, 0], [11.2, y, 0], 0.018); stab(P, 'weiss', [11.2, 0.9, 0], [11.2, 1.8, 0], 0.028); for (const s of [-1, 1]) ventil(P, [10.6, 2.1, s * 1.5], 'z', 0.085); // Füllstandsanzeige, Absperrung je Reihe
     const HL = -3.6; // Achse der Wasserstoffstrecke
     leitung(P, [[10.6, 3.38, 0], [10.6, 4.6, 0], [17.4, 4.6, 0], [17.4, 4.6, HL], [27.6, 4.6, HL]], 0.085, H2, { tempo: 1.1 });
-    for (const x of [19.6, 22.6, 25.6]) { kessel(P, 'weiss', x, 0.8, 7.2, -7.2, 1.05); kasten(P, 'beton', x - 1.2, x + 1.2, 0.08, 0.2, -8.4, -6); leitung(P, [[x, 4.6, HL], [x, 4.6, -6.17]], 0.07, H2, { tempo: 0.4 }); }
+    for (const x of [19.6, 22.6, 25.6]) { kessel(P, 'weiss', x, 0.8, 7.2, -7.2, 1.05); kasten(P, 'beton', x - 1.2, x + 1.2, 0.08, 0.2, -8.4, -6); leitung(P, [[x, 4.6, HL], [x, 4.6, -6.17]], 0.07, H2, { tempo: 0.4 }); ventil(P, [x, 4.6, -5], 'z', 0.07);
+      for (const e of [-0.2, 0.2]) { stab(P, 'stahl', [x + e, 0.2, -5.98], [x + e, 7, -5.98], 0.02); for (const y of [1.6, 3.6, 6.4]) stab(P, 'stahl', [x + e, y, -6.17], [x + e, y, -5.98], 0.016); } for (let y = 0.5; y < 4.2; y += 0.3) stab(P, 'stahl', [x - 0.2, y, -5.98], [x + 0.2, y, -5.98], 0.012); for (let y = 5; y < 7; y += 0.3) stab(P, 'stahl', [x - 0.2, y, -5.98], [x + 0.2, y, -5.98], 0.012);
+      stab(P, 'edel', [x, 7.18, -7.2], [x, 7.5, -7.2], 0.05); stab(P, 'gelb', [x, 7.5, -7.2], [x, 7.75, -7.2], 0.07); }
     for (const x of [18.4, 24.1]) { kasten(P, 'stahl', x - 0.06, x + 0.06, 0.08, 4.4, HL - 0.06, HL + 0.06); kasten(P, 'stahl', x - 0.2, x + 0.2, 4.4, 4.5, HL - 0.15, HL + 0.15); }
     // Verdichter: Boxermaschine mit vier Zylindern, Motor, zwei Zwischenkühler
     const V = 'verdichter', cz = -6.2, cy = 1.15; kasten(V, 'beton', 28.8, 36, 0.08, 0.3, -9, -3.4); kasten(V, 0, 29, 35.8, 0.3, 3.3, -8.8, HL, hk(V, 0xe1e5e6)); kasten(V, 0, 28.9, 35.9, 3.3, 3.45, -8.9, HL + 0.1, hk(V, 0x3d6f9e)); for (const x of [30, 31.2, 32.4]) kasten(V, 0, x, x + 0.9, 1.7, 2.7, HL + 0.01, HL + 0.05, hk(V, 0x3b4147));
@@ -354,7 +445,7 @@ export function modelEly(c) {
   /* ---------- Anzeige über dem Gleichrichter: Drehstrom hinein, wellige Gleichspannung heraus ---------- */
   const anzeige = (() => {
     const cv = document.createElement('canvas'); cv.width = 768; cv.height = 290; const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace;
-    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); s.scale.set(3.6, 3.6 * 290 / 768, 1); s.position.set(-12.1, 4.75, SZ + 0.2); s.renderOrder = 80; s.visible = false; world.add(s);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); s.scale.set(3.6, 3.6 * 290 / 768, 1); s.position.set(-12.1, 5.3, SZ + 0.2); s.renderOrder = 80; s.visible = false; world.add(s);
     const FA = ['#ff5a4a', '#f2c230', '#4aa8ff'];
     const male = (ph, b) => { const q = cv.getContext('2d'), al = b.alpha * Math.PI / 180, an = b.n > 0, SP = Math.SQRT2 * REIHE.u2, yv = (u) => 196 - u / SP * 62; q.clearRect(0, 0, 768, 290); q.fillStyle = 'rgba(12,14,20,.84)'; q.beginPath(); q.roundRect(0, 0, 768, 290, 26); q.fill();
       q.textAlign = 'center'; q.font = '600 26px ' + SF; q.fillStyle = '#fff'; q.fillText('Drehstrom hinein', 192, 38); q.fillText('Gleichspannung heraus', 576, 38); q.font = '500 19px ' + SF; q.fillStyle = '#c9ccd6'; q.fillText('drei Phasen, je 120° versetzt', 192, 66); q.fillText('6 Wellen je Netzperiode', 576, 66);
@@ -367,12 +458,12 @@ export function modelEly(c) {
 
   /* ---------- Schilder ---------- */
   const SCHILDER = [
-    ['stack', 'Endplatte', 'hält das Zellpaket unter Druck', [SX(6) + 0.27, SY + 0.46, SZ + 0.3], 0, [120, -60]], ['stack', 'Zellen', 'im Modell 50 je Stack', [SX(6), SY, SZ + 0.4], 0, [-40, 130]], ['stack', 'Reihenschaltung', 'Minus an Plus des nächsten', [SX(5) + 0.6, SY + 0.06, SZ], 0, [-150, -70]],
+    ['stack', 'Endplatte', 'hält das Zellpaket unter Druck', [SX(6) + 0.27, SY + 0.46, SZ + 0.3], 0, [120, -60]], ['stack', 'Zellen', 'im Modell 50 je Stack', [SX(6), SY, SZ + 0.4], 0, [-40, 130]], ['stack', 'Zellüberwachung', 'misst jede Spannung', [SX(7), SY - 0.08, SZ + 0.45], 0, [130, 90]], ['stack', 'Reihenschaltung', 'Minus an Plus des nächsten', [SX(5) + 0.6, SY + 0.06, SZ], 0, [-150, -70]],
     ['array', 'Sauerstoffabscheider', 'Gas oben, Wasser unten', [-2, 3.5, 0], 0, [-60, -50]], ['array', 'Steigrohr', 'Wasser mit Sauerstoffblasen', [SX(4) - 0.12, 2.4, SZ - 0.2], 0, [-150, 40]], ['array', 'Fallrohr', 'gasfreies Wasser sinkt', [6.2, 1.8, 0], 0, [150, -60]], ['array', 'Wärmetauscher', 'kühlt das Wasser', [4.4, 0.9, 0.34], 0, [90, 150]],
     ['wasser', 'Umkehrosmose', '', [-4.7, 2, -7.05], 0, [-60, -40]], ['wasser', 'Ionenaustauscher', '', [-0.6, 2.2, -7.1], 0, [0, -60]], ['wasser', 'Reinstwassertank', '', [2.6, 3.5, -7.3], 0, [70, -40]], ['wasser', 'Speisepumpe', '', [4.8, 0.95, -7.2], 0, [90, 60]],
     ['kuehlung', 'Warm zum Rückkühler', '', [-1, 3.45, -14.25], 0, [-30, 110]], ['kuehlung', 'Kalt zurück', '', [-9.3, 2.2, -13.6], 0, [-90, 40]], ['kuehlung', 'Ventilatoren', 'saugen Außenluft durch', [4.7, 4.9, -15.8], 0, [40, -60]],
-    ['msv', 'Schaltanlage', 'Leistungsschalter je Abgang', [-30.6, 2.7, 0], 0, [60, -90]], ['msv', 'Kondensatoren', '', [-33.3, 2.1, 10.4], 0, [-90, 80]], ['msv', 'Luftspule', 'eine je Phase', [-29.4, 2.05, 10.4], 0, [70, 80]],
-    ['trafo', 'Mittelspannung', 'drei Phasen', [TX - 0.75, 3.35, 0], 0, [-120, -40]], ['trafo', 'Schienen zum Gleichrichter', '2 × 3 Phasen', [-17.4, TY, 1.6], 0, [70, -60]], ['trafo', 'Wicklungen', 'außen Mittelspannung, innen Stern und Dreieck', [TX, 1.7, 1.8], 0, [-30, 150]],
+    ['msv', 'Schaltanlage', 'Leistungsschalter je Abgang', [-30.6, 2.7, 0], 0, [60, -90]], ['msv', 'Kabel zum Trafo', 'ein Kabel je Phase', [-25, 0.25, 0.64], 0, [80, 80]], ['msv', 'Kondensatoren', '', [-32.8, 2.1, 10.4], 0, [-90, 80]], ['msv', 'Luftspule', 'eine je Phase', [-29.4, 2.05, 10.4], 0, [70, 80]],
+    ['trafo', 'Mittelspannung', 'drei Phasen', [TX - 1.4, 4.02, 0], 0, [-120, -40]], ['trafo', 'Schienen zum Gleichrichter', '2 × 3 Phasen', [-17.4, TY, 1.6], 0, [70, -60]], ['trafo', 'Wicklungen', 'außen Mittelspannung, innen Stern und Dreieck', [TX - 0.3, 1.7, 2.1], 0, [-30, 150]],
     ['gleichrichter', 'Drehstrom L1, L2, L3', '', [XK(1), TY, SZ + 0.2], 0, [-150, -20]], ['gleichrichter', 'Pluspol', 'zum ersten Stack', [-9.6, SY, SZ], 0, [130, -50]], ['gleichrichter', 'Minuspol', 'kommt vom letzten Stack', [-9.6, 0.72, RZ], 0, [130, 70]], ['gleichrichter', 'Thyristoren', 'zwei je Phase', [XK(1), 1.7, SZ + 0.1], 0, [-110, 90]],
     ['h2', 'Abscheider', 'Tropfen fallen aus', [10.6, 3.3, 0], 0, [-110, -40]], ['h2', 'Niederdruckpuffer', '', [22.6, 7.1, -7.2], 0, [40, -30]], ['h2', 'Sammelleitung', 'eine je Stackreihe', [9.4, 2.1, SZ + 0.15], 0, [-60, 120]],
     ['verdichter', 'Zylinder', 'drei Druckstufen auf vier Zylinder', [30.2, 1.4, -4.8], 0, [-70, 130]], ['verdichter', 'Elektromotor', '', [34, 1.7, -6.2], 0, [90, -50]], ['verdichter', 'Zwischenkühler', '', [33.4, 2.95, -8.1], 0, [20, -70]],
@@ -399,10 +490,10 @@ export function modelEly(c) {
       orte: [[-560, 520, 260, 110], [620, 640, 260, 110], [900, -520, 240, 90], [-1100, 200, 260, 100]] },
     VIEW: {
       zelle: { c: () => LP.clone().add(V3(0.02, -0.1, 0)), get dir() { return seite() > 1.4 ? [-0.55, 0.32, 1] : [-0.5, 0.26, 1]; }, get d() { return 4.35 * seite(); } }, schichten: { c: () => LP.clone().add(V3(0, 0, 0)), dir: [0.05, 0.08, 1], get d() { return 4.15 * seite(); } },
-      stack: v([SX(6), 1.5, SZ], [0.55, 0.42, 1], 4.6), array: v([0.8, 1.7, 0], [0.42, 0.55, 1], 17), wasser: v([-0.4, 1.8, -7.3], [0.12, 0.5, 1], 12), kuehlung: v([-0.5, 2.8, -15], [-0.62, 0.62, -0.75], 27), msv: v([-30.8, 1.8, 3.6], [0.85, 0.7, 1], 19), trafo: v([-18.8, 1.9, 0], [-0.5, 0.62, 1], 12.5), gleichrichter: v([-11.6, 2.75, SZ], [0.42, 0.42, 1], 12),
+      stack: v([SX(6), 1.5, SZ], [0.55, 0.42, 1], 4.6), array: v([0.8, 1.7, 0], [0.42, 0.55, 1], 17), wasser: v([-0.4, 1.8, -7.3], [0.12, 0.5, 1], 12), kuehlung: v([-0.5, 2.8, -15], [-0.62, 0.62, -0.75], 27), msv: v([-30.8, 1.8, 3.6], [0.85, 0.7, 1], 19), trafo: v([-19.6, 2.2, 0], [-0.62, 0.5, 1], 12.5), gleichrichter: v([-11.6, 3.0, SZ], [0.42, 0.42, 1], 12),
       h2: v([17.5, 3.2, -2.4], [0.3, 0.5, 1], 26), verdichter: v([32.4, 1.8, -6], [0.35, 0.62, 1], 12), reinigung: v([41.4, 2.4, -5.6], [0.25, 0.28, 1], 13), pipeline: v([51, 0.9, -3.6], [0.35, 0.42, 1], 9.5), sauerstoff: v([25, 2.4, 5.6], [0.4, 0.5, 1], 24), sicherheit: v([5, 7.6, 0], [0.55, 0.42, 1], 44),
     },
-    anchor: { zelle: V3(SX(2), SY + 0.1, SZ + 0.42), schichten: V3(SX(3), SY - 0.15, SZ + 0.42), stack: V3(SX(6), SY + 0.5, SZ), array: V3(-1, 3.6, 0), wasser: V3(0, 2.6, -7.3), kuehlung: V3(1.5, 5.1, -17), msv: V3(-30.6, 4, 0), trafo: V3(TX, 4.2, 0), gleichrichter: V3(-12, 2.8, SZ), h2: V3(22.6, 7.5, -7.2), verdichter: V3(32.4, 3.8, -6.2), reinigung: V3(41.4, 4.9, -6.2), pipeline: V3(52, 2, -3.6), sauerstoff: V3(22, 3.6, 6.4), sicherheit: V3(13.6, 13.3, 6.4) },
+    anchor: { zelle: V3(SX(2), SY + 0.1, SZ + 0.42), schichten: V3(SX(3), SY - 0.15, SZ + 0.42), stack: V3(SX(6), SY + 0.5, SZ), array: V3(-1, 3.6, 0), wasser: V3(0, 2.6, -7.3), kuehlung: V3(1.5, 5.1, -17), msv: V3(-30.6, 4, 0), trafo: V3(TX, 4.85, 0), gleichrichter: V3(-12, 2.8, SZ), h2: V3(22.6, 7.5, -7.2), verdichter: V3(32.4, 3.8, -6.2), reinigung: V3(41.4, 4.9, -6.2), pipeline: V3(52, 2, -3.6), sauerstoff: V3(22, 3.6, 6.4), sicherheit: V3(13.6, 13.3, 6.4) },
     DOTR: { zelle: 22, schichten: 22, wasser: 60 },
     innenblick: { ab: 40, c: () => V3(0, 1.8, 0), dir: [0.45, 0.62, 1], d: 30 },
     solo: () => sicht > 0.4, schilder: SCHILDER,

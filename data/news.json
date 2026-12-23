@@ -1,6 +1,50 @@
 {
- "stand": "2026-12-22T21:52:52Z",
+ "stand": "2026-12-23T02:09:44Z",
  "rows": [
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T01:00:00+00:00",
+   "titel": "Industry Surveys Point To Higher Oil for Longer",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Industry-Surveys-Point-To-Higher-Oil-for-Longer.html",
+   "teaser": "Oil prices are down again on reports about continued growth in exports from the Middle East, and everyone seems to be preparing for a glut—except energy industry executives and banks lending to the industry. They expect higher prices to persist into next year and beyond.",
+   "titel_de": "Branchenumfragen deuten darauf hin, dass der Ölpreis länger anhalten wird",
+   "teaser_de": "Die Ölpreise sind aufgrund von Berichten über ein anhaltendes Wachstum der Exporte aus dem Nahen Osten erneut gesunken, und alle scheinen sich auf ein Überangebot vorzubereiten – mit Ausnahme der Führungskräfte der Energiebranche und der Banken, die der Branche Kredite gewähren. Sie gehen davon aus, dass die höheren Preise bis ins nächste Jahr und darüber hinaus anhalten werden."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T00:00:00+00:00",
+   "titel": "Iranian Oil Still Moved Through Iraq in November Despite U.S. Blockade, FGE Says",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Iranian-Oil-Still-Moved-Through-Iraq-in-November-Despite-US-Blockade-FGE-Says.html",
+   "teaser": "As Washington boasts that its naval blockade has choked off Iran's oil exports, Iranian crude is reportedly still slipping out through Iraq, where smugglers spent years blending it with Iraqi oil, forging the paperwork and bribing officials to pass it off as Iraqi, according to the U.S. Treasury. U.S.",
+   "titel_de": "Laut FGE wurde im November trotz US-Blockade immer noch iranisches Öl durch den Irak transportiert",
+   "teaser_de": "Während Washington damit prahlt, dass seine Seeblockade die iranischen Ölexporte zum Erliegen gebracht hat, schlüpft Berichten zufolge noch immer iranisches Rohöl durch den Irak, wo Schmuggler jahrelang damit verbracht haben, es mit irakischem Öl zu vermischen, die Papiere zu fälschen und Beamte zu bestechen, um es als irakisch auszugeben, so das US-Finanzministerium. UNS."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T22:00:00+00:00",
+   "titel": "BAAJA Puts Utilities’ Profit Machine Under Pressure",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/BAAJA-Puts-Utilities-Profit-Machine-Under-Pressure.html",
+   "teaser": "The United States’ new energy permitting reform laws are a double-edged sword for utilities. By speeding up approval timelines and granting the federal government more control over transmission lines crossing state borders, the new law makes life a lot easier in some ways for utilities.",
+   "titel_de": "BAAJA setzt die Profitmaschinerie der Versorgungsunternehmen unter Druck",
+   "teaser_de": "Die neuen Energiegenehmigungsreformgesetze der Vereinigten Staaten sind für Energieversorger ein zweischneidiges Schwert. Indem das neue Gesetz die Genehmigungsfristen verkürzt und der Bundesregierung mehr Kontrolle über grenzüberschreitende Übertragungsleitungen gewährt, erleichtert es den Versorgungsunternehmen in mancher Hinsicht das Leben erheblich."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T22:00:00+00:00",
+   "titel": "US Petroleum Inventories See Big Gains",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Petroleum-Inventories-See-Big-Gains.html",
+   "teaser": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States rose 2.484 million barrels in the week ending December 18. In the week prior, US crude oil inventories fell 1.432 million barrels.",
+   "titel_de": "US-Erdölvorräte verzeichnen große Zuwächse",
+   "teaser_de": "Das American Petroleum Institute (API) schätzte, dass die Rohölvorräte in den Vereinigten Staaten in der Woche bis zum 18. Dezember um 2,484 Millionen Barrel gestiegen sind. In der Woche davor gingen die Rohölvorräte in den USA um 1,432 Millionen Barrel zurück."
+  },
   {
    "datum": "2026-12-22",
    "ts": "2026-12-22T21:00:00+00:00",
@@ -22,50 +66,6 @@
    "teaser": "Iraq’s Prime Minister Ali Al-Zaidi’s campaign against oil smuggling (and related cross-border smuggling) is about more than stolen petroleum. It is an attempt to protect and recover public revenue, reassert Baghdad’s authority over borders and natural resources, and weaken the financial autonomy of armed groups, particularly Iran-aligned militias, that have built lucrative businesses outside state oversight.",
    "titel_de": "Iraks Vorgehen gegen den Ölschmuggel könnte den Premierminister machen oder brechen",
    "teaser_de": "Bei der Kampagne des irakischen Premierministers Ali Al-Zaidi gegen den Ölschmuggel (und den damit verbundenen grenzüberschreitenden Schmuggel) geht es um mehr als nur um gestohlenes Erdöl. Es handelt sich um einen Versuch, die öffentlichen Einnahmen zu schützen und zurückzugewinnen, Bagdads Autorität über die Grenzen und die natürlichen Ressourcen wiederherzustellen und die finanzielle Autonomie bewaffneter Gruppen zu schwächen, insbesondere der mit dem Iran verbündeten Milizen, die lukrative Geschäfte außerhalb der staatlichen Kontrolle aufgebaut haben."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T19:00:00+00:00",
-   "titel": "American Nuclear Giant Eyes 680 MW Power Plant in Uzbekistan",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/American-Nuclear-Giant-Eyes-680-MW-Power-Plant-in-Uzbekistan.html",
-   "teaser": "An American firm has confirmed it is laying the groundwork for the construction of at least one small modular nuclear reactor (SMR) plant in Uzbekistan. Executives at Florida-based Holtec International revealed in a statement on December 16 that the company had signed a technical cooperation agreement with Uzatom, the Central Asian state’s atomic energy agency.",
-   "titel_de": "Amerikanischer Nukleargigant hat 680-MW-Kraftwerk in Usbekistan im Blick",
-   "teaser_de": "Ein US-Unternehmen hat bestätigt, dass es die Grundlage für den Bau von mindestens einem kleinen modularen Kernreaktor (SMR) in Usbekistan schafft. Führungskräfte des in Florida ansässigen Unternehmens Holtec International gaben in einer Erklärung vom 16. Dezember bekannt, dass das Unternehmen eine Vereinbarung über technische Zusammenarbeit mit Uzatom, der Atomenergiebehörde des zentralasiatischen Staates, unterzeichnet hat."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T18:30:00+00:00",
-   "titel": "Nigeria Bets $2.5 Billion on Turning Wasted Gas Into Exports",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Nigeria-Bets-25-Billion-on-Turning-Wasted-Gas-Into-Exports.html",
-   "teaser": "Nigeria has approved a $2.5 billion floating LNG project that would allow it to sell natural gas that would otherwise be burned off at its oilfields. The country is one of the world's largest gas flarers, despite sitting on more than 200 trillion cubic feet of proven gas reserves. Yet it still relies on imports for some of its cooking gas.",
-   "titel_de": "Nigeria setzt 2,5 Milliarden US-Dollar darauf, Abgas in Exportgüter zu verwandeln",
-   "teaser_de": "Nigeria hat ein schwimmendes LNG-Projekt im Wert von 2,5 Mrd. US-Dollar genehmigt, das es dem Land ermöglichen würde, Erdgas zu verkaufen, das sonst in seinen Ölfeldern abgefackelt würde. Das Land ist eines der Länder mit der weltweit größten Gasfackelverbrennung, obwohl es über nachgewiesene Gasreserven von mehr als 200 Billionen Kubikfuß verfügt. Dennoch ist das Land bei einem Teil seines Kochgases nach wie vor auf Importe angewiesen."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T18:00:00+00:00",
-   "titel": "Rubio Suggests the Iran War Is Becoming the New Normal for Global Oil Markets",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Rubio-Suggests-the-Iran-War-Is-Becoming-the-New-Normal-for-Global-Oil-Markets.html",
-   "teaser": "Secretary of State Marco Rubio says the US is no closer to resolving the Iran war, now nearly ten months old. By early Monday, two days after his remarks aired on Fox News, two more ships had been hit by projectiles in the Strait of Hormuz and caught fire.",
-   "titel_de": "Rubio deutet an, dass der Iran-Krieg zur neuen Normalität für die globalen Ölmärkte wird",
-   "teaser_de": "Außenminister Marco Rubio sagt, dass die USA der Beilegung des nun fast zehn Monate alten Kriegs mit dem Iran nicht näher gekommen sind. Am frühen Montagmorgen, zwei Tage nach der Ausstrahlung seiner Äußerungen auf Fox News, wurden zwei weitere Schiffe in der Straße von Hormus von Geschossen getroffen und fingen Feuer."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T17:30:00+00:00",
-   "titel": "Shell Ditches More Renewable Energy Assets",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Shell-Ditches-More-Renewable-Energy-Assets.html",
-   "teaser": "Shell has agreed to sell its remaining 31% stake in U.S. solar developer Silicon Ranch to funds managed by Apollo Global Management for $1.46 billion, adding another renewable energy business to the list of assets the oil majors are shedding. Shell expects the sale to deliver about $1.28 billion in net value after closing adjustments.",
-   "titel_de": "Shell gibt weitere Anlagen für erneuerbare Energien auf",
-   "teaser_de": "Shell hat sich bereit erklärt, seine verbleibenden 31 % der Anteile am US-amerikanischen Solarentwickler Silicon Ranch für 1,46 Milliarden US-Dollar an Fonds zu verkaufen, die von Apollo Global Management verwaltet werden. Damit kommt ein weiteres Unternehmen im Bereich erneuerbare Energien zu der Liste der Vermögenswerte hinzu, die die großen Ölkonzerne abstoßen. Shell erwartet, dass der Verkauf nach Abschlussanpassungen einen Nettowert von rund 1,28 Mrd. USD erbringen wird."
   },
   {
    "datum": "2026-12-22",

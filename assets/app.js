@@ -627,7 +627,7 @@
     const P = { i: -1 };
     P.set = (i, src) => { if (!n) return; P.i = (i + n) % n; txt.textContent = `${P.i + 1} von ${n}`; onSel(P.i, src); };
     prev.addEventListener('click', () => P.set(P.i < 0 ? 0 : P.i - 1, 'key')); next.addEventListener('click', () => P.set(P.i + 1, 'key'));
-    box.tabIndex = 0; box.setAttribute('aria-label', (box.getAttribute('aria-label') || '') + '. Mit Pfeiltasten durchblättern.');
+    box.tabIndex = 0; if (!/Pfeiltasten/.test(box.getAttribute('aria-label') || '')) box.setAttribute('aria-label', (box.getAttribute('aria-label') || '') + '. Mit Pfeiltasten durchblättern.');
     let over = false; box.onpointerenter = () => { over = true; }; box.onpointerleave = box.onmouseleave = () => { over = false; };
     if (box.__pkKey) document.removeEventListener('keydown', box.__pkKey);
     box.__pkKey = (e) => {
@@ -1530,7 +1530,7 @@
     svg.setAttribute('viewBox', `${(x0 - 8).toFixed(0)} ${(y0 - 8).toFixed(0)} ${(x1 - x0 + 16).toFixed(0)} ${(y1 - y0 + 16).toFixed(0)}`);
     const wrap = el('div', 'kw-wrap'); wrap.append(svg); box.replaceChildren(wrap, t);
     /* Auswahl: nächstgelegene Säule zum Zeiger, sonst Pfeiltasten (nach Leistung sortiert) */
-    const order = sites.slice().sort((a, b) => a.mw - b.mw);
+    let order = [], pk = null; /* sichtbare Kraftwerke, siehe filter() */
     const sel = (k, src) => {
       const s = order[k]; sites.forEach((q) => q.gg.classList.toggle('on', q === s)); g.classList.add('sel');
       const lines = [[s.name, s.ort ? '· ' + s.ort : '', s.c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
@@ -1540,16 +1540,26 @@
       const pt = new DOMPoint(s.x + s.r, s.y - s.h).matrixTransform(m);
       showTip(box, t, lines, pt.x - b.left, pt.y - b.top + 10);
     };
-    const pk = picker(box, box, order.length, sel, 'Kraftwerk');
     svg.addEventListener('pointermove', (ev) => {
       const m = svg.getScreenCTM(); if (!m) return; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
       let best = -1, bd = 1e9; order.forEach((s, k) => { const dx = Math.max(0, Math.abs(p.x - s.x) - s.r), dy = p.y > s.y ? p.y - s.y : p.y < s.y - s.h ? s.y - s.h - p.y : 0; const d = dx * dx + dy * dy * .6; if (d < bd) { bd = d; best = k; } });
       if (best >= 0 && bd < 1600 && best !== pk.i) pk.set(best, 'ptr');
     });
-    ['pointerleave', 'mouseleave'].forEach((e) => svg.addEventListener(e, () => { t.style.opacity = 0; g.classList.remove('sel'); sites.forEach((q) => q.gg.classList.remove('on')); }));
+    const clear = () => { t.style.opacity = 0; g.classList.remove('sel'); sites.forEach((q) => q.gg.classList.remove('on')); };
+    ['pointerleave', 'mouseleave'].forEach((e) => svg.addEventListener(e, clear));
+    /* Filter: Klick auf eine Kraftwerksart zeigt nur diese, erneuter Klick oder „Alle“ wieder alles */
+    const typs = Object.keys(KW_L).filter((k) => sites.some((s) => s.typ === k)); if (!typs.includes(S.kwTyp)) S.kwTyp = '';
+    const card = box.closest('.c'); let fl = $('.kw-fl', card); if (!fl) { fl = el('div', 'kw-fl'); fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', 'Kraftwerksart wählen'); box.before(fl); }
+    const filter = (k) => {
+      S.kwTyp = k; clear(); sites.forEach((s) => s.gg.classList.toggle('off', !!k && s.typ !== k));
+      order = sites.filter((s) => !k || s.typ === k).sort((a, b) => a.mw - b.mw); pk = picker(box, box, order.length, sel, 'Kraftwerk');
+      $$('[data-kw]', card).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kw === k)));
+    };
+    const kwBtn = (k, cls) => { const b = el('button', cls); b.type = 'button'; b.dataset.kw = k; b.addEventListener('click', () => { svg.classList.add('flt'); filter(k && S.kwTyp === k ? '' : k); }); return b; };
+    fl.replaceChildren(...['', ...typs].map((k) => { const b = kwBtn(k, 'kw-b'); if (k) { const sw = el('i'); sw.style.background = col[k]; b.append(sw); } b.append(k ? KW_L[k] : 'Alle', el('span', null, nf(k ? sites.filter((s) => s.typ === k).length : sites.length, 0))); return b; }));
     /* Kennzahlen je Art */
-    const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = el('div'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
-    const lgd = $('#kw-legend'); if (lgd) { lgd.replaceChildren(); Object.entries(KW_L).filter(([k]) => sites.some((s) => s.typ === k)).forEach(([k, l]) => { const s = el('span'); const sw = el('i'); sw.style.background = col[k]; s.append(sw, l); lgd.append(s); }); }
+    const sum = $('#kw-sum'); if (sum) { sum.replaceChildren(); ['braunkohle', 'steinkohle', 'gas', 'pumpspeicher'].forEach((k) => { const d = kwBtn(k, 'kw-m'); const n = el('span', null, KW_L[k]); const sw = el('i', 'sw'); sw.style.background = col[k]; n.prepend(sw); d.append(n, el('b', null, UT[k] == null ? '–' : nf(UT[k] * 100, 0) + ' %')); sum.append(d); }); }
+    filter(S.kwTyp);
     const note = $('#kw-note'); if (note) note.textContent = live ? `Leistung je Block: ${K.live.quelle}, Stand ${new Date(K.live.stand).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr. Standorte: ${K.liste_quelle}.` : `Auslastung geschätzt: aktuelle Erzeugung je Kraftwerksart geteilt durch die installierte Leistung. ${sites.length} Standorte, ${K.liste_quelle}.`;
     requestAnimationFrame(() => svg.classList.add('up'));
   }
@@ -1575,7 +1585,8 @@
   const bft = (v) => { const i = BFT.findIndex((x) => v < x); return i < 0 ? 12 : i; };
   const wxSun = (r, s) => (r < 5 ? ['nacht', 'dunkel'] : s >= 120 ? ['sonne', 'Sonne scheint'] : ['wolke', 'wolkig']); /* WMO: Sonnenschein ab 120 W/m² Direktstrahlung */
   const deg0 = (v) => nf(Math.round(v) || 0, 0); /* ohne „-0“ */
-  S.wxMode = 'w'; S.wxOff = 0;
+  S.wxMode = 'w'; S.wxOff = 0; S.wxSort = { k: '', auf: true }; /* Tabelle: '' = von Nord nach Süd */
+  const WXS = { '': 'M184.49,167.51a12,12,0,0,1,0,17l-48,48a12,12,0,0,1-17,0l-48-48a12,12,0,0,1,17-17L128,207l39.51-39.52A12,12,0,0,1,184.49,167.51Zm-96-79L128,49l39.51,39.52a12,12,0,0,0,17-17l-48-48a12,12,0,0,0-17,0l-48,48a12,12,0,0,0,17,17Z', auf: 'M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z', ab: 'M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z' };
   let WX = null; /* laufende Karte: Zeichenfunktionen und Teilchen */
 
   async function drawWetter() {
@@ -1649,19 +1660,34 @@
     const val = (o, k) => lerpT(o[k], f);
     const fmtV = (k, v) => (k === 't' ? deg0(v) + '°' : nf(Math.max(0, v), 0));
     const rows2 = $('#wx-orte');
+    /* Tabelle sortieren: Klick auf den Spaltenkopf, Zahlen zuerst absteigend, Orte zuerst von A bis Z */
+    const sortRows = () => {
+      const { k, auf } = S.wxSort, tr = [...rows2.children], name = (a, b) => D.orte[a.dataset.i].n.localeCompare(D.orte[b.dataset.i].n, 'de');
+      const by = !k ? (a, b) => a.dataset.i - b.dataset.i : k === 'n' ? (a, b) => (auf ? 1 : -1) * name(a, b) : (a, b) => (auf ? 1 : -1) * (val(D.orte[a.dataset.i], k) - val(D.orte[b.dataset.i], k)) || name(a, b);
+      const neu = tr.slice().sort(by); if (neu.some((r, i) => r !== tr[i])) rows2.append(...neu);
+    };
+    const heads = $$('#card-wx .wx-tab thead th'); const headState = () => heads.forEach((th) => {
+      const on = th.dataset.s === S.wxSort.k; if (on) th.setAttribute('aria-sort', S.wxSort.auf ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort');
+      th.querySelector('path').setAttribute('d', WXS[on ? (S.wxSort.auf ? 'auf' : 'ab') : '']);
+    });
+    heads.forEach((th) => {
+      if (!th.dataset.s) { th.dataset.s = th.dataset.wc || 'n'; const b = el('button'); b.type = 'button'; b.title = 'Sortieren'; b.append(...th.childNodes); const ic = sv('svg', { viewBox: '0 0 256 256', fill: 'currentColor', 'aria-hidden': 'true' }); sv('path', {}, ic); const sm = b.querySelector('small'); if (sm) sm.before(ic); else b.append(ic); th.append(b); }
+      th.firstChild.onclick = () => { const k = th.dataset.s; S.wxSort = S.wxSort.k === k ? { k, auf: !S.wxSort.auf } : { k, auf: k === 'n' }; headState(); sortRows(); };
+    });
+    headState();
     const texts = () => {
       const k = S.wxMode; labs.forEach(([, b], i) => { b.textContent = fmtV(k, val(D.orte[i], k)); });
       if (rows2) {
         if (rows2.children.length !== D.orte.length) {
-          rows2.replaceChildren(...D.orte.map((o, i) => { const tr = el('tr'); tr.append(el('th', null, o.n), el('td', 'w'), el('td', 'r'), el('td', 't')); tr.firstChild.scope = 'row'; return tr; }));
+          rows2.replaceChildren(...D.orte.map((o, i) => { const tr = el('tr'); tr.append(el('th', null, o.n), el('td', 'w'), el('td', 'r'), el('td', 't')); tr.firstChild.scope = 'row'; tr.dataset.i = i; return tr; }));
         }
-        [...rows2.children].forEach((tr, i) => {
-          const o = D.orte[i], [ic, tx] = wxSun(val(o, 'r'), val(o, 's')); const td = tr.children;
+        [...rows2.children].forEach((tr) => {
+          const i = +tr.dataset.i, o = D.orte[i], [ic, tx] = wxSun(val(o, 'r'), val(o, 's')); const td = tr.children;
           td[1].textContent = nf(val(o, 'w'), 0); td[3].textContent = deg0(val(o, 't')) + '°';
           const r = td[2]; if (r.dataset.i !== ic) { r.dataset.i = ic; r.title = tx; r.replaceChildren(el('span'), wxIcon(ic), el('span', 'sr', tx)); } r.firstChild.textContent = ic === 'nacht' ? '' : nf(Math.max(0, val(o, 'r')), 0);
           tr.onpointerenter = () => labs[i][0].classList.add('on'); tr.onpointerleave = tr.onmouseleave = () => labs[i][0].classList.remove('on');
         });
-        $$('#card-wx [data-wc]').forEach((c) => c.classList.toggle('on', c.dataset.wc === k)); rows2.dataset.on = k;
+        $$('#card-wx [data-wc]').forEach((c) => c.classList.toggle('on', c.dataset.wc === k)); rows2.dataset.on = k; sortRows();
       }
       const best = (k2) => D.orte.reduce((a, o) => (val(o, k2) > val(a, k2) ? o : a)), lo = Math.min(...D.orte.map((o) => val(o, 't'))), hi = Math.max(...D.orte.map((o) => val(o, 't')));
       const bw = best('w'), br = best('r'), n = D.orte.filter((o) => wxSun(val(o, 'r'), val(o, 's'))[0] === 'sonne').length, dark = val(br, 'r') < 5;
