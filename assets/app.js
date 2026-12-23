@@ -642,7 +642,7 @@
   }
   function tip(box) { let t = box.querySelector('.tip'); if (!t) { t = el('div', 'tip'); box.append(t); } return t; }
   /* Betreiber eines Kraftwerks aus dem Marktstammdatenregister: Name ohne Rechtsform, dazu die Logos */
-  const firma = (n) => (n || '').replace('＆', '&').replace(/\s*(GmbH\s*&\s*Co\.?\s*(KG|OHG)(aA)?|beschränkt haftende oHG|gGmbH|GmbH|AG\s*&\s*Co\.?\s*(KG|OHG)|AG|SE|KGaA|KG|OHG|S\.?A\.?|mbH|Aktiengesellschaft|Gesellschaft mit beschränkter Haftung)\s*$/i, '').trim();
+  const firma = (n) => (n || '').replace('＆', '&').replace('EnBW Energie Baden-Württemberg', 'EnBW').replace(/\s*(GmbH\s*&\s*Co\.?\s*(KG|OHG)(aA)?|beschränkt haftende oHG|gGmbH|GmbH|AG\s*&\s*Co\.?\s*(KG|OHG)|AG|SE|KGaA|KG|OHG|S\.?A\.?|mbH|Aktiengesellschaft|Gesellschaft mit beschränkter Haftung)\s*$/i, '').trim();
   const betreiber = (bl) => { const n = [...new Set(bl.map((b) => firma(b.betreiber)).filter(Boolean))]; return n.length ? { n: n.slice(0, 2).join(', ') + (n.length > 2 ? ' u. a.' : ''), lg: [...new Set(n.flatMap((x) => LOGOS.finde(x)))].slice(0, 2) } : null; };
   function showTip(box, t, lines, x, y) {
     /* verschwindet, sobald der Zeiger den Graphen verlässt */
