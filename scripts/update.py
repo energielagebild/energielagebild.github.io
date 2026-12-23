@@ -405,9 +405,13 @@ def clean_text(raw, limit=420):
 
 
 EN_WORDS = re.compile(r"\b(the|and|of|to|in|for|is|are|with|on|as|by|from|that|will|has|its)\b", re.I)
+DE_WORDS = re.compile(r"\b(der|die|das|den|dem|des|ein|eine|einen|einer|und|oder|von|vom|zu|zum|zur|im|am|auf|aus|bei|mit|nach|gegen|wegen|ist|sind|wird|werden|nicht|mehr|als|wie|sich|baut|will)\b", re.I)
 def looks_english(t):
     words = re.findall(r"[A-Za-zÄÖÜäöüß]+", t)
-    return len(words) >= 3 and len(EN_WORDS.findall(t)) / len(words) > 0.08 and not re.search(r"[äöüß]", t)
+    if len(words) < 3 or re.search(r"[äöüß]", t):
+        return False
+    # Knappe Schlagzeilen kommen oft ohne Füllwörter aus ("Shell Ditches More Renewable Energy Assets"): dann entscheidet, ob ein deutsches Wort vorkommt
+    return len(EN_WORDS.findall(t)) / len(words) > 0.08 or (len(words) >= 5 and not DE_WORDS.search(t))
 
 TR_STATE = {"google_aus": False}
 
