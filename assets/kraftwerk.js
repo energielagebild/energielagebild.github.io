@@ -116,11 +116,17 @@ function mountPlant(A, host, zurueckZu) {
 
   /* ---------- Infobereich ---------- */
   const srcLine = (ids) => '<p class="pp-src">' + (ids.length > 1 ? 'Quellen: ' : 'Quelle: ') + ids.map((i) => `<a href="${QUELLEN[i][1]}" target="_blank" rel="noopener">${esc(QUELLEN[i][0])}</a>`).join(', ') + '</p>';
+  const LG = window.LOGOS || { html: () => '', finde: () => [], zeichen: () => false };
+  // Zeile einer Tabelle: Logos der genannten Unternehmen stehen über dem Text
+  const zeile = ([k, v]) => { const f = LG.finde(v).slice(0, 2); return `<dt>${esc(k)}</dt><dd>${f.length ? `<span class="lgs">${f.map((id) => LG.html(id, true)).join('')}</span>` : ''}${esc(v)}</dd>`; };
+  // Betreiber und Hersteller: Schriftzug allein, Bildzeichen (Huawei) mit Namen, ohne Logo nur der Name
+  const firmen = () => (A.firmen ? `<ul class="pp-fi">${A.firmen.map(([rolle, name]) => { const [id] = LG.finde(name); return `<li>${id ? `<span class="fl">${LG.html(id, true)}</span>` : ''}<b${id ? ` class="${LG.zeichen(id) ? 'mit' : 'nur'}"` : ''}>${esc(name)}</b><span>${esc(rolle)}</span></li>`; }).join('')}</ul>` : '');
   function renderInfo() {
     if (!sel) {
       info.innerHTML = `<p class="pp-lead">${esc(A.kurz)}</p>
         <div class="pp-kpis">${A.kpi.map(([v, u, l]) => `<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join('')}</div>
-        <dl class="pp-dl">${A.fakten.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        ${firmen()}
+        <dl class="pp-dl">${A.fakten.map(zeile).join('')}</dl>
         <div class="pp-chips">${ORDER.map((id, i) => `<button type="button" data-p="${id}"><i>${i + 1}</i>${esc(A.teile[id].t)}</button>`).join('')}</div>
         ${srcLine(A.src)}`;
     } else {
@@ -129,7 +135,7 @@ function mountPlant(A, host, zurueckZu) {
           <span class="pp-pg"><button type="button" data-a="prev" aria-label="Vorheriges Bauteil">${svg('l')}</button><span>${i + 1} / ${ORDER.length}</span><button type="button" data-a="next" aria-label="Nächstes Bauteil">${svg('r')}</button></span></div>
         <h4 class="pp-t">${esc(t.t)}</h4><p class="pp-lead">${esc(t.k)}</p>
         ${t.p.map((p) => `<p>${esc(p)}</p>`).join('')}
-        <dl class="pp-dl">${t.z.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <dl class="pp-dl">${t.z.map(zeile).join('')}</dl>
         ${srcLine(t.q)}`;
     }
     info.scrollTop = 0;
@@ -1743,12 +1749,15 @@ const AREAS = [
 const tileId = (t) => (t.soon ? t.id : t.A.id);
 const areaTiles = (a) => a.tiles.map((id) => TILES.find((t) => tileId(t) === id));
 const areaOf = (id) => AREAS.find((a) => a.tiles.includes(id));
+/* Kachel: Logos der ersten beiden Unternehmen (Betreiber, Hersteller) */
+// Logo auf der Kachel: nur das wichtigste Unternehmen der Anlage (erster Eintrag in firmen)
+const kachelLogos = (A) => { const LG = window.LOGOS; if (!LG || !A.firmen) return ''; const [id] = LG.finde(A.firmen[0][1]); return id ? `<span class="lgs">${LG.html(id)}</span>` : ''; };
 const tileHTML = (t, i) => `<button type="button" class="tk-tile${t.soon ? ' soon' : ''}" ${t.soon ? 'disabled' : `data-plant="${t.A.id}"`} style="--c:${t.col};--i:${i}">
             <span class="tk-img">${t.soon ? `<span class="tk-ic">${ico(t.ic)}</span>` : `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async"><span class="tk-ic sm">${ico(t.ic)}</span>`}</span>
             <span class="tk-txt">
             <span class="tk-nm">${esc(t.soon ? t.name : t.A.name)}</span>
             <span class="tk-sub">${esc(t.sub)}</span>
-            ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>`}</span>
+            ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>${kachelLogos(t.A)}`}</span>
           </button>`;
 /* Bei 3 oder 5 Kacheln stehen alle hochkant nebeneinander: gleich groß und ohne Lücke im Raster */
 const hubCls = (n) => (n === 3 || n === 5 ? ` tk-row" style="--n:${n}` : '');

@@ -13,6 +13,7 @@ export const BATT_QUELLEN = {
 
 export const BATT = {
   id: 'batt',
+  firmen: [['Entwickler', 'ECO STOR'], ['Batterien (abgeleitet)', 'BYD'], ['Schaltanlage und Leittechnik', 'Siemens'], ['Umspanntransformatoren', 'ZREW']],
   name: 'Batteriespeicher',
   modell: 'Vorbild Bollingstedt · 103,5 MW / 238 MWh',
   kurz: 'Der Speicher Bollingstedt in Schleswig-Holstein ging 2025 als damals größter Batteriespeicher Deutschlands ans Netz. 64 Batteriestationen stehen auf 1,2 Hektar, dazwischen 32 Wechselrichter, davor ein eigenes Umspannwerk. Klick auf ein Bauteil oder einen Punkt.',

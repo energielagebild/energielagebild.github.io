@@ -18,6 +18,7 @@ const MODULE = 6760, KWP = MODULE * 0.58, WR = 10;
 
 export const PV = {
   id: 'pv', kWp: KWP,
+  firmen: [['Module', 'JinkoSolar'], ['Wechselrichter und Trafostation', 'Huawei']],
   name: 'Solarpark',
   modell: 'Ein Trafo-Block · 6.760 Module · 3,9 MWp',
   kurz: 'Ein kompletter Solarpark-Block: 260 Modultische speisen zehn Wechselrichter, eine Trafostation hebt die Spannung auf 20.000 Volt. Kleine Parks bestehen aus genau einem solchen Block, große aus Dutzenden. Er startet mit dem Wetter, das gerade in Aachen herrscht. Klick auf ein Bauteil oder einen Punkt, das Modul und die Zelle lassen sich öffnen.',

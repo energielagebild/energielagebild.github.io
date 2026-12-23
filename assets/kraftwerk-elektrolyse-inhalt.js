@@ -15,6 +15,7 @@ export const ELY_QUELLEN = {
 
 export const ELY = {
   id: 'elektrolyseur',
+  firmen: [['Betreiber', 'Air Liquide'], ['Elektrolyseur, bis 2026 Siemens Energy', 'Omterra']],
   name: 'Elektrolyseur',
   modell: 'Vorbild Trailblazer Oberhausen · 20 MW, 24 Stacks',
   kurz: 'Der Trailblazer in Oberhausen spaltet seit 2024 Wasser mit Strom in Wasserstoff und Sauerstoff und speist beide Gase in bestehende Rohrnetze ein. Die 24 Stacks stammen von Omterra, bis 2026 Siemens Energy. Klick auf ein Bauteil oder einen Punkt.',
