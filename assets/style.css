@@ -1231,7 +1231,7 @@ html{scroll-padding-top:76px}
   html{scroll-padding-top:12px}
   .nbar,.nbar.solid{top:auto;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid rgba(255,255,255,.07);gap:6px}
   .nbar .brand{padding:0 2px}.nbar .brand .bt{display:none}
-  .nbar .hz{padding:0 10px;font-size:12px}.nbar .hz small{display:none}
+  .nbar .hz{display:none} /* am Handy zählt der Platz für die Themen, die Frequenz steht im Kopf und in ihrer Karte */
   .nbar .prog{top:-1px;bottom:auto}
   .main{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 }
