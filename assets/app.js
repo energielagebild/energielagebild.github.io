@@ -2140,7 +2140,9 @@
   const NZ_ORTE = [['Hamburg', 9.99, 53.55], ['Berlin', 13.4, 52.52], ['Köln', 6.96, 50.94], ['Frankfurt', 8.68, 50.11], ['München', 11.58, 48.14], ['Stuttgart', 9.18, 48.78], ['Leipzig', 12.37, 51.34], ['Hannover', 9.73, 52.37], ['Nürnberg', 11.08, 49.45], ['Bremen', 8.8, 53.08], ['Rostock', 12.1, 54.09], ['Dortmund', 7.47, 51.51], ['Aachen', 6.08, 50.78]];
   const nzP = {}; const nzLoad = (n) => (nzP[n] = nzP[n] || j(`assets/${n}.json`, 30000).catch((e) => { nzP[n] = null; throw e; }));
   const nzNear = (box, f) => { if (box._near) { f(); return; } if (box._nz) return; box._nz = true; const go = () => { box._near = true; f(); };
-    if (!('IntersectionObserver' in window)) { go(); return; } const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box); };
+    if (!('IntersectionObserver' in window)) { go(); return; } const io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting && !document.documentElement.classList.contains('fahrt')) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box);
+    /* Während eines Themen-Sprungs keine Karte bauen (das ruckelt), danach neu nachsehen */
+    addEventListener('fahrt-ende', () => { if (!box._near) { io.unobserve(box); io.observe(box); } }); };
 
   /* Beim Auffrischen der Live-Daten bleibt die Karte samt Zoom stehen, neu gebaut wird nur bei neuer Breite */
   const nzDa = (box) => { if (box._netz && box._bw === box.clientWidth) return true; box._bw = box.clientWidth; return false; };
@@ -2546,7 +2548,7 @@
     (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => startGlobe(), { timeout: 2500 });
     const links = $$('.links a, .menu a'); const nav = $('.links'), ind = $('.links .ind'), cur = $('#cur-sec');
     const NAMES = { top: 'Übersicht' }; $$('.menu a').forEach((a) => { NAMES[a.getAttribute('href').slice(1)] = a.querySelector('.t').textContent; });
-    let curId = null;
+    let curId = null, fahrt = null;
     const moveInd = () => {
       const a = nav && nav.querySelector('a.on'); if (!ind) return;
       if (!a || !nav.offsetParent) { ind.classList.remove('on'); return; }
@@ -2557,7 +2559,7 @@
       if (nav.scrollWidth > nav.clientWidth + 4) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: MOTION ? 'smooth' : 'auto' });
     };
     const setCur = (id) => {
-      if (id === curId) return; curId = id;
+      if (id === curId || (fahrt && id !== fahrt.id)) return; curId = id;
       links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
       moveInd();
       if (cur) { cur.textContent = NAMES[id] || 'Übersicht'; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
@@ -2583,10 +2585,68 @@
       if (bar) bar.classList.toggle('solid', y > 40);
       if (prog) prog.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
       if (amEnde()) setCur('quellen'); else if (curId === 'quellen') setCur('glossar');
-      if (y < innerHeight * .4 && curId !== 'top') { curId = null; setCur('top'); }
+      if (y < innerHeight * .4) setCur('top');
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
+    /* Themen-Sprung: eigene Fahrt statt des Browser-Sprungs. Sie dauert bei weiten Wegen länger, bremst weich ab und misst das Ziel in
+       jedem Bild neu, damit sie auch dann genau ankommt, wenn unterwegs Karten ihre Höhe ändern. Eine Berührung bricht sie ab. */
+    const root = document.documentElement;
+    const zielY = (z) => {
+      if (z === root) return 0;
+      const pad = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(z).scrollMarginTop) || 0);
+      return Math.max(0, Math.min(root.scrollHeight - innerHeight, z.getBoundingClientRect().top + scrollY - pad));
+    };
+    const hier = () => {
+      if (amEnde()) return 'quellen'; if (scrollY < innerHeight * .4) return 'top';
+      const s = $$('.sec').find((x) => { const b = x.getBoundingClientRect(); return b.top <= innerHeight * .45 && b.bottom > innerHeight * .4; });
+      return s ? s.id : curId;
+    };
+    let haltAus = null;
+    const fahrtEnde = (abbruch) => {
+      if (!fahrt) return;
+      cancelAnimationFrame(fahrt.raf); fahrt = null; root.classList.remove('fahrt');
+      if (abbruch) setCur(hier());
+      dispatchEvent(new Event('fahrt-ende'));
+    };
+    const loslassen = () => { fahrtEnde(true); if (haltAus) haltAus(); };
+    ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, loslassen, { passive: true, capture: true }));
+    /* Nach der Ankunft noch kurz am Ziel bleiben, falls dort gerade eine Karte aufgeht */
+    const halten = (z) => {
+      if (!('ResizeObserver' in window)) return;
+      const ro = new ResizeObserver(() => { const y = zielY(z); if (Math.abs(y - scrollY) > 1) scrollTo({ top: y, behavior: 'instant' }); }); ro.observe(document.body);
+      const t = setTimeout(() => haltAus && haltAus(), 3000);
+      haltAus = () => { clearTimeout(t); ro.disconnect(); haltAus = null; };
+    };
+    const fahreZu = (z, id) => {
+      loslassen();
+      const y0 = scrollY, dy = zielY(z) - y0, weg = Math.abs(dy);
+      if (!MOTION || weg < 2) { scrollTo({ top: y0 + dy, behavior: 'instant' }); setCur(id || hier()); halten(z); return; }
+      /* Karten auf dem Weg sofort zeigen, ihr Einblenden würde nur bremsen. Die am Ziel blenden wie gewohnt ein. */
+      const von = Math.min(0, dy), bis = Math.max(0, dy) + innerHeight;
+      $$('.rv:not(.in)').filter((n) => { const b = n.getBoundingClientRect(); return b.bottom > von && b.top < bis && (z === root || !z.contains(n)); }).forEach((n) => n.classList.add('sofort', 'in'));
+      const dauer = Math.min(2800, 600 + 9.5 * Math.sqrt(weg)), f = (p) => .5 - .5 * Math.cos(Math.PI * p);
+      let p = 0, y = y0, zuletzt = y0, t0 = 0, start = 0;
+      fahrt = { id: id || hier(), raf: 0 }; root.classList.add('fahrt'); if (id) setCur(id);
+      const bild = (t) => {
+        /* Stockt das Gerät, wird die Fahrt länger statt sprunghaft, höchstens aber um 40 % */
+        start = start || t; const q = Math.min(1, Math.max(p + Math.min(34, t0 ? t - t0 : 16) / dauer, (t - start) / (dauer * 1.4))); t0 = t;
+        if (Math.abs(scrollY - zuletzt) > 1.5) y += scrollY - zuletzt;
+        const ziel = zielY(z); y = q >= 1 ? ziel : ziel - (ziel - y) * (1 - f(q)) / (1 - f(p)); p = q;
+        scrollTo(0, y); zuletzt = scrollY;
+        if (p < 1) fahrt.raf = requestAnimationFrame(bild); else { fahrtEnde(!id); halten(z); }
+      };
+      fahrt.raf = requestAnimationFrame(bild);
+    };
+    window.fahreZu = fahreZu;
+    [...links, ...$$('.brand[href="#top"]')].forEach((a) => a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href').slice(1), z = id === 'top' ? root : document.getElementById(id);
+      if (!z || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+      fahreZu(z, id);
+      /* Mit der Tastatur geht es danach am Ziel weiter, wie beim normalen Sprung */
+      if (!e.detail && z !== root) { z.tabIndex = -1; z.focus({ preventScroll: true }); }
+    }));
     /* Index: öffnet als Kreis aus dem Knopf heraus, schließt in den Knopf zurück (20 % schneller) */
     const menu = $('#menu'), mb = $('#menu-btn');
     let closeT = 0;
