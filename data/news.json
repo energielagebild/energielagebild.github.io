@@ -1,14 +1,45 @@
 {
- "stand": "2026-12-23T12:30:55Z",
+ "stand": "2026-12-23T14:19:06Z",
  "rows": [
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T12:30:00+00:00",
-   "titel": "heise+ | Raus aus Öl und Gas? Die Energiewende 2026 im Realitätscheck",
+   "ts": "2026-12-23T14:00:00+00:00",
+   "titel": "Iran's Oil Blockade Could Reignite the War, DBS Warns",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Oil-Blockade-Could-Reignite-the-War-DBS-Warns.html",
+   "teaser": "The current stalemate of “no peace, no war” in the Middle East could escalate if Iran’s oil exports continue to be severely restricted due to the U.S. blockade, according to DBS. Iran has been sneaking oil through unofficial channels not needing the Strait of Hormuz, bypassing the U.S. blockade in the Gulf of Oman. While the U.S.",
+   "titel_de": "Die Ölblockade des Iran könnte den Krieg wieder entfachen, warnt DBS",
+   "teaser_de": "Die derzeitige Pattsituation „weder Frieden noch Krieg“ im Nahen Osten könnte sich zuspitzen, wenn die Ölexporte des Iran aufgrund der US-Blockade weiterhin stark eingeschränkt werden, so die DBS. Der Iran hat Öl über inoffizielle Kanäle geschmuggelt, die die Straße von Hormus nicht benötigen, und so die US-Blockade im Golf von Oman umgangen. Während die USA"
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T13:54:00+00:00",
+   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
    "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/hintergrund/Raus-aus-Oel-und-Gas-Die-Energiewende-2026-im-Realitaetscheck-11543726.html?wt_mc=rss.red.ho.ho.atom.beitrag_plus.beitrag_plus",
-   "teaser": "Erneuerbare liefern 2026 so viel Strom wie nie. Doch das Rekordjahr zeigte auch alte und neue Schwächen beim Umbau des deutschen Energiesystems auf."
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-geheimpapier-zur-kraftwerksstrategie-rwe-draengte-auf-huerden-fuer-batteriespeicher-und-privilegien-fuer-gas/",
+   "teaser": "Ein internes RWE-Papier zur Kraftwerksstrategie, das pv magazine vorliegt, formuliert klare Forderungen für die T-5-Auktionen. Verschärfte Zehn-Stunden-Kriterien, Local-Content-Vorgaben und eine höhere Preisobergrenze würden die Ausschreibungen deutlich zugunsten von Gaskraftwerken verschieben. Dieser Artikel wurde erstmals am 26.2.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T13:00:29+00:00",
+   "titel": "Marktbericht: Niedrigere Ölpreise - mit Folgen an der Tankstelle",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/finanzen/oelpreise-entspannung-tanken-guenstiger-100.html",
+   "teaser": "Nachdem die Ölpreise auf dem Weltmarkt fünf Tage in Folge gestiegen waren, entspannen sie sich nun leicht. Davon profitieren vor Weihnachten auch Autofahrer. Der Aktienmarkt reagiert ebenfalls positiv."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T13:00:00+00:00",
+   "titel": "Goldman: Middle East Oil Exports Hold Up Despite Hormuz Slowdown",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Middle-East-Oil-Exports-Hold-Up-Despite-Hormuz-Slowdown.html",
+   "teaser": "Oil exports from the Gulf countries were about 22 million barrels per day (bpd) in the middle of December despite a drop in tanker traffic through the Strait of Hormuz, according to Goldman Sachs.",
+   "titel_de": "Goldman: Ölexporte aus dem Nahen Osten halten sich trotz Verlangsamung in der Straße von Hormus",
+   "teaser_de": "Laut Goldman Sachs beliefen sich die Ölexporte aus den Golfstaaten Mitte Dezember trotz eines Rückgangs des Tankerverkehrs durch die Straße von Hormus auf rund 22 Millionen Barrel pro Tag (bpd)."
   },
   {
    "datum": "2026-12-23",
@@ -56,15 +87,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-fassade-carport-ueberkopf-wann-brauche-ich-bauaufsichtlich-zugelassene-photovoltaik-module-pv-magazine-podcast/",
    "teaser": "Fassadenverkleidungen aus Solarmodulen sind teilweise günstiger als aus Holz oder Kunststoff und sie erzeugen zusätzlich Strom. Es werden aber geprüfte und zugelassene Photovoltaik-Module benötigt, die selten sind. Im pv magazine Podcast diskutieren wir die Spielregeln dieses besonderen Marktsegmentes mit Experten von Solarwatt und ATB-Becker Photovoltaik aus Österreich."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T11:00:00+00:00",
-   "titel": "heise+ | Jourist ScanFellow: Mobile Aufsichtkamera für schnelle Dokumentenscans im Test",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/tests/Jourist-ScanFellow-Mobile-Aufsichtkamera-fuer-schnelle-Dokumentenscans-im-Test-11503428.html?wt_mc=rss.red.ho.ho.atom.beitrag_plus.beitrag_plus",
-   "teaser": "Die günstige Dokumentenkamera ScanFellow DS130 von Jourist ist samt Ablage einklappbar und braucht nur Strom von iPad oder Notebook. Wir haben sie getestet."
   },
   {
    "datum": "2026-12-23",
@@ -145,37 +167,6 @@
    "teaser_de": "Woodside Energy hat mit dem Versand von Flüssiggas aus dem Scarborough-LNG-Projekt in Westaustralien begonnen, wobei die erste Ladung nach Japan unterwegs ist, berichtete Bloomberg heute unter Berufung auf eine behördliche Meldung. Die Anlage hat einen Wert von 12,5 Milliarden US-Dollar und wird eine Jahreskapazität von 8 Millionen Tonnen Flüssigerdgas haben."
   },
   {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T07:04:00+00:00",
-   "titel": "Jahresrückblick 2026: BSI empfiehlt Schutzmaßnahmen für mit dem Internet verbundene Photovoltaik-Anlagen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-bsi-empfiehlt-schutzmassnahmen-fuer-mit-dem-internet-verbundene-photovoltaik-anlagen/",
-   "teaser": "Das Bundesamt für Sicherheit in der Informationstechnik fordert Betreiber auf, vernetzte Steuerungssysteme besser gegen Cyberangriffe abzusichern. Die Empfehlungen gelten ausdrücklich für Photovoltaik-Anlagen jeder Größe. Neben direkten Internetzugängen nimmt die Behörde auch Fernwartungsverbindungen und Hersteller-Clouds in den Blick. Dieser Artikel wurde erstmals am 16. Oktober 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T05:38:00+00:00",
-   "titel": "Oil Prices Fall as Trump Signals No Immediate Strikes on Iran",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Fall-as-Trump-Signals-No-Immediate-Strikes-on-Iran.html",
-   "teaser": "Crude oil prices moved lower today after President Trump said there were no immediate plans to resume strikes on Iran. At the time of writing, Brent crude was trading at $92.95 per barrel, and West Texas Intermediate was trading at $83.73, both down from Tuesday’s close but higher than they were at the start of the week as tanker attacks continued, affecting the rate of oil flows out of the Middle East.",
-   "titel_de": "Ölpreise fallen, da Trump keine unmittelbaren Angriffe auf den Iran ankündigt",
-   "teaser_de": "Die Rohölpreise sind heute gesunken, nachdem Präsident Trump erklärt hatte, es gebe keine unmittelbaren Pläne, die Angriffe auf den Iran wieder aufzunehmen. Zum Zeitpunkt der Erstellung dieses Artikels wurde Brent-Rohöl zu 92,95 US-Dollar pro Barrel gehandelt, und West Texas Intermediate zu 83,73 US-Dollar. Beide Preise lagen unter dem Schlusskurs vom Dienstag, aber über dem Niveau vom Wochenanfang, da die Angriffe auf Tanker anhielten und sich auf die Menge der aus dem Nahen Osten ausgeführten Ölmengen auswirkten."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T01:00:00+00:00",
-   "titel": "Industry Surveys Point To Higher Oil for Longer",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Industry-Surveys-Point-To-Higher-Oil-for-Longer.html",
-   "teaser": "Oil prices are down again on reports about continued growth in exports from the Middle East, and everyone seems to be preparing for a glut—except energy industry executives and banks lending to the industry. They expect higher prices to persist into next year and beyond.",
-   "titel_de": "Branchenumfragen deuten darauf hin, dass der Ölpreis länger anhalten wird",
-   "teaser_de": "Die Ölpreise sind aufgrund von Berichten über ein anhaltendes Wachstum der Exporte aus dem Nahen Osten erneut gesunken, und alle scheinen sich auf ein Überangebot vorzubereiten – mit Ausnahme der Führungskräfte der Energiebranche und der Banken, die der Branche Kredite gewähren. Sie gehen davon aus, dass die höheren Preise bis ins nächste Jahr und darüber hinaus anhalten werden."
-  },
-  {
    "datum": "2026-12-22",
    "ts": "2026-12-22T17:30:00+00:00",
    "titel": "Shell Ditches More Renewable Energy Assets",
@@ -233,15 +224,6 @@
    "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
   },
   {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T10:20:33+00:00",
-   "titel": "Energiekrise: Iran schließt Schulen und Behörden für einen Tag",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/ausland/asien/iran-energiekrise-100.html",
-   "teaser": "Um Brennstoff zu sparen, bleiben in Iran heute alle Schulen und Behörden geschlossen. Das Land fördert selbst viel Gas, leidet aber seit Langem unter Engpässen. Der Krieg hat die Lage noch verschärft."
-  },
-  {
    "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
@@ -249,6 +231,24 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
+  },
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T19:00:00+00:00",
+   "titel": "Top 10: Die beste Powerstation im Test – Energie für Stromausfall & Camping",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
+  },
+  {
+   "datum": "2026-12-20",
+   "ts": "2026-12-20T07:08:00+00:00",
+   "titel": "Über 3 Millionen Batteriespeicher in Deutschland registriert",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Ueber-3-Millionen-Batteriespeicher-in-Deutschland-registriert-11567020.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "In Deutschland sind über drei Millionen Batteriespeicher aktiv. Vor allem Großspeicher verzeichnen laut Branchenverband BSB ein Rekordplus."
   },
   {
    "datum": "2026-12-19",
@@ -345,6 +345,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T08:29:00+00:00",
+   "titel": "Batteriespeicher Neckarwestheim: EnBW gibt grünes Licht",
+   "region": "Industrie",
+   "quelle": "EnBW",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQNnZZam9GVW9SbjVsemJWampsTzlHMktVclB5N1h6ZGxGVU0wTHFfZFFYNVI3UHpOVFNhUFZUYVZ5SXlpalJ4RHFNUGRLNGpadUl5SGQyUUlrZHZOUVp1WVk0R2d3MXE0ZmZxQ05UX1JGZm11WGlFakU4aXB5d2ZHbExBZndWTGV1MmYtMFZjSzRhb0VaOXlTeE9nVkc?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T08:01:06+00:00",
    "titel": "ExxonMobil invests $14.5 billion in Papua New Guinea as the country eyes Asian energy market",
    "region": "Industrie",
@@ -381,15 +390,6 @@
    "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…",
    "titel_de": "Der Klimawandel wird in den nächsten sechs Monaten zu einer „katastrophalen“ Massenbleiche von Korallen führen",
    "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
-  },
-  {
-   "datum": "2026-12-16",
-   "ts": "2026-12-16T14:58:26+00:00",
-   "titel": "EnBW Schnellladepark Giengen: Größter in Süddeutschland",
-   "region": "Industrie",
-   "quelle": "EnBW",
-   "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1tTlZ2M3NMS0Z3bUdrYUszT3k4c1NuWWxoYXktQkpqTkFELXF2MDl6dVFqWTVLdzFwQkZfeWlLaE1ZM0hwcVlIYTByMVBtS2ZoaFh4SmR3ZlhObGlBcmwybVdKZjF6WUk1UmtVZm1rTTZ3MDlGTElF?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-15",
