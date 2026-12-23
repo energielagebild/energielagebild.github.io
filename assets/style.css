@@ -1408,5 +1408,9 @@ h1{font-size:clamp(50px,5.8vw,88px);line-height:.9;letter-spacing:-.065em;font-w
 
 /* Themen-Sprung (fahreZu in app.js) */
 html.fahrt{scroll-behavior:auto}
+/* Baut sich eine Live-Karte weiter oben neu auf, rückte Chromium die Seite sonst um bis zu 190 px nach */
+html{overflow-anchor:none}
+#h2n-jahre:empty{min-height:300px}
+@media(max-width:480px){#h2n-jahre:empty{min-height:344px}}
 .rv.sofort{transition:none!important}
 .sec:focus,#quellen:focus{outline:none}
