@@ -112,7 +112,7 @@ function ausgeben() {
 }
 function gehe(m) {
   if (m.url) { window.open(m.url, '_blank', 'noopener'); return; }
-  const z = document.querySelector(m.ziel); if (z) z.scrollIntoView();
+  const z = document.querySelector(m.ziel); if (z) { if (window.fahreZu) window.fahreZu(z); else z.scrollIntoView(); }
 }
 
 /* ---------------- Auslöser: Netzfrequenz ---------------- */
