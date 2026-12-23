@@ -2037,19 +2037,19 @@
     const cv = el('canvas'); cv.width = W * dpr; cv.height = H * dpr; const lab = el('div', 'nz-labs'); const ctl = el('div', 'nz-zoom'); wrap.append(cv, lab, ctl);
     const t = tip(box); box.replaceChildren(wrap, t); const g = cv.getContext('2d');
     let T = d3.zoomIdentity, raf = 0, hot = null;
-    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la, always], i) => { const e = el('span', 'nz-o', n); lab.append(e); return { e, q: proj([lo, la]), n: i, always }; });
+    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la, always], i) => { const q = proj([lo, la]), e = el('span', 'nz-o' + (q[0] > W * .8 ? ' li' : ''), n); lab.append(e); return { e, q, n: i, always }; });
     const paint = () => {
       raf = 0; const k = T.k; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y); g.lineJoin = g.lineCap = 'round';
       g.fillStyle = 'rgba(255,255,255,.025)'; g.fill(nbP); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = .7 / k; g.stroke(nbP);
       g.fillStyle = 'rgba(8,8,14,.76)'; g.fill(deP); g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = 1 / k; g.stroke(deP);
       opt.draw(g, k, W, proj);
-      if (hot) { const p = hot.p; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.4 / Math.sqrt(k) / Math.sqrt(k); g.stroke(); }
+      if (hot) { const hp = new Path2D(); (hot.grp ? lines.filter((l) => l.grp === hot.grp) : [hot]).forEach((l) => nzTrace(hp, l.p)); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.4 / k; g.stroke(hp); }
       /* Rand läuft weich aus */
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'destination-in';
       const e = 26; [[0, 0, e, 0], [W, 0, W - e, 0], [0, 0, 0, e], [0, H, 0, H - e]].forEach(([x0, y0, x1, y1]) => { const r = g.createLinearGradient(x0, y0, x1, y1); r.addColorStop(0, 'transparent'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
       g.globalCompositeOperation = 'source-over';
-      labs.forEach((o) => { const x = o.q[0] * k + T.x, y = o.q[1] * k + T.y, on = (o.always || o.n < 6 || k > 1.6 || W > 520) && x > 8 && x < W - 50 && y > 14 && y < H - 14; o.e.style.opacity = on ? 1 : 0; o.e.style.transform = `translate(${(x / W * wrap.clientWidth).toFixed(1)}px,${(y / H * wrap.clientHeight).toFixed(1)}px)`; });
+      labs.forEach((o) => { const x = o.q[0] * k + T.x, y = o.q[1] * k + T.y, on = (o.always || o.n < 6 || k > 1.6 || W > 520) && x > 8 && x < W - (o.q[0] > W * .8 ? 8 : 50) && y > 14 && y < H - 14; o.e.style.opacity = on ? 1 : 0; o.e.style.transform = `translate(${(x / W * wrap.clientWidth).toFixed(1)}px,${(y / H * wrap.clientHeight).toFixed(1)}px)`; });
     };
     const redraw = () => { raf = raf || requestAnimationFrame(paint); };
     const sel = d3.select(cv);
@@ -2120,8 +2120,8 @@
     const box = $('#c-h2netz'); if (!box) return;
     nzNear(box, async () => {
       let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-h2')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
-      const lines = D.l.map(([art, jahr, firma, n, km, ein, c]) => ({ art, jahr, firma, n, km, ein, c })); const Y0 = 2025, Y1 = 2032;
-      const da = (l, y) => l.ein || l.jahr <= y;
+      const M = D.m.map(([art, jahr, firma, n, km, ein]) => ({ art, jahr, firma, n, km, ein })), lines = D.l.map(([i, c]) => ({ ...M[i], c, grp: M[i] })); const Y0 = 2025, Y1 = 2032;
+      const da = (l, y) => l.jahr <= y;
       const K = netzKarte(box, geo, lines, {
         orte: D.o.map(([x, y, n]) => [n, x / 1000, y / 1000]), pick: () => true, prio: (l) => (da(l, S.h2Jahr) ? .6 : 1),
         draw: (g, k, W) => {
@@ -2133,11 +2133,12 @@
         info: (l) => [[l.n], [l.ein ? 'in Betrieb' : 'geplant bis Ende ' + l.jahr, '', l.ein ? H2B : H2N[l.art][0]], [H2N[l.art][1]], ...(l.km ? [[nf(l.km, l.km < 10 ? 1 : 0) + ' km']] : []), ...(l.firma ? [[l.firma, 'Betreiber']] : [])],
       });
       /* Ausbau je Jahr als Balken, zugleich Auswahl des Jahres */
-      const jahre = d3.range(Y0, Y1 + 1), sum = (y, a) => d3.sum(lines, (l) => (da(l, y) && (a == null || l.art === a) ? l.km : 0)), tot = sum(Y1); const list = $('#h2n-jahre'), rg = $('#h2n-t'), pb = $('#h2n-play'); let timer = 0;
+      const jahre = d3.range(Y0, Y1 + 1), sum = (y, a) => d3.sum(M, (l) => (da(l, y) && (a == null || l.art === a) ? l.km : 0)), tot = sum(Y1); const list = $('#h2n-jahre'), rg = $('#h2n-t'), pb = $('#h2n-play'); let timer = 0;
       const set = (y) => {
         S.h2Jahr = Math.max(Y0, Math.min(Y1, y)); K.clear(); K.redraw(); const v = sum(S.h2Jahr);
         if (rg) { rg.value = S.h2Jahr; rg.style.setProperty('--p', (S.h2Jahr - Y0) / (Y1 - Y0) * 100 + '%'); rg.setAttribute('aria-valuetext', 'Ende ' + S.h2Jahr); }
         const tg = $('#h2n-tag'); if (tg) tg.textContent = 'Plan bis Ende ' + S.h2Jahr;
+        const lb = $('#h2n-bis'); if (lb) lb.textContent = 'Fertig bis Ende ' + S.h2Jahr;
         const b = $('#h2n-km'); if (b) b.replaceChildren(nf(Math.round(v / 10) * 10, 0) + ' km ', el('em', null, nf(v / tot * 100, 0) + ' %'));
         if (list) [...list.children].forEach((r) => r.classList.toggle('on', +r.dataset.y === S.h2Jahr));
       };

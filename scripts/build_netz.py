@@ -186,6 +186,10 @@ def main():
         if m and len(g) > 1:
             name = (t.get("name") or t.get("ref") or "").split(";")[0].strip() if m & (HGUE | V380 | V220) else ""
             leitungen.append((m, betreiber(t.get("operator")), int(t["power"] == "cable"), name, g))
+    print("Frequenzen", collections.Counter(w["tags"].get("frequency") for w in ways.values()).most_common(12))
+    print("Spannungen", collections.Counter(w["tags"].get("voltage") for w in ways.values()).most_common(40))
+    print("Gleichstrom", collections.Counter((w["tags"].get("name"), w["tags"].get("operator"), w["tags"].get("voltage")) for w in ways.values() if maske(w["tags"]) == HGUE).most_common(60))
+    print("Betreiber", collections.Counter(x[1] for x in leitungen).most_common(60))
     W = []
     for s in werke.values():
         t, c = s["tags"], s.get("center") or s

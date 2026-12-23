@@ -1,0 +1,27 @@
+name: Netzkarte bauen (einmalig)
+on:
+  push:
+    branches: [claude/project-thread-aquqv3]
+    paths: [scripts/build_netz.py, .github/workflows/netz-einmalig.yml]
+permissions:
+  contents: write
+jobs:
+  netz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: .netz-cache
+          key: netz-${{ github.run_id }}
+          restore-keys: netz-
+      - run: python scripts/build_netz.py 2>&1 | tee netz-log.txt
+      - run: |
+          git config user.name "lagebild-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add netz-log.txt; [ -f assets/netz-strom.json ] && git add assets/netz-strom.json
+          git commit -m "Netzkarte: Leitungen aus OpenStreetMap" && git pull --rebase -q && git push

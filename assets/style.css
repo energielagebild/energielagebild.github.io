@@ -1249,6 +1249,7 @@ html{scroll-padding-top:76px}
 .nz-o{position:absolute;left:0;top:0;font:500 11px var(--mono);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000;white-space:nowrap;transition:opacity .2s}
 .nz-o::before{content:"";position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
 .nz-o{padding:3px 0 0 6px}
+.nz-o.li{width:0;padding-left:0}.nz-o.li{direction:rtl;padding-top:3px}
 .nz-zoom{position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:6px}
 .nz-zoom button{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 17px var(--sans);color:var(--fg);background:rgba(10,10,16,.72);border:1px solid var(--line2);transition:transform .15s var(--ease),opacity .2s}
 .nz-zoom button:active{transform:scale(.96)}.nz-zoom button:disabled{opacity:.35;cursor:default}.nz-zoom button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
