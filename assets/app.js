@@ -2202,8 +2202,8 @@
     { b: 2, k: '380', c: '#ff5436', w: 1.9, n: '380 kV', t: 'Höchstspannung' },
     { b: 1, k: 'hgue', c: '#d79bff', w: 1.9, n: 'Gleichstrom', t: 'HGÜ' },
   ];
-  /* Übertragungsnetzbetreiber: Name laut Daten, Farbe */
-  const NZB = { Amprion: '#ffab2e', TenneT: '#3fa0ff', '50Hertz': '#ff5c93', TransnetBW: '#4fe39a' }, NZX = '#9a9aa6';
+  /* Übertragungsnetzbetreiber: Name laut Daten, Hausfarbe. Amprion (#9e007e) und TenneT (#6ea4c3) im selben Farbton heller, damit sie auf Schwarz leuchten */
+  const NZB = { Amprion: '#e322b9', TenneT: '#45a9e6', '50Hertz': '#f0801a', TransnetBW: '#d9d800' }, NZX = '#9a9aa6';
   const nzB = (o) => { const n = (o || '').split(', ')[0]; return NZB[n] ? n : 'sonst'; };
   S.nzMode = 'alle'; S.nzOp = null;
   function drawNetz() {
