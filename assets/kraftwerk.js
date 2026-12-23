@@ -9,7 +9,9 @@ import { PV, PV_QUELLEN, pvBetrieb, pvSchatten, modelPV } from './kraftwerk-sola
 import { ELY, ELY_QUELLEN, modelEly } from './kraftwerk-elektrolyse.js';
 import { umgebung } from './kraftwerk-umgebung.js';
 import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN);
+import { ansaugung, generator, vereint } from './kraftwerk-gud-teile.js';
+import { lastJetzt, LAST_QUELLEN } from './kraftwerk-last.js';
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN, LAST_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -85,6 +87,8 @@ GAS.ctl = {
     row('Wirkungsgrad', b.on ? fmt(b.eta, 1) : '–', '%'), row('Erdgas', fmt(Math.round(b.gas / 1000) * 1000, 0), 'm³/h'), row('Frischdampf', fmt(b.pD, 0), 'bar'),
     row('CO₂', b.on ? fmt(b.co2, 0) : '–', 'g/kWh')], st: b.st }),
 };
+// Knopf „Aktuelle Last“: geschätzte Last des Blocks aus dem Strommarkt (kraftwerk-last.js)
+GAS.ctl.last = () => lastJetzt('gas'); KOHLE.ctl.last = () => lastJetzt('kohle');
 const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY];
 
 /* ---------- Karte einer Anlage aufbauen ---------- */
@@ -276,7 +280,7 @@ function mountPlant(A, host, zurueckZu) {
     if (html !== lastRead) { read.innerHTML = html; lastRead = html; }
     if (view) view.set(b);
   }
-  let nun = null, folgt = false, zurueck = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
+  let nun = null, folgt = false, zurueck = false, lastFehlt = false; // nun = aktuelle Lage in Aachen, folgt = der Regler steht auf „jetzt“, zurueck = nach der Nachtansicht wieder dorthin
   const wert = () => (folgt && nun ? Math.min(C.max, Math.max(C.min, nun.v)) : +ws.value);
   function onInput() {
     const v = wert();
@@ -293,7 +297,13 @@ function mountPlant(A, host, zurueckZu) {
     istNacht = on; const b = tools.querySelector('[data-a="night"]'); if (!b || !view) return;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on);
   }
+  function zeigeLast(laedt) { // Kraftwerksblöcke: ein Schalter, der den Regler auf die geschätzte aktuelle Last stellt
+    jz.innerHTML = `<button type="button" data-j="last" aria-pressed="${folgt}"${laedt ? ' disabled' : ''}><i></i>Aktuelle Last</button>`
+      + (folgt ? `<p><b>Geschätzt:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p><small>Schätzung aus <a href="${QUELLEN.lpreis[1]}" target="_blank" rel="noopener">Börsenstrompreis</a> (${nun.zeit} Uhr), Brennstoff- und CO₂-Preis. Keine Messwerte des Blocks.</small>`
+        : lastFehlt ? '<p>Die aktuellen Marktdaten fehlen gerade.</p>' : '');
+  }
   function zeigeJetzt() {
+    if (C.last) { zeigeLast(); return; }
     const knopf = (a, t) => `<button type="button" data-j="${a}">${t}</button>`;
     if (!nun) { jz.innerHTML = `<p>Aktuelle Wetterdaten aus Aachen fehlen gerade. Gezeigt ist ein Beispiel, keine aktuelle Lage.</p>`; return; }
     jz.innerHTML = folgt
@@ -315,6 +325,15 @@ function mountPlant(A, host, zurueckZu) {
     jz.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.j === 'jetzt') setzeJetzt(); else { folgt = false; ws.value = C.value; nachts(false); onInput(); zeigeJetzt(); }
       (jz.querySelector('button') || ws).focus({ preventScroll: true }); });
+  }
+  if (C.last) {
+    jz.hidden = false; zeigeLast();
+    const hole = async () => { try { nun = await C.last(); lastFehlt = false; } catch (e) { console.warn('kraftwerk', e); nun = null; folgt = false; lastFehlt = true; } };
+    const stelle = () => { ws.value = nun.v; onInput(); zeigeLast(); };
+    jz.addEventListener('click', async (e) => { if (!e.target.closest('button')) return;
+      if (folgt) { folgt = false; ws.value = C.value; onInput(); zeigeLast(); } else { zeigeLast(true); await hole(); if (nun) { folgt = true; stelle(); } else zeigeLast(); }
+      jz.querySelector('button').focus({ preventScroll: true }); });
+    setInterval(async () => { if (!folgt || document.hidden || !inView(card)) return; await hole(); if (folgt) stelle(); else zeigeLast(); }, 3e5);
   }
   // Anlagen mit Zeitverlauf (Speicher): Zustand läuft weiter, solange die Karte sichtbar ist
   if (C.live) {
@@ -862,9 +881,16 @@ function modelGas(c) {
     const m = mesh(new T.CylinderGeometry(r2, r1, L, seg), mat, part);
     m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); world.add(m); return m;
   };
+  // Sammler für viele gleichartige Zylinder: je Material und Bauteil am Ende ein einziges Netz (spart Zeichenaufrufe)
+  const sammler = () => { const L = new Map(); return {
+    cyl(a, b, r1, r2, mat, part, seg = 16) { const A = V3(...a), d = V3(...b).sub(A), g = new T.CylinderGeometry(r2, r1, d.length(), seg); A.addScaledVector(d, 0.5); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.normalize())).translate(A.x, A.y, A.z); if (!L.has(mat)) L.set(mat, [part, []]); L.get(mat)[1].push(g); },
+    fertig() { for (const [mat, [part, geos]] of L) world.add(mesh(vereint(T, geos), mat, part)); } }; };
   // Punkt am Wellenstrang: x, Radius r, Winkel a (0 = oben)
   const P = (x, r, a) => [x, SY + Math.cos(a) * r, Math.sin(a) * r];
-  const KL = (a) => [P(-2.4, 1.75, a), P(-2.4, 4.8, a), P(4.9, 4.8, a), P(4.9, 2.3, a)]; // Kühlluftleitung der Gasturbine
+  // Kühlluft der Gasturbine: vier Leitungen außen um die Brennkammern. Zwei zapfen den Verdichter weit vorn an (niedriger Druck, dritte und vierte Turbinenstufe), zwei weiter hinten (höherer Druck, zweite Stufe).
+  // a = Winkel zwischen zwei Brennkammern, x0 = Entnahme am Verdichter, x1 = Eintritt an der Turbine
+  const KUEHL = [[2, -3.72, 5.95], [13, -3.72, 5.95], [4, -1.47, 4.78], [11, -1.47, 4.78]].map(([k, x0, x1]) => ({ a: (k + 0.5) / 16 * TAU, x0, x1 }));
+  const KL = ({ a, x0, x1 }) => [P(x0, 2.1, a), P(x0, 4.85, a), P(x1, 4.85, a), P(x1, 2.6, a)];
   // Geländer aus Handlauf, Knieleiste und Pfosten zwischen zwei Punkten auf Höhe y
   const rail = (x0, z0, x1, z1, y, part = 'halle') => {
     const L = Math.hypot(x1 - x0, z1 - z0), rot = -Math.atan2(z1 - z0, x1 - x0);
@@ -1023,11 +1049,20 @@ function modelGas(c) {
     // Lager und Pratzen auf dem Maschinentisch
     span(-5.4, -4.4, 5.5, SY - rIn(-4.4) - 0.04, -1.5, 1.5, dk, 'verdichter', world);
     span(5.0, 6.0, 5.5, SY - 2.45, -1.7, 1.7, dk, 'turbine', world);
-    // Kühlluftleitungen: zapfen Luft am Verdichter ab und führen sie außen um die Brennkammern zur Turbine
-    for (const k of [2, 6, 10, 14]) {
-      const a = (k + 0.5) / 16 * TAU; world.add(mesh(rohrGeo(KL(a), 0.17, 14), mantelM('turbine'), 'turbine'));
-      for (const [x, r] of [[-2.4, 1.98], [4.9, 2.42]]) { const m = mesh(new T.CylinderGeometry(0.29, 0.29, 0.12, 20), flanschM('turbine'), 'turbine'); m.position.set(...P(x, r, a)); m.rotation.x = a; world.add(m); }
+    // Kühlluftleitungen: an beiden Enden sitzt eine Sammelkammer rund um das Gehäuse, in die alle Leitungen münden
+    const kammer = (x, w, d) => { const ra = rIn(x - w / 2) + 0.03, rb = rIn(x + w / 2) + 0.03, R = Math.max(ra, rb) + d; // Ringkammer auf dem Gehäuse
+      world.add(at(mesh(alongX(new T.LatheGeometry([[ra, x - w / 2], [R - 0.06, x - w / 2], [R, x - w / 2 + 0.06], [R, x + w / 2 - 0.06], [R - 0.06, x + w / 2], [rb, x + w / 2]].map(([r, y]) => new T.Vector2(r, y)), 64)), M.shell(0xaab3bc), 'turbine', { shell: true }), 0, SY, 0));
+      for (const s of [-1, 1]) world.add(at(mesh(alongX(new T.CylinderGeometry(R + 0.03, R + 0.03, 0.07, 64, 1, true)), dk, 'turbine'), x + s * (w / 2 - 0.04), SY, 0)); return R; };
+    const KR = Object.fromEntries([-3.72, -1.47, 4.78, 5.95].map((x) => [x, kammer(x, x < 0 ? 0.62 : 0.66, 0.34)]));
+    const klM = M.cast(); klM.color.set(0x6d757e); klM.userData.keepColor = true;
+    const SK = sammler();
+    for (const L of KUEHL) {
+      const { a, x0, x1 } = L; world.add(mesh(rohrGeo(KL(L), 0.21, 16), mantelM('turbine'), 'turbine'));
+      for (const [x, r] of [[x0, KR[x0]], [x1, KR[x1]]]) { SK.cyl(P(x, r - 0.1, a), P(x, r + 0.42, a), 0.3, 0.23, klM, 'turbine', 20); for (const d of [0.42, 0.56]) SK.cyl(P(x, r + d, a), P(x, r + d + 0.12, a), 0.35, 0.35, flanschM('turbine'), 'turbine', 20); } // Stutzen und Flanschpaar
+      const xv = -0.62; for (const d of [-0.36, 0.24]) SK.cyl(P(xv + d, 4.85, a), P(xv + d + 0.12, 4.85, a), 0.35, 0.35, flanschM('turbine'), 'turbine', 20); // Regelklappe mit Stellantrieb
+      SK.cyl(P(xv - 0.24, 4.85, a), P(xv + 0.24, 4.85, a), 0.28, 0.28, klM, 'turbine', 20); SK.cyl(P(xv, 5.1, a), P(xv, 5.55, a), 0.08, 0.08, steel, 'turbine', 10); SK.cyl(P(xv, 5.5, a), P(xv, 5.85, a), 0.2, 0.2, blue, 'turbine', 16);
     }
+    SK.fertig();
   }
   const rotor = new T.Group(); rotor.position.set(0, SY, 0); world.add(rotor);
   const tbc = new T.MeshStandardMaterial({ color: 0xcdb98e, roughness: 0.5, metalness: 0.35 }); // keramische Wärmedämmschicht
@@ -1059,54 +1094,39 @@ function modelGas(c) {
   }
   /* 16 Rohrbrennkammern, schräg im Kreis: Brenner außen und vorn, Übergangsstück innen zum Turbineneintritt */
   const H0 = [0.95, 3.4], E0 = [3.95, 1.95]; // Brennerkopf und Austritt (x, Radius)
+  // Punkt an der Brennkammer im Winkel a: t = Weg entlang ihrer Achse ab dem Brennerkopf, w = Winkel um die Achse (0 = außen), q = Abstand von der Achse
+  const BK = (t, a, w, q) => { const l = Math.hypot(E0[0] - H0[0], E0[1] - H0[1]), nx = (E0[0] - H0[0]) / l, nr = (E0[1] - H0[1]) / l, r = H0[1] + nr * t + nx * q * Math.cos(w); return P(H0[0] + nx * t - nr * q * Math.cos(w), Math.hypot(r, q * Math.sin(w)), a + Math.atan2(q * Math.sin(w), r)); };
   {
     const liner = M.cast(), cover = dk, boss = M.cast();
     const ux = E0[0] - H0[0], ur = E0[1] - H0[1], L = Math.hypot(ux, ur), nx = ux / L, nr = ur / L;
     const at_ = (t, a) => P(H0[0] + nx * t, H0[1] + nr * t, a);
+    // Stutzen am Gehäuse: hüllt das Flammrohr mit Abstand ein, durch den Ringspalt strömt die Luft nach vorn zum Brenner
+    const stutzen = (t0, t1, r) => { const g = Array.from({ length: 16 }, (_, k) => { const a = k / 16 * TAU, A = V3(...at_(t0, a)), B = V3(...at_(t1, a)), d = B.clone().sub(A), q = new T.CylinderGeometry(r, r, d.length(), 28, 1, true); q.applyQuaternion(new T.Quaternion().setFromUnitVectors(UP, d.clone().normalize())); const m = A.addScaledVector(d, 0.5); return q.translate(m.x, m.y, m.z); }); return vereint(T, g); };
+    world.add(mesh(stutzen(-0.04, 1.35, 0.5), M.shell(0xb4bbc3), 'brennkammer', { shell: true })); world.add(mesh(stutzen(-0.04, 0.06, 0.54), dk, 'brennkammer'));
+    // Austrittsdiffusor des Verdichters: bremst die Luft ab, bevor sie in den Raum um die Brennkammern strömt
+    for (const D of [[[1.64, 0.5], [1.7, 0.9], [1.84, 1.5]], [[1.08, 0.5], [1.04, 0.9], [0.95, 1.5]]]) world.add(at(mesh(alongX(new T.LatheGeometry(D.map(([r, x]) => new T.Vector2(r, x)), 64)), M.shell(0x8d96a0), 'brennkammer', { shell: true }), 0, SY, 0));
+    const SB = sammler(), stB = M.steel();
     for (let k = 0; k < 16; k++) {
       const a = k / 16 * TAU;
-      cylAB(at_(0, a), at_(1.6, a), 0.34, 0.34, liner, 'brennkammer', 20);           // Flammrohr
-      cylAB(at_(1.6, a), at_(L, a), 0.34, 0.2, liner, 'brennkammer', 16);            // Übergangsstück zur ersten Leitschaufel
-      cylAB(at_(-0.2, a), at_(0, a), 0.46, 0.46, cover, 'brennkammer', 24);          // Brennerdeckel mit Flansch
-      cylAB(at_(1.0, a), at_(1.12, a), 0.5, 0.5, boss, 'brennkammer', 24);           // Durchführung im Mantel
-      cylAB(at_(-0.55, a), at_(-0.2, a), 0.15, 0.2, steel, 'brennkammer', 12);       // Brennerlanze mit Anschlusskopf
+      SB.cyl(at_(0.16, a), at_(1.6, a), 0.29, 0.29, liner, 'brennkammer', 20);           // Flammrohr
+      SB.cyl(at_(1.6, a), at_(L, a), 0.29, 0.2, liner, 'brennkammer', 16);            // Übergangsstück zur ersten Leitschaufel
+      SB.cyl(at_(-0.2, a), at_(-0.04, a), 0.54, 0.54, cover, 'brennkammer', 24);          // Brennerdeckel mit Flansch
+      for (let i = 0; i < 6; i++) { const w = i / 6 * TAU, q = (t) => BK(t, a, w, 0.17); SB.cyl(q(-0.04), q(0.24), 0.05, 0.05, stB, 'brennkammer', 8); } // Vormischbrenner im Kreis, in der Mitte der Pilotbrenner
+      SB.cyl(at_(-0.04, a), at_(0.2, a), 0.06, 0.06, stB, 'brennkammer', 8);
+      SB.cyl(at_(-0.55, a), at_(-0.2, a), 0.15, 0.2, stB, 'brennkammer', 12);       // Brennerlanze mit Anschlusskopf
       // Gasanschlüsse („Pigtails“) von drei Verteilerringen: Pilot, Hauptstufe A und B
       [[0.05, 0], [0.35, 0.09], [0.65, -0.09]].forEach(([xr, da], i) => {
         const tip = at_(-0.5 + i * 0.12, a + da * 0.4);
         ctube([P(xr, 4.15, a + da), P(xr + 0.12, 3.98, a + da * 0.7), tip], 0.035, gasM, 'gas', 5, 0.3);
       });
     }
+    SB.fertig();
     for (const x of [0.05, 0.35, 0.65]) world.add(at(mesh(new T.TorusGeometry(4.15, 0.09, 8, 96).rotateY(Math.PI / 2), gasM, 'gas'), x, SY, 0));
     for (const k of [0, 4, 8, 12]) { const a = (k + 0.5) / 16 * TAU; cylAB(P(0.35, 1.68, a), P(0.35, 4.06, a), 0.05, 0.05, dk, 'gas', 6); } // Halter
   }
-  /* ---------- Ansaugkammer, Kanal und Ansaughaus auf dem schwarzen Sockelbau an der Nordseite (Rückseite) ---------- */
-  {
-    span(-8.7, -6.35, 5.5, 12.2, -3.2, 3.2, lagging, 'ansaug', world, 0.05); // Ansaugkammer mit Einlaufdüse
-    span(-8.5, -6.55, 12.2, 20.5, -2.6, 2.6, lagging, 'ansaug', world);     // senkrechter Kanal
-    span(-8.5, -6.55, 15.5, 20.5, -MH.z - 0.6, -2.6, lagging, 'ansaug', world); // waagerechter Kanal mit Schalldämpfern zur Nordseite
-    for (let z = 5; z < MH.z; z += 4) span(-8.62, -6.43, 15.38, 20.62, -z - 0.25, -z, dk, 'ansaug', world); // Versteifungen
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-    g.fillStyle = '#e4e6e8'; g.fillRect(0, 0, 256, 128);
-    for (let y = 0; y < 128; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, '#f4f5f6'); gr.addColorStop(0.7, '#c9ccd0'); gr.addColorStop(1, '#7d838b'); g.fillStyle = gr; g.fillRect(0, y, 256, 16); }
-    g.fillStyle = '#a9aeb5'; for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 2, 128);
-    const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(3, 1);
-    const louv = new T.MeshStandardMaterial({ map: tx, roughness: 0.6, metalness: 0.2 }), fh = M.cab(); fh.color.set(0xe9ebee);
-    // Filterhaus: weißer Kasten, außen Reihen dreieckiger Wetterschutzhauben, die Luft strömt von unten hinein
-    const FZ0 = -(MH.z + 0.6 + 8.6), FZ1 = -(MH.z + 0.6), FX0 = -14.5, FX1 = 2.5, FY0 = 12.1, FY1 = 22.6;
-    const fw2 = M.cab(); fw2.color.set(0x5f656d); span(FX0, FX1, FY0, FY1, FZ0, FZ1, fw2, 'ansaug', world); span(FX0 - 0.05, FX1 + 0.05, FY1 - 0.5, FY1, FZ0 - 0.05, FZ1, fh, 'ansaug', world);
-    const hoodM = M.cab(); hoodM.color.set(0xf1f2f3); hoodM.roughness = 0.45; const gapM = new T.MeshBasicMaterial({ color: 0x23272c });
-    const tri = new T.Shape(); tri.moveTo(0, 0); tri.lineTo(0, 1.75); tri.lineTo(1.15, 0.05); tri.lineTo(0, 0);
-    const NR = 5, RH = (FY1 - FY0 - 0.4) / NR;
-    const hoods = (len, place) => { for (let k = 0; k < NR; k++) {
-      const y = FY0 + 0.2 + k * RH, g = new T.ExtrudeGeometry(tri, { depth: len, bevelEnabled: false }); g.scale(1, RH * 0.78 / 1.75, 1);
-      const m = mesh(g, hoodM, 'ansaug'); place(m, y + RH * 0.2); world.add(m);
-      const gp = new T.Mesh(new T.PlaneGeometry(len, 1.1).rotateX(Math.PI / 2), gapM); place(gp, y + RH * 0.2, true); world.add(gp); } };
-    // Nordseite (außen, -z), dann die beiden Stirnseiten
-    hoods(FX1 - FX0, (m, y, gap) => { if (gap) { m.rotation.y = 0; m.position.set((FX0 + FX1) / 2, y + 0.06, FZ0 - 0.55); } else { m.rotation.y = Math.PI / 2; m.position.set(FX0, y, FZ0); } });
-    hoods(FZ1 - FZ0, (m, y, gap) => { if (gap) { m.rotation.y = Math.PI / 2; m.position.set(FX1 + 0.55, y + 0.06, (FZ0 + FZ1) / 2); } else { m.rotation.y = 0; m.position.set(FX1, y, FZ0); } });
-    hoods(FZ1 - FZ0, (m, y, gap) => { if (gap) { m.rotation.y = Math.PI / 2; m.position.set(FX0 - 0.55, y + 0.06, (FZ0 + FZ1) / 2); } else { m.rotation.y = Math.PI; m.position.set(FX0, y, FZ1); } });
-    span(-14.6, 2.6, 22.6, 22.9, -MH.z - 9.0, -MH.z - 0.5, dk, 'ansaug', world);
-  }
+  /* ---------- Ansaugung und Generator (kraftwerk-gud-teile.js) ---------- */
+  const TEIL = { T, M, world, mesh, reg, span, at, cylAB, alongX, P, V3, SY, MH, dk, vorn, rotor };
+  const ANS = ansaugung(TEIL), GEN = generator(TEIL);
 
   // Blaue Schallhauben (Generator, Gasturbine) mit weißer Linienzeichnung, nach den Hallenfotos
   function blueHood(w, h, txt) {
@@ -1131,27 +1151,25 @@ function modelGas(c) {
     const sf = M.cab(); sf.color.set(0xb4bac1); sf.metalness = 0.5; sf.roughness = 0.5;
     const zi = MH.z - 0.7, ht = MH.h - 0.4;
     for (let x = -45.05; x <= MH.x1 - 0.5; x += 6.3) { // Stützen stehen zwischen den Kühlwasserleitungen
-      span(x - 0.25, x + 0.25, 0.1, ht, -zi - 0.25, -zi + 0.25, sf, 'halle', world); // Stützen an der Rückwand (vorn frei für den Blick hinein)
+      const tor = Math.abs(x + 7.25) < 0.1; // hier kommt der Ansaugkanal durch die Wand: Stütze unterbrochen, zwei Riegel darüber und darunter
+      for (const [ya, yb] of tor ? [[0.1, 12.1], [18.9, ht]] : [[0.1, ht]]) span(x - 0.25, x + 0.25, ya, yb, -zi - 0.25, -zi + 0.25, sf, 'halle', world); // Stützen an der Rückwand (vorn frei für den Blick hinein)
+      if (tor) for (const y of [12.1, 18.6]) span(x - 6.05, x + 6.05, y, y + 0.3, -zi - 0.2, -zi + 0.2, sf, 'halle', world);
       for (const [za, zb, wo] of [[-zi, 0, world], [0, zi, vorn]]) {
         span(x - 0.15, x + 0.15, ht - 0.25, ht, za, zb, sf, 'halle', wo);          // Obergurt
         span(x - 0.15, x + 0.15, ht - 2.6, ht - 2.35, za, zb, sf, 'halle', wo);    // Untergurt
         for (let i = 0; i < 4; i++) wo.add(cylAB([x, ht - 2.45, za + i * zi / 4], [x, ht - 0.15, za + (i + 1) * zi / 4], 0.06, 0.06, sf, 'halle', 4));
       }
     }
-    for (const s of [-1]) for (const y of [6, 12.5, 26]) span(MH.x0 + 0.8, MH.x1 - 0.3, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
-    for (const s of [-1]) for (let x = -45.05; x < MH.x1 - 6; x += 12.6) { cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
+    for (const s of [-1]) for (const [y, xa, xb] of [[6, MH.x0 + 0.8, MH.x1 - 0.3], [12.5, MH.x0 + 0.8, -13.8], [12.5, -0.7, MH.x1 - 0.3], [26, MH.x0 + 0.8, MH.x1 - 0.3]]) span(xa, xb, y, y + 0.3, s * zi - 0.15, s * zi + 0.15, sf, 'halle', world); // Wandriegel
+    for (const s of [-1]) for (let x = -45.05; x < MH.x1 - 6; x += 12.6) { if (Math.abs(x + 7.25) < 0.1) continue; cylAB([x, 12.8, s * zi], [x + 6.3, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); cylAB([x + 6.3, 12.8, s * zi], [x, 19, s * zi], 0.08, 0.08, sf, 'halle', 4); }
   }
   /* ---------- Generator SGen5-3000W ---------- */
   {
     span(-22.4, -9.9, 5.5, 6.6, -1.9, 1.9, con, 'generator', world);
-    const gm = M.paint(); gm.color.set(0x5c7f9e);
-    span(-22.8, -9.5, 6.6, 10.4, -2.25, 2.25, gm, 'generator', world, 0.35);
-    for (const x of [-22.8, -9.5]) world.add(at(mesh(alongX(new T.CylinderGeometry(1.3, 1.3, 0.5, 40)), dk, 'generator'), x + (x < -10 ? -0.25 : 0.25), SY, 0)); // Lagerschilde
-    for (const x of [-18.2, -12.8]) span(x - 1.2, x + 1.2, 10.4, 11.2, -1.6, 1.6, dk, 'generator', world, 0.08); // Wasserstoffkühler
-    world.add(at(mesh(alongX(new T.CylinderGeometry(0.45, 0.45, 1.15, 24)), steel, 'generator'), -8.93, SY, 0));
+    rotor.add(at(mesh(alongX(new T.CylinderGeometry(0.42, 0.42, 0.75, 24)), steel, 'generator'), -9.03, 0, 0)); // Welle zur Gasturbine
     // Blaue Schallhaube wie in der Halle: weiße Strichzeichnung und Aufschrift (wird beim Annähern durchsichtig)
     const hv = blueHood(1024, 256, '3.000 Umdrehungen/Minute · 462 Tonnen');
-    world.add(hv.fade(at(mesh(new T.BoxGeometry(14.6, 6.6, 6.4), [hv.end, hv.end, hv.top, hv.top, hv.side, hv.side], 'generator'), -16.15, 5.5 + 3.3, 0)));
+    GEN.haube = hv.fade(at(mesh(new T.BoxGeometry(14.6, 6.6, 6.4), [hv.end, hv.end, hv.top, hv.top, hv.side, hv.side], 'generator'), -16.15, 5.5 + 3.3, 0)); world.add(GEN.haube);
     // große blaue Haube über der Gasturbine (Verdichter bis Abgasgehäuse)
     const ht = blueHood(1024, 512, 'SGT5-8000H · 385 MW');
     world.add(ht.fade(at(mesh(new T.BoxGeometry(18.4, 10.5, 12.4), [ht.end, ht.end, ht.top, ht.top, ht.side, ht.side], 'turbine'), 3.1, 5.5 + 5.25, 0)));
@@ -1599,8 +1617,11 @@ function modelGas(c) {
     ['dampfturbine', 'Niederdruckteil', '', [-37.6, 11, 1.5]], ['dampfturbine', 'Hoch- und Mitteldruckteil', '', [-26.6, SY + 1.7, -0.5]],
     ['kondensator', 'Kühlwasser vom Rhein', '', [-47.6, KY + 1.5, -5]], ['kondensator', 'Kühlwasser zurück zum Rhein', '', [-43.2, KY + 1.5, -11.5]],
     ['kondensator', 'Kondensatpumpen', 'fördern das Wasser zurück zum Kessel', [-36.6, 3.6, -6.8]], ['kondensator', 'Wasserkammer', 'verteilt das Kühlwasser auf die Rohre', [-42.4, 4.5, 1.5]],
-    ['verdichter', 'Kühlluft', 'kühlt die Turbinenschaufeln', P(-1, 5.1, 0)], ['turbine', 'Kühlluft', 'vom Verdichter zur Turbine', P(3, 5.1, 0)], ['turbine', 'Abgas', 'mit 625 °C weiter zum Kessel', P(9.5, 2.6, 0)],
+    ['verdichter', 'Kühlluft', 'geht außen herum zur Turbine', P(-2.6, 5.1, KUEHL[0].a)], ['turbine', 'Kühlluft vom Verdichter', 'vier Leitungen, kühlt die Turbinenschaufeln', P(2.4, 5.1, KUEHL[0].a)], ['turbine', 'Sammelkammer', 'verteilt die Kühlluft rund um die Turbine', P(5.95, 2.95, 0.15)], ['turbine', 'Abgas', 'mit 625 °C weiter zum Kessel', P(9.5, 2.6, 0)],
+    ['brennkammer', 'Verdichterluft', 'strömt außen am Flammrohr nach vorn und kehrt am Brenner um', BK(0.9, TAU * 3 / 16, 0, 0.5)], ['brennkammer', 'Heißgas', 'strömt durch das Übergangsstück zur Turbine', BK(2.9, TAU * 2 / 16, 0, 0.3)],
     ['brennkammer', 'Brenngas', 'drei Ringe versorgen 16 Brennkammern', P(0.3, 4.4, -0.4)],
+    ['ansaug', 'Wetterschutzhauben', 'halten Regen ab', [-9, 20.5, -27.3]], ['ansaug', 'Filterwände', 'holen Staub aus der Luft', [-14.2, 17.5, -23.3]], ['ansaug', 'Schalldämpfer', 'schluckt das Geräusch des Verdichters', [-9.5, 18.4, -13.6]], ['ansaug', 'Ansauggehäuse', 'führt die Luft rund um die Welle', [-7.6, 13.4, -1.4]],
+    ['generator', 'Läufer', 'Elektromagnet, dreht mit 3.000 U/min', [-15, SY + 0.66, 0.2]], ['generator', 'Blechpaket', 'führt das Magnetfeld', [-13.6, SY + 1.62, -0.2]], ['generator', 'Ständerwicklung', 'drei Phasen, von Wasser gekühlt', [-20.9, SY + 1.0, -0.3]], ['generator', 'Wasserstoffkühler', 'kühlen das Gas im Gehäuse', [-12.8, 11.2, -0.9]],
     ['generator', 'Generatorableitung', 'ein Rohr je Phase, führt zum Trafo', [-18.5, 14, 0]], ['generator', 'Kupplung', 'verbindet die Dampfturbine', [-23.8, SY + 0.9, 0]],
     ['trafo', 'Generatorableitung', 'ein Rohr je Phase', [-14.2, 14, 24]],
     ['kessel', 'Trommeln', 'trennen Dampf und Wasser', [KS.nt, 38, 4]], ['kessel', 'Dampfleitungen', 'zur Dampfturbine und zurück', [23.6, 26, 13.4]], ['kessel', 'Überhitzer', 'heißester Teil, 600 °C', [28, 24, 10]], ['kessel', 'Verdampfer', '', [37, 15, 10]],
@@ -1644,9 +1665,17 @@ function modelGas(c) {
   const F = {
     gas: strom(GL, 0.2, 0xfff3b0, 5, { amp: 0.9 }),
     // Gasturbine: Luft durch den Verdichter, um die Brennkammern herum zum Brennerkopf, Flammen, Heißgas durch die vier Stufen, Abgas in den Diffusor
+    luft0: flow(ANS.luft, 0.04, 0x3b9be8, world, 6, { soft: true, amp: 1, deck: true, c2: 0x8fd0ff }),
     luft: flow([...strands(18, -6.2, 0.45, mitte, 0.5), ...strands(18, -6.2, 0.45, (x) => rIn(x) - 0.01, 0.35)], 0.04, 0x6fc0ff, world, 2.4, { soft: true, amp: 1, c2: 0xe8f6ff }),
-    luft2: flow(kreis(16, (a) => weich([P(0.45, 1.45, a), P(1.5, 1.6, a), P(2.3, 2.1, a), P(1.9, 3.0, a), P(1.0, 3.75, a - 0.06), P(0.75, 3.55, a - 0.15)]), 0.5), 0.05, 0xd8ecff, world, 1.6, { soft: true, amp: 0.9, c2: 0xfff0d8 }),
-    flamme: flow(kreis(16, (a) => { const L = Math.hypot(E0[0] - H0[0], E0[1] - H0[1]); return [-0.15, 0.6, 1.2, 1.8, 2.4, L].map((t) => P(H0[0] + (E0[0] - H0[0]) / L * t, H0[1] + (E0[1] - H0[1]) / L * t, a)); }), 0.37, 0xff9a2a, world, 1.5, { soft: true, amp: 0.8, c2: 0xff5a12 }),
+    // Gegenstrom: hinter dem Diffusor steigt die Luft zwischen den Übergangsstücken auf, strömt außen am Flammrohr zurück nach vorn, kehrt am Brennerkopf um und tritt durch die Brenner ein
+    luft2: flow(vereint(T, kreis(16, (a) => a).flatMap((a) => [0.5, 2.1, -2.1, -0.5].map((w) => { const s = Math.sign(w), g = a + s * Math.PI / 16, aussen = Math.abs(w) < 1;
+      const p = [P(0.45, 1.45, a + s * 0.09), P(1.4, 1.42, a + s * 0.12), ...(aussen ? [P(2.2, 1.75, g), P(2.62, 2.35, g), BK(1.95, a, w + s * 0.35, 0.4)] : [P(2.1, 1.75, a + s * 0.15), BK(1.9, a, w, 0.44)]), BK(1.3, a, w, 0.4), BK(0.7, a, w, 0.4), BK(0.25, a, w, 0.39), BK(0.06, a, w, 0.33), BK(0.05, a, w, 0.21), BK(0.3, a, w, 0.13)];
+      return new T.TubeGeometry(new T.CatmullRomCurve3(p.map((q) => V3(...q)), false, 'centripetal'), 44, 0.034, 4); }))), 0.028, 0x2f8fe8, world, 3, { soft: true, amp: 1, deck: true, c2: 0xe2f3ff }),
+    // Kühlluft: aus dem Verdichter in die Sammelkammer, durch die Leitung, an der Turbine wieder hinein und durch die Leitschaufeln ins Heißgas
+    kuehl: flow(vereint(T, KUEHL.map((L) => rohrGeo(KL(L), 0.21, 16, 0.02))), 0.23, 0x58b4f0, world, 1 / 4, { soft: true, amp: 0.8, deck: true }),
+    kuehl2: flow([...[-3.72, -1.47].flatMap((x) => kreis(28, (a) => weich([P(x - 0.35, rIn(x) - 0.12, a), P(x - 0.08, rIn(x) + 0.08, a + 0.05), P(x + 0.05, rIn(x) + 0.28, a + 0.16), P(x + 0.05, rIn(x) + 0.28, a + 0.3)]))),
+      ...[4.78, 5.95].flatMap((x) => kreis(24, (a) => weich([P(x, rIn(x) + 0.3, a - 0.25), P(x, rIn(x) + 0.28, a - 0.08), P(x, rIn(x) - 0.05, a), P(x + 0.02, 1.75, a), P(x + 0.4, 1.7, a + 0.2)])))], 0.022, 0x58b4f0, world, 1.5, { soft: true, amp: 1 }),
+    flamme: flow(kreis(16, (a) => { const L = Math.hypot(E0[0] - H0[0], E0[1] - H0[1]); return [0.25, 0.7, 1.2, 1.8, 2.4, L].map((t) => P(H0[0] + (E0[0] - H0[0]) / L * t, H0[1] + (E0[1] - H0[1]) / L * t, a)); }), 0.31, 0xff9a2a, world, 1.5, { soft: true, amp: 0.8, c2: 0xff5a12 }),
     heiss: flow([...strands(24, 3.95, 7.2, (x) => (1.38 + rIn(x)) / 2, 0.7), ...strands(32, 3.95, 7.2, (x) => rIn(x) + 0.02, 0.4)], 0.055, 0xffc23a, world, 1.4, { soft: true, amp: 0.95, deck: true, c2: 0xf03a0c }),
     abgas: flow(kreis(28, (a) => weich([P(7.2, 2.03, a + 2.28), P(8.4, 1.95, a + 2.4), P(10, 1.75, a + 2.45), P(11.9, 1.9, a + 2.45)])), 0.07, 0xff4a14, world, 1.6, { soft: true, amp: 0.9, c2: 0xd83a10 }),
     // Abgas durch den Kessel: vorn heiß, hinten kühl
@@ -1683,7 +1712,7 @@ function modelGas(c) {
   }
 
   /* ---------- Zustand und Animation ---------- */
-  let st = { on: false, P: 0 }, k = 0, rot = 0;
+  let st = { on: false, P: 0 }, k = 0, rot = 0, wahl = null;
   const boxDist = (p, x0, x1, y0, y1, z0, z1) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1), Math.max(z0 - p.z, 0, p.z - z1));
   return {
     keepColors: true, // Auswahl hellt nur auf, damit Gas, Dampf und die echten Farben sichtbar bleiben
@@ -1698,11 +1727,11 @@ function modelGas(c) {
       hallen: [[230, 150, 70, 14, 60, 0xc4c8ca], [340, 160, 90, 12, 70, 0xa8b0b5], [480, 150, 110, 16, 60, 0xd0cdc4], [640, 165, 80, 22, 60, 0x8fa0ab], [260, 400, 120, 13, 70, 0xb5a08c], [430, 405, 100, 18, 80, 0xc9ccce], [620, 400, 130, 14, 70, 0x9fa8ae], [820, 400, 90, 26, 60, 0xd6d2c8], [300, 640, 140, 12, 80, 0xbfc4c7], [520, 650, 120, 17, 80, 0xa39a8e], [760, 160, 90, 13, 70, 0xb9bdc0]] },
     VIEW: {
       halle: { c: () => V3(-16, 14, 0), dir: [-0.4, 0.4, 1], d: 105 },
-      ansaug: { c: () => V3(-8, 14, -22), dir: [-0.5, 0.45, -1], d: 72 },
+      ansaug: { c: () => V3(-8, 13.2, -16.5), dir: [-0.8, 0.3, -0.55], d: 58 },
       verdichter: { c: () => V3(-3, SY, 0), dir: [0.15, 0.35, 1], d: 13 },
-      brennkammer: { c: () => V3(2.0, SY, 0), dir: [-0.35, 0.45, 1], d: 14 },
-      turbine: { c: () => V3(5.5, SY, 0), dir: [0.55, 0.35, 1], d: 14 },
-      generator: { c: () => V3(-15, SY + 1, 0), dir: [0.8, 0.42, 1], d: 25 },
+      brennkammer: { c: () => V3(2.0, SY, 0), dir: [0.12, 0.32, 1], d: 14 },
+      turbine: { c: () => V3(3.0, SY, 0), dir: [0.3, 0.32, 1], d: 19 },
+      generator: { c: () => V3(-15.6, SY + 0.7, 0), dir: [0.95, 0.5, 0.9], d: 21 },
       dampfturbine: { c: () => V3(-31.5, SY + 1, 0), dir: [0.42, 0.34, 1], d: 27 },
       kondensator: { c: () => V3(-40, 2, -4), dir: [-0.45, 0.5, 1], d: 34 },
       kessel: { c: () => V3(36, 20, 0), dir: [0.55, 0.4, 1], d: 95 },
@@ -1722,7 +1751,7 @@ function modelGas(c) {
     schilder: SCHILDER,
     wand: (p) => uN.value < 0.5 && p.z < 0, // feste Rückwand der Halle, auch im Skelett-Modus anklickbar
     schnitt(x, camera, dt) {
-      const auf = x > 0.06; vorn.visible = !auf; kante.visible = auf;
+      const auf = x > 0.06; vorn.visible = !auf; kante.visible = auf; GEN.zu.visible = GEN.haube.visible = !auf; ANS.west.visible = !(auf && wahl === 'ansaug');
       uN.value += ((camera.position.z < 0 ? 1 : 0) - uN.value) * Math.min(1, dt * 6);
       for (const g of NIGHT.fac) if (g.userData.schnitt) g.visible = !auf && NIGHT.n > 0.01;
     },
@@ -1735,7 +1764,7 @@ function modelGas(c) {
       NIGHT.halo.opacity = 1.0 * n; NIGHT.halo.visible = n > 0.01; NIGHT.tower.opacity = 0.6 * n; NIGHT.lamps.emissiveIntensity = 3 * n; NIGHT.towerMesh.visible = n > 0.01;
     },
     xray(camera, sel, INNER) {
-      if (sel && (INNER.has(sel) || sel === 'kessel' || sel === 'speicher')) return 1;
+      wahl = sel; if (sel && (INNER.has(sel) || sel === 'ansaug' || sel === 'kessel' || sel === 'speicher')) return 1;
       const p = camera.position;
       return boxDist(p, MH.x0, MH.x1, 0, MH.h, -MH.z, MH.z) < 12 || boxDist(p, KH.x0, KH.x1, 0, KH.h, -KH.z, KH.z) < 12 || boxDist(p, FW.x0, FW.x1, 0, FW.h, FW.z0, FW.z1) < 10 ? 1 : 0;
     },

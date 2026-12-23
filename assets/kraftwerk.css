@@ -79,6 +79,9 @@
 .pp-jetzt small{font-size:11px;color:var(--faint)}
 .pp-jetzt a{color:inherit;text-underline-offset:2px}
 .pp-jetzt button{min-height:32px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.07);color:var(--fg);font:500 12.5px var(--sans);cursor:pointer}
+.pp-jetzt button i{margin-right:8px;background:var(--faint);transition:background .2s}
+.pp-jetzt button[aria-pressed=true]{border-color:rgba(87,227,107,.55);background:rgba(87,227,107,.13)}
+.pp-jetzt button[aria-pressed=true] i{background:#57e36b}
 .pp-jetzt button:hover{background:rgba(255,255,255,.14)}
 .pp-jetzt button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .pp-curve{width:100%;height:auto;display:block;overflow:visible}
