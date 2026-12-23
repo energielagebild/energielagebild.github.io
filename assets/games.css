@@ -442,8 +442,7 @@ html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play
 @property --pr{syntax:'<angle>';inherits:true;initial-value:0deg}
 .play-btn{--hv:0;--rw:calc(2.2px + 3.3px*var(--hv));--gl:calc(10px + 14px*var(--hv));
   --rgb:conic-gradient(from var(--pr),#ff004c,#ff7a1a,#f2ea32,#57e36b,#1fd2d0,#1f7cf0,#8a3cff,#ff004c)}
-/* Unter dem Zeiger: zwei helle Lichtköpfe mit Schweif laufen mit, daran sieht man das Tempo */
-.play-btn::before{background:conic-gradient(from var(--pr),transparent 0 26%,rgba(255,255,255,var(--hv)) 49%,transparent 50% 76%,rgba(255,255,255,var(--hv)) 99%,transparent),var(--rgb)!important;animation:none!important}
+.play-btn::before{background:var(--rgb)!important;animation:none!important}
 .play-btn::after{background:var(--rgb)!important;animation:pe-glow 3.2s ease-in-out infinite!important}
 @keyframes pe-glow{0%,100%{opacity:calc(.45 + .55*var(--hv))}50%{opacity:calc(.85 + .15*var(--hv))}}
 /* Ring und Schein wachsen, ohne dass Text oder Knopf sich bewegen */
