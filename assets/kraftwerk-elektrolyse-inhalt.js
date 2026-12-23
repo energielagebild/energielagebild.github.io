@@ -27,6 +27,7 @@ export const ELY = {
     ['Sauerstoff', '2.680 kg/h'],
     ['Größere Anlage derselben Bauart', 'BASF Ludwigshafen, 54 MW, 72 Stacks'],
     ['Gebäude und Anordnung', 'angenommen, kein öffentlicher Lageplan'],
+    ['Im Modell weggelassen', 'Erdungsleitungen, Steuerkabel der Ventile und Messgeräte, Beleuchtung'],
   ],
   src: ['etb', 'eal', 'edn', 'ebr', 'etn', 'ebs'],
   order: ['zelle', 'schichten', 'stack', 'array', 'wasser', 'kuehlung', 'msv', 'trafo', 'gleichrichter', 'h2', 'verdichter', 'reinigung', 'pipeline', 'sauerstoff', 'sicherheit'],
@@ -58,10 +59,11 @@ export const ELY = {
       t: 'Stack', k: 'Viele Zellen hintereinander, zwischen zwei Stahlplatten verspannt.',
       p: [
         'Eine einzelne Zelle braucht keine 2 V. Damit man mit vernünftigen Spannungen arbeiten kann, liegen viele Zellen Platte an Platte und elektrisch in Reihe. Schwere Endplatten und Zuganker pressen das Paket zusammen, damit es dicht bleibt und der Strom gut durchkommt.',
+        'Weil die Stacks unter Spannung stehen, ruhen sie auf Isolatoren, und in jedem Rohranschluss sitzt ein Stück aus Kunststoff. Bewegliche Kupferbänder verbinden einen Stack mit dem nächsten. Die grüne Leiste misst die Spannung jeder Zelle, ihr Kabel läuft zu den Leittechnikschränken.',
         'Durch jede Zelle fließt derselbe Strom. Die Wasserstoffmenge hängt fast nur von ihm ab, die Spannung bestimmt, wie viel Energie man dafür zahlt.',
         'Gebaut werden die Stacks in Berlin, in einem gemeinsamen Werk mit Air Liquide. Sie altern langsam: Die Spannung steigt über die Jahre, die Anlage braucht mehr Strom für dieselbe Menge Gas. Dann lassen sich einzelne Stacks tauschen.',
       ],
-      z: [['Anzahl', '24'], ['Leistung', 'je ca. 0,7 MW (berechnet)'], ['Wasserstoff', 'je ca. 14 kg/h (berechnet)'], ['Mindestlast eines Stacks', '40 %'], ['Ausgelegt für', '80.000 Volllaststunden'], ['Zellen im Modell', '50 je Stack (angenommen)'], ['Schaltung im Modell', '2 Reihen zu je 12 Stacks (angenommen)']],
+      z: [['Anzahl', '24'], ['Leistung', 'je ca. 0,7 MW (berechnet)'], ['Wasserstoff', 'je ca. 14 kg/h (berechnet)'], ['Mindestlast eines Stacks', '40 %'], ['Ausgelegt für', '80.000 Volllaststunden'], ['Zellen im Modell', '50 je Stack (angenommen)'], ['Isolierstücke, Messleiste, Kupferbänder', 'üblicher Aufbau, angenommen'], ['Schaltung im Modell', '2 Reihen zu je 12 Stacks (angenommen)']],
       q: ['ebr', 'eal', 'etb'],
     },
     array: {
@@ -96,31 +98,32 @@ export const ELY = {
     msv: {
       t: 'Mittelspannung und Netzfilter', k: 'Der Strom kommt über Kabel an und wird geschützt verteilt.',
       p: [
-        'Die Anlage hängt am Mittelspannungsnetz des Standorts. Leistungsschalter in der Schaltanlage trennen sie bei einem Fehler in Sekundenbruchteilen ab. Ein Abgang geht zum Transformator des Elektrolyseurs, weitere versorgen Verdichter, Pumpen und Steuerung.',
-        'Ein Gleichrichter nimmt den Strom nicht als saubere Sinuskurve auf. Es entstehen Oberschwingungen, die andere Geräte im Netz stören. Der Filter im Freien schließt sie kurz: Je Phase bilden Spule und Kondensatoren einen Schwingkreis, der auf die Störfrequenz abgestimmt ist. Nebenbei liefert er Blindleistung.',
+        'Die Anlage hängt am Mittelspannungsnetz des Standorts. Leistungsschalter in der Schaltanlage trennen sie bei einem Fehler in Sekundenbruchteilen ab. Dort teilen Sammelschienen den Strom auf fünf Abgänge auf: Transformator des Elektrolyseurs, Netzfilter, Wasserstoffverdichter, Sauerstoffstrecke und Eigenbedarf. Den Eigenbedarf bringt ein kleiner Trafo im selben Gebäude auf Niederspannung, daran hängen Pumpen, Ventilatoren und Steuerung.',
+        'Zum Transformator führen drei Kabel, eines je Phase. Wo ein Kabel an eine offene Schiene oder Durchführung anschließt, sitzt ein Endverschluss. Er verhindert Überschläge am Ende der Isolierung.',
+        'Ein Gleichrichter nimmt den Strom nicht als saubere Sinuskurve auf. Es entstehen Oberschwingungen, die andere Geräte im Netz stören. Der Filter im Freien schließt sie kurz: Je Phase bilden Spule und Kondensatoren einen Schwingkreis, der auf die Störfrequenz abgestimmt ist. Nebenbei liefert er Blindleistung. Hinter den Spulen sind die drei Phasen zum Sternpunkt verbunden. Streifen gibt es hier keine, weil der Filter kaum Energie verbraucht.',
       ],
-      z: [['Belegt', 'Mittelspannungsversorgung, Oberschwingungsfilter, Hilfsbetriebe'], ['Spannungshöhe', 'nicht veröffentlicht'], ['Aufbau im Modell', 'üblicher Aufbau, angenommen'], ['Regelbarkeit', 'bis 10 % der Leistung je Sekunde']],
+      z: [['Belegt', 'Mittelspannungsversorgung, Oberschwingungsfilter, Hilfsbetriebe'], ['Spannungshöhe', 'nicht veröffentlicht'], ['Schaltfelder im Modell', '6: Einspeisung und 5 Abgänge (angenommen)'], ['Kabel, Filter, Eigenbedarfstrafo', 'üblicher Aufbau, angenommen'], ['Regelbarkeit', 'bis 10 % der Leistung je Sekunde']],
       q: ['edn', 'ebr'],
     },
     trafo: {
       t: 'Stromrichtertransformator', k: 'Macht aus Mittelspannung wenige Hundert Volt und sehr viel Strom.',
       p: [
-        'Der Transformator hat eine Wicklung für die Mittelspannung und zwei getrennte für die beiden Gleichrichter. Eine davon ist im Stern, die andere im Dreieck geschaltet. Dadurch sind ihre Spannungen um 30° gegeneinander verschoben.',
+        'Der Transformator hat eine Wicklung für die Mittelspannung und zwei getrennte für die beiden Gleichrichter. Eine davon ist im Stern, die andere im Dreieck geschaltet. Dadurch sind ihre Spannungen um 30° gegeneinander verschoben. In der Innenansicht siehst du beides: Die oberen Wicklungen enden gemeinsam an einer Schiene, dem Sternpunkt. Bei den unteren führt das Ende jeder Wicklung zum Anfang der nächsten, das ist das Dreieck.',
         'Das hat einen praktischen Nutzen: Die stärksten Oberschwingungen der beiden Gleichrichter heben sich im Transformator gegenseitig auf. Fachleute nennen das zwölfpulsig.',
         'Auf der Seite zur Halle fließen je Leiter rund 6.000 A. Deshalb steht der Transformator direkt an der Wand, und statt Kabeln führen dicke Schienen hinein: drei Phasen je Gleichrichter, zusammen sechs.',
       ],
-      z: [['Aufgabe', 'Trafo des Elektrolyseurs, belegt'], ['Schaltung', 'Stern und Dreieck, 12-pulsig (üblich, angenommen)'], ['Unterspannung', '900 V (angenommen)'], ['Strom je Leiter', 'ca. 6,1 kA bei Volllast (berechnet)'], ['Kühlung', 'Öl mit Radiatoren']],
+      z: [['Aufgabe', 'Trafo des Elektrolyseurs, belegt'], ['Oberspannung', 'im Stern geschaltet (angenommen)'], ['Unterspannung geschaltet', 'Stern und Dreieck, 12-pulsig (üblich, angenommen)'], ['Unterspannung', '900 V (angenommen)'], ['Strom je Leiter', 'ca. 6,1 kA bei Volllast (berechnet)'], ['Kühlung', 'Öl mit Radiatoren']],
       q: ['edn', 'ebr'],
     },
     gleichrichter: {
       t: 'Gleichrichter', k: 'Elektrolyse braucht Gleichstrom, das Netz liefert Drehstrom.',
       p: [
-        'Sechs Thyristoren je Gleichrichter lassen immer die beiden Phasen durch, zwischen denen gerade die passende Spannung liegt. Aus drei Sinuskurven wird so eine Gleichspannung mit sechs kleinen Wellen je Netzperiode. Eine Drossel glättet den Strom. Die Anzeige über dem Schrank zeigt beides stark verlangsamt.',
+        'Sechs Thyristoren je Gleichrichter lassen immer die beiden Phasen durch, zwischen denen gerade die passende Spannung liegt. Aus drei Sinuskurven wird so eine Gleichspannung mit sechs kleinen Wellen je Netzperiode. Eine Drossel, die Kupferspule im Schrank, glättet den Strom. Die Anzeige über dem Schrank zeigt beides stark verlangsamt.',
         'Zündet man die Thyristoren etwas später, sinkt die Spannung und mit ihr der Strom. Über diesen Zündwinkel wird die Wasserstoffmenge geregelt. Am Regler unten siehst du, wie er sich ändert.',
         'Statt Thyristoren bietet der Hersteller auch Transistoren (IGBT) an. Sie belasten das Netz weniger. Für Oberhausen ist die Bauart nicht veröffentlicht, die Netzfilter sprechen für Thyristoren.',
         'Die Streifen auf den Leitungen: gelb Drehstrom in drei Leitern, grün Gleichstrom, jeweils in Richtung vom Pluspol durch die Stacks zum Minuspol.',
       ],
-      z: [['Anzahl im Modell', '2, je einer für 12 Stacks (angenommen)'], ['Gleichspannung', 'ca. 1.130 V bei Volllast (berechnet)'], ['Gleichstrom', 'ca. 7,5 kA je Reihe (berechnet)'], ['Bauart', 'Thyristor oder IGBT'], ['Innenaufbau', 'vereinfacht']],
+      z: [['Anzahl im Modell', '2, je einer für 12 Stacks (angenommen)'], ['Gleichspannung', 'ca. 1.130 V bei Volllast (berechnet)'], ['Gleichstrom', 'ca. 7,5 kA je Reihe (berechnet)'], ['Bauart', 'Thyristor oder IGBT'], ['Innenaufbau', 'vereinfacht, ohne Sicherungen und Kühlwasser der Thyristoren']],
       q: ['ebr', 'edn', 'eis'],
     },
     h2: {
