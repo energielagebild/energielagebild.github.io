@@ -1,16 +1,108 @@
 {
- "stand": "2026-12-23T14:19:06Z",
+ "stand": "2026-12-23T20:03:18Z",
  "rows": [
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T14:00:00+00:00",
-   "titel": "Iran's Oil Blockade Could Reignite the War, DBS Warns",
+   "ts": "2026-12-23T19:00:00+00:00",
+   "titel": "China Makes New Inroads Into Central Asia’s Energy and Mining Sectors",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Oil-Blockade-Could-Reignite-the-War-DBS-Warns.html",
-   "teaser": "The current stalemate of “no peace, no war” in the Middle East could escalate if Iran’s oil exports continue to be severely restricted due to the U.S. blockade, according to DBS. Iran has been sneaking oil through unofficial channels not needing the Strait of Hormuz, bypassing the U.S. blockade in the Gulf of Oman. While the U.S.",
-   "titel_de": "Die Ölblockade des Iran könnte den Krieg wieder entfachen, warnt DBS",
-   "teaser_de": "Die derzeitige Pattsituation „weder Frieden noch Krieg“ im Nahen Osten könnte sich zuspitzen, wenn die Ölexporte des Iran aufgrund der US-Blockade weiterhin stark eingeschränkt werden, so die DBS. Der Iran hat Öl über inoffizielle Kanäle geschmuggelt, die die Straße von Hormus nicht benötigen, und so die US-Blockade im Golf von Oman umgangen. Während die USA"
+   "url": "https://oilprice.com/Energy/Energy-General/China-Makes-New-Inroads-Into-Central-Asias-Energy-and-Mining-Sectors.html",
+   "teaser": "Construction of the China–Kyrgyzstan–Uzbekistan railway has reached the 20-percent completion point, Kyrgyz Deputy Minister of Transport and Communications Baktyluu Mombekov recently announced. Limited railway operations are expected to begin in 2031, while the overall target completion date is late 2033, Mombekov added.",
+   "titel_de": "China dringt weiter in die Energie- und Bergbausektoren Zentralasiens vor",
+   "teaser_de": "Der Bau der Eisenbahnstrecke China–Kirgisistan–Usbekistan hat den Punkt von 20 Prozent Fertigstellung erreicht, wie der kirgisische stellvertretende Minister für Verkehr und Kommunikation, Baktyluu Mombekov, kürzlich bekannt gab. Es wird erwartet, dass der eingeschränkte Betrieb der Eisenbahn im Jahr 2031 aufgenommen wird, während der geplante Gesamtabschluss für Ende 2033 vorgesehen ist, fügte Mombekov hinzu."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T19:00:00+00:00",
+   "titel": "Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Oil-Revenue-Heads-for-Six-Year-Low-Despite-Price-Surge.html",
+   "teaser": "Russia is on track to collect its lowest annual oil and gas revenue since 2020, despite a 50% surge in Brent crude prices this year. Even a sharp recovery in tax receipts during the final months of 2026 has failed to make up for falling production and a record bill for domestic fuel subsidies.",
+   "titel_de": "Russlands Öleinnahmen steuern trotz Preisanstiegs auf ein Sechsjahrestief zu",
+   "teaser_de": "Russland ist auf dem besten Weg, trotz eines Anstiegs der Brent-Rohölpreise um 50 % in diesem Jahr die niedrigsten jährlichen Öl- und Gaseinnahmen seit 2020 zu erzielen. Selbst eine deutliche Erholung der Steuereinnahmen in den letzten Monaten des Jahres 2026 konnte den Produktionsrückgang und die Rekordbelastung durch die Inlands-Kraftstoffsubventionen nicht ausgleichen."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T18:53:10+00:00",
+   "titel": "U.S. Oil Rig Count Continues to Creep Up",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/US-Oil-Rig-Count-Continues-to-Creep-Up.html",
+   "teaser": "The total number of active drilling rigs for oil and gas in the United States rose in the latest reporting period, according to new data that Baker Hughes published Friday. The total rig count in the US is now 614, up 69 from this same time last year. The number of active oil rigs rose to 477 during the latest reporting period, according to the data. This is 68 above this same time last year.",
+   "titel_de": "Die Zahl der Ölbohrinseln in den USA steigt weiter an",
+   "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten ist laut neuen Daten, die Baker Hughes am Freitag veröffentlicht hat, im letzten Berichtszeitraum gestiegen. Die Gesamtzahl der Bohranlagen in den USA beträgt jetzt 614, was einem Anstieg um 69 gegenüber dem gleichen Zeitraum des Vorjahres entspricht. Laut den Daten stieg die Zahl der aktiven Ölbohranlagen im letzten Berichtszeitraum auf 477. Das sind 68 mehr als zum gleichen Zeitpunkt im vergangenen Jahr."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T17:30:00+00:00",
+   "titel": "Germany's Chemical Industry Braces for a Tougher 2027",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Germanys-Chemical-Industry-Braces-for-a-Tougher-2027.html",
+   "teaser": "Following a brief reprieve earlier this year, Germany’s chemicals industry expects a more difficult 2027 amid high energy and raw material costs, which are expected to expose the structural weakness of Europe’s chemicals sector.",
+   "titel_de": "Deutschlands Chemieindustrie bereitet sich auf ein schwierigeres Jahr 2027 vor",
+   "teaser_de": "Nach einer kurzen Atempause zu Beginn dieses Jahres rechnet die deutsche Chemieindustrie aufgrund der hohen Energie- und Rohstoffkosten mit einem schwierigeren Jahr 2027, das voraussichtlich die strukturellen Schwächen des europäischen Chemiesektors offenlegen wird."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T17:05:00+00:00",
+   "titel": "EIA Shows US Petroleum Inventories Resume Their Climb",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/EIA-Shows-US-Petroleum-Inventories-Resume-Their-Climb.html",
+   "teaser": "Crude oil inventories in the United States saw an increase of 800,000 barrels during the week ending December 18, according to new data from the U.S. Energy Information Administration (EIA) released on Wednesday. The increase brings commercial stockpiles to 423.3 million barrels, according to government data, which is right at the five-year average for this time of year.",
+   "titel_de": "EIA zeigt, dass die US-Erdölvorräte wieder ansteigen",
+   "teaser_de": "Die Rohölvorräte in den USA sind in der Woche bis zum 18. Dezember um 800.000 Barrel gestiegen, wie aus neuen Daten der US Energy Information Administration (EIA) hervorgeht, die am Mittwoch veröffentlicht wurden. Durch den Anstieg belaufen sich die kommerziellen Lagerbestände laut Regierungsangaben auf 423,3 Millionen Barrel, was genau dem Fünfjahresdurchschnitt für diese Jahreszeit entspricht."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T16:30:00+00:00",
+   "titel": "PJM Watchdog Wants Data Center Hookups Stopped Immediately",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/PJM-Watchdog-Wants-Data-Center-Hookups-Stopped-Immediately.html",
+   "teaser": "The independent watchdog of PJM Interconnection is urging the biggest U.S. grid operator to stop interconnecting large data center loads when there is not capacity available to serve them reliably.",
+   "titel_de": "Die Aufsichtsbehörde von PJM fordert die sofortige Einstellung von Rechenzentrumsanschlüssen",
+   "teaser_de": "Die unabhängige Aufsichtsbehörde von PJM Interconnection fordert den größten Netzbetreiber der USA auf, die Anbindung großer Rechenzentrenlasten einzustellen, wenn keine Kapazitäten vorhanden sind, um sie zuverlässig zu bedienen."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T15:27:07+00:00",
+   "titel": "AgNes-Festlegung veröffentlicht – Bestandsschutz für Großspeicher nur noch bis 31.12.",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/agnes-festlegung-veroeffentlicht-bestandsschutz-fuer-grossspeicher-nur-noch-bis-31-12/",
+   "teaser": "In der nun veröffentlichten Festlegung zur Reform der Allgemeinen Netzentgeltsystematik Strom (AgNes) gibt es nur wenige Änderungen zum vorher konsultierten Entwurf. Die gemeinschaftliche Gebäudeversorgung erwirkt die Gleichstellung mit Mieterstrom, Datum für finale Investitionsentscheidung bleibt der 31.12. Wir geben einen Überblick über die neue Systematik."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T15:21:00+00:00",
+   "titel": "Jahresrückblick 2026: Einigung im EU-Trilog zu Kundenanlage, schnelleren Genehmigungen und Netzanschlussverfahren",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-einigung-im-eu-trilog-zu-kundenanlage-schnelleren-genehmigungen-und-netzanschlussverfahren/",
+   "teaser": "Parlament, Rat und Kommission formulieren Vorgaben für schnellere und einfachere Genehmigungs- und Netzanschlussverfahren für Erneuerbare-Energien-Anlagen, Batteriespeicher und Elektroauto-Ladeinfrastruktur. Und fast nebenbei zeigen sie einen Weg zur langfristigen Rechtssicherheit für Kundenanlagen auf – besonders bedeutsam für Mieterstrom-Photovoltaik und ähnliche Konzepte. Dieser Artikel wurde erstmals am 19. 11."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T15:06:59+00:00",
+   "titel": "Zahlreiche Raketeneinschläge in Kiew gemeldet - Tote in Saporischschja",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
+   "teaser": "Kurz vor der geplanten Weihnachtswaffenruhe hat Russland die Ukraine massiv angegriffen. In Saporischschja starben mindestens neun Menschen, in Kiew fünf. In beiden Städten fiel teils der Strom aus."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T14:49:00+00:00",
+   "titel": "Shell to Exit Silicon Ranch, Completes Sprng Energy Sale",
+   "region": "Industrie",
+   "quelle": "Rigzone",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbGhLeVBqLWZyNDNodXozZENWOFI2Vlp0VURlRTdYNU9vWDhxQ3pCN3lHdmZVZ2ZockpxZms4WFZ5M25kZWVaY0JJX0YyWEc5eWJLVjZsdkVlV3k1SmlpMXRNMGdYZEJndkllSnNJV2xQS1c4LUE3RkpnSjNoU2ZXMGNsQ0NMZlRaU25rLWhadjJYcGg4VkMyVTcwdVZ6ZnlfeE5IRHhqVFBFa3RxSXBxWXJR?oc=5",
+   "teaser": "",
+   "titel_de": "Shell zieht sich aus Silicon Ranch zurück und schließt den Verkauf von Sprng Energy ab"
   },
   {
    "datum": "2026-12-23",
@@ -24,31 +116,11 @@
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T13:00:29+00:00",
-   "titel": "Marktbericht: Niedrigere Ölpreise - mit Folgen an der Tankstelle",
+   "titel": "Niedrigere Ölpreise - mit Folgen an der Tankstelle",
    "region": "Deutschland",
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/wirtschaft/finanzen/oelpreise-entspannung-tanken-guenstiger-100.html",
    "teaser": "Nachdem die Ölpreise auf dem Weltmarkt fünf Tage in Folge gestiegen waren, entspannen sie sich nun leicht. Davon profitieren vor Weihnachten auch Autofahrer. Der Aktienmarkt reagiert ebenfalls positiv."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T13:00:00+00:00",
-   "titel": "Goldman: Middle East Oil Exports Hold Up Despite Hormuz Slowdown",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Goldman-Middle-East-Oil-Exports-Hold-Up-Despite-Hormuz-Slowdown.html",
-   "teaser": "Oil exports from the Gulf countries were about 22 million barrels per day (bpd) in the middle of December despite a drop in tanker traffic through the Strait of Hormuz, according to Goldman Sachs.",
-   "titel_de": "Goldman: Ölexporte aus dem Nahen Osten halten sich trotz Verlangsamung in der Straße von Hormus",
-   "teaser_de": "Laut Goldman Sachs beliefen sich die Ölexporte aus den Golfstaaten Mitte Dezember trotz eines Rückgangs des Tankerverkehrs durch die Straße von Hormus auf rund 22 Millionen Barrel pro Tag (bpd)."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T12:27:25+00:00",
-   "titel": "AgNes-Festlegung veröffentlicht – Bestandsschutz für Großspeicher nur noch bis 31.12.",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/agnes-festlegung-veroeffentlicht-bestandsschutz-fuer-grossspeicher-nur-noch-bis-31-12/",
-   "teaser": "In der nun veröffentlichten Festlegung zur Reform der Allgemeinen Netzentgeltsystematik Strom (AgNes) gibt es nur wenige Änderungen zum vorher konsultierten Entwurf. Die gemeinschaftliche Gebäudeversorgung erwirkt die Gleichstellung mit Mieterstrom, Datum für finale Investitionsentscheidung bleibt der 31.12. Wir geben einen Überblick über die neue Systematik."
   },
   {
    "datum": "2026-12-23",
@@ -58,17 +130,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/23/deutschland-erreicht-beim-photovoltaik-ausbau-das-eeg-zwischenziel-fuer-2026-2/",
    "teaser": "Derzeit sind 128 Gigawatt Photovoltaik-Leistung installiert. Um das Ziel für 2030 zu erreichen, muss in den nächsten Jahren mehr Leistung zugebaut werden als dies zuletzt der Fall war. Der Bundesverband Solarwirtschaft warnt, dass EEG-Novelle und Netzpaket gegenteilig wirken werden. Dieser Artikel wurde erstmals am 20. August 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T12:00:00+00:00",
-   "titel": "European Gas Prices Jump as Two LNG Tankers Are Hit Near Hormuz",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/European-Gas-Prices-Jump-as-Two-LNG-Tankers-Are-Hit-Near-Hormuz.html",
-   "teaser": "Europe’s benchmark natural gas prices jumped by nearly 2% early on Wednesday in Amsterdam after two LNG carriers were struck near the Strait of Hormuz on Tuesday. The front-month price at the Dutch Title Transfer Facility (TTF), the benchmark for Europe’s gas trading, jumped by 1.7% to top 70 euros per megawatt-hour (MWh) again.",
-   "titel_de": "Europäische Gaspreise steigen, nachdem zwei LNG-Tanker in der Nähe von Hormuz getroffen wurden",
-   "teaser_de": "Die europäischen Referenzpreise für Erdgas stiegen am frühen Mittwochmorgen in Amsterdam um fast 2 %, nachdem am Dienstag zwei LNG-Tanker in der Nähe der Straße von Hormus angegriffen worden waren. Der Frontmonatspreis an der niederländischen Title Transfer Facility (TTF), dem Benchmark für den europäischen Gashandel, stieg um 1,7 % und erreichte damit erneut über 70 Euro pro Megawattstunde (MWh)."
   },
   {
    "datum": "2026-12-23",
@@ -108,63 +169,12 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T10:00:00+00:00",
-   "titel": "Iran Reports Another Oil Tanker Ablaze Near the Strait of Hormuz",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Reports-Another-Oil-Tanker-Ablaze-Near-the-Strait-of-Hormuz.html",
-   "teaser": "An oil tanker caught fire early on Wednesday after hitting a naval mine in the Strait of Hormuz in an area restricted by Iran for navigation, the Iranian Navy said in the third such incident it has reported over the past 24 hours.",
-   "titel_de": "Iran meldet einen weiteren brennenden Öltanker in der Nähe der Straße von Hormus",
-   "teaser_de": "Ein Öltanker sei am frühen Mittwochmorgen in Brand geraten, nachdem er in der Straße von Hormus in einem von Iran für die Schifffahrt gesperrten Gebiet auf eine Seemine gestoßen sei, teilte die iranische Marine im Rahmen des dritten Vorfalls dieser Art mit, den sie in den letzten 24 Stunden gemeldet hat."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T09:13:00+00:00",
-   "titel": "Jahresrückblick 2026: Bundeswirtschaftsministerium konkretisiert Wertschöpfungsbonus für Wärmepumpen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-bundeswirtschaftsministerium-konkretisiert-wertschoepfungsbonus-fuer-waermepumpen/",
-   "teaser": "Wärmepumpen aus der EU und 85 weiteren \"assoziierten\" Märkten sollen ab Juli 2027 einen 15-prozentigen Wertschöpfungsbonus erhalten, sofern die Endmontage laut Hersteller in einem der gelisteten Länder erfolgt ist. Gleichzeitig wird die Grundförderung um 15 Prozent reduziert. Das Bundeswirtschaftsministerium will nun wissen, ob die Formulierung und der bürokratische Aufwand angemessen sind."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T08:40:00+00:00",
-   "titel": "IEA Chief Warns Iran War Will Reshape Global Energy for 25 Years",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/IEA-Chief-Warns-Iran-War-Will-Reshape-Global-Energy-for-25-Years.html",
-   "teaser": "The war between the United States and Israel with Iran has created a “new energy world” and will continue to affect the global energy system in 2027 in an even more obvious way, the head of the International Energy Agency, Fatih Birol, told the Financial Times.",
-   "titel_de": "IEA-Chef warnt: Ein Krieg mit dem Iran wird die globale Energieversorgung 25 Jahre lang verändern",
-   "teaser_de": "Der Krieg zwischen den Vereinigten Staaten und Israel einerseits und dem Iran andererseits hat eine „neue Energiewelt“ geschaffen und wird sich 2027 auf noch deutlichere Weise auf das globale Energiesystem auswirken, sagte der Direktor der Internationalen Energieagentur, Fatih Birol, der Financial Times."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T08:20:23+00:00",
-   "titel": "Zahlreiche Raketeneinschläge in Kiew gemeldet - Tote in Saporischschja",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
-   "teaser": "Kurz vor der geplanten Weihnachtswaffenruhe hat Russland die Ukraine massiv angegriffen. In Saporischschja starben mindestens neun Menschen, in Kiew zwei. In beiden Städten fiel teils der Strom aus."
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T08:03:38+00:00",
    "titel": "\"Die Volatilität wird ein Stück weit das neue Normal bleiben\"",
    "region": "Industrie",
    "quelle": "Vattenfall",
    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOMlZqWmpWWFFSd3YxaXFqQ2N6ejh0RXFXUVBIRmdIQWtvZVR4clpMRU4xZWx4TUlKWkpYQUNnVzhvd05wOEk0Z2Q1UzlWR3NDWkhhR0czVElmSkFxanJqTXBmUmhLZEdfcXlCMlhsVWFWcXFsdFRkaHlQT3YzT1htNjc0N29QNjc0WVBhOE9tYU9MM3dKbmlkSGdpbTh3MFRpdjViTFNqSW9IeXpJcmlz?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T07:35:00+00:00",
-   "titel": "Woodside Ships First LNG From $12.5 Billion Scarborough Project",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Woodside-Ships-First-LNG-From-125-Billion-Scarborough-Project.html",
-   "teaser": "Woodside Energy has started shipping liquefied gas from the Scarborough LNG project in Western Australia, with the first cargo headed for Japan, Bloomberg reported today, citing a regulatory filing. The facility is worth $12.5 billion and will have an annual capacity of 8 million tons of liquefied natural gas.",
-   "titel_de": "Woodside liefert erstes LNG aus dem 12,5 Mrd. USD teuren Scarborough-Projekt",
-   "teaser_de": "Woodside Energy hat mit dem Versand von Flüssiggas aus dem Scarborough-LNG-Projekt in Westaustralien begonnen, wobei die erste Ladung nach Japan unterwegs ist, berichtete Bloomberg heute unter Berufung auf eine behördliche Meldung. Die Anlage hat einen Wert von 12,5 Milliarden US-Dollar und wird eine Jahreskapazität von 8 Millionen Tonnen Flüssigerdgas haben."
   },
   {
    "datum": "2026-12-22",
@@ -193,16 +203,6 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/inland/innenpolitik/reiche-wirtschaftsministerin-bilanz-100.html",
    "teaser": "Wirtschaftsministerin Reiche setzt auf mehr Marktwirtschaft und weniger staatliche Förderung in der Energiepolitik. Ihr Kurs sorgte in diesem Jahr mehrmals für Spannungen - auch innerhalb der schwarz-roten Koalition. Von Jakob Mayr."
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T14:34:00+00:00",
-   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOZU5PbjF6NmFiaGNYUnBFbE5xR1RwOGdyQ2ZYbXRDM0JYMUdYY3Jwai1BYnhkSXA4Z1BLbmZtMmxWcHpwZmRYOVltckJGY0IxS2liWmJaanBvMmRaTFU1TEdHODhWSlV2SzJBVktkWVhQRS1zSF9nSjRzU05GUWVvWUN2VnlWV2Z4OVI0eXln?oc=5",
-   "teaser": "",
-   "titel_de": "Hohe Ölpreise halten an: Wird das Energiegeschäft von BP davon profitieren?"
   },
   {
    "datum": "2026-12-22",
@@ -240,15 +240,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/bestenlisten/testsieger/top-10-die-beste-powerstation-im-test-energie-fuer-stromausfall-und-camping/1f379f0?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Mobile Solargeneratoren liefern netzunabhängig Strom – unterwegs oder daheim. Wir zeigen die besten zehn Powerstations aus über 60 Tests."
-  },
-  {
-   "datum": "2026-12-20",
-   "ts": "2026-12-20T07:08:00+00:00",
-   "titel": "Über 3 Millionen Batteriespeicher in Deutschland registriert",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Ueber-3-Millionen-Batteriespeicher-in-Deutschland-registriert-11567020.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "In Deutschland sind über drei Millionen Batteriespeicher aktiv. Vor allem Großspeicher verzeichnen laut Branchenverband BSB ein Rekordplus."
   },
   {
    "datum": "2026-12-19",
@@ -313,6 +304,15 @@
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
   },
   {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T07:00:00+00:00",
+   "titel": "Neue Klimaklage gegen RWE",
+   "region": "Industrie",
+   "quelle": "klimareporter°",
+   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSVGpYRUdLaXZvR2RqSXNxS2t5V09OUHBtOVRWVm5kdGExZDBJcG1jTzNNMm1oWTViSFg4N010ay1NS2k2T2JaVER2ZkQydTFBNE1GdWdiWW40Y2VLSm1HNlhFMUhQbm5NTEpQOTVwMnI?oc=5",
+   "teaser": ""
+  },
+  {
    "datum": "2026-12-17",
    "ts": "2026-12-17T17:56:27+00:00",
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
@@ -341,15 +341,6 @@
    "region": "Industrie",
    "quelle": "DIE ZEIT",
    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOVVcwalhvelBrUDJQS3h0b3ItTmt5Z0xkeFRTOHo1ZHVXX2Ezem5oMHBRZnRDd1RuaWF3TGthT3kxNFBTNk55dnBPckhGSWZtM3BiVjhiSmc1a3lxSVdBMG5BaEFleXl0aDVUOWFYM2Qxam5hMF9HT2FibVUwQTI3QXQ2QTJaaGN1NV8xUGU5emRvemQ4ZlJB?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T08:29:00+00:00",
-   "titel": "Batteriespeicher Neckarwestheim: EnBW gibt grünes Licht",
-   "region": "Industrie",
-   "quelle": "EnBW",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQNnZZam9GVW9SbjVsemJWampsTzlHMktVclB5N1h6ZGxGVU0wTHFfZFFYNVI3UHpOVFNhUFZUYVZ5SXlpalJ4RHFNUGRLNGpadUl5SGQyUUlrZHZOUVp1WVk0R2d3MXE0ZmZxQ05UX1JGZm11WGlFakU4aXB5d2ZHbExBZndWTGV1MmYtMFZjSzRhb0VaOXlTeE9nVkc?oc=5",
    "teaser": ""
   },
   {
