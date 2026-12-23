@@ -197,7 +197,7 @@
       <article class="c glass s12 rv" id="card-netz" data-upd="netz">
         <div class="c-h"><h3>Das deutsche Stromnetz</h3><span class="tag">ab 110 kV</span></div>
         <p class="sub">Jede Leitung an ihrem echten Ort: das Höchstspannungsnetz, das Strom quer durchs Land bringt, und das Hochspannungsnetz darunter, das ihn in die Regionen verteilt.</p>
-        <div class="c-ctl"><div class="seg" id="nz-seg" role="tablist" aria-label="Spannungsebene"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="hoch">Höchstspannung</button><button type="button" role="tab" aria-selected="false" data-v="mittel">Hochspannung</button></div></div>
+        <div class="c-ctl"><div class="seg" id="nz-seg" role="tablist" aria-label="Spannungsebene"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="hoch">Höchstspannung</button><button type="button" role="tab" aria-selected="false" data-v="mittel">Hochspannung</button><button type="button" role="tab" aria-selected="false" data-v="betreiber">Betreiber</button></div></div>
         <div class="wx">
           <div class="wx-l"><div class="chart" id="c-netz" role="img" aria-label="Karte: Hoch- und Höchstspannungsleitungen in Deutschland"></div></div>
           <ol class="nz-st" id="nz-stufen">
@@ -208,6 +208,13 @@
             <li class="mute" style="--c:#8a8a94"><b>10 bis 30 kV</b><span class="km">Mittelspannung, rund 535.000 km</span><p>Meist als Kabel unter der Straße, deshalb nicht auf der Karte.</p></li>
             <li class="mute" style="--c:#5c5c66"><b>400 V</b><span class="km">Niederspannung, rund 1,3 Mio. km</span><p>Von der Ortsnetzstation bis zur Steckdose.</p></li>
           </ol>
+          <ul class="nz-st nz-bt" id="nz-betreiber" hidden>
+            <li data-op="Amprion"><button type="button" aria-pressed="false"><b>Amprion</b><span class="km"></span></button><p>Nordrhein-Westfalen, Rheinland-Pfalz und Saarland, dazu Leitungen im Emsland, in Hessen, Baden-Württemberg und Bayerisch-Schwaben.</p></li>
+            <li data-op="TenneT"><button type="button" aria-pressed="false"><b>TenneT</b><span class="km"></span></button><p>Von der dänischen Grenze über Niedersachsen und Hessen bis nach Bayern, dazu die Anschlüsse der Windparks in der Nordsee.</p></li>
+            <li data-op="50Hertz"><button type="button" aria-pressed="false"><b>50Hertz</b><span class="km"></span></button><p>Der Osten mit Berlin, dazu Hamburg und die Windparks in der Ostsee.</p></li>
+            <li data-op="TransnetBW"><button type="button" aria-pressed="false"><b>TransnetBW</b><span class="km"></span></button><p>Der größte Teil von Baden-Württemberg. Das Unternehmen gehört mehrheitlich der EnBW.</p></li>
+            <li data-op="sonst"><b>Andere</b><p>Betreiber aus Nachbarländern, einzelne Unternehmen und Leitungen ohne eindeutige Angabe. Das 110-kV-Netz gehört regionalen Betreibern wie Westnetz, Avacon Netz oder Netze BW.</p></li>
+          </ul>
         </div>
       </article>
       <article class="c glass s6 rv" id="card-grenz" data-upd="std">

@@ -2202,32 +2202,49 @@
     { b: 2, k: '380', c: '#ff5436', w: 1.9, n: '380 kV', t: 'Höchstspannung' },
     { b: 1, k: 'hgue', c: '#d79bff', w: 1.9, n: 'Gleichstrom', t: 'HGÜ' },
   ];
-  S.nzMode = 'alle';
+  /* Übertragungsnetzbetreiber: Name laut Daten, Farbe */
+  const NZB = { Amprion: '#ffab2e', TenneT: '#3fa0ff', '50Hertz': '#ff5c93', TransnetBW: '#4fe39a' }, NZX = '#9a9aa6';
+  const nzB = (o) => { const n = (o || '').split(', ')[0]; return NZB[n] ? n : 'sonst'; };
+  S.nzMode = 'alle'; S.nzOp = null;
   function drawNetz() {
     const box = $('#c-netz'); if (!box) return;
     segInit('#nz-seg', 'nzMode', () => box._netz && box._netz.mode());
     nzNear(box, async () => {
       let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-strom')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
       if (nzDa(box)) return;
-      const lines = D.l.map(([m, o, kab, n, c]) => ({ m, o: D.ops[o], kab, n, c }));
-      const MASK = { alle: 15, hoch: 7, mittel: 8 }; const on = () => MASK[S.nzMode] || 15;
+      const lines = D.l.map(([m, o, kab, n, c]) => ({ m, o: D.ops[o], b: nzB(D.ops[o]), kab, n, c }));
+      const MASK = { alle: 15, hoch: 7, mittel: 8, betreiber: 7 }; const on = () => MASK[S.nzMode] || 15, byOp = () => S.nzMode === 'betreiber', opOn = (b) => !S.nzOp || S.nzOp === b;
       const paths = {}; let subP = null;
       /* Trägt ein Mast mehrere Ebenen, zählt in der Gesamtansicht die höchste */
       const top = (m, mask) => { const x = m & mask; return x & 1 ? 1 : x & 2 ? 2 : x & 4 ? 4 : x & 8 ? 8 : 0; };
       const build = (mask) => { if (paths[mask]) return paths[mask]; const P = {}; NZV.forEach((v) => { P[v.b] = new Path2D(); }); lines.forEach((l) => { const v = top(l.m, mask); if (v) nzTrace(P[v], l.p); }); return (paths[mask] = P); };
+      let opP = null;
+      const drawOps = (g, z, fine) => {
+        if (!opP) { opP = {}; ['sonst', ...Object.keys(NZB)].forEach((b) => { opP[b] = new Path2D(); }); lines.forEach((l) => { if (l.m & 7) nzTrace(opP[l.b], l.p); }); }
+        const w = 1.9 * (.55 + .45 * fine);
+        Object.keys(opP).sort((a, b) => opOn(a) - opOn(b)).forEach((b) => { const a = opOn(b); g.strokeStyle = a ? NZB[b] || NZX : NZX;
+          if (a && NZB[b]) { g.globalAlpha = .16; g.lineWidth = w * 4 / z; g.stroke(opP[b]); }
+          g.globalAlpha = a ? 1 : .3; g.lineWidth = w * (a ? 1 : .6) / z; g.stroke(opP[b]); });
+      };
       const K = netzKarte(box, geo, lines, {
-        pick: (l) => !!(l.m & on()), prio: (l) => (l.m & 7 ? .35 : 1),
+        pick: (l) => !!(l.m & on()) && (!byOp() || opOn(l.b)), prio: (l) => (l.m & 7 ? .35 : 1),
         draw: (g, k, W, proj) => {
           const mask = on(), P = build(mask), z = Math.pow(k, .62), fine = Math.min(1, W / 620);
-          NZV.forEach((v) => { if (!(mask & v.b)) return; const w = v.w * (v.b === 8 && mask === 8 ? 1.25 : 1) * (.55 + .45 * fine);
+          if (byOp()) drawOps(g, z, fine);
+          else NZV.forEach((v) => { if (!(mask & v.b)) return; const w = v.w * (v.b === 8 && mask === 8 ? 1.25 : 1) * (.55 + .45 * fine);
             if (v.b !== 8) { g.strokeStyle = v.c; g.globalAlpha = .16; g.lineWidth = w * 4 / z; g.stroke(P[v.b]); }
             g.globalAlpha = v.b === 8 ? (mask === 8 ? .95 : .62) : 1; g.strokeStyle = v.c; g.lineWidth = w / z; g.stroke(P[v.b]); });
           g.globalAlpha = 1;
           if (mask & 6) { subP = subP || D.s.map(([x, y]) => proj([x / 1000, y / 1000])); const r = (.9 + .5 * fine) * Math.pow(k, .45) / k; g.fillStyle = '#fff'; g.beginPath(); subP.forEach(([x, y]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }); g.fill(); }
         },
-        info: (l) => { const lv = NZV.filter((v) => l.m & v.b).reverse(); return [[l.n || (l.kab ? 'Kabel' : 'Freileitung')], ...lv.map((v) => [v.n, v.t, v.c]), ...(l.n && l.kab ? [['Kabel']] : []), ...(l.o ? [[l.o, 'Betreiber']] : [])]; },
+        info: (l) => { const lv = NZV.filter((v) => l.m & v.b).reverse(); return [[l.n || (l.kab ? 'Kabel' : 'Freileitung')], ...lv.map((v) => [v.n, v.t, v.c]), ...(l.n && l.kab ? [['Kabel']] : []), ...(l.o ? [[l.o, 'Betreiber', ...(byOp() ? [NZB[l.b] || NZX] : [])]] : [])]; },
       });
-      K.mode = () => { K.clear(); K.redraw(); const m = on(); $$('#nz-stufen [data-b]').forEach((r) => r.classList.toggle('off', !(+r.dataset.b & m))); };
+      const bl = $('#nz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
+      rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', NZB[n] || NZX); if (!NZB[n]) return; r.querySelector('.km').textContent = `${nf(Math.round(D.uenb[n] / 100) * 100)} km Trassen`;
+        r.querySelector('button').onclick = () => { S.nzOp = S.nzOp === n ? null : n; K.mode(); }; });
+      K.mode = () => { K.clear(); K.redraw(); const m = on(); bl.hidden = !byOp(); $('#nz-stufen').hidden = byOp();
+        rows.forEach((r) => { r.classList.toggle('off', !opOn(r.dataset.op)); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.nzOp === r.dataset.op); });
+        $$('#nz-stufen [data-b]').forEach((r) => r.classList.toggle('off', !(+r.dataset.b & m))); };
       K.mode();
     });
   }
