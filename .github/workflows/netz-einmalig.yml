@@ -1,0 +1,47 @@
+name: Netzkarte bauen (einmalig)
+on:
+  push:
+    branches: [claude/project-thread-aquqv3]
+    paths: [scripts/build_netz_gas.py, .github/workflows/netz-einmalig.yml]
+permissions:
+  contents: write
+jobs:
+  netz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        id: c
+        with:
+          path: |
+            gas.geojsonseq
+            trassen.opl
+          key: gas-1
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get install -y -q osmium-tool >/dev/null
+          for u in https://download.geofabrik.de/europe/germany-latest.osm.pbf https://download.openstreetmap.fr/extracts/europe/germany-latest.osm.pbf https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/germany-latest.osm.pbf; do
+            echo "== $u"; curl -fSL -sS --retry 3 --retry-all-errors --connect-timeout 20 -o /tmp/de.pbf "$u" && osmium fileinfo /tmp/de.pbf && break
+          done
+          osmium tags-filter /tmp/de.pbf w/man_made=pipeline nwr/pipeline=substation nwr/substation=compression nwr/man_made=pumping_station nwr/industrial=gas,natural_gas,gas_storage -o /tmp/gas.osm.pbf
+          osmium export /tmp/gas.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o gas.geojsonseq
+          osmium tags-filter -R /tmp/de.pbf r/route=pipeline r/type=pipeline -o /tmp/trassen.osm.pbf && osmium cat /tmp/trassen.osm.pbf -o trassen.opl
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            gas.geojsonseq
+            trassen.opl
+          key: gas-1
+      - run: |
+          python scripts/build_netz_gas.py gas.geojsonseq trassen.opl > netz-log.txt 2>&1 || true
+          echo "## Relationen" >> netz-log.txt; cut -d' ' -f1,8 trassen.opl | cut -c1-260 | head -150 >> netz-log.txt
+      - run: |
+          git config user.name "lagebild-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add netz-log.txt; [ -f assets/netz-gas.json ] && git add assets/netz-gas.json
+          git commit -m "Gasnetz: Leitungen aus OpenStreetMap" && git pull --rebase -q && git push
