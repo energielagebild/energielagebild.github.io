@@ -17,8 +17,10 @@ jobs:
       - uses: actions/cache/restore@v4
         id: c
         with:
-          path: strom.geojsonseq
-          key: strom-1
+          path: |
+            strom.geojsonseq
+            trassen.opl
+          key: strom-2
       - if: steps.c.outputs.cache-hit != 'true'
         run: |
           sudo apt-get install -y -q osmium-tool >/dev/null
@@ -28,12 +30,15 @@ jobs:
           ls -la /tmp/de.pbf
           osmium tags-filter /tmp/de.pbf w/power=line,cable nwr/power=substation -o /tmp/strom.osm.pbf
           osmium export /tmp/strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
+          osmium tags-filter -R /tmp/de.pbf r/route=power -o /tmp/trassen.osm.pbf && osmium cat /tmp/trassen.osm.pbf -o trassen.opl
       - if: steps.c.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: strom.geojsonseq
-          key: strom-1
-      - run: python scripts/build_netz.py strom.geojsonseq 2>&1 | tee netz-log.txt
+          path: |
+            strom.geojsonseq
+            trassen.opl
+          key: strom-2
+      - run: python scripts/build_netz.py strom.geojsonseq trassen.opl 2>&1 | tee netz-log.txt
       - run: |
           git config user.name "lagebild-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

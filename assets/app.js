@@ -2303,7 +2303,7 @@
     oil: () => [S.ks && S.ks.stand ? 'Preise vom ' + fD(S.ks.stand) : '', 'wöchentlich (EU Weekly Oil Bulletin)'],
     h2: () => [S.zk && S.zk.h2 ? 'Stand ' + S.zk.h2.stand + ', ' + S.zk.h2.quelle : '', 'vierteljährlich mit dem nächsten Wasserstoffmonitor'],
     h2c: () => [autoT(), 'stündlich (Strom-, Gas- und CO₂-Preise)'],
-    netz: () => ['NETZSTAND', 'etwa einmal im Jahr (Leitungen ändern sich langsam)'],
+    netz: () => ['OpenStreetMap, 12/2026', 'etwa einmal im Jahr (Leitungen ändern sich langsam)'],
     h2netz: () => ['Genehmigung vom 22.10.2024, in Betrieb laut Netzbetreibern 10/2026', 'mit dem Netzentwicklungsplan Gas und Wasserstoff'],
     modi: () => ['Busse und Bahn 2025, Lkw 01.10.2025', 'voraussichtlich März 2027 (Bahn-Bericht, KBA)'],
     kba_neu: () => [S.zk && S.zk.emob ? S.zk.emob.monat : '', 'monatlich, Anfang des Folgemonats (KBA)'],

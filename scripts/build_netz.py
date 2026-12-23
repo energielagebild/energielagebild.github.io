@@ -4,17 +4,39 @@ Selten nötig, etwa einmal im Jahr. Braucht osmium-tool und rund 5 GB Platz:
   curl -LO https://download.geofabrik.de/europe/germany-latest.osm.pbf
   osmium tags-filter germany-latest.osm.pbf w/power=line,cable nwr/power=substation -o strom.osm.pbf
   osmium export strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
-  python3 scripts/build_netz.py strom.geojsonseq
+  osmium tags-filter -R germany-latest.osm.pbf r/route=power -o trassen.osm.pbf && osmium cat trassen.osm.pbf -o trassen.opl
+  python3 scripts/build_netz.py strom.geojsonseq trassen.opl
 
 Format: {stand, km: {hgue, 380, 220, 110}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
 Koordinaten in Tausendstel Grad, ab dem zweiten Punkt als Differenz. Maske: 1 = Gleichstrom, 2 = 380 kV, 4 = 220 kV, 8 = 110 kV
 (ein Mast kann mehrere Ebenen tragen).
 """
-import collections, datetime, json, math, pathlib, sys
+import collections, datetime, json, math, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOL = 0.0022          # Vereinfachung in Grad Breite, rund 250 m
 HGUE, V380, V220, V110 = 1, 2, 4, 8
+STUMMEL = 0.4         # km: kürzere lose Enden (Portale in Umspannwerken) entfallen
+
+# Kabelabschnitte liegen teils schon, übertragen aber noch keinen Strom (Stand 12/2026)
+IM_BAU = re.compile(r"s(ü|ue)d(ost)?link|bornholm|a-nord|neuconnect|balwin|lanwin|borwin ?[46]|dolwin ?4", re.I)
+# Eingetragene Namen, die es nicht mehr gibt oder die nur anders geschrieben sind: (Muster, Name im Höchstspannungsnetz, Name bei 110 kV)
+BETREIBER = [(re.compile(a, re.I), b, c) for a, b, c in [
+    (r"tennet|transpower", "TenneT", "TenneT"), (r"amprion", "Amprion", "Amprion"), (r"50 ?hertz", "50Hertz", "50Hertz"),
+    (r"transnet ?bw|enbw transport", "TransnetBW", "TransnetBW"),
+    (r"^vattenfall.*(berlin)", "50Hertz", "Stromnetz Berlin"), (r"^vattenfall.*(hamburg)|^hew$", "50Hertz", "Hamburger Energienetze"), (r"^vattenfall", "50Hertz", ""),
+    (r"stromnetz hamburg|hamburger energienetze", "Hamburger Energienetze", "Hamburger Energienetze"), (r"stromnetz berlin", "Stromnetz Berlin", "Stromnetz Berlin"),
+    (r"^rwe|westnetz", "Amprion", "Westnetz"), (r"netze ?bw|^enbw|energieversorgung schwaben|^evs|neckarwerke", "TransnetBW", "Netze BW"),
+    (r"e\.?dis|e\.?on.?edis", "50Hertz", "E.DIS"), (r"avacon", "TenneT", "Avacon Netz"), (r"schleswig-holstein|^hsn$", "TenneT", "Schleswig-Holstein Netz"),
+    (r"bayernwerk", "TenneT", "Bayernwerk Netz"), (r"westfalen.?weser", "TenneT", "Westfalen Weser Netz"), (r"^e\.?on", "TenneT", ""),
+    (r"mitnetz|enviam", "50Hertz", "Mitnetz Strom"), (r"th(ü|ue)ringer.energienetze", "50Hertz", "Thüringer Energienetze"), (r"wemag", "50Hertz", "WEMAG Netz"),
+    (r"lechwerke|^lew\b", "Amprion", "LVN (Lechwerke)"), (r"enervie|mark-e", "Amprion", "Enervie Vernetzt"), (r"pfalzwerke", "Amprion", "Pfalzwerke Netz"),
+    (r"n-energie|n-ergie", "TenneT", "N-ERGIE Netz"), (r"wesernetz|swb netz", "Wesernetz", "Wesernetz"), (r"^syna|s(ü|ue)wag", "Amprion", "Syna"),
+    (r"sachsenenergie|drewag", "50Hertz", "SachsenNetze"), (r"wsw", "WSW Netz", "WSW Netz"), (r"mvv", "MVV Netze", "MVV Netze"),
+    (r"^bahn$|^sbb$|^sma$|tr(ä|ae)ger|windkraft|windpower|gmbh & co", "", ""),
+]]
+HGUE_OP = {"ALEGrO": "Amprion, Elia", "Ultranet": "Amprion, TransnetBW", "Baltic Cable": "Baltic Cable", "Kontek": "50Hertz, Energinet",
+           "NordLink": "TenneT, Statnett", "COBRAcable": "TenneT, Energinet"}
 
 
 def zahlen(t):
@@ -40,8 +62,9 @@ def maske(tags):
     m = 0
     if f and all(x == 0 for x in f):
         return HGUE if max(v, default=0) >= 100_000 else 0
-    for x in v:
-        m |= V380 if x >= 300_000 else V220 if x >= 200_000 else V110 if 100_000 <= x < 160_000 else 0
+    for i, x in enumerate(v):
+        dc = len(f) == len(v) and f[i] == 0 or x in (250_000, 300_000, 320_000, 450_000) or x > 500_000
+        m |= (HGUE if x >= 100_000 else 0) if dc else V380 if x >= 300_000 else V220 if x >= 200_000 else V110 if 100_000 <= x < 130_000 else 0
     return m
 
 
@@ -75,29 +98,45 @@ def rdp(p, tol):
 
 
 def ketten(ways):
-    """Hängt Teilstücke mit gleichen Eigenschaften an Punkten zusammen, an denen genau zwei enden."""
-    ends = collections.defaultdict(list)
-    for i, w in enumerate(ways):
-        ends[w[0]].append(i)
-        ends[w[-1]].append(i)
-    used, out = set(), []
-    for i in range(len(ways)):
-        if i in used:
-            continue
-        used.add(i)
-        line = list(ways[i])
-        for _ in range(2):
-            while True:
-                nxt = [j for j in ends[line[-1]] if j not in used]
-                if len(ends[line[-1]]) != 2 or not nxt:
-                    break
-                j = nxt[0]
-                used.add(j)
-                w = ways[j]
-                line += w[1:] if w[0] == line[-1] else w[-2::-1]
-            line.reverse()
-        out.append(line)
-    return out
+    """ways: [(maske, betreiber, kabel, name, punkte)]. Legt doppelt gezeichnete Abschnitte zusammen und verbindet alles, was ohne
+    Abzweig und mit gleichen Eigenschaften weiterläuft. Kurze lose Enden entfallen."""
+    kanten = {}
+    for m, op, kab, name, p in ways:
+        for a, b in zip(p, p[1:]):
+            if a == b:
+                continue
+            k = (a, b) if a < b else (b, a)
+            alt = kanten.get(k)
+            kanten[k] = (alt[0] | m, alt[1] or op, alt[2] & kab, alt[3] or name) if alt else (m, op, kab, name)
+    nb = collections.defaultdict(list)
+    for a, b in kanten:
+        nb[a].append(b)
+        nb[b].append(a)
+    art = lambda a, b: kanten[(a, b) if a < b else (b, a)]
+    durch = lambda q: len(nb[q]) == 2 and art(q, nb[q][0]) == art(q, nb[q][1])
+    offen, out = set(kanten), []
+
+    def lauf(a, b):
+        line = [a, b]
+        offen.discard((a, b) if a < b else (b, a))
+        while durch(line[-1]):
+            q = line[-1]
+            c = nb[q][0] if nb[q][1] == line[-2] else nb[q][1]
+            k = (q, c) if q < c else (c, q)
+            if k not in offen:
+                break
+            offen.discard(k)
+            line.append(c)
+        return line
+    for a in list(nb):
+        if not durch(a):
+            for b in nb[a]:
+                if ((a, b) if a < b else (b, a)) in offen:
+                    out.append((art(a, b), lauf(a, b)))
+    while offen:  # Ringe
+        a, b = next(iter(offen))
+        out.append((art(a, b), lauf(a, b)))
+    return [(e, p) for e, p in out if km(p) >= STUMMEL or len(nb[p[0]]) > 1 and len(nb[p[-1]]) > 1]
 
 
 def kodiere(p):
@@ -114,35 +153,55 @@ def kodiere(p):
     return out
 
 
-def betreiber(s):
-    s = (s or "").split(";")[0].strip()
-    for a, b in {"TenneT": "TenneT", "Amprion": "Amprion", "50Hertz": "50Hertz", "TransnetBW": "TransnetBW", "Transnet BW": "TransnetBW"}.items():
-        if a.lower() in s.lower():
-            return b
-    return s
+def betreiber(s, m):
+    s = (s or "").split(";")[0].replace("_", " ").strip()
+    if m == HGUE:
+        return s
+    for muster, hoch, mittel in BETREIBER:
+        if muster.search(s):
+            return hoch if m & (V380 | V220) else mittel
+    return re.sub(r",? (GmbH|AG|SE)$", "", s)
+
+
+def gleichstrom(name, op):
+    """Einheitliche Namen der Gleichstromverbindungen."""
+    w = re.search(r"(Bor|Dol|Hel|Syl)win ?(\d)( & 2)?", name, re.I)
+    if w:
+        return f"{w[1].capitalize()}Win{w[2]}" + (" und DolWin2" if w[3] else ""), "TenneT"
+    for a, b in {"lüttich": "ALEGrO", "ultranet": "Ultranet", "baltic": "Baltic Cable", "kontek": "Kontek", "nordlink": "NordLink", "cobra": "COBRAcable"}.items():
+        if a in name.lower():
+            return b, HGUE_OP[b]
+    return name, op
 
 
 def schreibe(leitungen, werke, stand):
     """leitungen: [(maske, betreiber, kabel, name, [(lon, lat), …])], werke: [(lon, lat, maske, name)]"""
-    grp = collections.defaultdict(list)
-    for m, op, kab, name, p in leitungen:
-        grp[(m, op, kab, name)].append([tuple(x) for x in p])
     ops, L, sumkm = [], [], collections.Counter()
-    for (m, op, kab, name), ways in sorted(grp.items(), key=lambda t: (-t[0][0], str(t[0]))):
-        if op not in ops:
-            ops.append(op)
-        for p in ketten(ways):
-            for b, k in ((HGUE, "hgue"), (V380, "380"), (V220, "220"), (V110, "110")):
-                if m & b:
-                    sumkm[k] += km(p)
-            c = kodiere(rdp(p, TOL))
-            if c:
-                L.append([m, ops.index(op), kab, name, c])
+    for (m, op, kab, name), p in sorted(ketten(leitungen), key=lambda t: (-t[0][0], str(t[0]), t[1])):
+        for b, k in ((HGUE, "hgue"), (V380, "380"), (V220, "220"), (V110, "110")):
+            if m & b:
+                sumkm[k] += km(p)
+        c = kodiere(rdp(p, TOL))
+        if c:
+            if op not in ops:
+                ops.append(op)
+            L.append([m, ops.index(op), kab, name, c])
     d = {"stand": stand, "km": {k: round(v) for k, v in sumkm.items()}, "ops": ops, "l": L,
          "s": [[round(x * 1000), round(y * 1000), m, n] for x, y, m, n in werke]}
     f = ROOT / "assets/netz-strom.json"
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     print(f"{f.name}: {len(L)} Linienzüge, {sum(len(x[4]) // 2 for x in L)} Punkte, {len(werke)} Umspannwerke, {f.stat().st_size // 1024} kB, km {dict(d['km'])}")
+
+
+def ultranet(datei):
+    """Ultranet läuft über Masten bestehender Leitungen: seine Wege stehen in den Trassen-Relationen."""
+    wege = set()
+    for z in open(datei, encoding="utf-8") if datei else []:
+        t = re.search(r" T(\S*)", z)
+        if t and re.search("ultranet", t[1], re.I):
+            print("Trasse", z.split()[0], t[1][:300])
+            wege |= set(re.findall(r"w(\d+)@", z))
+    return wege
 
 
 def in_deutschland():
@@ -171,30 +230,40 @@ def mitte(g):
 def main():
     drin = in_deutschland()
     leitungen, W, gesehen, F, DC = [], [], set(), collections.Counter(), collections.Counter()
+    ultra = ultranet(sys.argv[2] if len(sys.argv) > 2 else None)
+    print("Ultranet-Wege", len(ultra))
     for zeile in open(sys.argv[1], encoding="utf-8"):
         f = json.loads(zeile.strip().lstrip("\x1e"))
         t, g = f["properties"], f["geometry"]
         art = t.get("power")
         if art in ("line", "cable") and g["type"] == "LineString":
             m = maske(t)
-            p = g["coordinates"]
+            if str(f["id"]).lstrip("w") in ultra:
+                m |= HGUE
+            p = [tuple(q) for q in g["coordinates"]]
+            name = (t.get("name") or t.get("ref") or "").split(";")[0].strip()
             # Leitungen im Land, dazu Seekabel vor der Küste
-            if not m or f["id"] in gesehen or not (any(drin(*q) for q in (p[0], p[len(p) // 2], p[-1])) or (m & HGUE or art == "cable") and p[0][1] > 53.6):
+            see = (m & HGUE or art == "cable") and max(p[0][1], p[-1][1]) > 53.6
+            if not m or f["id"] in gesehen or m & HGUE and IM_BAU.search(name) or not (see or any(drin(*q) for q in (p[0], p[len(p) // 2], p[-1]))):
                 continue
             gesehen.add(f["id"])
             F[(t.get("frequency"), t.get("voltage"))] += 1
-            name = (t.get("name") or t.get("ref") or "").split(";")[0].strip() if m & (HGUE | V380 | V220) else ""
-            if m == HGUE:
-                DC[(t.get("name"), t.get("operator"), t.get("voltage"))] += km(p)
-            leitungen.append((m, betreiber(t.get("operator")), int(art == "cable"), name, p))
+            op = betreiber(t.get("operator"), m)
+            if m & HGUE:
+                if m == HGUE or str(f["id"]).lstrip("w") in ultra:
+                    name, op = gleichstrom("Ultranet" if str(f["id"]).lstrip("w") in ultra else name, op)
+                DC[(m, name, op, t.get("voltage"), t.get("frequency"))] += km(p)
+            elif m == V110:
+                name = ""
+            leitungen.append((m, op, int(art == "cable"), name, p))
         elif art == "substation" and g["type"] != "LineString":
             m = maske({"voltage": t.get("voltage"), "operator": t.get("operator", ""), "frequency": t.get("frequency")})
             x, y = mitte(g)
             if m & (V380 | V220) and drin(x, y) and not any(abs(x - a) < .004 and abs(y - b) < .003 for a, b, *_ in W):
                 W.append((x, y, m, (t.get("name") or "").strip()))
     print("Frequenz, Spannung", F.most_common(40))
-    print("Gleichstrom", [(k, round(v)) for k, v in DC.most_common(60)])
-    print("Betreiber", collections.Counter(x[1] for x in leitungen).most_common(50))
+    print("Gleichstrom", [(k, round(v)) for k, v in DC.most_common(90)])
+    print("Betreiber", collections.Counter(x[1] for x in leitungen).most_common(150))
     schreibe(leitungen, W, datetime.date.today().isoformat())
 
 
