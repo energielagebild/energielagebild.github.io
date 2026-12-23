@@ -5,8 +5,9 @@ Selten nötig, etwa einmal im Jahr. Braucht osmium-tool und rund 5 GB Platz:
   osmium tags-filter germany-latest.osm.pbf w/power=line,cable nwr/power=substation -o strom.osm.pbf
   osmium export strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
   python3 scripts/build_netz.py strom.geojsonseq
+Ohne Datei werden nur die Betreiber im vorhandenen assets/netz-strom.json neu zugeordnet.
 
-Format: {stand, km: {hgue, 380, 220, 110}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
+Format: {stand, km: {hgue, 380, 220, 110}, uenb: {betreiber: km}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
 Koordinaten in Tausendstel Grad, ab dem zweiten Punkt als Differenz. Maske: 1 = Gleichstrom, 2 = 380 kV, 4 = 220 kV, 8 = 110 kV
 (ein Mast kann mehrere Ebenen tragen).
 """
@@ -34,8 +35,9 @@ BETREIBER = [(re.compile(a, re.I), b, c) for a, b, c in [
     (r"sachsenenergie|drewag", "50Hertz", "SachsenNetze"), (r"wsw", "WSW Netz", "WSW Netz"), (r"enercity", "enercity Netz", "enercity Netz"), (r"mvv", "MVV Netze", "MVV Netze"),
     (r"^bahn$|^sbb$|^sma$|tr(ä|ae)ger|windkraft|windpower|gmbh & co|wikidata|enertrag|energiequelle", "", ""),
 ]]
-HGUE_OP = {"ALEGrO": "Amprion, Elia", "NorNed": "TenneT, Statnett", "Baltic Cable": "Baltic Cable", "Kontek": "50Hertz, Energinet",
-           "NordLink": "TenneT, Statnett", "COBRAcable": "TenneT, Energinet"}
+HGUE_OP = {"ALEGrO": "Amprion, Elia", "NorNed": "TenneT NL, Statnett", "Baltic Cable": "Baltic Cable", "Kontek": "50Hertz, Energinet",
+           "NordLink": "TenneT, Statnett", "COBRAcable": "TenneT NL, Energinet"}
+UENB = ("50Hertz", "Amprion", "TenneT", "TransnetBW")
 
 
 def zahlen(t):
@@ -170,6 +172,43 @@ def gleichstrom(name, op):
     return name, op
 
 
+def punkte(c):
+    p = [(c[0], c[1])]
+    for i in range(2, len(c), 2):
+        p.append((p[-1][0] + c[i], p[-1][1] + c[i + 1]))
+    return p
+
+
+def zuordnen(L, ops):
+    """Höchstspannungsleitungen ohne eingetragenen Betreiber: Grenzen an ihre Enden (Umkreis rund 1,5 km) nur Leitungen eines einzigen
+    Übertragungsnetzbetreibers, gehören sie dazu. Mehrdeutiges und Leitungen ins Ausland bleiben offen. Gibt auch die Trassenlänge je Betreiber zurück."""
+    name = [ops[l[1]] for l in L]
+    P = [punkte(l[4]) for l in L]
+    hoch = [i for i, l in enumerate(L) if l[0] & (V380 | V220)]
+    drin = in_deutschland()
+    offen = {i for i in hoch if not name[i] and all(drin(x / 1000, y / 1000) for x, y in (P[i][0], P[i][-1]))}
+    nah = lambda a, b: math.hypot((a[0] - b[0]) * 0.63, a[1] - b[1]) < 13
+    while True:
+        neu = {}
+        for i in offen:
+            um = {name[j] for j in hoch if name[j] and any(nah(a, b) for a in (P[i][0], P[i][-1]) for b in P[j])}
+            if len(um) == 1 and um <= set(UENB):
+                neu[i] = um.pop()
+        if not neu:
+            break
+        for i, n in neu.items():
+            name[i] = n
+        offen -= set(neu)
+        print("Betreiber ergänzt:", len(neu), dict(collections.Counter(neu.values())))
+    alle = sorted(set(name), key=lambda n: (n not in UENB, n))
+    for l, n in zip(L, name):
+        l[1] = alle.index(n)
+    sumkm = collections.Counter()
+    for i in hoch:
+        sumkm[name[i] if name[i] in UENB else "sonst"] += km([(x / 1000, y / 1000) for x, y in P[i]])
+    return alle, {k: round(v) for k, v in sumkm.items()}
+
+
 def schreibe(leitungen, werke, stand):
     """leitungen: [(maske, betreiber, kabel, name, [(lon, lat), …])], werke: [(lon, lat, maske, name)]"""
     ops, L, sumkm = [], [], collections.Counter()
@@ -182,7 +221,8 @@ def schreibe(leitungen, werke, stand):
             if op not in ops:
                 ops.append(op)
             L.append([m, ops.index(op), kab, name, c])
-    d = {"stand": stand, "km": {k: round(v) for k, v in sumkm.items()}, "ops": ops, "l": L,
+    ops, uenb = zuordnen(L, ops)
+    d = {"stand": stand, "km": {k: round(v) for k, v in sumkm.items()}, "uenb": uenb, "ops": ops, "l": L,
          "s": [[round(x * 1000), round(y * 1000), m, n] for x, y, m, n in werke]}
     f = ROOT / "assets/netz-strom.json"
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
@@ -213,6 +253,18 @@ def mitte(g):
 
 
 def main():
+    if len(sys.argv) < 2:
+        f = ROOT / "assets/netz-strom.json"
+        d = json.loads(f.read_text())
+        for l in d["l"]:
+            if l[0] == HGUE and l[3] in HGUE_OP:
+                if HGUE_OP[l[3]] not in d["ops"]:
+                    d["ops"].append(HGUE_OP[l[3]])
+                l[1] = d["ops"].index(HGUE_OP[l[3]])
+        d["ops"], d["uenb"] = zuordnen(d["l"], d["ops"])
+        f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
+        print(d["uenb"])
+        return
     drin = in_deutschland()
     leitungen, W, gesehen, F, DC = [], [], set(), collections.Counter(), collections.Counter()
     for zeile in open(sys.argv[1], encoding="utf-8"):

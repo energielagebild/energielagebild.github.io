@@ -1294,7 +1294,11 @@ html{scroll-padding-top:76px}
 .nz-st li::before{content:"";position:absolute;left:0;top:16px;bottom:14px;width:4px;border-radius:99px;background:var(--c)}
 .nz-st b{font-weight:600;font-size:16px;letter-spacing:-.01em}.nz-st .km{font:400 11.5px var(--mono);color:var(--mute)}
 .nz-st p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
-.nz-st li.off{opacity:.38}
+.nz-st li.off{opacity:.38}.nz-st[hidden]{display:none}
+@media(max-width:560px){#nz-seg button{font-size:11.5px;padding-left:6px;padding-right:6px}}
+.nz-bt button{all:unset;cursor:pointer;grid-column:1/-1;display:flex;gap:12px;align-items:baseline}
+.nz-bt button::after{content:"";position:absolute;inset:0}
+.nz-bt button:focus-visible::after{outline:2px solid var(--fg);outline-offset:-2px;border-radius:8px}
 .h2n-h{margin:0 0 10px;font-weight:600;font-size:15px}
 .h2n-j{list-style:none;margin:0;padding:0}
 .h2n-j button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:44px 1fr 78px;gap:12px;align-items:center;padding:8px 10px;margin:0 -10px;border-radius:10px;font:500 13px var(--mono);color:var(--mute);transition:background .2s,color .2s}
