@@ -2112,20 +2112,20 @@
   function drawNews() {
     const ul = $('#news-liste'); ul.replaceChildren();
     const q = S.q.trim().toLowerCase();
-    const text = (r) => [r.titel_de, r.titel, r.zusammenfassung, r.teaser_de, r.teaser, r.quelle].filter(Boolean).join(' ').toLowerCase();
+    const text = (r) => [r.titel_de, r.titel, r.zusammenfassung, r.teaser_de, r.teaser, r.quelle, r.art === 'presse' ? 'Pressemeldung' : ''].filter(Boolean).join(' ').toLowerCase();
     const list = S.news.filter((r) => (!S.region || r.region === S.region) && (!q || text(r).includes(q))).sort((a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum)).slice(0, 18);
     if (!list.length) { const li = el('li'); li.append(el('span', 'empty', q ? `Keine Meldung enthält „${S.q.trim()}“.` : 'Keine Meldungen in dieser Auswahl.')); ul.append(li); return; }
     const hl = (node, t) => { if (!q) { node.textContent = t; return; } const i = t.toLowerCase().indexOf(q); if (i < 0) { node.textContent = t; return; } node.append(t.slice(0, i), el('mark', null, t.slice(i, i + q.length)), t.slice(i + q.length)); };
     const fD = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'short' }), fT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
     list.forEach((r, i) => {
       const li = el('li'); const dt = new Date(r.ts || r.datum + 'T12:00:00Z');
-      const when = el('div', 'when'); when.append(el('b', null, fD.format(dt)), r.ts ? fT.format(dt) + ' Uhr' : '');
+      const when = el('div', 'when'); when.append(el('b', null, fD.format(dt)), r.ts && fT.format(dt) !== '00:00' ? fT.format(dt) + ' Uhr' : '') /* 00:00: der Feed nennt nur den Tag */;
       /* Logos der Unternehmen, um die es in der Überschrift geht oder die selbst die Quelle sind */
       const fi = [...new Set([...LOGOS.finde(r.titel_de || r.titel), ...LOGOS.finde(r.quelle)])].slice(0, 3); if (fi.length) { const z = el('div', 'lgs'); z.append(...fi.map((id) => LOGOS.el(id))); when.append(z); }
       const body = el('div'); const h = el('h3'); hl(h, r.titel_de || r.titel); body.append(h);
       /* Zusammenfassung immer auf Deutsch: englischer Teaser ohne Übersetzung wird weggelassen */
       const sum = r.zusammenfassung || r.teaser_de || (r.teaser && !looksEn(r.teaser) ? r.teaser : ''); if (sum) { const p = el('p', 'sum'); hl(p, sum); body.append(p); }
-      const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region), el('span', null, r.quelle));
+      const meta = el('div', 'm'); meta.append(el('span', 'reg', r.region)); if (r.art === 'presse') meta.append(el('span', 'reg', 'Pressemeldung')); meta.append(el('span', null, r.quelle));
       const u = safeUrl(r.url); if (u) { const a = el('a', null, 'Zum Artikel ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; meta.append(a); }
       body.append(meta); li.append(when, body);
       if (MOTION) li.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: Math.min(i, 10) * 25, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
