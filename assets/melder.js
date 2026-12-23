@@ -9,11 +9,11 @@ const merke = (k, v) => { try { localStorage.setItem(`${K}-${k}`, JSON.stringify
 const ARTEN = {
   frequenz: { t: 'Netzfrequenz', d: 'Unter 49,90 oder über 50,10 Hz', ton: 'tief', c: '#ff5a54', ic: 'welle', ziel: '#jetzt', rang: 4 },
   wichtig: { t: 'Wichtige Nachrichten', d: 'Zur Energieversorgung in Deutschland', ton: 'wichtig', c: 'var(--t6)', ic: 'achtung', ziel: '#news', rang: 3 },
-  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'nachricht', c: 'var(--t2)', ic: 'zeitung', ziel: '#news', rang: 1 },
-  preis: { t: 'Börsenstrompreis', d: 'Negativ oder ab 250 €/MWh', ton: 'statistik', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
-  oeko: { t: 'Ökostrom', d: 'Unter 20 % oder ab 80 % der Last', ton: 'statistik', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
-  gas: { t: 'Gasspeicher', d: 'Alle 5 Prozentpunkte', ton: 'statistik', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
-  zahlen: { t: 'Weitere Zahlen', d: 'Gas- und Ölpreis ab 5 % Sprung, Sprit, neue Jahreswerte', ton: 'statistik', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
+  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'kurz', c: 'var(--t2)', ic: 'zeitung', ziel: '#news', rang: 1 },
+  preis: { t: 'Börsenstrompreis', d: 'Negativ oder ab 250 €/MWh', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
+  oeko: { t: 'Ökostrom', d: 'Unter 20 % oder ab 80 % der Last', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
+  gas: { t: 'Gasspeicher', d: 'Alle 5 Prozentpunkte', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
+  zahlen: { t: 'Weitere Zahlen', d: 'Gas- und Ölpreis ab 5 % Sprung, Sprit, neue Jahreswerte', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
 };
 const OPT0 = { an: true, ton: true, laut: 60, system: false, aus: [] };
 const MEM0 = { zuletzt: 0, news: null, werte: {} };
@@ -43,13 +43,13 @@ function icon(name) {
 }
 
 /* ---------------- Töne ----------------
-   Alles wird im Browser erzeugt, keine Tondateien. Jede Note: Beginn, Dauer (s), Frequenz (Hz), Lautstärke. */
+   Alles wird im Browser erzeugt, keine Tondateien. Eigene Töne haben nur Netzfrequenz und wichtige
+   Nachrichten, alles andere teilt sich den kurzen. Jede Note: Beginn, Dauer (s), Frequenz (Hz), Lautstärke. */
 const KLANG = {
   tief: { teil: [[1, 1], [2, .35], [3, .12]], n: [[0, .34, 659.3, .9], [.17, .34, 523.3, .9], [.34, .75, 392, 1]] },
   hoch: { teil: [[1, 1], [2, .35], [3, .12]], n: [[0, .34, 392, .9], [.17, .34, 523.3, .9], [.34, .75, 659.3, 1]] },
   wichtig: { teil: [[1, 1], [2.76, .22], [5.4, .07]], n: [[0, .9, 784, .9], [.2, 1.1, 1174.7, .8]] },
-  nachricht: { teil: [[1, 1], [2, .15]], n: [[0, .4, 880, .7]] },
-  statistik: { teil: [[1, 1], [4, .18]], n: [[0, .22, 523.3, .8], [.11, .3, 784, .8]] },
+  kurz: { teil: [[1, 1], [4, .18]], n: [[0, .22, 523.3, .8], [.11, .3, 784, .8]] },
 };
 /* Setzt einen Ton ab Zeitpunkt t in einen (Offline-)AudioContext, gibt sein Ende zurück */
 export function klinge(ctx, ziel, name, t) {
@@ -291,8 +291,8 @@ function einstellungen(box) {
   const matt = () => { alles.inert = !opt.an; };
   const laut = el('input', 'ml-laut'); laut.type = 'range'; laut.min = 0; laut.max = 100; laut.step = 5; laut.value = opt.laut; laut.setAttribute('aria-label', 'Lautstärke');
   const fuell = () => { laut.style.setProperty('--v', opt.laut + '%'); laut.disabled = !opt.ton; }; fuell();
-  laut.addEventListener('input', () => { opt.laut = +laut.value; fuell(); sichern(); }); laut.addEventListener('change', () => spiele('nachricht'));
-  alles.append(schalter('Töne', opt.ton, (v) => { opt.ton = v; fuell(); sichern(); if (v) spiele('nachricht'); }), laut);
+  laut.addEventListener('input', () => { opt.laut = +laut.value; fuell(); sichern(); }); laut.addEventListener('change', () => spiele('kurz'));
+  alles.append(schalter('Töne', opt.ton, (v) => { opt.ton = v; fuell(); sichern(); if (v) spiele('kurz'); }), laut);
   if ('Notification' in window) {
     const hinweis = () => (Notification.permission === 'denied' ? 'Im Browser blockiert, dort in den Website-Einstellungen erlauben' : 'Wenn du gerade in einem anderen Tab oder Programm bist');
     const s = schalter('Als Systemmeldung', opt.system && Notification.permission === 'granted', async (v, i) => {
