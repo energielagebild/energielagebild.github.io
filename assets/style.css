@@ -1277,6 +1277,33 @@ html{scroll-padding-top:76px}
 @media(max-width:900px){.wx{grid-template-columns:1fr}}
 @media(max-width:560px){.wx-o b{font-size:13px}.wx-o span{font-size:9px}}
 
+/* Netzkarten: Stromnetz und Wasserstoff-Kernnetz */
+.nz-map{position:relative;margin:0 auto;width:100%}
+.nz-map canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:16px}
+.nz-labs{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.nz-o{position:absolute;left:0;top:0;font:500 11px var(--mono);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000;white-space:nowrap;transition:opacity .2s}
+.nz-o::before{content:"";position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.6)}
+.nz-o{padding:3px 0 0 6px}
+.nz-o.li{width:0;padding-left:0}.nz-o.li{direction:rtl;padding-top:3px}
+.nz-zoom{position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:6px}
+.nz-zoom button{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 17px var(--sans);color:var(--fg);background:rgba(10,10,16,.72);border:1px solid var(--line2);transition:transform .15s var(--ease),opacity .2s}
+.nz-zoom button:active{transform:scale(.96)}.nz-zoom button:disabled{opacity:.35;cursor:default}.nz-zoom button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.nz-st{list-style:none;margin:0;padding:0}
+.nz-st li{position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;padding:11px 0 11px 20px;border-bottom:1px solid var(--line);transition:opacity .3s var(--ease)}
+.nz-st li:last-child{border-bottom:0}
+.nz-st li::before{content:"";position:absolute;left:0;top:16px;bottom:14px;width:4px;border-radius:99px;background:var(--c)}
+.nz-st b{font-weight:600;font-size:16px;letter-spacing:-.01em}.nz-st .km{font:400 11.5px var(--mono);color:var(--mute)}
+.nz-st p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
+.nz-st li.off{opacity:.38}
+.h2n-h{margin:0 0 10px;font-weight:600;font-size:15px}
+.h2n-j{list-style:none;margin:0;padding:0}
+.h2n-j button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:44px 1fr 78px;gap:12px;align-items:center;padding:8px 10px;margin:0 -10px;border-radius:10px;font:500 13px var(--mono);color:var(--mute);transition:background .2s,color .2s}
+.h2n-j button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.h2n-j li.on button{background:rgba(255,255,255,.09);color:var(--fg)}
+@media(hover:hover){.h2n-j button:hover{color:var(--fg)}}
+.h2n-j .v{text-align:right;font-variant-numeric:tabular-nums}
+.h2n-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06)}.h2n-bar i{display:block;height:100%}
+#card-h2netz .legend{justify-content:center}
 /* ---------- Neo-Swiss ----------
    Ergänzt Wärmebild und Glas: eine Schrift, Haarlinien, Abschnittsköpfe auf einem 12er-Raster, große Zahlen.
    Das ruhigere Wärmebild dazu steht in bg.js. */
