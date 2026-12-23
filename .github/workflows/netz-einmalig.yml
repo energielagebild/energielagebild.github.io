@@ -22,7 +22,10 @@ jobs:
       - if: steps.c.outputs.cache-hit != 'true'
         run: |
           sudo apt-get install -y -q osmium-tool >/dev/null
-          curl -sSL -o /tmp/de.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf && ls -la /tmp/de.pbf
+          for u in https://download.geofabrik.de/europe/germany-latest.osm.pbf https://download.openstreetmap.fr/extracts/europe/germany-latest.osm.pbf https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/germany-latest.osm.pbf; do
+            echo "== $u"; curl -fSL -sS --retry 3 --retry-all-errors --connect-timeout 20 -o /tmp/de.pbf "$u" && osmium fileinfo /tmp/de.pbf && break
+          done
+          ls -la /tmp/de.pbf
           osmium tags-filter /tmp/de.pbf w/power=line,cable nwr/power=substation -o /tmp/strom.osm.pbf
           osmium export /tmp/strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
       - if: steps.c.outputs.cache-hit != 'true'
