@@ -88,10 +88,11 @@ GAS.ctl = {
 const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY];
 
 /* ---------- Karte einer Anlage aufbauen ---------- */
-function mountPlant(A, host) {
+/* zurueckZu = { name, los }: Bereich, in den der Zurück-Knopf im Vollbild führt */
+function mountPlant(A, host, zurueckZu) {
   const card = document.createElement('article');
   card.className = 'c pp'; card.id = 'pp-' + A.id; card.tabIndex = -1;
-  card.innerHTML = `<div class="c-h"><h3>${esc(A.name)}</h3><span class="tag">${esc(A.modell)}</span></div>
+  card.innerHTML = `<div class="c-h"><button type="button" class="pp-out" aria-label="Zurück zu ${esc(zurueckZu.name)}">${svg('l')}<span>${esc(zurueckZu.name)}</span></button><h3>${esc(A.name)}</h3><span class="tag">${esc(A.modell)}</span></div>
       <div class="pp-grid">
         <div class="pp-stage">
           <canvas aria-label="3D-Modell ${esc(A.name)}: ziehen zum Drehen, Bauteile anklicken"></canvas>
@@ -174,6 +175,7 @@ function mountPlant(A, host) {
     btnMax.innerHTML = svg(on ? 'min' : 'max'); btnMax.setAttribute('aria-label', on ? 'Vollbild verlassen' : 'Vollbild');
     if (view) view.setFull(on);
   }
+  card.querySelector('.pp-out').addEventListener('click', () => { setMax(false); zurueckZu.los(); });
   tools.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'max') setMax(!card.classList.contains('pp-max'));
@@ -1779,13 +1781,13 @@ const TILES = [
   { soon: true, id: 'waermepumpe', name: 'Wärmepumpe', ic: 'fan', col: '#ff6f91', sub: 'Holt Wärme aus Luft, Erde oder Wasser und hebt sie auf Heiztemperatur.' },
   { A: ELY, ic: 'atom', col: '#6cc6ff', k: [['20', 'MW'], ['335', 'kg/h Wasserstoff']], sub: 'Spaltet Wasser mit Strom, mit Blick in die einzelne Zelle.' },
 ];
-/* Bereiche der Technik-Seite: tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
+/* Bereiche der Technik-Seite: kurz = Name in der Leiste oben, tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
 const AREAS = [
-  { id: 'kraftwerke', name: 'Kraftwerke', ic: 'lightning', col: '#ff8a2a', sub: 'Strom aus Gas und Kohle, unabhängig vom Wetter.', tiles: ['gas', 'kohle'] },
-  { id: 'erneuerbare', name: 'Erneuerbare Energien', ic: 'leaf', col: '#57e36b', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
-  { id: 'speicher', name: 'Speicher', ic: 'battery-high', col: '#5ee6b0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
-  { id: 'netz', name: 'Stromnetz', ic: 'share-network', col: '#b9b4ff', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
-  { id: 'waerme', name: 'Wärme und Wasserstoff', ic: 'fire-simple', col: '#ff6f91', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['elektrolyseur', 'waermepumpe', 'bhkw'] },
+  { id: 'kraftwerke', name: 'Kraftwerke', kurz: 'Kraftwerke', ic: 'lightning', col: '#ff8a2a', sub: 'Strom aus Gas und Kohle, unabhängig vom Wetter.', tiles: ['gas', 'kohle'] },
+  { id: 'erneuerbare', name: 'Erneuerbare Energien', kurz: 'Erneuerbare', ic: 'leaf', col: '#57e36b', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
+  { id: 'speicher', name: 'Speicher', kurz: 'Speicher', ic: 'battery-high', col: '#5ee6b0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
+  { id: 'netz', name: 'Stromnetz', kurz: 'Stromnetz', ic: 'share-network', col: '#b9b4ff', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
+  { id: 'waerme', name: 'Wärme und Wasserstoff', kurz: 'Wärme & H₂', ic: 'fire-simple', col: '#ff6f91', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['elektrolyseur', 'waermepumpe', 'bhkw'] },
 ];
 const tileId = (t) => (t.soon ? t.id : t.A.id);
 const areaTiles = (a) => a.tiles.map((id) => TILES.find((t) => tileId(t) === id));
@@ -1797,6 +1799,8 @@ const tileHTML = (t, i) => `<button type="button" class="tk-tile${t.soon ? ' soo
             <span class="tk-sub">${esc(t.sub)}</span>
             ${t.soon ? '<span class="tk-soon">folgt</span>' : `<span class="tk-k">${t.k.map(([v, u]) => `<span><b>${v}</b> ${u}</span>`).join('')}</span>`}</span>
           </button>`;
+/* Bei 3 oder 5 Kacheln stehen alle hochkant nebeneinander: gleich groß und ohne Lücke im Raster */
+const hubCls = (n) => (n === 3 || n === 5 ? ` tk-row" style="--n:${n}` : '');
 const areaHTML = (a, i) => {
   const all = areaTiles(a), live = all.filter((t) => !t.soon), soon = all.filter((t) => t.soon);
   const pic = live.length ? live.map((t) => `<img src="assets/technik/${t.A.id}.webp" alt="" loading="lazy" decoding="async">`).join('') + `<span class="tk-ic sm">${ico(a.ic)}</span>` : `<span class="tk-ic">${ico(a.ic)}</span>`;
@@ -1826,24 +1830,51 @@ function page() {
   pg.className = 'tk'; pg.id = 'technik-seite'; pg.hidden = true;
   pg.setAttribute('role', 'region'); pg.setAttribute('aria-label', 'Technik: Anlagen von innen');
   pg.innerHTML = `<button class="tk-home play-btn play-edge" type="button" aria-label="Zurück zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><span class="pb-t">Lagebild</span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_R}</svg></button>
+    <div class="tk-bar" hidden>
+      <button type="button" class="tk-brand" aria-label="Zur Übersicht der Technik-Seite"><span class="logo" aria-hidden="true"></span><span>Technik</span></button>
+      <nav class="tk-links" aria-label="Bereiche der Technik-Seite"><span class="tk-ind" aria-hidden="true"></span>${AREAS.map((a) => `<button type="button" data-go="${a.id}">${esc(a.kurz)}</button>`).join('')}</nav>
+      <span class="tk-prog" aria-hidden="true"><i></i></span>
+    </div>
     <div class="tk-panel">
       <header class="tk-h">
         <button class="tk-ib tk-back" type="button" aria-label="Zurück zur Übersicht" hidden><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor">${CHEV_L}</svg></button>
         <div class="tk-t"><b>Technik von innen</b><small>Echte Anlagen als 3D-Modell. Jedes Bauteil lässt sich anklicken und wird erklärt.</small></div>
+        <nav class="tk-sw" aria-label="Anlagen in diesem Bereich" hidden></nav>
       </header>
       <div class="tk-body">
-        <div class="tk-hub tk-areas">${AREAS.map(areaHTML).join('')}</div>
-        ${AREAS.map((a) => `<div class="tk-hub" data-hub="${a.id}" hidden>${areaTiles(a).map(tileHTML).join('')}</div>`).join('')}
+        <div class="tk-hub tk-areas${hubCls(AREAS.length)}">${AREAS.map(areaHTML).join('')}</div>
+        ${AREAS.map((a) => `<div class="tk-hub${hubCls(a.tiles.length)}" data-hub="${a.id}" hidden>${areaTiles(a).map(tileHTML).join('')}</div>`).join('')}
         <div class="tk-view" hidden></div>
       </div>
     </div>`;
   document.body.appendChild(pg);
   const hubs = [...pg.querySelectorAll('.tk-hub')], vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
   const titleB = pg.querySelector('.tk-t b'), titleS = pg.querySelector('.tk-t small');
+  const bar = pg.querySelector('.tk-bar'), links = pg.querySelector('.tk-links'), ind = pg.querySelector('.tk-ind'), prog = pg.querySelector('.tk-prog i'), sw3d = pg.querySelector('.tk-sw');
   const T0 = [titleB.textContent, titleS.textContent];
   const mounted = {}; let cur = null, area = null; // cur = offene Anlage, area = offener Bereich
 
   const setHash = (id) => { const x = '#technik' + (id ? '-' + id : ''); if (location.hash !== x) history.replaceState(null, '', x); };
+  const progress = () => { const m = body.scrollHeight - body.clientHeight; prog.style.transform = `scaleX(${m > 4 ? Math.min(1, body.scrollTop / m) : 0})`; };
+  /* Markierung unter den offenen Bereich schieben; ist die Leiste schmaler als ihr Inhalt, rückt er in die Mitte */
+  const moveInd = (sanft = true) => {
+    const b = links.querySelector('.on'); if (!b || !b.offsetWidth) return;
+    ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    if (links.scrollWidth > links.clientWidth + 4) links.scrollTo({ left: b.offsetLeft - links.clientWidth / 2 + b.offsetWidth / 2, behavior: sanft && !RM ? 'smooth' : 'auto' });
+  };
+  /* Leiste oben (Handy unten): in jedem Bereich und jeder Anlage, nicht in der Übersicht. In einer Anlage dazu der Umschalter auf die anderen Modelle des Bereichs */
+  function menu() {
+    const a = AREAS.find((x) => x.id === area), neu = bar.hidden;
+    bar.hidden = !a; pg.classList.toggle('tk-nav', !!a);
+    links.querySelectorAll('button').forEach((b) => { const on = b.dataset.go === area; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const live = a && cur ? areaTiles(a).filter((t) => !t.soon) : [];
+    sw3d.hidden = live.length < 2;
+    sw3d.innerHTML = live.length < 2 ? '' : live.map((t) => `<button type="button" data-go="${t.A.id}"${t.A.id === cur ? ' class="on" aria-current="true"' : ''} style="--c:${t.col}">${ico(t.ic)}${esc(t.A.name)}</button>`).join('');
+    if (a) { if (neu) ind.style.transition = 'none'; moveInd(!neu); if (neu) { void ind.offsetWidth; ind.style.transition = ''; } }
+    progress();
+  }
+  new ResizeObserver(() => { moveInd(false); progress(); }).observe(links);
+  body.addEventListener('scroll', progress, { passive: true });
   /* Ohne Bereich: Übersicht der Bereiche, mit Bereich: dessen Anlagen */
   function showHub(id = null) {
     cur = null; area = id; const a = AREAS.find((x) => x.id === id);
@@ -1851,15 +1882,15 @@ function page() {
     hubs.forEach((x) => { x.hidden = (x.dataset.hub || null) !== id; });
     Object.values(mounted).forEach((m) => { m.card.hidden = true; });
     titleB.textContent = a ? a.name : T0[0]; titleS.textContent = a ? a.sub : T0[1]; body.scrollTop = 0;
-    back.setAttribute('aria-label', 'Zurück zur Übersicht');
+    back.setAttribute('aria-label', 'Zurück zur Übersicht'); menu();
   }
   function showPlant(id) {
     const t = TILES.find((x) => x.A && x.A.id === id); if (!t) return;
     const a = areaOf(id); cur = id; area = a.id; hubs.forEach((x) => { x.hidden = true; }); vw.hidden = false; back.hidden = false;
     back.setAttribute('aria-label', `Zurück zu ${a.name}`);
     Object.entries(mounted).forEach(([k, m]) => { m.card.hidden = k !== id; });
-    if (!mounted[id]) mounted[id] = mountPlant(t.A, vw);
-    titleB.textContent = t.A.name; titleS.textContent = t.A.modell; body.scrollTop = 0;
+    if (!mounted[id]) mounted[id] = mountPlant(t.A, vw, { name: a.name, los: up });
+    titleB.textContent = t.A.name; titleS.textContent = t.A.modell; body.scrollTop = 0; menu();
     setHash(id);
   }
   /* id = Bereich oder Anlage */
@@ -1871,6 +1902,8 @@ function page() {
   };
   body.addEventListener('click', (e) => { const b = e.target.closest('.tk-tile[data-plant],.tk-tile[data-area]'); if (b) { show(b.dataset.plant || b.dataset.area); back.focus({ preventScroll: true }); } });
   back.addEventListener('click', up);
+  bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.go) show(b.dataset.go); else { showHub(); setHash(); hubs[0].querySelector('button').focus({ preventScroll: true }); } });
+  sw3d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.go !== cur) { show(b.dataset.go); sw3d.querySelector('.on')?.focus({ preventScroll: true }); } });
 
   /* Fahrt: Hauptseite gleitet nach rechts, Technik-Seite kommt von links, Wärmebild schwenkt mit (gemeinsame Startzeit) */
   const OPEN_MS = 950, CLOSE_MS = 800, EZ = 'cubic-bezier(.55,0,.25,1)';

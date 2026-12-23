@@ -586,5 +586,31 @@
     ]
    }
   ]
+ },
+ "strompreis_industrie": {
+  "titel": "Industriestrompreis 2026",
+  "einheit": "ct/kWh",
+  "summe": 17.9,
+  "vorjahr": 17.6,
+  "quelle": "BDEW-Strompreisanalyse 10/2026 (Neuabschlüsse, 160.000 bis 20 Mio. kWh/Jahr)",
+  "rows": [
+   {
+    "name": "Beschaffung, Netzentgelt & Vertrieb",
+    "wert": 15.453
+   },
+   {
+    "name": "Umlagen (§19, Offshore, KWKG)",
+    "wert": 2.32
+   },
+   {
+    "name": "Konzessionsabgabe",
+    "wert": 0.11
+   },
+   {
+    "name": "Stromsteuer (reduziert)",
+    "wert": 0.05
+   }
+  ],
+  "foerderung": "Stromintensive Betriebe bekommen für 2026 bis 2028 zusätzlich Geld vom Staat: für die Hälfte ihres Verbrauchs bis zu 50 % des Börsenstrompreises, bis hinunter auf 5 ct/kWh. Für 2026 sind das rund 3,75 ct/kWh, ausgezahlt ab 2027."
  }
 }

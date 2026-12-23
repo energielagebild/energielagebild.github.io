@@ -1,51 +1,51 @@
 {
- "updated": "2026-12-22T08:45:06Z",
+ "updated": "2026-12-23T02:09:44Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 404: Not Found",
-   "tried": "2026-12-22T08:45:06Z"
+   "tried": "2026-12-23T02:09:44Z"
   },
   "energy-charts/price": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "agsi": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/heat_preis": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/heat_ee": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "live-proxy": {
    "ok": true,
@@ -53,35 +53,44 @@
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "energy-charts/mixvergleich": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "grenzfluss": {
    "ok": true,
-   "at": "2026-12-22T08:45:06Z"
+   "at": "2026-12-23T02:09:44Z"
   },
   "rekorde (26 Wochen neu)": {
    "ok": true,
    "at": "2026-12-20T16:16:15Z"
+  },
+  "wetter": {
+   "ok": true,
+   "at": "2026-12-23T02:09:44Z"
+  },
+  "aachen": {
+   "ok": false,
+   "error": "<urlopen error _ssl.c:994: The handshake operation timed out>",
+   "tried": "2026-12-23T02:09:44Z"
   }
  }
 }
