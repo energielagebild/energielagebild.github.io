@@ -2037,7 +2037,7 @@
     const cv = el('canvas'); cv.width = W * dpr; cv.height = H * dpr; const lab = el('div', 'nz-labs'); const ctl = el('div', 'nz-zoom'); wrap.append(cv, lab, ctl);
     const t = tip(box); box.replaceChildren(wrap, t); const g = cv.getContext('2d');
     let T = d3.zoomIdentity, raf = 0, hot = null;
-    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la, always], i) => { const q = proj([lo, la]), e = el('span', 'nz-o' + (q[0] > W * .8 ? ' li' : ''), n); lab.append(e); return { e, q, n: i, always }; });
+    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la]) => { const q = proj([lo, la]), e = el('span', 'nz-o' + (q[0] > W * .8 ? ' li' : ''), n); lab.append(e); return { e, q, t: n }; });
     const paint = () => {
       raf = 0; const k = T.k; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y); g.lineJoin = g.lineCap = 'round';
@@ -2049,7 +2049,10 @@
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'destination-in';
       const e = 26; [[0, 0, e, 0], [W, 0, W - e, 0], [0, 0, 0, e], [0, H, 0, H - e]].forEach(([x0, y0, x1, y1]) => { const r = g.createLinearGradient(x0, y0, x1, y1); r.addColorStop(0, 'transparent'); r.addColorStop(1, '#000'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
       g.globalCompositeOperation = 'source-over';
-      labs.forEach((o) => { const x = o.q[0] * k + T.x, y = o.q[1] * k + T.y, on = (o.always || o.n < 6 || k > 1.6 || W > 520) && x > 8 && x < W - (o.q[0] > W * .8 ? 8 : 50) && y > 14 && y < H - 14; o.e.style.opacity = on ? 1 : 0; o.e.style.transform = `translate(${(x / W * wrap.clientWidth).toFixed(1)}px,${(y / H * wrap.clientHeight).toFixed(1)}px)`; });
+      /* Ortsnamen: wichtigste zuerst, was einen schon gesetzten Namen überdecken würde, bleibt weg */
+      const set = []; labs.forEach((o) => { const x = o.q[0] * k + T.x, y = o.q[1] * k + T.y, li = o.q[0] > W * .8, w = o.t.length * 6.8 + 8, a = li ? x - w : x - 3, sc = W / (wrap.clientWidth || W);
+        const on = x > 8 && x < W - (li ? 8 : 40) && y > 14 && y < H - 14 && !set.some((r) => a < r[0] + r[2] && a + w * sc > r[0] && Math.abs(y - r[1]) < 17 * sc); if (on) set.push([a, y, w * sc]);
+        o.e.style.opacity = on ? 1 : 0; o.e.style.transform = `translate(${(x / W * wrap.clientWidth).toFixed(1)}px,${(y / H * wrap.clientHeight).toFixed(1)}px)`; });
     };
     const redraw = () => { raf = raf || requestAnimationFrame(paint); };
     const sel = d3.select(cv);
