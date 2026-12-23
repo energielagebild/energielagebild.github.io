@@ -276,6 +276,37 @@
       <article class="c glass s6 rv" data-upd="spa"><div class="c-h"><h3>Woraus der Strompreis besteht</h3></div><p class="sub" id="v-sp-sub"></p><div class="c-ctl"><div class="seg" id="sp-seg" role="tablist" aria-label="Strompreis für"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="strompreis">Haushalte</button><button type="button" role="tab" aria-selected="false" data-v="strompreis_industrie">Industrie</button></div></div><div data-coins></div></article>
       <article class="c glass s6 rv" data-upd="gasimp"><div class="c-h"><h3>Woher das Gas kommt</h3></div><p class="sub" id="v-gas-sub"></p><div data-gasflow></div></article>
       <article class="c glass s6 rv" data-upd="thg"><div class="c-h"><h3>Treibhausgase nach Sektor</h3></div><p class="sub" id="v-thg-sub"></p><div data-thg></div></article>
+      <article class="c glass s12 rv" id="card-gasnetz" data-upd="gasnetz">
+        <div class="c-h"><h3>Das deutsche Gasnetz</h3><span class="tag">rund 43.500 km</span></div>
+        <p class="sub">Das Ferngasnetz bringt Erdgas von Grenzen, Häfen und Speichern zu Städten, Kraftwerken und Fabriken. Es liegt fast ganz unter der Erde.</p>
+        <div class="c-ctl"><div class="seg" id="gz-seg" role="tablist" aria-label="Ansicht"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="alle">Alle</button><button type="button" role="tab" aria-selected="false" data-v="h">H-Gas</button><button type="button" role="tab" aria-selected="false" data-v="l">L-Gas</button><button type="button" role="tab" aria-selected="false" data-v="betreiber">Betreiber</button></div></div>
+        <div class="wx">
+          <div class="wx-l"><div class="chart" id="c-gasnetz" role="img" aria-label="Karte: Ferngasleitungen in Deutschland nach Gasart und Betreiber"></div></div>
+          <ol class="nz-st" id="gz-stufen">
+            <li data-b="1" style="--c:#ff8a1f"><b>H-Gas</b><span class="km">hoher Brennwert</span><p>Der größte Teil des Netzes. Das Gas kommt aus Norwegen, über Belgien und die Niederlande und als Flüssiggas. Rund 400 km von Lubmin bis Bitterfeld führen seit Ende 2025 Wasserstoff und stehen deshalb in der Wasserstoffkarte.</p></li>
+            <li data-b="2" style="--c:#ffe04a"><b>L-Gas</b><span class="km">niedriger Brennwert</span><p>Aus deutscher Förderung und den Niederlanden, nur im Nordwesten. Bis 2029 werden alle Gebiete auf H-Gas umgestellt.</p></li>
+            <li data-b="4" style="--c:#5aa9ff"><b>Nordsee-Pipelines</b><span class="km">Norpipe, Europipe I und II</span><p>Sie bringen Gas aus Norwegen nach Emden und Dornum.</p></li>
+            <li data-b="0" style="--c:#6ff0ff"><b>LNG-Terminals</b><span class="km">vier Häfen</span><p>In Wilhelmshaven, Brunsbüttel, Stade und Mukran wird Flüssiggas vom Schiff ins Netz gespeist.</p></li>
+            <li data-b="0" style="--c:#fff"><b>Gasspeicher</b><span class="km">am Ferngasnetz</span><p>Salzkavernen und alte Lagerstätten. Sie füllen sich im Sommer und helfen im Winter.</p></li>
+            <li class="mute" style="--c:#5c5c66"><b>Verteilnetz</b><span class="km">rund 561.000 km</span><p>Die Leitungen in Städten und Dörfern bis zum Hausanschluss, betrieben von mehr als 600 Unternehmen. Zu fein für diese Karte.</p></li>
+          </ol>
+          <ul class="nz-st nz-bt gz-bt" id="gz-betreiber" hidden>
+            <li data-op="OGE"><button type="button" aria-pressed="false"><b>OGE</b><span class="km">11.700 km</span></button><p>Der größte Betreiber, vor allem im Westen und Süden. Früher E.ON Gastransport.</p></li>
+            <li data-op="ONTRAS"><button type="button" aria-pressed="false"><b>ONTRAS</b><span class="km">7.691 km</span></button><p>Der Osten von der Ostsee bis zum Erzgebirge.</p></li>
+            <li data-op="Gasunie Deutschland"><button type="button" aria-pressed="false"><b>Gasunie Deutschland</b><span class="km">4.662 km</span></button><p>Der Norden bis zur dänischen Grenze. Tochter der niederländischen Gasunie.</p></li>
+            <li data-op="Thyssengas"><button type="button" aria-pressed="false"><b>Thyssengas</b><span class="km">4.448 km</span></button><p>Nordrhein-Westfalen und Teile Niedersachsens.</p></li>
+            <li data-op="GASCADE"><button type="button" aria-pressed="false"><b>GASCADE</b><span class="km">3.763 km</span></button><p>Lange Trassen quer durchs Land, etwa MIDAL, WEDAL und EUGAL.</p></li>
+            <li data-op="terranets bw"><button type="button" aria-pressed="false"><b>terranets bw</b><span class="km">3.000 km</span></button><p>Baden-Württemberg und Teile Hessens bis Göttingen. Tochter der EnBW.</p></li>
+            <li data-op="Fluxys"><button type="button" aria-pressed="false"><b>Fluxys</b><span class="km">1.980 km</span></button><p>TENP von Aachen bis zur Schweiz, Anteile an EUGAL und NEL.</p></li>
+            <li data-op="bayernets"><button type="button" aria-pressed="false"><b>bayernets</b><span class="km">1.707 km</span></button><p>Der Süden Bayerns.</p></li>
+            <li data-op="Nowega"><button type="button" aria-pressed="false"><b>Nowega</b><span class="km">1.577 km</span></button><p>Niedersachsen und das Münsterland.</p></li>
+            <li data-op="NaTran Deutschland"><button type="button" aria-pressed="false"><b>NaTran Deutschland</b><span class="km">1.169 km</span></button><p>MEGAL von Tschechien bis Frankreich, gemeinsam mit OGE.</p></li>
+            <li data-op="GTG Nord"><button type="button" aria-pressed="false"><b>GTG Nord</b><span class="km">400 km</span></button><p>Der Nordwesten rund um Oldenburg.</p></li>
+            <li data-op="Ferngas"><button type="button" aria-pressed="false"><b>Ferngas</b><span class="km">214 km</span></button><p>Einzelne Leitungen in Thüringen und Bayern.</p></li>
+            <li data-op="sonst"><b>Weitere</b><p>Gassco in der Nordsee und Leitungen ohne eindeutige Angabe. Zweifarbige Leitungen gehören mehreren Betreibern und zählen bei jedem mit.</p></li>
+          </ul>
+        </div>
+      </article>
     </div>
   </section>
 

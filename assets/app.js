@@ -2134,8 +2134,8 @@
   }
 
   /* ---------------- Netzkarten: Stromnetz und Wasserstoff-Kernnetz ----------------
-     Daten: assets/netz-strom.json (scripts/build_netz.py) und assets/netz-h2.json (scripts/build_netz_h2.py).
-     Beide werden erst geladen, wenn die Karte in die Nähe des Bildes kommt. */
+     Daten: assets/netz-strom.json (scripts/build_netz.py), assets/netz-gas.json (scripts/build_netz_gas.py) und assets/netz-h2.json
+     (scripts/build_netz_h2.py). Sie werden erst geladen, wenn die Karte in die Nähe des Bildes kommt. */
   const NZ_NB = ['DE', 'NL', 'BE', 'LU', 'FR', 'DK', 'SE', 'PL', 'CZ', 'AT', 'CH', 'LI', 'IT'];
   const NZ_ORTE = [['Hamburg', 9.99, 53.55], ['Berlin', 13.4, 52.52], ['Köln', 6.96, 50.94], ['Frankfurt', 8.68, 50.11], ['München', 11.58, 48.14], ['Stuttgart', 9.18, 48.78], ['Leipzig', 12.37, 51.34], ['Hannover', 9.73, 52.37], ['Nürnberg', 11.08, 49.45], ['Bremen', 8.8, 53.08], ['Rostock', 12.1, 54.09], ['Dortmund', 7.47, 51.51], ['Aachen', 6.08, 50.78]];
   const nzP = {}; const nzLoad = (n) => (nzP[n] = nzP[n] || j(`assets/${n}.json`, 30000).catch((e) => { nzP[n] = null; throw e; }));
@@ -2160,7 +2160,7 @@
     const cv = el('canvas'); cv.width = W * dpr; cv.height = H * dpr; const lab = el('div', 'nz-labs'); const ctl = el('div', 'nz-zoom'); wrap.append(cv, lab, ctl);
     const t = tip(box); box.replaceChildren(wrap, t); const g = cv.getContext('2d');
     let T = d3.zoomIdentity, raf = 0, hot = null;
-    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la]) => { const q = proj([lo, la]), e = el('span', 'nz-o' + (q[0] > W * .8 ? ' li' : ''), n); lab.append(e); return { e, q, t: n }; });
+    const labs = (opt.orte || NZ_ORTE).map(([n, lo, la, ohne]) => { const q = proj([lo, la]), e = el('span', 'nz-o' + (q[0] > W * .8 ? ' li' : '') + (ohne ? ' op' : ''), n); lab.append(e); return { e, q, t: n }; });
     const paint = () => {
       raf = 0; const k = T.k; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y); g.lineJoin = g.lineCap = 'round';
@@ -2258,6 +2258,58 @@
     });
   }
 
+  /* Ferngasnetz. Maske je Leitung: 1 H-Gas, 2 L-Gas, 4 Pipeline durch die Nordsee. Daten: assets/netz-gas.json (scripts/build_netz_gas.py) */
+  const GZV = [{ b: 4, c: '#5aa9ff', n: 'Nordsee-Pipeline', t: 'aus Norwegen' }, { b: 1, c: ET.gas, n: 'H-Gas', t: 'hoher Brennwert' }, { b: 2, c: '#ffe04a', n: 'L-Gas', t: 'niedriger Brennwert' }];
+  /* Fernleitungsnetzbetreiber: Farben aus den Logos, dunkle Töne aufgehellt, ähnliche Gelb- und Blautöne auseinandergezogen */
+  const GZB = { OGE: '#2f7fe0', ONTRAS: '#ffffff', 'Gasunie Deutschland': '#a3a3ad', Thyssengas: '#5b54ff', GASCADE: '#d6124f', 'terranets bw': '#ffb300', bayernets: '#ff7a3a', Nowega: '#6f9cc0', 'NaTran Deutschland': '#ffe95c', Fluxys: '#a9a4f5', 'GTG Nord': '#00a0b8', Ferngas: '#19c3ff' }, GZX = '#6d5f55';
+  /* Häfen mit LNG-Terminal ohne eigenen Punkt, dort steht schon das Zeichen für das Terminal */
+  const GZ_ORTE = [['Emden', 7.2, 53.37], ['Wilhelmshaven', 8.1, 53.64, 1], ['Brunsbüttel', 9.17, 53.89, 1], ['Mukran', 13.59, 54.48, 1], ['Stade', 9.51, 53.65, 1], ['Lubmin', 13.62, 54.13], ['Waidhaus', 12.5, 49.64]];
+  S.gzMode = 'alle'; S.gzOp = null;
+  /* Kennung des Firmenlogos (assets/logos.js); ohne Logo bleibt der Name stehen */
+  const firmenlogo = (n) => (window.LOGOS ? LOGOS.finde(n).slice(0, 1) : null);
+  function drawGasNetz() {
+    const box = $('#c-gasnetz'); if (!box) return;
+    segInit('#gz-seg', 'gzMode', () => box._netz && box._netz.mode());
+    nzNear(box, async () => {
+      let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-gas')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
+      if (nzDa(box)) return;
+      const key = (o) => (o.startsWith('Fluxys') ? 'Fluxys' : o), ops = D.ops.map((s) => (s ? s.split(', ') : []));
+      const lines = D.l.map(([m, o, n, c]) => ({ m, n, c, ops: ops[o], k: ops[o].map(key).filter((x) => GZB[x]), grp: n || undefined }));
+      const pts = D.s.map(([x, y, art, n]) => ({ pt: art, n, c: [x, y, 0, 0] }));
+      const MASK = { alle: 7, h: 1, l: 2, betreiber: 7 }, on = () => MASK[S.gzMode] || 7, byOp = () => S.gzMode === 'betreiber', opOn = (l) => !S.gzOp || l.k.includes(S.gzOp), ptOn = () => S.gzMode === 'alle' || S.gzMode === 'h';
+      /* Führt eine Trasse beide Gasarten, zählt in der Gesamtansicht das L-Gas */
+      const top = (m) => (m & 4 ? 4 : m & 2 ? 2 : 1); const P = {}, OP = new Map(); let ready = false;
+      const build = () => { if (ready) return; ready = true; GZV.forEach((v) => { P[v.b] = new Path2D(); P['a' + v.b] = new Path2D(); });
+        lines.forEach((l) => { nzTrace(P['a' + top(l.m)], l.p); GZV.forEach((v) => { if (l.m & v.b) nzTrace(P[v.b], l.p); }); const s = l.k.join('|'); if (!OP.has(s)) OP.set(s, { k: l.k, p: new Path2D() }); nzTrace(OP.get(s).p, l.p); }); };
+      const strich = (g, p, c, w, z) => { g.strokeStyle = c; g.globalAlpha = .16; g.lineWidth = w * 4 / z; g.stroke(p); g.globalAlpha = 1; g.lineWidth = w / z; g.stroke(p); };
+      /* Gemeinsame Leitungen: Farben der Betreiber wechseln sich ab */
+      const drawOps = (g, z, w) => [...OP.values()].sort((a, b) => opOn(a) - opOn(b) || a.k.length - b.k.length).forEach(({ k, p }) => {
+        if (S.gzOp && !k.includes(S.gzOp) || !k.length) { g.strokeStyle = S.gzOp ? NZX : GZX; g.globalAlpha = S.gzOp ? .3 : 1; g.lineWidth = w * (S.gzOp ? .6 : .8) / z; g.stroke(p); g.globalAlpha = 1; return; }
+        const f = S.gzOp ? [S.gzOp] : k, d = 7 / z; strich(g, p, GZB[f[0]], w, z); g.lineCap = 'butt';
+        for (let i = 1; i < f.length; i += 1) { g.setLineDash([d, d * (f.length - 1)]); g.lineDashOffset = -d * i; g.strokeStyle = GZB[f[i]]; g.stroke(p); } g.setLineDash([]); g.lineDashOffset = 0; g.lineCap = 'round'; });
+      const K = netzKarte(box, geo, [...lines, ...pts], {
+        orte: [...GZ_ORTE, ...NZ_ORTE.filter(([n]) => n !== 'Rostock')], prio: (l) => (l.pt ? .2 : 1), pick: (l) => (l.pt ? ptOn() || l.pt === 2 : !!(l.m & on()) && (!byOp() || opOn(l))),
+        draw: (g, k, W) => {
+          build(); const z = Math.pow(k, .62), f = .55 + .45 * Math.min(1, W / 620), w = 1.7 * f;
+          if (byOp()) drawOps(g, z, w); else GZV.forEach((v) => { if (on() & v.b) strich(g, P[(on() === 7 ? 'a' : '') + v.b], v.c, w, z); });
+          const r = 2.7 * f * Math.pow(k, .4) / k; g.strokeStyle = 'rgba(8,8,14,.9)'; g.lineWidth = 1.2 * f * Math.pow(k, .4) / k;
+          pts.forEach((q) => { if (!ptOn() && q.pt !== 2) return; const [x, y] = q.p; g.beginPath(); if (q.pt === 2) { g.fillStyle = ptOn() ? '#6ff0ff' : '#fff'; g.arc(x, y, r * (ptOn() ? 1.45 : 1), 0, 7); } else { g.fillStyle = '#fff'; g.rect(x - r, y - r, 2 * r, 2 * r); } g.fill(); g.stroke(); });
+        },
+        info: (l) => (l.pt ? [[l.n], [l.pt === 2 ? 'LNG-Terminal' : 'Gasspeicher', '', l.pt === 2 ? '#6ff0ff' : '#fff']]
+          : [[l.n || 'Ferngasleitung'], ...GZV.filter((v) => l.m & v.b).map((v) => [v.n, v.t, v.c]), ...l.ops.map((o) => [o, 'Betreiber', byOp() ? GZB[key(o)] || GZX : null, firmenlogo(o)])]),
+      });
+      const bl = $('#gz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
+      rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', GZB[n] || GZX); const b = r.querySelector('button'); if (!b) return; b.onclick = () => { S.gzOp = S.gzOp === n ? null : n; K.mode(); };
+        /* Logo in der Farbe der Leitungen statt des Namens; Bildzeichen mit zu kleiner Schrift behalten den Namen daneben */
+        const [id] = firmenlogo(n) || [], t = b.querySelector('b'); if (!id || t.querySelector('.lg')) return;
+        const im = new Image(); im.onload = () => { const z = LOGOS.zeichen(id), lg = LOGOS.el(id, z); if (!z) lg.setAttribute('aria-label', n); t.replaceChildren(lg, ...(z ? [n] : [])); }; im.src = LOGOS.src(id); });
+      K.mode = () => { K.clear(); K.redraw(); bl.hidden = !byOp(); $('#gz-stufen').hidden = byOp();
+        rows.forEach((r) => { r.classList.toggle('off', !!S.gzOp && S.gzOp !== r.dataset.op); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.gzOp === r.dataset.op); });
+        $$('#gz-stufen [data-b]').forEach((r) => { const b = +r.dataset.b; r.classList.toggle('off', b ? !(b & on()) : !ptOn()); }); };
+      K.mode();
+    });
+  }
+
   /* Wasserstoff-Kernnetz: geplante Inbetriebnahme je Leitung laut Genehmigung */
   const H2N = [['#2fd6e8', 'Umgestellte Erdgasleitung'], ['#ff8f3d', 'Neubau']], H2B = '#7dff8a';
   S.h2Jahr = 2032;
@@ -2330,6 +2382,7 @@
     h2: () => [S.zk && S.zk.h2 ? 'Stand ' + S.zk.h2.stand + ', ' + S.zk.h2.quelle : '', 'vierteljährlich mit dem nächsten Wasserstoffmonitor'],
     h2c: () => [autoT(), 'stündlich (Strom-, Gas- und CO₂-Preise)'],
     netz: () => ['OpenStreetMap, 12/2026', 'etwa einmal im Jahr (Leitungen ändern sich langsam)'],
+    gasnetz: () => ['Netzentwicklungsplan 2025 (Netz von 09/2025), OpenStreetMap 12/2026', 'mit dem nächsten Netzentwicklungsplan'],
     h2netz: () => ['Genehmigung vom 22.10.2024, in Betrieb laut Netzbetreibern 10/2026', 'mit dem Netzentwicklungsplan Gas und Wasserstoff'],
     modi: () => ['Busse und Bahn 2025, Lkw 01.10.2025', 'voraussichtlich März 2027 (Bahn-Bericht, KBA)'],
     kba_neu: () => [S.zk && S.zk.emob ? S.zk.emob.monat : '', 'monatlich, Anfang des Folgemonats (KBA)'],
@@ -2369,6 +2422,8 @@
     bnetza: ['Bundesnetzagentur', 'https://www.bundesnetzagentur.de/', 'zitiert'],
     osm: ['OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0'],
     fnb: ['FNB Gas (Wasserstoff-Kernnetz)', 'https://fnb-gas.de/wasserstofftransport/wasserstoff-kernnetz/', 'zitiert'],
+    fnbg: ['FNB Gas (Netzentwicklungsplan 2025, Infoblatt 04/2026)', 'https://fnb-gas.de/netzentwicklungsplaene/', 'zitiert'],
+    lkd: ['DIW Berlin (LKD-EU)', 'https://zenodo.org/record/1044463', 'CC BY 4.0'],
     bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert'],
     ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert'],
     uba: ['Umweltbundesamt / AGEE-Stat', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/erneuerbare-energien-in-zahlen', 'zitiert'],
@@ -2409,7 +2464,7 @@
     live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], wx: ['dwd', 'om'], fst: ['fnn', 'entsoe'], da: ['ec', 'smard'],
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew', 'bmwe'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'],
-    netz: ['osm', 'bnetza'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
+    netz: ['osm', 'bnetza'], gasnetz: ['osm', 'fnbg', 'lkd', 'bnetza'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
     km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };
   /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */
@@ -2460,7 +2515,7 @@
     $$('[data-gasflow]').forEach((b) => drawGasFlow(b).catch((e) => console.error(e)));
     drawKW().catch((e) => console.error('drawKW', e));
     drawWetter().catch((e) => console.error('drawWetter', e));
-    try { drawNetz(); drawH2Netz(); } catch (e) { console.error('drawNetz', e); }
+    try { drawNetz(); drawGasNetz(); drawH2Netz(); } catch (e) { console.error('drawNetz', e); }
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
   }
