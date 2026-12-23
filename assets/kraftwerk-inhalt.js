@@ -281,24 +281,6 @@ export const GAS = {
   ],
   order: ['halle', 'ansaug', 'verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'kessel', 'kamin', 'speicher', 'trafo', 'eigen', 'gas', 'netz'],
   inner: ['verdichter', 'brennkammer', 'turbine', 'generator', 'dampfturbine', 'kondensator', 'eigen'],
-  // Führung: in Reihenfolge des Energieflusses, gesprochen und als Untertitel
-  tour: [
-    { p: null, t: 'Überblick', s: 'Das Kraftwerk Lausward steht am Rheinhafen in Düsseldorf. Block Fortuna ist ein Gas-und-Dampf-Kraftwerk der Stadtwerke Düsseldorf und seit Anfang 2016 in Betrieb. Er liefert rund 600 Megawatt Strom und bis zu 300 Megawatt Fernwärme. Das Prinzip: Eine Gasturbine erzeugt Strom, und ihre heißen Abgase erzeugen Dampf für eine zweite Turbine.' },
-    { p: 'gas', t: 'Gasversorgung', s: 'Das Erdgas kommt mit gut 40 bar aus der Fernleitung. In der Gasstation wird es gefiltert, gemessen und vorgewärmt. Bei Volllast verbraucht der Block rund 105.000 Kubikmeter pro Stunde. Das entspricht etwa dem Verbrauch eines Einfamilienhauses in fünfzig Jahren.' },
-    { p: 'ansaug', t: 'Ansaughaus', s: 'Das Ansaughaus versorgt die Gasturbine mit Verbrennungsluft, bei Volllast rund 800 Kilogramm pro Sekunde. Die dreieckigen Hauben halten Regen ab. Dahinter entfernen Filter den Staub, weil Partikel die Schaufeln beschädigen würden.' },
-    { p: 'verdichter', t: 'Verdichter', s: 'Der Verdichter presst die Luft in dreizehn Stufen auf etwa den zwanzigfachen Druck. Dabei erwärmt sie sich auf über 400 Grad.' },
-    { p: 'brennkammer', t: 'Brennkammern', s: 'Sechzehn Brennkammern sind ringförmig um die Welle angeordnet. Darin verbrennt das Erdgas mit der verdichteten Luft bei rund 1.500 Grad. Das liegt über dem Schmelzpunkt der Turbinenschaufeln. Eine Keramikschicht und Kühlluft schützen das Metall.' },
-    { p: 'turbine', t: 'Gasturbine', s: 'Das heiße Gas strömt durch vier Turbinenstufen und dreht die Welle mit 3.000 Umdrehungen pro Minute. Das entspricht der Netzfrequenz von 50 Hertz. Die Gasturbine vom Typ SGT5-8000H leistet etwa 385 Megawatt. Sie ist 13 Meter lang und wiegt 457 Tonnen. Das Abgas verlässt sie mit über 600 Grad.' },
-    { p: 'kessel', t: 'Abhitzekessel', s: 'Der Abhitzekessel nutzt die Wärme des Abgases, um Dampf zu erzeugen. Das Abgas strömt an gut 18.000 Rohren vorbei, in denen Wasser verdampft und auf bis zu 600 Grad überhitzt wird. Aneinandergereiht sind die Rohre rund 400 Kilometer lang. Die Farben zeigen den Temperaturverlauf, von heiß in Rot bis kühl in Blau.' },
-    { p: 'kamin', t: 'Schornstein im Glasturm', s: 'Nach dem Kessel hat das Abgas nur noch etwa 80 Grad. Es verlässt die Anlage über den Schornstein. Dieser steht in einem 58 Meter hohen Glasturm, der nachts grün beleuchtet ist.' },
-    { p: 'dampfturbine', t: 'Dampfturbine', s: 'Der Dampf durchströmt nacheinander den Hochdruck-, den Mitteldruck- und den Niederdruckteil. Dabei sinkt sein Druck, und sein Volumen nimmt stark zu. Deshalb werden die Schaufeln zum Ende hin immer länger. Im Niederdruckteil strömt der Dampf von der Mitte aus nach beiden Seiten. Die Dampfturbine leistet rund 220 Megawatt.' },
-    { p: 'kondensator', t: 'Kondensator', s: 'Der Kondensator liegt unter der Niederdruckturbine. Rheinwasser fließt durch die Kühlrohre, und der Dampf kondensiert an ihrer Außenseite. Dabei entsteht ein starker Unterdruck, der die Leistung der Turbine erhöht. Das Kondensat wird zurück in den Kessel gepumpt.' },
-    { p: 'generator', t: 'Generator', s: 'Gasturbine, Dampfturbine und Generator sitzen auf einer gemeinsamen Welle. Sie ist rund 50 Meter lang. Der Generator wandelt die Drehbewegung in Drehstrom um, bis zu 630 Megawatt. Er wiegt 462 Tonnen und wird mit Wasserstoff gekühlt, weil dieses Gas Wärme besonders gut abführt.' },
-    { p: 'trafo', t: 'Transformator', s: 'Der Transformator erhöht die Spannung des Generators von 21.000 auf 110.000 Volt. Bei höherer Spannung fließt für dieselbe Leistung weniger Strom. Dadurch sinken die Verluste in den Leitungen.' },
-    { p: 'netz', t: 'Netzanschluss', s: 'Der Strom fließt als Drehstrom über drei Leiter in das 110-Kilovolt-Netz der Stadt. Der Block kann seine Leistung um bis zu 35 Megawatt pro Minute ändern. So gleicht er Schwankungen bei Wind- und Solarstrom aus.' },
-    { p: 'speicher', t: 'Fernwärme und Wärmespeicher', s: 'Für die Fernwärme wird Dampf aus der Turbine entnommen. Er erhitzt in Wärmetauschern das Wasser des Fernwärmenetzes. Der 57 Meter hohe Speicher fasst 35.000 Kubikmeter heißes Wasser. Damit lassen sich Strom- und Wärmeerzeugung zeitlich voneinander trennen.' },
-    { p: null, t: 'Wirkungsgrad', s: 'Bei reiner Stromerzeugung wandelt der Block gut 61 Prozent der Energie im Erdgas in Strom um. Wird zusätzlich Fernwärme ausgekoppelt, sind bis zu 85 Prozent nutzbar.' },
-  ],
   teile: {
     halle: {
       t: 'Maschinenhalle', k: 'Hier stehen Gasturbine, Generator und Dampfturbine, 50 Meter Maschine in einer Reihe.',
