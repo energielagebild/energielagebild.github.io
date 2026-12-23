@@ -2416,50 +2416,50 @@
     'tile:welt_solar': () => [null, 'voraussichtlich April 2027'],
   };
 
-  /* Quellen: ein Register für alle Karten (Name, Link, Lizenz). Jede Karte zeigt ihre Quellen verlinkt in der Stand-Zeile. */
+  /* Quellen: ein Register für alle Karten (Name, Link, Lizenz, Logo aus logos.js). Behördenlogos mit Bundesadler bewusst nicht, er ist als Hoheitszeichen geschützt. Jede Karte zeigt ihre Quellen verlinkt in der Stand-Zeile. */
   const QS = {
-    ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0'],
-    smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0'],
-    dwd: ['Deutscher Wetterdienst (Modell ICON)', 'https://www.dwd.de/', 'CC BY 4.0'],
-    om: ['Open-Meteo', 'https://open-meteo.com/', 'CC BY 4.0'],
+    ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0', 'fraunhofer'],
+    smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0', 'smard'],
+    dwd: ['Deutscher Wetterdienst (Modell ICON)', 'https://www.dwd.de/', 'CC BY 4.0', 'dwd'],
+    om: ['Open-Meteo', 'https://open-meteo.com/', 'CC BY 4.0', 'openmeteo'],
     mastr: ['Marktstammdatenregister (BNetzA)', 'https://www.marktstammdatenregister.de/', 'DL-DE/BY-2-0'],
-    wl: ['Deutsche Wortliste (enz/german-wordlist, Tanglet)', 'https://github.com/enz/german-wordlist', 'Wortliste für Wortspiele'],
-    opsd: ['Open Power System Data', 'https://open-power-system-data.org/', 'offene Daten, Namensnennung'],
-    entsoe: ['ENTSO-E Transparency Platform', 'https://transparency.entsoe.eu/', 'Nutzungsbedingungen ENTSO-E'],
-    fnn: ['VDE FNN / Übertragungsnetzbetreiber', 'https://www.vde.com/de/fnn', 'zitiert'],
-    ntp: ['Netztransparenz.de (Übertragungsnetzbetreiber)', 'https://www.netztransparenz.de/', 'Nutzungsbedingungen Netztransparenz'],
-    agsi: ['GIE AGSI+', 'https://agsi.gie.eu/', 'Namensnennung GIE'],
+    wl: ['Deutsche Wortliste (enz/german-wordlist, Tanglet)', 'https://github.com/enz/german-wordlist', 'Wortliste für Wortspiele', 'github'],
+    opsd: ['Open Power System Data', 'https://open-power-system-data.org/', 'offene Daten, Namensnennung', 'opsd'],
+    entsoe: ['ENTSO-E Transparency Platform', 'https://transparency.entsoe.eu/', 'Nutzungsbedingungen ENTSO-E', 'entsoe'],
+    fnn: ['VDE FNN / Übertragungsnetzbetreiber', 'https://www.vde.com/de/fnn', 'zitiert', 'vde'],
+    ntp: ['Netztransparenz.de (Übertragungsnetzbetreiber)', 'https://www.netztransparenz.de/', 'Nutzungsbedingungen Netztransparenz', 'netztransparenz'],
+    agsi: ['GIE AGSI+', 'https://agsi.gie.eu/', 'Namensnennung GIE', 'agsi'],
     bnetza: ['Bundesnetzagentur', 'https://www.bundesnetzagentur.de/', 'zitiert'],
-    osm: ['OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0'],
-    fnb: ['FNB Gas (Wasserstoff-Kernnetz)', 'https://fnb-gas.de/wasserstofftransport/wasserstoff-kernnetz/', 'zitiert'],
-    fnbg: ['FNB Gas (Netzentwicklungsplan 2025, Infoblatt 04/2026)', 'https://fnb-gas.de/netzentwicklungsplaene/', 'zitiert'],
-    gascade: ['GASCADE', 'https://www.gascade.de/ueber-uns/unsere-infrastruktur', 'zitiert'],
-    europipe: ['Wikipedia (Europipe)', 'https://de.wikipedia.org/wiki/Europipe_(Pipeline)', 'CC BY-SA 4.0'],
-    enbw: ['EnBW', 'https://www.enbw.com/unternehmen/themen/netze/gasnetz.html', 'zitiert'],
-    regionetz: ['Regionetz', 'https://www.regionetz.de/fileadmin/regionetz/content/Dokumente/TAB/Regionetz_TAB-Gas2021_final.pdf', 'zitiert'],
-    lkd: ['DIW Berlin (LKD-EU)', 'https://zenodo.org/record/1044463', 'CC BY 4.0'],
-    bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert'],
-    ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert'],
-    uba: ['Umweltbundesamt / AGEE-Stat', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/erneuerbare-energien-in-zahlen', 'zitiert'],
+    osm: ['OpenStreetMap-Mitwirkende', 'https://www.openstreetmap.org/copyright', 'ODbL 1.0', 'osm'],
+    fnb: ['FNB Gas (Wasserstoff-Kernnetz)', 'https://fnb-gas.de/wasserstofftransport/wasserstoff-kernnetz/', 'zitiert', 'fnb'],
+    fnbg: ['FNB Gas (Netzentwicklungsplan 2025, Infoblatt 04/2026)', 'https://fnb-gas.de/netzentwicklungsplaene/', 'zitiert', 'fnb'],
+    gascade: ['GASCADE', 'https://www.gascade.de/ueber-uns/unsere-infrastruktur', 'zitiert', 'gascade'],
+    europipe: ['Wikipedia (Europipe)', 'https://de.wikipedia.org/wiki/Europipe_(Pipeline)', 'CC BY-SA 4.0', 'wikipedia'],
+    enbw: ['EnBW', 'https://www.enbw.com/unternehmen/themen/netze/gasnetz.html', 'zitiert', 'enbw'],
+    regionetz: ['Regionetz', 'https://www.regionetz.de/fileadmin/regionetz/content/Dokumente/TAB/Regionetz_TAB-Gas2021_final.pdf', 'zitiert', 'regionetz'],
+    lkd: ['DIW Berlin (LKD-EU)', 'https://zenodo.org/record/1044463', 'CC BY 4.0', 'diw'],
+    bdew: ['BDEW', 'https://www.bdew.de/service/daten-und-grafiken/', 'zitiert', 'bdew'],
+    ageb: ['AG Energiebilanzen', 'https://ag-energiebilanzen.de/', 'zitiert', 'ageb'],
+    uba: ['Umweltbundesamt / AGEE-Stat', 'https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/erneuerbare-energien-in-zahlen', 'zitiert', 'uba'],
     destatis: ['Destatis', 'https://www.destatis.de/', 'DL-DE/BY-2-0'],
-    oil: ['EU-Kommission, Weekly Oil Bulletin', 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en', 'CC BY 4.0'],
-    ice: ['ICE-Futures (über Yahoo Finance)', 'https://finance.yahoo.com/', 'zitiert'],
-    co2: ['ICE EUA-Future (über GMK Center)', 'https://gmk.center/', 'zitiert'],
+    oil: ['EU-Kommission, Weekly Oil Bulletin', 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en', 'CC BY 4.0', 'ec'],
+    ice: ['ICE-Futures (über Yahoo Finance)', 'https://finance.yahoo.com/', 'zitiert', 'ice'],
+    co2: ['ICE EUA-Future (über GMK Center)', 'https://gmk.center/', 'zitiert', 'gmk'],
     kba: ['Kraftfahrt-Bundesamt', 'https://www.kba.de/', 'zitiert'],
-    db: ['Deutsche Bahn', 'https://ir.deutschebahn.com/', 'zitiert'],
-    isi: ['Fraunhofer ISI / Transport & Environment', 'https://www.transportenvironment.org/', 'zitiert'],
-    eu: ['EUR-Lex (Amtsblatt der EU)', 'https://eur-lex.europa.eu/', 'amtliches Werk'],
+    db: ['Deutsche Bahn', 'https://ir.deutschebahn.com/', 'zitiert', 'db'],
+    isi: ['Fraunhofer ISI / Transport & Environment', 'https://www.transportenvironment.org/', 'zitiert', 'fraunhofer'],
+    eu: ['EUR-Lex (Amtsblatt der EU)', 'https://eur-lex.europa.eu/', 'amtliches Werk', 'eu'],
     breg: ['Bundesregierung', 'https://www.bundesregierung.de/', 'zitiert'],
-    iea: ['IEA', 'https://www.iea.org/', 'zitiert'],
-    ember: ['Ember', 'https://ember-energy.org/', 'CC BY 4.0'],
-    nordex: ['Nordex, Genehmigungsunterlagen N163/5.X (Technische Beschreibung, Abmessungen, Fundament, Kennzeichnung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.2_Technische_Beschreibung_N163.pdf', 'Herstellerangaben, öffentlich ausgelegt'],
-    three: ['three.js (3D-Darstellung)', 'https://threejs.org/', 'MIT-Lizenz'],
-    bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'zitiert'],
-    dpa: ['dpa', 'https://www.dpa.com/', 'zitiert'],
+    iea: ['IEA', 'https://www.iea.org/', 'zitiert', 'iea'],
+    ember: ['Ember', 'https://ember-energy.org/', 'CC BY 4.0', 'ember'],
+    nordex: ['Nordex, Genehmigungsunterlagen N163/5.X (Technische Beschreibung, Abmessungen, Fundament, Kennzeichnung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.2_Technische_Beschreibung_N163.pdf', 'Herstellerangaben, öffentlich ausgelegt', 'nordex'],
+    three: ['three.js (3D-Darstellung)', 'https://threejs.org/', 'MIT-Lizenz', 'three'],
+    bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'zitiert', 'rwth'],
+    dpa: ['dpa', 'https://www.dpa.com/', 'zitiert', 'dpa'],
     bgbl: ['Bundesgesetzblatt', 'https://www.recht.bund.de/', 'amtliches Werk'],
     brat: ['Bundesrat', 'https://www.bundesrat.de/', 'zitiert'],
     bmwe: ['Bundeswirtschaftsministerium', 'https://www.bundeswirtschaftsministerium.de/', 'zitiert'],
-    dehst: ['Deutsche Emissionshandelsstelle (UBA)', 'https://www.dehst.de/', 'zitiert'],
+    dehst: ['Deutsche Emissionshandelsstelle (UBA)', 'https://www.dehst.de/', 'zitiert', 'dehst'],
     rat: ['Rat der EU', 'https://www.consilium.europa.eu/de/', 'zitiert'],
     ep: ['Europäisches Parlament', 'https://www.europarl.europa.eu/', 'zitiert'],
     unfccc: ['UNFCCC (UN-Klimasekretariat)', 'https://unfccc.int/', 'zitiert'],
@@ -2502,7 +2502,11 @@
   }
   function drawQuellen() {
     const ul = $('#quellen-liste'); if (!ul) return; ul.replaceChildren();
-    Object.values(QS).forEach(([n, u, lz]) => { const li = el('li'); const a = el('a', null, n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; li.append(a, el('span', 't', lz)); ul.append(li); });
+    /* mit Logo zuerst, danach die übrigen: so entstehen keine Löcher in der Logospalte */
+    const q = Object.values(QS); [...q.filter((x) => x[3]), ...q.filter((x) => !x[3])].forEach(([n, u, lz, lg]) => {
+      const li = el('li', lg ? null : 'ohne'); if (lg) { const f = el('span', 'ql'); f.append(LOGOS.el(lg, true)); li.append(f); }
+      const a = el('a', null, n); a.href = u; a.target = '_blank'; a.rel = 'noopener'; li.append(a, el('span', 't', lz)); ul.append(li);
+    });
   }
   function drawStamps() {
     $$('[data-upd]').forEach((card) => {
