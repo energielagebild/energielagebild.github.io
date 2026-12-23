@@ -1,41 +1,20 @@
 """Erzeugt assets/netz-strom.json: Leitungen und Umspannwerke des deutschen Stromnetzes ab 110 kV aus OpenStreetMap.
 
-Aufruf (selten nötig, etwa einmal im Jahr):  python3 scripts/build_netz.py
-Ein Abruf je Bundesland über die Overpass-API, Zwischenstände liegen in .netz-cache/ (nicht im Repo).
+Selten nötig, etwa einmal im Jahr. Braucht osmium-tool und rund 5 GB Platz:
+  curl -LO https://download.geofabrik.de/europe/germany-latest.osm.pbf
+  osmium tags-filter germany-latest.osm.pbf w/power=line,cable nwr/power=substation -o strom.osm.pbf
+  osmium export strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
+  python3 scripts/build_netz.py strom.geojsonseq
 
-Format: {stand, quelle, km: {hgue, 380, 220, 110}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
+Format: {stand, km: {hgue, 380, 220, 110}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
 Koordinaten in Tausendstel Grad, ab dem zweiten Punkt als Differenz. Maske: 1 = Gleichstrom, 2 = 380 kV, 4 = 220 kV, 8 = 110 kV
 (ein Mast kann mehrere Ebenen tragen).
 """
-import collections, datetime, json, math, pathlib, sys, time, urllib.parse, urllib.request
+import collections, datetime, json, math, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CACHE = ROOT / ".netz-cache"
-API = "https://overpass-api.de/api/interpreter"
-LAENDER = "BB BE BW BY HB HE HH MV NI NW RP SH SL SN ST TH".split()
-HV = '["voltage"~"(^|;) *(1[0-5][0-9]{4}|[2-9][0-9]{5}) *(;|$)"]'
 TOL = 0.0022          # Vereinfachung in Grad Breite, rund 250 m
 HGUE, V380, V220, V110 = 1, 2, 4, 8
-
-
-def overpass(name, q):
-    CACHE.mkdir(exist_ok=True)
-    f = CACHE / f"{name}.json"
-    if f.exists():
-        return json.loads(f.read_text())["elements"]
-    for n in range(5):
-        try:
-            req = urllib.request.Request(API, urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "netzkarte-build/1.0"})
-            d = json.loads(urllib.request.urlopen(req, timeout=600).read())
-            if "error" in (d.get("remark") or ""):
-                raise RuntimeError(d["remark"])
-            f.write_text(json.dumps(d))
-            time.sleep(4)
-            return d["elements"]
-        except Exception as e:  # Overpass ist oft kurz überlastet
-            print(f"  {name}: {e}, neuer Versuch", file=sys.stderr)
-            time.sleep(20 * (n + 1))
-    raise SystemExit(f"{name}: Overpass antwortet nicht")
 
 
 def zahlen(t):
@@ -143,7 +122,7 @@ def betreiber(s):
     return s
 
 
-def schreibe(leitungen, werke, stand, quelle):
+def schreibe(leitungen, werke, stand):
     """leitungen: [(maske, betreiber, kabel, name, [(lon, lat), …])], werke: [(lon, lat, maske, name)]"""
     grp = collections.defaultdict(list)
     for m, op, kab, name, p in leitungen:
@@ -159,44 +138,64 @@ def schreibe(leitungen, werke, stand, quelle):
             c = kodiere(rdp(p, TOL))
             if c:
                 L.append([m, ops.index(op), kab, name, c])
-    d = {"stand": stand, "quelle": quelle, "km": {k: round(v) for k, v in sumkm.items()}, "ops": ops, "l": L,
+    d = {"stand": stand, "km": {k: round(v) for k, v in sumkm.items()}, "ops": ops, "l": L,
          "s": [[round(x * 1000), round(y * 1000), m, n] for x, y, m, n in werke]}
     f = ROOT / "assets/netz-strom.json"
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     print(f"{f.name}: {len(L)} Linienzüge, {sum(len(x[4]) // 2 for x in L)} Punkte, {len(werke)} Umspannwerke, {f.stat().st_size // 1024} kB, km {dict(d['km'])}")
 
 
+def in_deutschland():
+    """Prüft, ob ein Punkt innerhalb der Grenzen aus assets/geo.json liegt."""
+    g = next(f for f in json.loads((ROOT / "assets/geo.json").read_text())["countries"] if f["id"] == "DE")["geometry"]
+    ringe = [r for p in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]) for r in p]
+
+    def drin(x, y):
+        n = False
+        for r in ringe:
+            for (ax, ay), (bx, by) in zip(r, r[1:]):
+                if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+                    n = not n
+        return n
+    return drin
+
+
+def mitte(g):
+    c = g["coordinates"]
+    while isinstance(c[0], list) and isinstance(c[0][0], list):
+        c = c[0]
+    c = c if isinstance(c[0], list) else [c]
+    return sum(p[0] for p in c) / len(c), sum(p[1] for p in c) / len(c)
+
+
 def main():
-    ways, werke = {}, {}
-    for l in LAENDER:
-        a = f'area["ISO3166-2"="DE-{l}"]->.a;'
-        for w in overpass(f"linien-{l}", f'[out:json][timeout:300];{a}way["power"~"^(line|cable)$"]{HV}(area.a);out tags geom;'):
-            ways[w["id"]] = w
-        for s in overpass(f"werke-{l}", f'[out:json][timeout:300];{a}nwr["power"="substation"]["voltage"~"(220|3[0-9]0|400)000"](area.a);out tags center;'):
-            werke[(s["type"], s["id"])] = s
-        print(l, len(ways), "Leitungsstücke", len(werke), "Umspannwerke")
-    # Anbindungen der Windparks und Seekabel außerhalb der Küstengewässer
-    for w in overpass("see", '[out:json][timeout:300];way["power"="cable"]["operator"~"TenneT|50Hertz|NordLink|Baltic Cable"]' + HV + "(53.2,5.8,55.95,14.9);out tags geom;"):
-        ways[w["id"]] = w
-    leitungen = []
-    for w in ways.values():
-        t = w["tags"]
-        m = maske(t)
-        g = [(p["lon"], p["lat"]) for p in w.get("geometry", []) if p]
-        if m and len(g) > 1:
+    drin = in_deutschland()
+    leitungen, W, gesehen, F, DC = [], [], set(), collections.Counter(), collections.Counter()
+    for zeile in open(sys.argv[1], encoding="utf-8"):
+        f = json.loads(zeile.strip().lstrip("\x1e"))
+        t, g = f["properties"], f["geometry"]
+        art = t.get("power")
+        if art in ("line", "cable") and g["type"] == "LineString":
+            m = maske(t)
+            p = g["coordinates"]
+            # Leitungen im Land, dazu Seekabel vor der Küste
+            if not m or f["id"] in gesehen or not (any(drin(*q) for q in (p[0], p[len(p) // 2], p[-1])) or (m & HGUE or art == "cable") and p[0][1] > 53.6):
+                continue
+            gesehen.add(f["id"])
+            F[(t.get("frequency"), t.get("voltage"))] += 1
             name = (t.get("name") or t.get("ref") or "").split(";")[0].strip() if m & (HGUE | V380 | V220) else ""
-            leitungen.append((m, betreiber(t.get("operator")), int(t["power"] == "cable"), name, g))
-    print("Frequenzen", collections.Counter(w["tags"].get("frequency") for w in ways.values()).most_common(12))
-    print("Spannungen", collections.Counter(w["tags"].get("voltage") for w in ways.values()).most_common(40))
-    print("Gleichstrom", collections.Counter((w["tags"].get("name"), w["tags"].get("operator"), w["tags"].get("voltage")) for w in ways.values() if maske(w["tags"]) == HGUE).most_common(60))
-    print("Betreiber", collections.Counter(x[1] for x in leitungen).most_common(60))
-    W = []
-    for s in werke.values():
-        t, c = s["tags"], s.get("center") or s
-        m = maske({"voltage": t.get("voltage"), "operator": t.get("operator", "")})
-        if m & (V380 | V220):
-            W.append((c["lon"], c["lat"], m, (t.get("name") or "").strip()))
-    schreibe(leitungen, W, datetime.date.today().isoformat(), "OpenStreetMap")
+            if m == HGUE:
+                DC[(t.get("name"), t.get("operator"), t.get("voltage"))] += km(p)
+            leitungen.append((m, betreiber(t.get("operator")), int(art == "cable"), name, p))
+        elif art == "substation" and g["type"] != "LineString":
+            m = maske({"voltage": t.get("voltage"), "operator": t.get("operator", ""), "frequency": t.get("frequency")})
+            x, y = mitte(g)
+            if m & (V380 | V220) and drin(x, y) and not any(abs(x - a) < .004 and abs(y - b) < .003 for a, b, *_ in W):
+                W.append((x, y, m, (t.get("name") or "").strip()))
+    print("Frequenz, Spannung", F.most_common(40))
+    print("Gleichstrom", [(k, round(v)) for k, v in DC.most_common(60)])
+    print("Betreiber", collections.Counter(x[1] for x in leitungen).most_common(50))
+    schreibe(leitungen, W, datetime.date.today().isoformat())
 
 
 if __name__ == "__main__":
