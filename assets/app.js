@@ -2134,6 +2134,9 @@
   const nzNear = (box, f) => { if (box._near) { f(); return; } if (box._nz) return; box._nz = true; const go = () => { box._near = true; f(); };
     if (!('IntersectionObserver' in window)) { go(); return; } const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box); };
 
+  /* Beim Auffrischen der Live-Daten bleibt die Karte samt Zoom stehen, neu gebaut wird nur bei neuer Breite */
+  const nzDa = (box) => { if (box._netz && box._bw === box.clientWidth) return true; box._bw = box.clientWidth; return false; };
+
   /* Gemeinsame Kartenfläche: Leinwand mit Zoom (Knöpfe, Doppelklick, Zwei-Finger-Geste, Strg + Mausrad), Info am nächsten Linienzug.
      lines: [{c: [Grad·1000, Differenzen …], …}], draw(ctx, k) zeichnet die Linien, pick(line) entscheidet, ob eine Linie gerade sichtbar ist. */
   function netzKarte(box, geo, lines, opt) {
@@ -2205,6 +2208,7 @@
     segInit('#nz-seg', 'nzMode', () => box._netz && box._netz.mode());
     nzNear(box, async () => {
       let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-strom')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
+      if (nzDa(box)) return;
       const lines = D.l.map(([m, o, kab, n, c]) => ({ m, o: D.ops[o], kab, n, c }));
       const MASK = { alle: 15, hoch: 7, mittel: 8 }; const on = () => MASK[S.nzMode] || 15;
       const paths = {}; let subP = null;
@@ -2235,6 +2239,7 @@
     const box = $('#c-h2netz'); if (!box) return;
     nzNear(box, async () => {
       let geo, D; try { [geo, D] = await Promise.all([loadGeo(), nzLoad('netz-h2')]); } catch (e) { box.replaceChildren(el('p', 'err', 'Die Netzkarte lässt sich gerade nicht laden.')); return; }
+      if (nzDa(box)) return;
       const M = D.m.map(([art, jahr, firma, n, km, ein]) => ({ art, jahr, firma, n, km, ein })), lines = D.l.map(([i, c]) => ({ ...M[i], c, grp: M[i] })); const Y0 = 2025, Y1 = 2032;
       const da = (l, y) => l.jahr <= y;
       const K = netzKarte(box, geo, lines, {
