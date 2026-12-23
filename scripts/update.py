@@ -42,18 +42,30 @@ def lies(r, frist):
             raise TimeoutError(f"Antwort nach {frist} s noch unvollständig")
 
 
-def get(url, headers=None, timeout=40):
+STUMM = {}  # Host -> Fehlschläge in Folge ohne Antwort; ab dreien gilt er für diesen Lauf als ausgefallen
+
+
+def get(url, headers=None, timeout=40, mit_kopf=False):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
+    host = urllib.parse.urlsplit(url).netloc
     for attempt in range(3):
+        if STUMM.get(host, 0) >= 3:
+            raise TimeoutError(f"{host} antwortet nicht, in diesem Lauf übersprungen")
         if time.monotonic() - START > BUDGET:
             raise TimeoutError("Zeitbudget des Laufs aufgebraucht")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return lies(r, 2 * timeout)
+                body = lies(r, 2 * timeout)
+            STUMM[host] = 0
+            return (body, r.headers) if mit_kopf else body
         except urllib.error.HTTPError as e:
+            STUMM[host] = 0
             if e.code != 429 or attempt == 2:
                 raise
             time.sleep(8 * (attempt + 1))  # Energy-Charts drosselt bei vielen Abfragen
+        except OSError:  # Zeitüberschreitung, keine Verbindung
+            STUMM[host] = STUMM.get(host, 0) + 1
+            raise
 
 
 def getjson(url, headers=None):
@@ -625,10 +637,9 @@ t1 = int(NOW.timestamp()); t0 = t1 - 900
 freq_ok = False
 for path in (f"/v2/frequency?start={t0}&end={t1}", f"/frequency?region=DE-Freiburg&start={t0}&end={t1}", "/v2/frequency"):
     try:
-        req = urllib.request.Request(EC + path, headers={**UA, "Origin": "https://energielagebild.github.io"})
-        with urllib.request.urlopen(req, timeout=40) as r:
-            cors = r.headers.get("Access-Control-Allow-Origin")
-            vals = freq_values(json.loads(r.read()))
+        body, kopf = get(EC + path, {"Origin": "https://energielagebild.github.io"}, mit_kopf=True)
+        cors = kopf.get("Access-Control-Allow-Origin")
+        vals = freq_values(json.loads(body))
         if vals:
             vals = vals[-900:]
             step = max(1, len(vals) // 180)
