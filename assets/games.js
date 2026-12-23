@@ -17,7 +17,7 @@
   document.body.appendChild(btn);
 
   /* Farbring aller Randknöpfe (Spiele, Technik, Lagebild): ruhig ~6 s pro Runde, unter dem Zeiger ~0,6 s.
-     --hv (0…1) sagt dem CSS, wie weit der Knopf „hochgedreht“ ist: Ring breiter, Schein größer, zwei helle Lichtköpfe.
+     --hv (0…1) sagt dem CSS, wie weit der Knopf „hochgedreht“ ist: Ring breiter, Schein größer.
      Der Winkel wird fortgeschrieben und das Tempo weich angeglichen, damit der Ring beim Wechsel nicht springt. */
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

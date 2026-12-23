@@ -330,7 +330,7 @@
     const X = (t) => m.l + (t - t0) / FREQ_WIN * (W - m.l - m.r), Y = (hz) => m.t + (1 - (hz - 50 + ext) / (2 * ext)) * (H - m.t - m.b);
     const y0 = Y(50);
     // Raster und Beschriftung links wie beim Börsenpreis
-    g.font = '400 10.5px "Geist Mono", ui-monospace, monospace'; g.textBaseline = 'middle'; g.textAlign = 'right';
+    g.font = '400 10.5px Geist, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'right';
     const stp = ext > .16 ? .1 : ext > .08 ? .05 : .02;
     for (let k = -Math.floor(ext / stp); k <= Math.floor(ext / stp); k++) {
       const v = 50 + k * stp, yy = Y(v); if (k === 0) continue;

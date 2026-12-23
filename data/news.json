@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-23T02:09:44Z",
+ "stand": "2026-12-23T06:23:57Z",
  "rows": [
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T05:38:00+00:00",
+   "titel": "Oil Prices Fall as Trump Signals No Immediate Strikes on Iran",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Fall-as-Trump-Signals-No-Immediate-Strikes-on-Iran.html",
+   "teaser": "Crude oil prices moved lower today after President Trump said there were no immediate plans to resume strikes on Iran. At the time of writing, Brent crude was trading at $92.95 per barrel, and West Texas Intermediate was trading at $83.73, both down from Tuesday’s close but higher than they were at the start of the week as tanker attacks continued, affecting the rate of oil flows out of the Middle East."
+  },
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T01:00:00+00:00",
@@ -58,17 +67,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T20:00:00+00:00",
-   "titel": "Iraq’s Oil Smuggling Crackdown Could Make or Break Its Prime Minister",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Middle-East/Iraqs-Oil-Smuggling-Crackdown-Could-Make-or-Break-Its-Prime-Minister.html",
-   "teaser": "Iraq’s Prime Minister Ali Al-Zaidi’s campaign against oil smuggling (and related cross-border smuggling) is about more than stolen petroleum. It is an attempt to protect and recover public revenue, reassert Baghdad’s authority over borders and natural resources, and weaken the financial autonomy of armed groups, particularly Iran-aligned militias, that have built lucrative businesses outside state oversight.",
-   "titel_de": "Iraks Vorgehen gegen den Ölschmuggel könnte den Premierminister machen oder brechen",
-   "teaser_de": "Bei der Kampagne des irakischen Premierministers Ali Al-Zaidi gegen den Ölschmuggel (und den damit verbundenen grenzüberschreitenden Schmuggel) geht es um mehr als nur um gestohlenes Erdöl. Es handelt sich um einen Versuch, die öffentlichen Einnahmen zu schützen und zurückzugewinnen, Bagdads Autorität über die Grenzen und die natürlichen Ressourcen wiederherzustellen und die finanzielle Autonomie bewaffneter Gruppen zu schwächen, insbesondere der mit dem Iran verbündeten Milizen, die lukrative Geschäfte außerhalb der staatlichen Kontrolle aufgebaut haben."
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T17:30:00+00:00",
    "titel": "Shell Ditches More Renewable Energy Assets",
    "region": "Industrie",
@@ -93,6 +91,15 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/inland/innenpolitik/reiche-wirtschaftsministerin-bilanz-100.html",
    "teaser": "Wirtschaftsministerin Reiche setzt auf mehr Marktwirtschaft und weniger staatliche Förderung in der Energiepolitik. Ihr Kurs sorgte in diesem Jahr mehrmals für Spannungen - auch innerhalb der schwarz-roten Koalition. Von Jakob Mayr."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T14:34:00+00:00",
+   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOZU5PbjF6NmFiaGNYUnBFbE5xR1RwOGdyQ2ZYbXRDM0JYMUdYY3Jwai1BYnhkSXA4Z1BLbmZtMmxWcHpwZmRYOVltckJGY0IxS2liWmJaanBvMmRaTFU1TEdHODhWSlV2SzJBVktkWVhQRS1zSF9nSjRzU05GUWVvWUN2VnlWV2Z4OVI0eXln?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-22",
@@ -186,15 +193,6 @@
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
   },
   {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T07:41:00+00:00",
-   "titel": "Rot-Weiss Essen: Applaus für RWE-Hinrunde – Pyro-Wahnsinn - eigener Fan mit Brandverletzung",
-   "region": "Industrie",
-   "quelle": "RevierSport online",
-   "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOYzJqcGZ0R1loNUdJNGpPbmxDMWh0SzRoNkpOZmNUUWtKbzA3SndoRkh1cWFBaE9VZnFmSm1lZFJJOU56X1hHNTREdmpnWG5BYzNzUS1TZHBoNGR1cjRxWE9SRjVPTzVMMXNGVEs5YWhnZktlM3Y4UWlsOWZ5SElVM2FPQllFV2ctT3B6T24xZEVNSWhGY0ZYWTBDbkdZUjlPNzNyQzdNTWYzUmdQV3NxcFNxbmRjc0Q2d2dVWWRhcWUyMGxDOHI5NGZsekJjNVpZOXRTb1ljMA?oc=5",
-   "teaser": ""
-  },
-  {
    "datum": "2026-12-20",
    "ts": "2026-12-20T19:00:00+00:00",
    "titel": "Top 10: Die beste Powerstation im Test – Energie für Stromausfall & Camping",
@@ -280,16 +278,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T11:14:23+00:00",
-   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
-   "region": "Industrie",
-   "quelle": "TotalEnergies.com",
-   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
-   "teaser": "",
-   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T10:26:32+00:00",
    "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
    "region": "Europa",
@@ -331,6 +319,15 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-17T09:46:00+00:00",
+   "titel": "EnBW baut 2,7 Gigawattstunden-Speicher auf ehemaliger AKW-Kühlturmfläche",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQWFkNTZCT29odFVZYmlYczJLNFhwYzhIOUZjQUxJRldnVHc5VmhHWnNFOXRnbHRqdDFjcEFqX2FlQ0xOczNRcVlLQkliVDhZMUUwTWZsaVd3QTJFanA4b0JVMUdlSUhrSG5oREJLUTdScGpvQVRsUGVfbkhlekZ5N2JoRFV3VjhxamhfREFVNTg5M01SQXhBczI3YVRJQ05VYjdrUEZXYkVETEhrendvQUlR?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-17",
