@@ -1,0 +1,75 @@
+total 31392
+drwxr-xr-x  2 runner runner     4096 Dec 23 10:37 .
+drwxr-xr-x 11 runner runner     4096 Dec 23 10:37 ..
+-rw-r--r--  1 runner runner     6537 Dec 23 10:36 1044463.json
+-rw-r--r--  1 runner runner  1025139 Dec 23 10:36 1044463_shapefiles-v1.0.0.zip
+-rw-r--r--  1 runner runner     4075 Dec 23 10:36 4767098.json
+-rw-r--r--  1 runner runner 21057104 Dec 23 10:37 4767098_IGGIELGN.zip
+-rw-r--r--  1 runner runner  9969107 Dec 23 10:37 osm-gas.geojsonseq
+-rw-r--r--  1 runner runner    66560 Dec 23 10:37 trassen.opl
+== roh/1044463_shapefiles-v1.0.0.zip
+Archive:  roh/1044463_shapefiles-v1.0.0.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   442087  2017-12-15 15:27   gas/gas_demand_total.dbf
+      417  2017-12-15 14:47   gas/gas_demand_total.prj
+      637  2017-12-15 14:47   gas/gas_demand_total.qpj
+  1096940  2017-12-15 14:47   gas/gas_demand_total.shp
+     3316  2017-12-15 14:47   gas/gas_demand_total.shx
+   177660  2017-12-15 15:54   gas/industry.dbf
+      417  2017-12-15 14:39   gas/industry.prj
+      637  2017-12-15 14:39   gas/industry.qpj
+    12728  2017-12-15 14:39   gas/industry.shp
+     3708  2017-12-15 14:39   gas/industry.shx
+  6102780  2017-12-15 15:14   gas/nodes.dbf
+      417  2017-12-15 09:49   gas/nodes.prj
+      637  2017-12-15 09:49   gas/nodes.qpj
+    41400  2017-12-15 13:34   gas/nodes.shp
+    11900  2017-12-15 13:34   gas/nodes.shx
+  4380102  2017-12-15 14:15   gas/pipelines.dbf
+      417  2017-12-15 14:13   gas/pipelines.prj
+      637  2017-12-15 14:13   gas/pipelines.qpj
+   194412  2017-12-15 14:15   gas/pipelines.shp
+    14572  2017-12-15 14:15   gas/pipelines.shx
+    14535  2017-12-15 15:17   gas/production.dbf
+      417  2017-12-15 10:22   gas/production.prj
+      637  2017-12-15 10:22   gas/production.qpj
+      268  2017-12-15 10:25   gas/production.shp
+      148  2017-12-15 10:25   gas/production.shx
+    33727  2017-12-15 13:38   gas/storages.dbf
+      417  2017-12-15 10:11   gas/storages.prj
+      637  2017-12-15 10:11   gas/storages.qpj
+      492  2017-12-15 10:20   gas/storages.shp
+      212  2017-12-15 10:20   gas/storages.shx
+    15810  2017-12-27 13:24   shapefiles_description.xlsx
+---------                     -------
+ 12553121                     31 files
+== roh/4767098_IGGIELGN.zip
+Archive:  roh/4767098_IGGIELGN.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2021-05-03 17:27   data/
+      161  2020-06-29 08:56   data/AUTHORS
+   128752  2021-05-14 16:06   data/IGGIELGN_BorderPoints.csv
+   297298  2021-05-14 16:06   data/IGGIELGN_BorderPoints.geojson
+   598495  2021-05-14 16:06   data/IGGIELGN_Compressors.csv
+  1106989  2021-05-14 16:06   data/IGGIELGN_Compressors.geojson
+   448826  2021-05-14 16:06   data/IGGIELGN_Consumers.csv
+  1073516  2021-05-14 16:06   data/IGGIELGN_Consumers.geojson
+    37812  2021-05-14 16:06   data/IGGIELGN_LNGs.csv
+    80690  2021-05-14 16:06   data/IGGIELGN_LNGs.geojson
+  1547280  2021-05-14 16:06   data/IGGIELGN_Nodes.csv
+  4751357  2021-05-14 16:06   data/IGGIELGN_Nodes.geojson
+  9465487  2021-05-14 16:06   data/IGGIELGN_PipeSegments.csv
+ 22314798  2021-05-14 16:06   data/IGGIELGN_PipeSegments.geojson
+    63840  2021-05-14 16:06   data/IGGIELGN_Productions.csv
+   155921  2021-05-14 16:06   data/IGGIELGN_Productions.geojson
+   410556  2021-05-14 16:06   data/IGGIELGN_Storages.csv
+   777766  2021-05-14 16:06   data/IGGIELGN_Storages.geojson
+    19048  2020-11-16 21:03   data/LICENSE
+     1999  2021-03-10 11:35   data/README
+      275  2021-03-10 11:35   data/THANKS
+        0  2021-03-28 19:05   docu/
+ 21541598  2021-03-08 15:17   docu/scigrid_IGGIELGN.pdf
+---------                     -------
+ 64822464                     23 files
