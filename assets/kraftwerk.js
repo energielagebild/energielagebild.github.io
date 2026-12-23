@@ -23,11 +23,7 @@ const IC = {
   moon: '<path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/>',
   r: '<path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/>',
 };
-IC.play = '<path d="M76,36.4V219.6a4,4,0,0,0,6.1,3.4L230.3,131.4a4,4,0,0,0,0-6.8L82.1,33A4,4,0,0,0,76,36.4Z"/>';
 IC.xr = '<path d="M40,88V216H168V88Zm20,20h88v88H60Zm28-68V72h20V60h88v88H184v20h32V40Z"/><path d="M88,72v16h20V72Zm80,76v20h16V148Z" opacity=".45"/>';
-IC.pause = '<path d="M68,40h44V216H68Zm76,0h44V216H144Z"/>';
-IC.next = '<path d="M52,40V216L164,128ZM180,40h28V216H180Z"/>';
-IC.x = '<path d="M205.7,74.3,154,128l51.7,53.7-24,24L128,152,74.3,205.7l-24-24L102,128,50.3,74.3l24-24L128,104l53.7-53.7Z"/>';
 const svg = (k) => `<svg viewBox="0 0 256 256" aria-hidden="true">${IC[k]}</svg>`;
 const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -189,80 +185,6 @@ function mountPlant(A, host, zurueckZu) {
     else if (a === 'night') { const on = !istNacht; if (C.sonne && !on && zurueck) { setzeJetzt(); return; } zurueck = on && folgt && !nun.dunkel; if (C.sonne && folgt) { folgt = false; if (!on) ws.value = C.value; } nachts(on); if (C.jetzt) zeigeJetzt(); onInput(); }
     else if (a === 'in') view.dolly(0.62); else if (a === 'out') view.dolly(1.6);
   });
-
-  /* ---------- Führung: automatisch von Bauteil zu Bauteil, gesprochen (Web Speech, offline im Browser) mit Untertitel ---------- */
-  const TOUR = A.tour;
-  const tourApi = { stop() {} };
-  if (TOUR) {
-    tools.insertAdjacentHTML('afterbegin', `<button type="button" data-a="tour" aria-label="Erklärung starten">${svg('play')}</button>`);
-    stage.insertAdjacentHTML('beforeend', `<div class="pp-cap" hidden><div class="pp-cap-h"><span class="pp-cap-n"></span><b></b><span class="pp-cap-b"><button type="button" data-t="p" aria-label="Pause">${svg('pause')}</button><button type="button" data-t="n" aria-label="Nächster Halt">${svg('next')}</button><button type="button" data-t="x" aria-label="Erklärung beenden">${svg('x')}</button></span></div><p></p><i class="pp-cap-bar"><i></i></i></div>`);
-    const cap = stage.querySelector('.pp-cap'), capT = cap.querySelector('b'), capN = cap.querySelector('.pp-cap-n'), capP = cap.querySelector('p'), capBar = cap.querySelector('.pp-cap-bar i'), btnP = cap.querySelector('[data-t="p"]');
-    const btnT = tools.querySelector('[data-a="tour"]');
-    const SS = 'speechSynthesis' in window ? speechSynthesis : null;
-    let idx = -1, run = false, paused = false, timer = 0, token = 0, keep = [];
-    const voice = () => {
-      const vs = SS ? SS.getVoices().filter((v) => /^de(-|_|$)/i.test(v.lang)) : [];
-      const score = (v) => (/natural|online|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/katja|conrad|amala|killian|seraphina|florian|anna|helena|hedda|stefan/i.test(v.name) ? 1 : 0) + (v.localService ? 0 : 1);
-      return vs.sort((a, b) => score(b) - score(a))[0] || null;
-    };
-    if (SS) SS.addEventListener?.('voiceschanged', () => {});
-    // Aufgenommene Sprecherstimme (scripts/stimme.py): eine MP3 je Halt, Zeitmarken je Satz. Fehlt sie, spricht der Browser.
-    const TON = 'assets/technik/ton/', au = new Audio(); au.preload = 'auto';
-    let ton = null, tonIdx = -1; // tonIdx: Halt, dessen Aufnahme gerade geladen ist
-    const tonUrl = (i) => `${TON}${A.id}-${i}.mp3?v=${ton.v}`;
-    const hush = () => { SS && SS.cancel(); au.pause(); };
-    function sayTon(text, parts, done) {
-      const my = ++token, M = ton.marken[idx], fail = () => { if (my === token) { ton = null; say(text, done); } };
-      const cue = () => { if (my !== token) return; let k = 0; while (k + 1 < M.length && au.currentTime >= M[k + 1] - 0.1) k++; if (capP.textContent !== parts[k]) capP.textContent = parts[k]; };
-      if (tonIdx !== idx) { tonIdx = idx; au.src = tonUrl(idx); }
-      au.muted = false; au.ontimeupdate = cue; au.onerror = fail;
-      au.onended = () => { if (my === token && run && !paused) { tonIdx = -1; timer = setTimeout(done, 900); } };
-      cue(); au.play().then(() => { if (idx + 1 < TOUR.length) fetch(tonUrl(idx + 1)).catch(() => {}); }, fail); // nächsten Halt vorladen
-    }
-    function say(text, done) {
-      if (ton && ton.marken[idx]) { const p = text.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„])/); if (p.length === ton.marken[idx].length) return sayTon(text, p, done); }
-      const my = ++token;
-      const parts = text.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ„])/); // nur an Satzenden trennen, nie in Zahlen wie 105.000
-      const spoken = (t) => t.replace(/(\d)\.(?=\d{3}\b)/g, '$1');
-      if (!SS) { capP.textContent = text; timer = setTimeout(() => my === token && done(), Math.max(4000, text.length * 62)); return; }
-      SS.cancel(); keep = []; capP.textContent = parts[0].trim();
-      const v = voice(), t0 = performance.now(), minMs = text.length * 45; // fällt die Stimme aus, trotzdem lesbar weiterblättern
-      parts.forEach((t, i) => {
-        const u = new SpeechSynthesisUtterance(spoken(t.trim())); u.lang = 'de-DE'; if (v) u.voice = v; u.rate = 1.02; u.pitch = 1;
-        u.onstart = () => { if (my === token) capP.textContent = t.trim(); };
-        if (i === parts.length - 1) { u.onend = () => { if (my === token && run && !paused) timer = setTimeout(done, Math.max(900, minMs - (performance.now() - t0))); }; u.onerror = () => { if (my === token) capP.textContent = text; u.onend(); }; }
-        keep.push(u); SS.speak(u);
-      });
-    }
-    function show(i) {
-      idx = i; const st = TOUR[i];
-      cap.hidden = false; capT.textContent = st.t; capN.textContent = `${i + 1} / ${TOUR.length}`; capP.textContent = '';
-      capBar.style.width = ((i + 1) / TOUR.length * 100).toFixed(1) + '%';
-      if (st.p) select(st.p); else { select(null, false); view && view.home(); }
-      clearTimeout(timer); hush(); tonIdx = -1; const my = ++token;
-      timer = setTimeout(() => { if (my === token && run && !paused) say(st.s, next); }, 1300); // erst fliegen, dann sprechen
-    }
-    function next() { if (!run) return; if (idx + 1 >= TOUR.length) stop(); else show(idx + 1); }
-    function start() {
-      if (!ton) fetch(`${TON}${A.id}.json`).then((r) => r.ok ? r.json() : null).then((j) => { ton = j; }).catch(() => {});
-      au.src = `${TON}${A.id}-0.mp3`; au.muted = true; au.play().then(() => { if (au.muted) au.pause(); }, () => {}); // Ton noch im Klick freischalten (iOS)
-      run = true; paused = false; btnT.classList.add('on'); btnT.innerHTML = svg('pause'); btnT.setAttribute('aria-label', 'Erklärung pausieren'); btnP.innerHTML = svg('pause'); show(0); }
-    function stop() { run = false; paused = false; token++; clearTimeout(timer); hush(); tonIdx = -1; cap.hidden = true; btnT.classList.remove('on'); btnT.innerHTML = svg('play'); btnT.setAttribute('aria-label', 'Erklärung starten'); }
-    function togglePause() {
-      if (!run) return;
-      paused = !paused; token++; clearTimeout(timer); hush();
-      btnP.innerHTML = svg(paused ? 'play' : 'pause'); btnP.setAttribute('aria-label', paused ? 'Weiter' : 'Pause');
-      btnT.innerHTML = svg(paused ? 'play' : 'pause');
-      if (!paused) say(TOUR[idx].s, next); // Aufnahme läuft weiter, die Browserstimme beginnt den Halt von vorn
-    }
-    btnT.addEventListener('click', (e) => { e.stopPropagation(); if (!run) start(); else togglePause(); });
-    cap.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t;
-      if (t === 'p') togglePause(); else if (t === 'x') stop(); else if (t === 'n') { paused = false; btnP.innerHTML = svg('pause'); token++; hush(); next(); } });
-    card.addEventListener('keydown', (e) => { if (e.key === 'Escape' && run) { stop(); e.stopPropagation(); } }, true);
-    new IntersectionObserver((es) => { if (!es[0].isIntersecting && run) stop(); }).observe(card);
-    window.addEventListener('pagehide', stop);
-    tourApi.stop = stop;
-  }
 
   /* ---------- Regler und Kurve ---------- */
   const C = A.ctl, K = C.curve;
