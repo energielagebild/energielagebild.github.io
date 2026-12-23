@@ -10,6 +10,8 @@ KSB, JinkoSolar, BASF und Equinor von den eigenen Webseiten, TenneT von netztran
 fnb-gas.de, Vattenfall und ENGIE aus deren Designpaketen auf npm, BYD aus car-brand-logos (MIT), Siemens, Shell, Huawei,
 Volkswagen, Aral, Deutsche Bahn, ABB, Tesla, Schneider Electric und Hitachi aus Simple Icons (CC0), RWE von
 Wikimedia Commons.
+Quellenliste: Logos von den Webseiten der Quellen, IEA von ember-energy.org, EU und EU-Kommission aus der Europa Component
+Library (npm), Fraunhofer, OpenStreetMap, Wikipedia, GitHub und three.js aus Simple Icons (CC0). Keine Logos mit Bundesadler.
 Die Zeichen sind Marken der jeweiligen Unternehmen und stehen hier nur, um diese zu benennen."""
 import pathlib, sys
 import numpy as np
