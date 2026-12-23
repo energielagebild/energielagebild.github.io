@@ -36,6 +36,7 @@ export const KOHLE_QUELLEN = {
 
 export const KOHLE = {
   id: 'kohle',
+  firmen: [['Betreiber', 'RWE'], ['Dampfturbine', 'Siemens'], ['Speisepumpe', 'KSB'], ['Turbine der Speisepumpe', 'Alstom']],
   name: 'Braunkohlekraftwerk',
   modell: 'BoA-Block K nach Vorbild Niederaußem · 1.012 MW',
   kurz: 'Ein großer Kohleblock ist im Kern eine Dampfmaschine: Mühlen trocknen und zermahlen die Braunkohle, der Kessel erzeugt damit Dampf mit 580 °C, fünf Teilturbinen treiben den Generator an. Dahinter reinigt eine lange Kette aus Filter und Wäsche das Rauchgas, das am Ende durch den Kühlturm abzieht. Klick auf ein Bauteil oder einen Punkt.',

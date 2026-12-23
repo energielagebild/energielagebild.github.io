@@ -641,11 +641,14 @@
     return P;
   }
   function tip(box) { let t = box.querySelector('.tip'); if (!t) { t = el('div', 'tip'); box.append(t); } return t; }
+  /* Betreiber eines Kraftwerks aus dem Marktstammdatenregister: Name ohne Rechtsform, dazu die Logos */
+  const firma = (n) => (n || '').replace('＆', '&').replace('EnBW Energie Baden-Württemberg', 'EnBW').replace(/\s*(GmbH\s*&\s*Co\.?\s*(KG|OHG)(aA)?|beschränkt haftende oHG|gGmbH|GmbH|AG\s*&\s*Co\.?\s*(KG|OHG)|AG|SE|KGaA|KG|OHG|S\.?A\.?|mbH|Aktiengesellschaft|Gesellschaft mit beschränkter Haftung)\s*$/i, '').trim();
+  const betreiber = (bl) => { const n = [...new Set(bl.map((b) => firma(b.betreiber)).filter(Boolean))]; return n.length ? { n: n.slice(0, 2).join(', ') + (n.length > 2 ? ' u. a.' : ''), lg: [...new Set(n.flatMap((x) => LOGOS.finde(x)))].slice(0, 2) } : null; };
   function showTip(box, t, lines, x, y) {
     /* verschwindet, sobald der Zeiger den Graphen verlässt */
     if (!box._tipOff) { box._tipOff = true; const off = () => { const q = box.querySelector('.tip'); if (q) q.style.opacity = 0; }; box.addEventListener('pointerleave', off); box.addEventListener('mouseleave', off); }
     t.replaceChildren();
-    lines.forEach(([a, b, c]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
+    lines.forEach(([a, b, c, lg]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } /* Schriftzug allein genügt, wenn der Name genau dem Logo entspricht */ const nur = lg && lg.length === 1 && a === LOGOS.name(lg[0]) && !LOGOS.zeichen(lg[0]); if (lg) d.append(...lg.map((id) => LOGOS.el(id, !nur))); if (!nur) d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
     /* oberhalb des Graphen (CSS), waagerecht am Zeiger: verdeckt weder Graph noch Zeiger */
     const w = t.offsetWidth || 160; t.style.left = Math.min(Math.max(0, x - w / 2), Math.max(0, box.clientWidth - w)) + 'px'; t.style.opacity = 1;
   }
@@ -1270,7 +1273,7 @@
     const P = { braunkohle: [MO.braun_th, .40, 5, .35, .43], steinkohle: [MO.kohle_th, .34, 4, .37, .46], gas: [ttf + MO.gas_zu, .20, 3, .34, .60], oel: [MO.oel_th, .28, 5, .30, .40] };
     const cost = (typ, eta) => { const [f, ef, vom] = P[typ]; return f / eta + co2 * ef / eta + vom; };
     const out = []; const byT = {};
-    K.standorte.forEach((s) => s.bloecke.forEach((b) => { if (!P[s.typ] || !(b.mw > 0) || /bnBm|netzreserve|reserve/i.test(b.name + ' ' + (s.name || ''))) return; (byT[s.typ] ||= []).push({ name: b.name, ort: s.ort, mw: b.mw, typ: s.typ }); }));
+    K.standorte.forEach((s) => s.bloecke.forEach((b) => { if (!P[s.typ] || !(b.mw > 0) || /bnBm|netzreserve|reserve/i.test(b.name + ' ' + (s.name || ''))) return; (byT[s.typ] ||= []).push({ name: b.name, ort: s.ort, mw: b.mw, typ: s.typ, betreiber: b.betreiber }); }));
     Object.entries(byT).forEach(([typ, bl]) => {
       const [, , , lo, hi] = P[typ]; bl.sort((a, b) => b.mw - a.mw);
       bl.forEach((b, i) => { const q = bl.length > 1 ? i / (bl.length - 1) : 0; let eta = hi - (hi - lo) * q * .85; if (typ === 'gas' && b.mw < 150) eta = lo + (hi - lo) * .25 * (1 - q); b.eta = eta; b.c = cost(typ, eta); out.push(b); });
@@ -1307,6 +1310,7 @@
       bars.classed('off', (q) => q.x0 > dem).classed('set', (q) => q === b);
       $('#mo-d').textContent = nf(dem, 1) + ' GW';
       if (head) { head.replaceChildren(); const a = el('div', 'mo-k'); a.append(el('span', null, 'Preissetzendes Kraftwerk'), el('b', null, b.typ === 'ee' ? 'Wind und Sonne' : b.typ === 'bio' ? 'Biomasse & Wasser' : b.klein ? b.name : `${b.name}`), el('em', null, b.typ === 'ee' || b.typ === 'bio' ? 'Ökostrom deckt die Nachfrage allein' : `${lbl[b.typ]}${b.ort && !b.klein ? ' · ' + b.ort : ''} · Wirkungsgrad ${nf(b.eta * 100, 0)} %`));
+        const bt = betreiber([b]); if (bt && bt.lg.length) { const z = el('div', 'lgs'); z.append(...bt.lg.map((id) => LOGOS.el(id))); a.append(z); }
         const c = el('div', 'mo-k'); c.append(el('span', null, 'Kosten dieses Kraftwerks'), el('b', null, nf(b.c, 0) + ' €/MWh'), el('em', null, pNow != null ? `Börse jetzt: ${nf(pNow, 0)} €/MWh` : 'Börsenpreis wird geladen'));
         const ee = M.blocks.filter((q) => q.typ === 'ee' || q.typ === 'bio'); const eeGW = d3.sum(ee, (q) => q.mw) / 1000; const d = el('div', 'mo-k'); d.append(el('span', null, 'Ökostrom am Anfang der Reihe'), el('b', null, nf(eeGW, 1) + ' GW'), el('em', null, 'Grenzkosten fast null, verdrängt teure Kraftwerke'));
         head.append(a, c, d); }
@@ -1317,7 +1321,8 @@
     const msel = (k) => {
       const b = M.blocks[k]; bars.classed('pk', (q) => q === b);
       const bx = x(b.x0), bw = Math.max(2, x(b.x1) - x(b.x0)); hl.attr('x', bx - 2).attr('width', bw + 4).style('opacity', 1);
-      showTip(box, t, [[b.name, '', col[b.typ]], [lbl[b.typ] || '', b.ort && !b.klein ? '· ' + b.ort : ''], [nf(b.mw, 0) + ' MW', `· ${nf(b.c, 0)} €/MWh`], b.eta ? [`Wirkungsgrad ${nf(b.eta * 100, 0)} %`, `· Platz ${k + 1} in der Reihe`] : [`Platz ${k + 1} in der Reihe`]], bx + bw, yb(b) - 30);
+      const bt = betreiber([b]);
+      showTip(box, t, [[b.name, '', col[b.typ]], ...(bt ? [[bt.n, 'Betreiber', null, bt.lg]] : []), [lbl[b.typ] || '', b.ort && !b.klein ? '· ' + b.ort : ''], [nf(b.mw, 0) + ' MW', `· ${nf(b.c, 0)} €/MWh`], b.eta ? [`Wirkungsgrad ${nf(b.eta * 100, 0)} %`, `· Platz ${k + 1} in der Reihe`] : [`Platz ${k + 1} in der Reihe`]], bx + bw, yb(b) - 30);
     };
     const mpk = picker(box, box, M.blocks.length, msel, 'Block');
     svg.on('pointermove', (ev) => { const [px] = d3.pointer(ev); const v = x.invert(px); let k = M.blocks.findIndex((q) => q.x1 >= v); if (k < 0) k = M.blocks.length - 1; if (px >= m.l && k !== mpk.i) mpk.set(k, 'ptr'); })
@@ -1534,6 +1539,7 @@
     const sel = (k, src) => {
       const s = order[k]; sites.forEach((q) => q.gg.classList.toggle('on', q === s)); g.classList.add('sel');
       const lines = [[s.name, s.ort ? '· ' + s.ort : '', s.c], [KW_L[s.typ] || s.typ, nf(s.mw, 0) + ' MW'], [s.u == null ? 'Auslastung unbekannt' : `Auslastung ${nf(s.u * 100, 0)} %`, s.hasLive ? '(live je Block)' : s.u == null ? '' : '(geschätzt nach Art)']];
+      const bt = betreiber(s.bloecke); if (bt) lines.splice(1, 0, [bt.n, 'Betreiber', null, bt.lg]);
       s.bloecke.slice(0, 6).forEach((bl) => lines.push([bl.name, bl.live_mw != null ? `${nf(bl.live_mw, 0)}/${nf(bl.mw, 0)} MW` : nf(bl.mw, 0) + ' MW']));
       if (s.bloecke.length > 6) lines.push([`+ ${s.bloecke.length - 6} weitere Blöcke`]);
       const b = box.getBoundingClientRect(), m = svg.getScreenCTM(); if (!m) return;
@@ -2114,6 +2120,8 @@
     list.forEach((r, i) => {
       const li = el('li'); const dt = new Date(r.ts || r.datum + 'T12:00:00Z');
       const when = el('div', 'when'); when.append(el('b', null, fD.format(dt)), r.ts ? fT.format(dt) + ' Uhr' : '');
+      /* Logos der Unternehmen, um die es in der Überschrift geht oder die selbst die Quelle sind */
+      const fi = [...new Set([...LOGOS.finde(r.titel_de || r.titel), ...LOGOS.finde(r.quelle)])].slice(0, 3); if (fi.length) { const z = el('div', 'lgs'); z.append(...fi.map((id) => LOGOS.el(id))); when.append(z); }
       const body = el('div'); const h = el('h3'); hl(h, r.titel_de || r.titel); body.append(h);
       /* Zusammenfassung immer auf Deutsch: englischer Teaser ohne Übersetzung wird weggelassen */
       const sum = r.zusammenfassung || r.teaser_de || (r.teaser && !looksEn(r.teaser) ? r.teaser : ''); if (sum) { const p = el('p', 'sum'); hl(p, sum); body.append(p); }
@@ -2237,10 +2245,11 @@
           g.globalAlpha = 1;
           if (mask & 6) { subP = subP || D.s.map(([x, y]) => proj([x / 1000, y / 1000])); const r = (.9 + .5 * fine) * Math.pow(k, .45) / k; g.fillStyle = '#fff'; g.beginPath(); subP.forEach(([x, y]) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); }); g.fill(); }
         },
-        info: (l) => { const lv = NZV.filter((v) => l.m & v.b).reverse(); return [[l.n || (l.kab ? 'Kabel' : 'Freileitung')], ...lv.map((v) => [v.n, v.t, v.c]), ...(l.n && l.kab ? [['Kabel']] : []), ...(l.o ? [[l.o, 'Betreiber', ...(byOp() ? [NZB[l.b] || NZX] : [])]] : [])]; },
+        info: (l) => { const lv = NZV.filter((v) => l.m & v.b).reverse(); return [[l.n || (l.kab ? 'Kabel' : 'Freileitung')], ...lv.map((v) => [v.n, v.t, v.c]), ...(l.n && l.kab ? [['Kabel']] : []), ...(l.o ? [[l.o, 'Betreiber', byOp() ? NZB[l.b] || NZX : null, LOGOS.finde(l.o).slice(0, 2)]] : [])]; },
       });
       const bl = $('#nz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
       rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', NZB[n] || NZX); if (!NZB[n]) return; r.querySelector('.km').textContent = `${nf(Math.round(D.uenb[n] / 100) * 100)} km Trassen`;
+        const b = r.querySelector('b'); if (!b.dataset.logo && LOGOS.finde(n).length) { b.dataset.logo = n; const im = el('img', 'nz-logo'); im.src = `assets/logos/${n.toLowerCase()}-farbe.webp`; im.alt = n; im.decoding = 'async'; im.onload = () => b.replaceChildren(im); }
         r.querySelector('button').onclick = () => { S.nzOp = S.nzOp === n ? null : n; K.mode(); }; });
       K.mode = () => { K.clear(); K.redraw(); const m = on(); bl.hidden = !byOp(); $('#nz-stufen').hidden = byOp();
         rows.forEach((r) => { r.classList.toggle('off', !opOn(r.dataset.op)); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.nzOp === r.dataset.op); });
@@ -2267,7 +2276,7 @@
           g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.1 * f / z; g.setLineDash([3 / z, 4 / z]); g.stroke(P.plan); g.setLineDash([]);
           [[P[0], H2N[0][0]], [P[1], H2N[1][0]], [P.ein, H2B]].forEach(([p, c]) => { g.strokeStyle = c; g.globalAlpha = .17; g.lineWidth = 8.5 * f / z; g.stroke(p); g.globalAlpha = 1; g.lineWidth = 2.5 * f / z; g.stroke(p); });
         },
-        info: (l) => [[l.n], [l.ein ? 'in Betrieb' : 'geplant bis Ende ' + l.jahr, '', l.ein ? H2B : H2N[l.art][0]], [H2N[l.art][1]], ...(l.km ? [[nf(l.km, l.km < 10 ? 1 : 0) + ' km']] : []), ...(l.firma ? [[l.firma, 'Betreiber']] : [])],
+        info: (l) => [[l.n], [l.ein ? 'in Betrieb' : 'geplant bis Ende ' + l.jahr, '', l.ein ? H2B : H2N[l.art][0]], [H2N[l.art][1]], ...(l.km ? [[nf(l.km, l.km < 10 ? 1 : 0) + ' km']] : []), ...(l.firma ? [[l.firma, 'Betreiber', null, LOGOS.finde(l.firma).slice(0, 3)]] : [])],
       });
       /* Ausbau je Jahr als Balken, zugleich Auswahl des Jahres */
       const jahre = d3.range(Y0, Y1 + 1), sum = (y, a) => d3.sum(M, (l) => (da(l, y) && (a == null || l.art === a) ? l.km : 0)), tot = sum(Y1); const list = $('#h2n-jahre'), rg = $('#h2n-t'), pb = $('#h2n-play'); let timer = 0;

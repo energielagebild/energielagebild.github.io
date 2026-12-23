@@ -764,7 +764,8 @@ def mastr_gross():
         out.append({"id": x.get("MaStRNummer"), "name": x.get("EinheitName") or "", "kw": x.get("KraftwerkName") or "",
                     "typ": typ, "mw": round((x.get("Nettonennleistung") or 0) / 1000, 1), "plz": x.get("Plz") or "",
                     "ort": x.get("Ort") or x.get("Gemeinde") or "", "kreis": x.get("Landkreis") or "",
-                    "land": x.get("Bundesland") or "", "status": x.get("BetriebsStatusName")})
+                    "land": x.get("Bundesland") or "", "status": x.get("BetriebsStatusName"),
+                    "betreiber": (x.get("AnlagenbetreiberName") or x.get("AnlagenbetreiberMaskedName") or "").strip()})
     if d.get("Data"):
         x = d["Data"][0]
         log.append("  MaStR Ortsfelder Beispiel: " + str({k: x.get(k) for k in ("Plz", "Ort", "Gemeinde", "Landkreis", "Bundesland", "Strasse")}))
@@ -920,7 +921,7 @@ try:
         gcache = {}
     alt = kw.get("liste_stand", "")
     if (not alt or (NOW - datetime.fromisoformat(alt.replace("Z", "+00:00"))).days >= 30 or not kw.get("standorte")
-            or kw.get("ohne_ort") or kw.get("version") != 9):
+            or kw.get("ohne_ort") or kw.get("version") != 10):
         units = mastr_gross()
         sites = {}
         for u in units:
@@ -930,7 +931,7 @@ try:
             s = sites.setdefault(key, {"name": base, "typ": u["typ"], "ort": u["ort"] or u["kreis"], "kreis": u["kreis"],
                                        "land": u["land"], "mw": 0, "bloecke": []})
             s["mw"] = round(s["mw"] + u["mw"], 1)
-            s["bloecke"].append({"name": u["name"], "mw": u["mw"], "status": u["status"]})
+            s["bloecke"].append({"name": u["name"], "mw": u["mw"], "status": u["status"], "betreiber": u["betreiber"]})
         merged = {}
         for s in sites.values():
             first = (sorted(sig_tokens(s["name"]), key=lambda w: s["name"].lower().find(w)) or [norm(s["name"])])[0]
@@ -962,8 +963,8 @@ try:
                 log.append(f"  ohne Ort: {s['name']} ({s['typ']}, {s['mw']} MW)")
         save("geocache", gcache)
         kw = {"liste_stand": stamp(), "liste_quelle": "Marktstammdatenregister (Bundesnetzagentur), Einheiten ab 100 MW",
-              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 9}
-        log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten")
+              "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 10}
+        log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten, {sum(1 for u in units if u['betreiber'])} mit Betreiber")
     # installierte Leistung je Art (für die Schätzung der Auslastung)
     ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
     yi = max(i for i, t in enumerate(ipw["time"]) if int(t) <= TODAY.year)
