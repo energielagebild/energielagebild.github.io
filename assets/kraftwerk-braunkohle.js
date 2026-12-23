@@ -259,7 +259,11 @@ export function modelKohle(c) {
       glow(1.2, 110, sl, cx, 100, S + 0.15, 0, 0xffffff);
     }
     // Schriftzug am Südwestturm: weiße Tafel, darunter Antennen
-    const rw = canvasTex(256, 128, (g) => { g.fillStyle = '#f4f5f6'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1d3f8f'; g.font = '800 104px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('RWE', 128, 101); });
+    const rw = canvasTex(512, 256, (g) => { g.fillStyle = '#f4f5f6'; g.fillRect(0, 0, 512, 256); });
+    { const im = new Image(); im.onload = () => { // Originallogo als Form, in RWE-Blau eingefärbt
+        const c = document.createElement('canvas'); c.width = 420; c.height = Math.round(420 * im.height / im.width); const q = c.getContext('2d');
+        q.drawImage(im, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#1d3f8f'; q.fillRect(0, 0, c.width, c.height);
+        rw.image.getContext('2d').drawImage(c, 46, (256 - c.height) / 2); rw.needsUpdate = true; }; im.src = 'assets/logos/rwe.webp'; }
     const rm = M.shell(0xffffff); rm.map = rw; deco(10.4, 5.2, -32.55, 159.6, 23.68, 0, rm);
     { const l = []; for (let k = 0; k < 5; k++) l.push([[-37 + k * 2.2, 155.6, 23.6], [-37 + k * 2.2, 154.8, 25.4], 0.07], [[-37 + k * 2.2, 154, 25.4], [-37 + k * 2.2, 156.6, 25.4], 0.07]); bars(l, steel, 'haus', 5); }
     // kleine Fenster unter der Dachkante, drei Bullaugen übereinander an der Westseite

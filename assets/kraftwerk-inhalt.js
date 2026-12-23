@@ -33,6 +33,7 @@ export const QUELLEN = {
 
 export const WIND = {
   id: 'wind',
+  firmen: [['Hersteller', 'Nordex']],
   name: 'Windenergieanlage an Land',
   modell: 'Nordex N163/5.X · Hybridturm 164 m',
   kurz: 'Ein typisches Neuprojekt in Deutschland: drei Blätter, Getriebe, doppelt gespeister Asynchrongenerator und Transformator oben in der Gondel. Die Farbe der Streifen zeigt, wie schnell der Wind gerade ist: rot schnell, blau langsam. Wind und Leistung starten mit der aktuellen Lage in Aachen, berechnet aus Wetterdaten. Klick auf ein Bauteil oder einen Punkt.',
@@ -266,6 +267,7 @@ WIND.src = ['tb', 'dim'];
 /* ===================== Gaskraftwerk: GuD-Block in Einwellenanordnung (Vorbild Düsseldorf-Lausward, Block Fortuna) ===================== */
 export const GAS = {
   id: 'gas',
+  firmen: [['Betreiber', 'Stadtwerke Düsseldorf'], ['Turbinen und Generator', 'Siemens']],
   name: 'Gas-und-Dampf-Kraftwerk',
   modell: 'GuD-Block nach Vorbild Lausward „Fortuna“ · 595 MW',
   kurz: 'Ein moderner GuD-Block: Die Gasturbine erzeugt zwei Drittel des Stroms, ihre 625 °C heißen Abgase machen im Abhitzekessel Dampf für die Dampfturbine. Beide treiben über eine Welle denselben Generator an. Klick auf ein Bauteil oder einen Punkt.',

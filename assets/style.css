@@ -1385,3 +1385,14 @@ h1{font-size:clamp(50px,5.8vw,88px);line-height:.9;letter-spacing:-.065em;font-w
 .wx-tab thead svg{width:11px;height:11px;margin-left:4px;vertical-align:-1.5px;opacity:.55}
 .wx-tab thead th[aria-sort]{color:var(--fg)}.wx-tab thead th[aria-sort] svg{opacity:1}
 @media(hover:hover){.wx-tab thead button:hover{color:var(--fg)}}
+
+/* Firmenlogos (assets/logos.js): Form als Maske in der Schriftfarbe. --lh = Grundhöhe je Einsatzort */
+.lg{display:inline-block;flex:none;height:calc(var(--lh,13px)*var(--k,1));aspect-ratio:var(--r);background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;vertical-align:middle}
+.lgs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--fg)}
+.tip .lg{--lh:12px;color:var(--fg);margin-right:3px}
+.news .when .lgs{--lh:14px;margin-top:12px}
+.mo-k .lgs{--lh:13px;margin-top:8px}
+.nz-logo{display:block;height:26px;width:auto}
+.nz-bt [data-op=TransnetBW] .nz-logo{height:15px}
+.nz-bt button{align-items:center;min-height:30px}
+@media(max-width:620px){.news .when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.news .when .lgs{margin:0 0 0 auto}}
