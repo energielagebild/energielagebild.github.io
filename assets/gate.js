@@ -12,13 +12,25 @@
     const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
     return new TextDecoder().decode(buf);
   }
-  function show(html) { document.open(); document.write(html); document.close(); }
+  /* GitHub Pages erlaubt Browsern, Dateien 10 Minuten ungeprüft wiederzuverwenden. Nach einer Veröffentlichung träfe sonst die neue Seite
+     auf alte Skripte. Deshalb vor dem Anzeigen alle Skripte und Stile samt importierter Module abgleichen, höchstens 2,5 s lang. */
+  function abgleichen(html) {
+    const da = new Set();
+    const hol = async (url) => {
+      if (da.has(url) || url.includes('/vendor/')) return; da.add(url);
+      const t = await (await fetch(url, { cache: 'no-cache' })).text();
+      if (/\.js$/.test(url)) await Promise.all([...t.matchAll(/(?:\bfrom |\bimport\()'(\.\/[\w.\/-]+\.js)'/g)].map((m) => hol(new URL(m[1], url).href)));
+    };
+    const alle = [...html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="(assets\/[^"]+\.(?:js|css))"/g)].map((m) => hol(new URL(m[1], location.href).href).catch(() => {}));
+    return Promise.race([Promise.all(alle), new Promise((r) => setTimeout(r, 2500))]);
+  }
+  async function show(html) { await abgleichen(html); document.open(); document.write(html); document.close(); }
   const f = document.getElementById('f'), pw = document.getElementById('pw'), err = document.getElementById('err');
   let saved = null; try { saved = localStorage.getItem(K); } catch (x) { /* privat */ }
   if (saved) open(saved).then(show).catch(() => { try { localStorage.removeItem(K); } catch (x) { /* */ } });
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault(); const b = f.querySelector('button'); b.disabled = true; err.textContent = '';
-    try { const html = await open(pw.value); try { localStorage.setItem(K, pw.value); } catch (x) { /* */ } show(html); }
+    try { const html = await open(pw.value); try { localStorage.setItem(K, pw.value); } catch (x) { /* */ } await show(html); }
     catch (x) { err.textContent = 'Das Passwort stimmt nicht.'; b.disabled = false; pw.select(); }
   });
 })();
