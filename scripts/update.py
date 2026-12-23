@@ -16,15 +16,40 @@ NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(BERLIN).date()
 UA = {"User-Agent": "energie-lagebild/1.0 (+github pages dashboard)"}
 EC = "https://api.energy-charts.info"
-log = []
+START = time.monotonic()
+BUDGET = 12 * 60  # Sekunden: danach keine neuen Abfragen mehr, damit der Lauf vor der Zeitgrenze (20 min) speichert, was er schon hat
+
+
+class Log(list):
+    """Schreibt jede Zeile sofort mit Laufzeit ins Protokoll, damit man auch bei einem Abbruch sieht, wo es hing"""
+    def append(self, zeile):
+        super().append(zeile)
+        print(f"{time.monotonic() - START:6.0f} s  {zeile}", flush=True)
+
+
+log = Log()
+
+
+def lies(r, frist):
+    """Liest die Antwort in Stücken: timeout von urlopen gilt je Paket, eine tröpfelnde Quelle hielte sonst alles auf"""
+    ende, teile = time.monotonic() + frist, []
+    while True:
+        b = r.read1(65536)
+        if not b:
+            return b"".join(teile)
+        teile.append(b)
+        if time.monotonic() > ende:
+            raise TimeoutError(f"Antwort nach {frist} s noch unvollständig")
 
 
 def get(url, headers=None, timeout=40):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     for attempt in range(3):
+        if time.monotonic() - START > BUDGET:
+            raise TimeoutError("Zeitbudget des Laufs aufgebraucht")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                return lies(r, 2 * timeout)
         except urllib.error.HTTPError as e:
             if e.code != 429 or attempt == 2:
                 raise
@@ -1194,4 +1219,4 @@ except Exception as e:
     fail("aachen", e)
 
 save("meta", meta)
-print("\n".join(log))
+print(f"fertig nach {time.monotonic() - START:.0f} s", flush=True)
