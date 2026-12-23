@@ -7,11 +7,12 @@ import { modelWind } from './kraftwerk-wind.js';
 import { BATT, BATT_QUELLEN, modelBatt } from './kraftwerk-batterie.js';
 import { PV, PV_QUELLEN, pvBetrieb, pvSchatten, modelPV } from './kraftwerk-solar.js';
 import { ELY, ELY_QUELLEN, modelEly } from './kraftwerk-elektrolyse.js';
+import { ITER, ITER_QUELLEN, modelIter } from './kraftwerk-iter.js';
 import { umgebung } from './kraftwerk-umgebung.js';
 import { aachen, uhrzeit, AACHEN_QUELLEN } from './kraftwerk-aachen.js';
 import { ansaugung, generator, vereint } from './kraftwerk-gud-teile.js';
 import { lastJetzt, LAST_QUELLEN } from './kraftwerk-last.js';
-Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN, LAST_QUELLEN);
+Object.assign(QUELLEN, KOHLE_QUELLEN, BATT_QUELLEN, PV_QUELLEN, AACHEN_QUELLEN, ELY_QUELLEN, LAST_QUELLEN, ITER_QUELLEN);
 
 const IC = {
   max: '<path d="M220,48V88a12,12,0,0,1-24,0V60H168a12,12,0,0,1,0-24h40A12,12,0,0,1,220,48ZM88,196H60V168a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H88a12,12,0,0,0,0-24Zm120-40a12,12,0,0,0-12,12v28H168a12,12,0,0,0,0,24h40a12,12,0,0,0,12-12V168A12,12,0,0,0,208,156ZM88,36H48A12,12,0,0,0,36,48V88a12,12,0,0,0,24,0V60H88a12,12,0,0,0,0-24Z"/>',
@@ -85,7 +86,7 @@ GAS.ctl = {
 };
 // Knopf „Aktuelle Last“: geschätzte Last des Blocks aus dem Strommarkt (kraftwerk-last.js)
 GAS.ctl.last = () => lastJetzt('gas'); KOHLE.ctl.last = () => lastJetzt('kohle');
-const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY];
+const PLANTS = [WIND, PV, BATT, GAS, KOHLE, ELY, ITER];
 
 /* ---------- Karte einer Anlage aufbauen ---------- */
 /* zurueckZu = { name, los }: Bereich, in den der Zurück-Knopf im Vollbild führt */
@@ -553,7 +554,7 @@ function build(T, { card, stage, dots, onPick, A }) {
 
   /* ---------- Zeiger: Auswählen und Hover ---------- */
   const ray = new T.Raycaster(), ndc = new T.Vector2();
-  let xray = 0, down = null, xForce = false;
+  let xray = mdl.startOffen ? 1 : 0, down = null, xForce = false;
   function pick(e) {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
@@ -1707,7 +1708,7 @@ function modelGas(c) {
   };
 }
 
-const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt, gas: modelGas, kohle: modelKohle, elektrolyseur: modelEly };
+const MODELS = { wind: modelWind, pv: modelPV, batt: modelBatt, gas: modelGas, kohle: modelKohle, elektrolyseur: modelEly, iter: modelIter };
 
 /* =====================================================================
    Technik-Seite: links neben dem Lagebild, Randknopf links, Fahrt wie bei den Spielen
@@ -1722,6 +1723,7 @@ const TILES = [
   { A: BATT, ic: 'battery-charging-vertical', col: '#5ee6b0', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
   { A: GAS, ic: 'flame', col: '#ff8a2a', k: [['595', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#a9713f', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
+  { A: ITER, ic: 'atom', col: '#e85aa0', k: [['500', 'MW Wärme'], ['150', 'Mio. °C']], sub: 'ITER in Südfrankreich: Forschungsanlage im Bau, noch ohne Stromerzeugung.' },
   { soon: true, id: 'bhkw', name: 'Blockheizkraftwerk', ic: 'engine', col: '#ffb02e', sub: 'Ein Gasmotor liefert Strom, seine Abwärme heizt Gebäude.' },
   { soon: true, id: 'offshore', name: 'Offshore-Windpark', ic: 'wind', col: '#3a6fd8', sub: 'Große Anlagen im Meer mit Umspannplattform und Seekabel.' },
   { soon: true, id: 'wasserkraft', name: 'Wasserkraftwerk', ic: 'drop', col: '#6cc6ff', sub: 'Fließendes oder gestautes Wasser treibt eine Turbine an.' },
@@ -1740,7 +1742,7 @@ const TILES = [
 ];
 /* Bereiche der Technik-Seite: kurz = Name in der Leiste oben, tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
 const AREAS = [
-  { id: 'kraftwerke', name: 'Kraftwerke', kurz: 'Kraftwerke', ic: 'lightning', col: '#ff8a2a', sub: 'Strom aus Gas und Kohle, unabhängig vom Wetter.', tiles: ['gas', 'kohle'] },
+  { id: 'kraftwerke', name: 'Kraftwerke', kurz: 'Kraftwerke', ic: 'lightning', col: '#ff8a2a', sub: 'Strom aus Gas und Kohle, unabhängig vom Wetter. Dazu ein Blick auf die Kernfusion.', tiles: ['gas', 'kohle', 'iter'] },
   { id: 'erneuerbare', name: 'Erneuerbare Energien', kurz: 'Erneuerbare', ic: 'leaf', col: '#57e36b', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
   { id: 'speicher', name: 'Speicher', kurz: 'Speicher', ic: 'battery-high', col: '#5ee6b0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
   { id: 'netz', name: 'Stromnetz', kurz: 'Stromnetz', ic: 'share-network', col: '#b9b4ff', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
