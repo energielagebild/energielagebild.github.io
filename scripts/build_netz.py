@@ -4,8 +4,7 @@ Selten nötig, etwa einmal im Jahr. Braucht osmium-tool und rund 5 GB Platz:
   curl -LO https://download.geofabrik.de/europe/germany-latest.osm.pbf
   osmium tags-filter germany-latest.osm.pbf w/power=line,cable nwr/power=substation -o strom.osm.pbf
   osmium export strom.osm.pbf -f geojsonseq -x print_record_separator=false -u type_id -o strom.geojsonseq
-  osmium tags-filter -R germany-latest.osm.pbf r/route=power -o trassen.osm.pbf && osmium cat trassen.osm.pbf -o trassen.opl
-  python3 scripts/build_netz.py strom.geojsonseq trassen.opl
+  python3 scripts/build_netz.py strom.geojsonseq
 
 Format: {stand, km: {hgue, 380, 220, 110}, ops: [...], l: [[maske, betreiber, kabel, name, [x0, y0, dx, dy, …]]], s: [[x, y, maske, name]]}
 Koordinaten in Tausendstel Grad, ab dem zweiten Punkt als Differenz. Maske: 1 = Gleichstrom, 2 = 380 kV, 4 = 220 kV, 8 = 110 kV
@@ -22,20 +21,20 @@ STUMMEL = 0.4         # km: kürzere lose Enden (Portale in Umspannwerken) entfa
 IM_BAU = re.compile(r"s(ü|ue)d(ost)?link|bornholm|a-nord|neuconnect|balwin|lanwin|borwin ?[46]|dolwin ?4", re.I)
 # Eingetragene Namen, die es nicht mehr gibt oder die nur anders geschrieben sind: (Muster, Name im Höchstspannungsnetz, Name bei 110 kV)
 BETREIBER = [(re.compile(a, re.I), b, c) for a, b, c in [
-    (r"tennet|transpower", "TenneT", "TenneT"), (r"amprion", "Amprion", "Amprion"), (r"50 ?hertz", "50Hertz", "50Hertz"),
+    (r"tennet|transpower", "TenneT", "TenneT"), (r"amprion|ampiron|amperion", "Amprion", "Amprion"), (r"50 ?hertz", "50Hertz", "50Hertz"),
     (r"transnet ?bw|enbw transport", "TransnetBW", "TransnetBW"),
     (r"^vattenfall.*(berlin)", "50Hertz", "Stromnetz Berlin"), (r"^vattenfall.*(hamburg)|^hew$", "50Hertz", "Hamburger Energienetze"), (r"^vattenfall", "50Hertz", ""),
     (r"stromnetz hamburg|hamburger energienetze", "Hamburger Energienetze", "Hamburger Energienetze"), (r"stromnetz berlin", "Stromnetz Berlin", "Stromnetz Berlin"),
-    (r"^rwe|westnetz", "Amprion", "Westnetz"), (r"netze ?bw|^enbw|energieversorgung schwaben|^evs|neckarwerke", "TransnetBW", "Netze BW"),
+    (r"^rwe|westnetz", "Amprion", "Westnetz"), (r"netze ?bw|^en ?bw|energieversorgung schwaben|^evs|neckarwerke", "TransnetBW", "Netze BW"),
     (r"e\.?dis|e\.?on.?edis", "50Hertz", "E.DIS"), (r"avacon", "TenneT", "Avacon Netz"), (r"schleswig-holstein|^hsn$", "TenneT", "Schleswig-Holstein Netz"),
     (r"bayernwerk", "TenneT", "Bayernwerk Netz"), (r"westfalen.?weser", "TenneT", "Westfalen Weser Netz"), (r"^e\.?on", "TenneT", ""),
     (r"mitnetz|enviam", "50Hertz", "Mitnetz Strom"), (r"th(ü|ue)ringer.energienetze", "50Hertz", "Thüringer Energienetze"), (r"wemag", "50Hertz", "WEMAG Netz"),
-    (r"lechwerke|^lew\b", "Amprion", "LVN (Lechwerke)"), (r"enervie|mark-e", "Amprion", "Enervie Vernetzt"), (r"pfalzwerke", "Amprion", "Pfalzwerke Netz"),
-    (r"n-energie|n-ergie", "TenneT", "N-ERGIE Netz"), (r"wesernetz|swb netz", "Wesernetz", "Wesernetz"), (r"^syna|s(ü|ue)wag", "Amprion", "Syna"),
-    (r"sachsenenergie|drewag", "50Hertz", "SachsenNetze"), (r"wsw", "WSW Netz", "WSW Netz"), (r"mvv", "MVV Netze", "MVV Netze"),
-    (r"^bahn$|^sbb$|^sma$|tr(ä|ae)ger|windkraft|windpower|gmbh & co", "", ""),
+    (r"lechwerke|^lew\b", "Amprion", "LVN (Lechwerke)"), (r"enervie|mark-?e$", "Amprion", "Enervie Vernetzt"), (r"pfalzwerke", "Amprion", "Pfalzwerke Netz"),
+    (r"n-energie|n-ergie", "TenneT", "N-ERGIE Netz"), (r"wesernetz|^swb", "Wesernetz", "Wesernetz"), (r"^syna|s(ü|ue)wag", "Amprion", "Syna"),
+    (r"sachsenenergie|drewag", "50Hertz", "SachsenNetze"), (r"wsw", "WSW Netz", "WSW Netz"), (r"enercity", "enercity Netz", "enercity Netz"), (r"mvv", "MVV Netze", "MVV Netze"),
+    (r"^bahn$|^sbb$|^sma$|tr(ä|ae)ger|windkraft|windpower|gmbh & co|wikidata|enertrag|energiequelle", "", ""),
 ]]
-HGUE_OP = {"ALEGrO": "Amprion, Elia", "Ultranet": "Amprion, TransnetBW", "Baltic Cable": "Baltic Cable", "Kontek": "50Hertz, Energinet",
+HGUE_OP = {"ALEGrO": "Amprion, Elia", "NorNed": "TenneT, Statnett", "Baltic Cable": "Baltic Cable", "Kontek": "50Hertz, Energinet",
            "NordLink": "TenneT, Statnett", "COBRAcable": "TenneT, Energinet"}
 
 
@@ -60,10 +59,9 @@ def maske(tags):
     if len(f) == len(v) and any(15 < x < 17 for x in f):
         v = [a for a, b in zip(v, f) if not 15 < b < 17]
     m = 0
-    if f and all(x == 0 for x in f):
-        return HGUE if max(v, default=0) >= 100_000 else 0
     for i, x in enumerate(v):
-        dc = len(f) == len(v) and f[i] == 0 or x in (250_000, 300_000, 320_000, 450_000) or x > 500_000
+        # Ultranet (380 kV Gleichstrom) hängt an den Masten der 380-kV-Leitungen und wird dort mitgezeichnet
+        dc = x != 380_000 and (bool(f) and all(y == 0 for y in f) or x in (250_000, 300_000, 320_000, 450_000) or x > 500_000)
         m |= (HGUE if x >= 100_000 else 0) if dc else V380 if x >= 300_000 else V220 if x >= 200_000 else V110 if 100_000 <= x < 130_000 else 0
     return m
 
@@ -155,8 +153,6 @@ def kodiere(p):
 
 def betreiber(s, m):
     s = (s or "").split(";")[0].replace("_", " ").strip()
-    if m == HGUE:
-        return s
     for muster, hoch, mittel in BETREIBER:
         if muster.search(s):
             return hoch if m & (V380 | V220) else mittel
@@ -168,7 +164,7 @@ def gleichstrom(name, op):
     w = re.search(r"(Bor|Dol|Hel|Syl)win ?(\d)( & 2)?", name, re.I)
     if w:
         return f"{w[1].capitalize()}Win{w[2]}" + (" und DolWin2" if w[3] else ""), "TenneT"
-    for a, b in {"lüttich": "ALEGrO", "ultranet": "Ultranet", "baltic": "Baltic Cable", "kontek": "Kontek", "nordlink": "NordLink", "cobra": "COBRAcable"}.items():
+    for a, b in {"lüttich": "ALEGrO", "norned": "NorNed", "baltic": "Baltic Cable", "kontek": "Kontek", "nordlink": "NordLink", "cobra": "COBRAcable"}.items():
         if a in name.lower():
             return b, HGUE_OP[b]
     return name, op
@@ -191,17 +187,6 @@ def schreibe(leitungen, werke, stand):
     f = ROOT / "assets/netz-strom.json"
     f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     print(f"{f.name}: {len(L)} Linienzüge, {sum(len(x[4]) // 2 for x in L)} Punkte, {len(werke)} Umspannwerke, {f.stat().st_size // 1024} kB, km {dict(d['km'])}")
-
-
-def ultranet(datei):
-    """Ultranet läuft über Masten bestehender Leitungen: seine Wege stehen in den Trassen-Relationen."""
-    wege = set()
-    for z in open(datei, encoding="utf-8") if datei else []:
-        t = re.search(r" T(\S*)", z)
-        if t and re.search("ultranet", t[1], re.I):
-            print("Trasse", z.split()[0], t[1][:300])
-            wege |= set(re.findall(r"w(\d+)@", z))
-    return wege
 
 
 def in_deutschland():
@@ -230,16 +215,14 @@ def mitte(g):
 def main():
     drin = in_deutschland()
     leitungen, W, gesehen, F, DC = [], [], set(), collections.Counter(), collections.Counter()
-    ultra = ultranet(sys.argv[2] if len(sys.argv) > 2 else None)
-    print("Ultranet-Wege", len(ultra))
     for zeile in open(sys.argv[1], encoding="utf-8"):
         f = json.loads(zeile.strip().lstrip("\x1e"))
         t, g = f["properties"], f["geometry"]
         art = t.get("power")
         if art in ("line", "cable") and g["type"] == "LineString":
             m = maske(t)
-            if str(f["id"]).lstrip("w") in ultra:
-                m |= HGUE
+            if t.get("line") in ("busbar", "bay"):
+                continue  # Sammelschienen und Schaltfelder innerhalb der Umspannwerke
             p = [tuple(q) for q in g["coordinates"]]
             name = (t.get("name") or t.get("ref") or "").split(";")[0].strip()
             # Leitungen im Land, dazu Seekabel vor der Küste
@@ -250,8 +233,7 @@ def main():
             F[(t.get("frequency"), t.get("voltage"))] += 1
             op = betreiber(t.get("operator"), m)
             if m & HGUE:
-                if m == HGUE or str(f["id"]).lstrip("w") in ultra:
-                    name, op = gleichstrom("Ultranet" if str(f["id"]).lstrip("w") in ultra else name, op)
+                name, op = gleichstrom(name, op)
                 DC[(m, name, op, t.get("voltage"), t.get("frequency"))] += km(p)
             elif m == V110:
                 name = ""
