@@ -1,26 +1,6 @@
 {
- "stand": "2026-12-23T10:41:13Z",
+ "stand": "2026-12-23T09:23:09Z",
  "rows": [
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T10:29:00+00:00",
-   "titel": "Jahresrückblick 2026: Agri-Photovoltaik-Feldstudie: Ackerpflanzen vertragen Beschattung gut",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-agri-photovoltaik-feldstudie-ackerpflanzen-vertragen-beschattung-gut/",
-   "teaser": "Eine Feldstudie der Universität Hohenheim zeigt, dass Gerste, Bohnen, Kartoffeln, Kohl und Mais ihre Photosynthese in Agri-Photovoltaik-Systemen anpassen – ihr Bedarf an Licht sinkt. Die Erkenntnisse sollen bei der Auswahl und Züchtung von Nutzpflanzen für Agri-Photovoltaik-Systeme helfen. Dieser Artikel wurde erstmals am 19. 8. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T10:00:00+00:00",
-   "titel": "Iran Reports Another Oil Tanker Ablaze Near the Strait of Hormuz",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Reports-Another-Oil-Tanker-Ablaze-Near-the-Strait-of-Hormuz.html",
-   "teaser": "An oil tanker caught fire early on Wednesday after hitting a naval mine in the Strait of Hormuz in an area restricted by Iran for navigation, the Iranian Navy said in the third such incident it has reported over the past 24 hours.",
-   "titel_de": "Iran meldet einen weiteren brennenden Öltanker in der Nähe der Straße von Hormus",
-   "teaser_de": "Ein Öltanker hat am frühen Mittwochmorgen Feuer gefangen, nachdem er in der Straße von Hormus in einem von Iran für die Schifffahrt gesperrten Gebiet auf eine Seemine gestoßen war, so die iranische Marine in Bezug auf den dritten Vorfall dieser Art, den sie in den letzten 24 Stunden gemeldet hat."
-  },
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T09:13:00+00:00",
@@ -123,13 +103,24 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T17:30:00+00:00",
-   "titel": "Shell Ditches More Renewable Energy Assets",
+   "ts": "2026-12-22T22:00:00+00:00",
+   "titel": "BAAJA Puts Utilities’ Profit Machine Under Pressure",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/BAAJA-Puts-Utilities-Profit-Machine-Under-Pressure.html",
+   "teaser": "The United States’ new energy permitting reform laws are a double-edged sword for utilities. By speeding up approval timelines and granting the federal government more control over transmission lines crossing state borders, the new law makes life a lot easier in some ways for utilities.",
+   "titel_de": "BAAJA setzt die Profitmaschinerie der Versorgungsunternehmen unter Druck",
+   "teaser_de": "Die neuen Energiegenehmigungsreformgesetze der Vereinigten Staaten sind für Energieversorger ein zweischneidiges Schwert. Indem das neue Gesetz die Genehmigungsfristen verkürzt und der Bundesregierung mehr Kontrolle über grenzüberschreitende Übertragungsleitungen gewährt, erleichtert es den Versorgungsunternehmen in mancher Hinsicht das Leben erheblich."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T17:39:20+00:00",
+   "titel": "Michigan sues BP, Exxon Mobil, Shell over alleged renewable energy conspiracy",
    "region": "Industrie",
-   "quelle": "Crude Oil Prices Today | OilPrice.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPQkQtZjVpRXNBQnY3YXY4MU9tcm1NanJoTm5hSV85N01vbTlFQUU2andrS3pydE5sV0FJWDNpT2lCclM4ZENoc2pSVVBrd2dnWmVkUUthbzktSHFkOVhGYzB1VElGSzJwU09kVHBOdDU0Vzl5RllYMjJUSk5oSGVGamVYUkJGakVpTlJnZEtXOHVuWUNqZTJQUE9fbF9za2vSAaQBQVVfeXFMUHBZR3JxRUhPTFBCQVVRMndEcEpSZDJ2aGRyRWpIMk9jcGtPWUxNRGxtOERHZUNYOFFsVnA5dXlOVEhoY3IydFV1OE9Dd1NWaDU1Nk9TdmRzOTVVQ1ZNSUhBVHlKYVJ4al9JTEFEWHdqRkNUaTN1a0QyZ3RIR2JqNjZGeUJ4QmJMdkFZRXEyWmFuamc0WTNMWDA5VGFvMWhjOFI4eUk?oc=5",
+   "quelle": "9and10News.com",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQeXNRVXBmTWdoRzd0Mzl3RzJyVmdOamRIVFVObkQ2SWVKZWI2VU9HN3pPejVndEJMRmRaMTgybS1rWWNqSlJ4TEJnTk5DTVpJRFFLck5ENUo1SHdXOWpkSUJxVE1HOHFWd3FNaU5oeW5SajZqUFZLYkRFRV9ld3JpSUlZaWltaHhZYWJFa2NPeGYwMERuNFZZbmxBS0ZndXY2UGRJeGo1VGw2aS0wclRfS1Vkem0?oc=5",
    "teaser": "",
-   "titel_de": "Shell veräußert weitere Anlagen für erneuerbare Energien"
+   "titel_de": "Michigan verklagt BP, Exxon Mobil und Shell wegen angeblicher Verschwörung im Bereich erneuerbare Energien"
   },
   {
    "datum": "2026-12-22",
@@ -213,6 +204,15 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/ausland/asien/iran-energiekrise-100.html",
    "teaser": "Um Brennstoff zu sparen, bleiben in Iran heute alle Schulen und Behörden geschlossen. Das Land fördert selbst viel Gas, leidet aber seit Langem unter Engpässen. Der Krieg hat die Lage noch verschärft."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T09:42:45+00:00",
+   "titel": "247 Zuschläge für Photovoltaik-Freiflächenanlagen – niedrigster Zuschlagswert bei 3,00 Cent pro Kilowattstunde",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/22/247-zuschlaege-fuer-photovoltaik-freiflaechenanlagen-niedrigster-zuschlagswert-bei-300-cent-pro-kilowattstunde/",
+   "teaser": "Die letzte Ausschreibungsrunde für die großen Photovoltaik-Anlagen war etwa doppelt überzeichnet. Der mengengewichtete durchschnittliche Zuschlagswert sank gegenüber der Vorrunde nochmals deutlich auf 4,48 Cent pro Kilowattstunde."
   },
   {
    "datum": "2026-12-21",
