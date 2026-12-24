@@ -1444,3 +1444,12 @@ html{overflow-anchor:none}
 }
 /* Schlagzeile, zu der das Laufband gesprungen ist */
 .news li{transition:background .6s}.news li.ziel{background:rgba(255,255,255,.1);border-radius:12px}
+
+/* Info-Knöpfe und Schließen-X (Toms Wunsch 24.12.): größer, Trefferfläche mindestens 44 px */
+.info{position:relative;width:28px;height:28px;margin:-5px 0;font-size:14px;color:var(--mute);border-color:var(--line2)}
+.info::after{content:"";position:absolute;inset:-9px}
+.info:hover{background:var(--raise)}
+.info:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.modal .close{right:10px;top:10px;width:44px;height:44px;font-size:20px;color:var(--fg);background:var(--raise)}
+.modal .close:hover{background:rgba(255,255,255,.16)}
+.modal .crumbs{padding-right:44px}
