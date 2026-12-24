@@ -1,6 +1,43 @@
 {
- "stand": "2026-12-24T09:53:30Z",
+ "stand": "2026-12-24T13:14:45Z",
  "rows": [
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T12:12:00+00:00",
+   "titel": "Jahresrückblick 2026: Ein Prozent der weltweiten Agrarfläche bietet Platz für 32,8 Terawatt Agri-Photovoltaik",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-ein-prozent-der-weltweiten-agrarflaeche-bietet-platz-fuer-328-terawatt-agri-photovoltaik/",
+   "teaser": "Laut einem Positionspapier des Global Solar Council könnte Agri-Photovoltaik theoretisch auf 32,8 Terawatt skaliert werden – gut das Zehnfache der heute insgesamt installierten Photovoltaik-Leistung. Das größte regionale Potenzial bietet Afrika. Dieser Artikel wurde erstmals am 9. 12. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T11:34:00+00:00",
+   "titel": "Jahresrückblick 2026: Leag Clean Power und Sungrow realisieren 4000 Megawattstunden-Speicher in Boxberg",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-leag-clean-power-und-sungrow-realisieren-4000-megawattstunden-speicher-in-boxberg/",
+   "teaser": "Die „GigaBattery Boxberg 1000“ soll ab August 2027 gebaut werden. Die Inbetriebnahme des 4-Stunden-Speichers ist für Oktober 2028 geplant. Dieser Artikel wurde erstmals am 7. Dezember 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T10:06:00+00:00",
+   "titel": "Jahresrückblick 2026: SMA eröffnet 80 Millionen Euro teure Gigawatt Factory in Deutschland",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-sma-eroeffnet-80-millionen-euro-teure-gigawatt-factory-in-deutschland/",
+   "teaser": "Mit dem Ausbau seiner Fertigung reagiert das Unternehmen auf die steigende Nachfrage nach verlässlicher Energieinfrastruktur. Bei voller Auslastung verfügt das Werk über eine jährliche Produktionskapazität von mehr als 60 Gigawatt. Dieser Artikel wurde erstmals am 17. September 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T09:24:00+00:00",
+   "titel": "Shell Completes $1.6B Sprng Energy Exit, Refines Power Strategy",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRlN5OWFTV1lhYlRpMEJXOFB4eHI0OHJwVmhPdFdPZUx3WEVZRXJKTk9rYmt0X3VPak9wd3AxZFNCZGNTQmtKNFBza3hnSG9OMDI0RnRSaVJsYzRKblhXeHdBUk5neVBvSm9RMlMtSFRkZk9MaGxZb0gzRzdHYjN1MFpKaktVWllyeEhV?oc=5",
+   "teaser": "",
+   "titel_de": "Shell schließt den Verkauf von Sprng Energy für 1,6 Mrd. USD ab und überarbeitet seine Energiestrategie"
+  },
   {
    "datum": "2026-12-24",
    "ts": "2026-12-24T08:11:00+00:00",
@@ -105,33 +142,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T16:25:00+00:00",
-   "titel": "Co-Location: Wer bis Ende 2026 handeln muss",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/co-location-wer-bis-ende-2026-handeln-muss/",
-   "teaser": "Der Vertrauensschutz bei der geplanten AgNes-Reform bei einer rechtzeitigen finalen Investitionsentscheidung ist nicht nur für Stand-alone-Großspeicher relevant, sondern auch für Photovoltaikanlagen mit und ohne Batteriespeicher. Rechtsanwältin Margarete von Oppen, Partnerin bei Orka, beantwortet Fragen von Teilnehmern des pv magazine Webinar+ vom 28. September."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T15:21:00+00:00",
-   "titel": "Jahresrückblick 2026: Einigung im EU-Trilog zu Kundenanlage, schnelleren Genehmigungen und Netzanschlussverfahren",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-einigung-im-eu-trilog-zu-kundenanlage-schnelleren-genehmigungen-und-netzanschlussverfahren/",
-   "teaser": "Parlament, Rat und Kommission formulieren Vorgaben für schnellere und einfachere Genehmigungs- und Netzanschlussverfahren für Erneuerbare-Energien-Anlagen, Batteriespeicher und Elektroauto-Ladeinfrastruktur. Und fast nebenbei zeigen sie einen Weg zur langfristigen Rechtssicherheit für Kundenanlagen auf – besonders bedeutsam für Mieterstrom-Photovoltaik und ähnliche Konzepte. Dieser Artikel wurde erstmals am 19. 11."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T13:54:00+00:00",
-   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-geheimpapier-zur-kraftwerksstrategie-rwe-draengte-auf-huerden-fuer-batteriespeicher-und-privilegien-fuer-gas/",
-   "teaser": "Ein internes RWE-Papier zur Kraftwerksstrategie, das pv magazine vorliegt, formuliert klare Forderungen für die T-5-Auktionen. Verschärfte Zehn-Stunden-Kriterien, Local-Content-Vorgaben und eine höhere Preisobergrenze würden die Ausschreibungen deutlich zugunsten von Gaskraftwerken verschieben. Dieser Artikel wurde erstmals am 26.2.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T13:54:00+00:00",
    "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
    "region": "Industrie",
@@ -159,16 +169,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T11:16:33+00:00",
-   "titel": "RWE gewinnt bei Ausschreibung in Italien 240 MW Wind- & Sonnen-Energieprojekte",
-   "region": "Industrie",
-   "quelle": "Windkraft-Journal",
-   "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOY3E3M0luRE1LYTA1UzJCeGdaVW1zSkxiaXB5c29GeFdxZElEOWRBbjZPOFZmVDRQc0lVZGNTTDV4SS0yMlZxUGUyRzFzVW5Vb0JPbnNWQ2g3a2h1NkRPVzVRUmI0c042c3Y5WWt3dFpUQjNFUUlsNldDcFhnZG9CdWpXYTFxMGRDUHpXQ2JjTHd5RGxkSjdLTjJoc3NoXzV5TUtyLUk1dE5Ec2d1RFFVR2lpZGpWSXhHUHRKb2hlOWZoNTls?oc=5",
-   "teaser": "",
-   "titel_de": "RWE gewinnt bei Ausschreibung in Italien 240 MW Wind- & Sonnenenergieprojekte"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T10:40:00+00:00",
    "titel": "Verkor im Verzug: Renault muss weiter Akkus von LG aus Polen kaufen",
    "region": "Deutschland",
@@ -183,7 +183,7 @@
    "region": "Industrie",
    "quelle": "BEE",
    "url": "https://www.presseportal.de/pm/51135/6415754",
-   "teaser": "Bundesverband Erneuerbare Energie e.V.: AgNes-Festlegung bringt Fortschritte – weitere Anpassungen bleiben notwendig Berlin, 23. Dezember 2026 - Mit der neuen Festlegung zur allgemeinen Netzentgeltsystematik Strom (AgNes) will die Bundesnetzagentur (BNetzA) die Finanzierung der Netze ...",
+   "teaser": "Mit der neuen Festlegung zur allgemeinen Netzentgeltsystematik Strom (AgNes) will die Bundesnetzagentur (BNetzA) die Finanzierung der Netze ...",
    "art": "presse"
   },
   {
@@ -277,6 +277,16 @@
   },
   {
    "datum": "2026-12-21",
+   "ts": "2026-12-21T16:47:35+00:00",
+   "titel": "ExxonMobil threatens to end FuelCell Energy deal over patent dispute",
+   "region": "Industrie",
+   "quelle": "Hartford Business Journal",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQYzNwMl9xdW1iMXliZWVyMFZZMUM0eGNnSHRYT21zVFR4RDc3QTBmOUdzNGJuRzRZVmJ1YXhGdVhPSUZKWHdyYWEtMm51ajhwLVZiMlFsU3NYNzQ0Ym9aWnJvZlNwQVZMMlJVS2hSQmJua2hpWXpDZ2tSZk5UOUtIWUFKRGFlUUhndDR1cGFURmdnQWVCWi14VHRDSi0waGJ5WW5vOE1IQUs4QQ?oc=5",
+   "teaser": "",
+   "titel_de": "ExxonMobil droht, den Vertrag mit FuelCell Energy wegen eines Patentstreits zu beenden"
+  },
+  {
+   "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
    "region": "Deutschland",
@@ -313,16 +323,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T19:01:35+00:00",
-   "titel": "Equinor chooses Wisting development concept",
-   "region": "Industrie",
-   "quelle": "Oil & Gas Journal",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPLUFOSHB6TF9iMnM3cW9hWXpOR0dEci10YUJIVDhoeTRRLUJreUk4YmhGeWl0T2F1Y1gyeE9FOFRfSmU2ZjJQWHFrTWl3dXpCeHpuUHFoSGlaN2JjR1JHQ0JSRkpNWjlhWEFZMGYweFRZdllHaWJmRFNGSTB2MzBpdTBOd0RTbEhxeE1rZUdhYWRjZEgyaHhGV2laa0V4TUxqSG5V?oc=5",
-   "teaser": "",
-   "titel_de": "Equinor entscheidet sich für das Entwicklungskonzept für Wisting"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T15:53:21+00:00",
    "titel": "Shell signs agreement to sell its French mobility business to DCC Energy",
    "region": "Industrie",
@@ -341,16 +341,6 @@
    "teaser": "The Democratic Republic of the Congo (DRC) has pledged to cut its greenhouse gas emissions by 21% by 2035. The…",
    "titel_de": "Was das Klimaversprechen der Demokratischen Republik Kongo für 2035 für die Wälder bedeutet",
    "teaser_de": "Die Demokratische Republik Kongo (DRK) hat sich verpflichtet, ihre Treibhausgasemissionen bis 2035 um 21 % zu senken. Die…"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T11:14:23+00:00",
-   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
-   "region": "Industrie",
-   "quelle": "TotalEnergies.com",
-   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
-   "teaser": "",
-   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische"
   },
   {
    "datum": "2026-12-18",
@@ -381,6 +371,15 @@
    "region": "Industrie",
    "quelle": "klimareporter°",
    "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSVGpYRUdLaXZvR2RqSXNxS2t5V09OUHBtOVRWVm5kdGExZDBJcG1jTzNNMm1oWTViSFg4N010ay1NS2k2T2JaVER2ZkQydTFBNE1GdWdiWW40Y2VLSm1HNlhFMUhQbm5NTEpQOTVwMnI?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T03:19:53+00:00",
+   "titel": "Neue Kläger wollen RWE für seinen Anteil am Klimawandel zur Verantwortung ziehen",
+   "region": "Industrie",
+   "quelle": "taz.de",
+   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE4zOW9EMkt5TGktMnptT3RBZ054eUJKWlBiZDRMQkc3bFVvcnZHeUR3cDdTM19oUXVhN3lsZ1N2RTNPMlFrMDhESmRiRG16dUxqY1dFLXIyT3Z2U3Z0bVNmc182SDBXUQ?oc=5",
    "teaser": ""
   },
   {

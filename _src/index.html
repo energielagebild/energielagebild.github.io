@@ -374,6 +374,20 @@
         <article class="c glass k rv" data-tile="brent" data-upd="tile:brent"></article>
         <article class="c glass k rv" data-tile="boerse" data-upd="tile:boerse"></article>
       </div>
+      <article class="c glass s12 rv" id="card-aktien" data-upd="aktien" hidden>
+        <div class="c-h"><h3>Aktienkurse der Energiebranche</h3></div>
+        <p class="sub">Wie die Börse die großen Versorger, Öl- und Gaskonzerne und Hersteller von Energietechnik bewertet. Ein Tipp auf eine Firma zeigt ihren Verlauf.</p>
+        <div class="c-ctl"><div class="seg" id="ak-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="false" data-v="std">1 Std.</button><button type="button" role="tab" aria-selected="true" data-v="tag">1 Tag</button><button type="button" role="tab" aria-selected="false" data-v="woche">1 Woche</button><button type="button" role="tab" aria-selected="false" data-v="monat">1 Monat</button><button type="button" role="tab" aria-selected="false" data-v="jahr">1 Jahr</button><button type="button" role="tab" aria-selected="false" data-v="zehn">10 Jahre</button></div></div>
+        <div class="ak">
+          <div class="ak-v">
+            <h4 id="ak-name"></h4>
+            <p class="ak-p"><b id="ak-kurs"></b><strong id="ak-proz"></strong><span id="ak-satz"></span></p>
+            <div class="chart" id="c-aktie" role="img" aria-label="Linie: Kursverlauf der gewählten Aktie im gewählten Zeitraum"></div>
+            <div class="minis" id="ak-minis"></div>
+          </div>
+          <div class="ak-l" id="ak-liste"></div>
+        </div>
+      </article>
       <article class="c glass s12 rv" id="card-id" data-upd="ntp">
         <div class="c-h"><h3>Day-Ahead und Intraday</h3><span class="tag" id="id-tag"></span></div>
         <p class="sub">Was Strom am Vortag in der Auktion kostete und was er kurzfristig im Intraday-Handel kostete, je Viertelstunde</p>
@@ -657,6 +671,7 @@
     <h4>Anzeige</h4>
     <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
     <label class="sw"><input type="checkbox" id="pref-auto" checked><span class="tr"></span>Automatisch aktualisieren (Live-Werte alle 15 Minuten, alles andere stündlich)</label>
+    <label class="sw"><input type="checkbox" id="pref-band" checked><span class="tr"></span>Laufband am unteren Rand</label>
     <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
   </div>
   <div class="qsl">

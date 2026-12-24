@@ -1,0 +1,32 @@
+/* Laufband (laufband.js): schmale Leiste unten, am Handy über der Navigationsleiste.
+   --lb-u = Abstand zum unteren Rand, --lb-h = Höhe. Fällt die Navigationsleiste am Handy weg, genügt --lb-u:0px und --lb-r:env(safe-area-inset-bottom). */
+:root{--lb-h:38px;--lb-u:0px;--lb-r:0px}
+@media(max-width:720px){:root{--lb-h:34px;--lb-u:calc(58px + env(safe-area-inset-bottom))}}
+.lb{position:fixed;left:0;right:0;bottom:var(--lb-u);z-index:48;height:calc(var(--lb-h) + var(--lb-r));padding-bottom:var(--lb-r);box-sizing:border-box;display:flex;background:#0a0a0f;border-top:1px solid rgba(255,255,255,.1);
+  font:400 13px/1 var(--sans);color:var(--fg);-webkit-user-select:none;user-select:none;contain:layout paint;transition:opacity .25s var(--ease)}
+.lb[hidden]{display:none}
+.lb-s{flex:1;min-width:0;overflow:hidden;touch-action:pan-y;cursor:default}
+.lb-b{display:flex;width:max-content;height:100%;will-change:transform}
+.lb-h,.lb-g{display:flex;flex:none;align-items:center;height:100%}
+.lb-k{margin:0 8px 0 26px;padding:4px 8px;border-radius:5px;background:var(--fg);color:#0a0a0f;font-weight:600;font-size:11.5px}
+.lb-e{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;height:100%;padding:0 13px;white-space:nowrap;transition:background .2s}
+.lb-e b{font-weight:600;font-variant-numeric:tabular-nums}
+.lb-n{color:var(--mute)}
+.lb-e small{font-size:11.5px;color:var(--faint)}
+.lb-e i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}.lb-e i.auf{color:var(--green)}.lb-e i.ab{color:#ff6b70}
+@media(hover:hover){.lb-e:hover{background:rgba(255,255,255,.09)}}
+.lb-e:focus-visible{outline:2px solid var(--fg);outline-offset:-3px;border-radius:6px}
+.lb-x{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:46px;display:grid;place-items:center;color:var(--mute);border-left:1px solid rgba(255,255,255,.1);transition:color .2s,background .2s}
+.lb-x svg{width:16px;height:16px}
+.lb-x:hover{color:var(--fg);background:rgba(255,255,255,.08)}.lb-x:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
+/* Ohne Animationen: von Hand durchblättern */
+.still .lb-s{overflow-x:auto;touch-action:auto;scrollbar-width:none}.still .lb-s::-webkit-scrollbar{display:none}
+
+/* Platz schaffen: Seitenende, runde Knöpfe und Meldungsfenster rücken über das Band */
+.band-an .main{padding-bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r))}
+@media(max-width:720px){
+  .band-an .play-btn.pb-fab{bottom:calc(var(--lb-u) + var(--lb-h) + 14px)}
+  .band-an .ml-p{bottom:calc(var(--lb-u) + var(--lb-h) + 10px);max-height:min(620px,calc(100dvh - 130px - env(safe-area-inset-top)))}
+}
+/* Spiele, Technik-Seite und 3D-Vollbild: kein Laufband */
+html.gm-lock .lb,html.pp-lock .lb{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
