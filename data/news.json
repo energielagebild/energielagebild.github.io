@@ -1,6 +1,24 @@
 {
- "stand": "2026-12-24T06:27:38Z",
+ "stand": "2026-12-24T09:53:30Z",
  "rows": [
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T08:11:00+00:00",
+   "titel": "Jahresrückblick 2026: Insolvenzen in Photovoltaik- und Speicherbranche treffen immer größere Unternehmen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-insolvenzen-in-photovoltaik-und-speicherbranche-treffen-immer-groessere-unternehmen/",
+   "teaser": "Fast jede zehnte Großinsolvenz, also von Unternehmen mit mehr als zehn Millionen Euro Umsatz im Jahr, kam aus dem Photovoltaik- und Speichersektor. Neben Installations- und Handelsfirmen sind mittlerweile auch Projektentwickler und Speicherhersteller betroffen, wie der neue Quartalsbericht von Falkensteg zeigt. Dieser Artikel wurde erstmals am 23. November 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T07:21:00+00:00",
+   "titel": "Jahresrückblick 2026: EU nimmt Photovoltaik-Wechselrichter ins Visier – Risikoreiche Abhängigkeiten sollen verringert werden",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-eu-nimmt-photovoltaik-wechselrichter-ins-visier-risikoreiche-abhaengigkeiten-sollen-verringert-werden/",
+   "teaser": "Die Europäische Kommission hat Wechselrichter als eine von zwei Lieferketten benannt, in denen im Rahmen ihres neuen „DiversifyEU“-Pakets schneller gehandelt werden muss. Sie verwies dabei auf die hohe Abhängigkeit von 80 Prozent bei Wechselrichtern für Photovoltaik-Anlagen und 60 Prozent bei Wechselrichtern für Batteriespeicher. Dieser Artikel wurde erstmals am 10. Dezember 2026 veröffentlicht."
+  },
   {
    "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
@@ -105,21 +123,21 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T15:06:59+00:00",
-   "titel": "Zahlreiche Raketeneinschläge in Kiew gemeldet - Tote in Saporischschja",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
-   "teaser": "Kurz vor der geplanten Weihnachtswaffenruhe hat Russland die Ukraine massiv angegriffen. In Saporischschja starben mindestens neun Menschen, in Kiew fünf. In beiden Städten fiel teils der Strom aus."
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T13:54:00+00:00",
    "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-geheimpapier-zur-kraftwerksstrategie-rwe-draengte-auf-huerden-fuer-batteriespeicher-und-privilegien-fuer-gas/",
    "teaser": "Ein internes RWE-Papier zur Kraftwerksstrategie, das pv magazine vorliegt, formuliert klare Forderungen für die T-5-Auktionen. Verschärfte Zehn-Stunden-Kriterien, Local-Content-Vorgaben und eine höhere Preisobergrenze würden die Ausschreibungen deutlich zugunsten von Gaskraftwerken verschieben. Dieser Artikel wurde erstmals am 26.2.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T13:54:00+00:00",
+   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-23",
@@ -132,15 +150,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T12:21:00+00:00",
-   "titel": "Jahresrückblick 2026: Deutschland erreicht beim Photovoltaik-Ausbau das EEG-Zwischenziel für 2026",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/deutschland-erreicht-beim-photovoltaik-ausbau-das-eeg-zwischenziel-fuer-2026-2/",
-   "teaser": "Derzeit sind 128 Gigawatt Photovoltaik-Leistung installiert. Um das Ziel für 2030 zu erreichen, muss in den nächsten Jahren mehr Leistung zugebaut werden als dies zuletzt der Fall war. Der Bundesverband Solarwirtschaft warnt, dass EEG-Novelle und Netzpaket gegenteilig wirken werden. Dieser Artikel wurde erstmals am 20. August 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T11:53:00+00:00",
    "titel": "Helmholtz-Forscher entwickeln Salzbatterie ohne kritische Rohstoffe",
    "region": "Deutschland",
@@ -150,12 +159,13 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T11:01:00+00:00",
-   "titel": "Jahresrückblick 2026: Fassade, Carport, Überkopf – Wann brauche ich bauaufsichtlich zugelassene Photovoltaik-Module? – pv magazine Podcast",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-fassade-carport-ueberkopf-wann-brauche-ich-bauaufsichtlich-zugelassene-photovoltaik-module-pv-magazine-podcast/",
-   "teaser": "Fassadenverkleidungen aus Solarmodulen sind teilweise günstiger als aus Holz oder Kunststoff und sie erzeugen zusätzlich Strom. Es werden aber geprüfte und zugelassene Photovoltaik-Module benötigt, die selten sind. Im pv magazine Podcast diskutieren wir die Spielregeln dieses besonderen Marktsegmentes mit Experten von Solarwatt und ATB-Becker Photovoltaik aus Österreich."
+   "ts": "2026-12-23T11:16:33+00:00",
+   "titel": "RWE gewinnt bei Ausschreibung in Italien 240 MW Wind- & Sonnen-Energieprojekte",
+   "region": "Industrie",
+   "quelle": "Windkraft-Journal",
+   "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOY3E3M0luRE1LYTA1UzJCeGdaVW1zSkxiaXB5c29GeFdxZElEOWRBbjZPOFZmVDRQc0lVZGNTTDV4SS0yMlZxUGUyRzFzVW5Vb0JPbnNWQ2g3a2h1NkRPVzVRUmI0c042c3Y5WWt3dFpUQjNFUUlsNldDcFhnZG9CdWpXYTFxMGRDUHpXQ2JjTHd5RGxkSjdLTjJoc3NoXzV5TUtyLUk1dE5Ec2d1RFFVR2lpZGpWSXhHUHRKb2hlOWZoNTls?oc=5",
+   "teaser": "",
+   "titel_de": "RWE gewinnt bei Ausschreibung in Italien 240 MW Wind- & Sonnenenergieprojekte"
   },
   {
    "datum": "2026-12-23",
@@ -168,12 +178,23 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T08:03:38+00:00",
-   "titel": "\"Die Volatilität wird ein Stück weit das neue Normal bleiben\"",
+   "ts": "2026-12-23T10:34:20+00:00",
+   "titel": "AgNes-Festlegung bringt Fortschritte – weitere Anpassungen bleiben notwendig",
    "region": "Industrie",
-   "quelle": "Vattenfall",
-   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOMlZqWmpWWFFSd3YxaXFqQ2N6ejh0RXFXUVBIRmdIQWtvZVR4clpMRU4xZWx4TUlKWkpYQUNnVzhvd05wOEk0Z2Q1UzlWR3NDWkhhR0czVElmSkFxanJqTXBmUmhLZEdfcXlCMlhsVWFWcXFsdFRkaHlQT3YzT1htNjc0N29QNjc0WVBhOE9tYU9MM3dKbmlkSGdpbTh3MFRpdjViTFNqSW9IeXpJcmlz?oc=5",
-   "teaser": ""
+   "quelle": "BEE",
+   "url": "https://www.presseportal.de/pm/51135/6415754",
+   "teaser": "Bundesverband Erneuerbare Energie e.V.: AgNes-Festlegung bringt Fortschritte – weitere Anpassungen bleiben notwendig Berlin, 23. Dezember 2026 - Mit der neuen Festlegung zur allgemeinen Netzentgeltsystematik Strom (AgNes) will die Bundesnetzagentur (BNetzA) die Finanzierung der Netze ...",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T08:50:00+00:00",
+   "titel": "Netzentgeltreform veröffentlicht: Über 3 Millionen Solaranlagen-Betreiber betroffen – Branche erwartet Klagen",
+   "region": "Industrie",
+   "quelle": "BSW-Solar",
+   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOakFPX2Z5QXJOWFRWM0JEWFJ0MDlkaGZINTN0X2l4anFHbkJwalE3Vkk2XzFTT2tyZDhQTU12YXdGYWlqcUpuanJQbU1RaEREVGNrdUk2cmNfTWdrOWk3SDZNUnZFU2pyWVlSMXB5U1hjRk5ieTl1eE5WR3dXNWRSR3hJa0p6WHJKT2Q1SE9LZmJESUpSVFJnUFZMbjNPbzZscXVJRVRjbDI0cHJlZUl5d1p3RXpMX1pzNFNmN3NZQXVBdVRYUWt2Rkdjbk9kdWt4TDJkbXViOFFycU5KQW9HTE9yQm9ndw?oc=5",
+   "teaser": "",
+   "art": "presse"
   },
   {
    "datum": "2026-12-23",
@@ -184,6 +205,16 @@
    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
    "teaser": "",
    "titel_de": "BP nutzt unerwartete Gewinne aus hohen Energiepreisen zur Finanzierung der Zahlungen für Deepwater Horizon"
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-22T23:00:00+00:00",
+   "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
+   "region": "Deutschland",
+   "quelle": "Bundesnetzagentur",
+   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
+   "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
+   "art": "presse"
   },
   {
    "datum": "2026-12-22",
@@ -197,12 +228,23 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T16:02:58+00:00",
+   "titel": "RWE erwirbt weitere Anteile an Amprion und hält insgesamt nun rund 59%",
+   "region": "Industrie",
+   "quelle": "RWE",
+   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPMm1iMzhmM1hSUXo1c1Iwei1QN3pVZWh6Z0kxY2x5ZlY3Z09rWmdtWTJmWkNHOEwyX20wSTI0ejJram16NDNYNmlJZ1J3U3c4cDg2QzV5dW9KNHJKbnBPMzZNZEFGU2d4REx6Y3NmZzQtS3M1VEtHZTc4VUgxM1Etdm0tYXVIRW9vRnR0S2V6N2RhNFdWbTRmRDUzd0FjYUItRzEybXpmVDF3OWxNOW1KbUtSaXd3ZXFGRUdud1A5Y3UzZw?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-22T15:57:33+00:00",
    "titel": "RWE erfolgreich in italienischer Auktion für Erneuerbare Energien (englische Version)",
    "region": "Industrie",
    "quelle": "RWE",
    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "art": "presse"
   },
   {
    "datum": "2026-12-22",
@@ -215,13 +257,23 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T12:30:00+00:00",
+   "ts": "2026-12-22T11:57:14+00:00",
    "titel": "Shell completes sale of Sprng Energy group",
    "region": "Industrie",
    "quelle": "Shell Global",
    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
    "teaser": "",
    "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-21T23:00:00+00:00",
+   "titel": "Hohes Wettbewerbsniveau bei der Ausschreibung für PV-Freiflächenanlagen zum Gebotstermin 1. Dezember 2026",
+   "region": "Deutschland",
+   "quelle": "Bundesnetzagentur",
+   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261222_Solar.html",
+   "teaser": "",
+   "art": "presse"
   },
   {
    "datum": "2026-12-21",
@@ -231,6 +283,15 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
+  },
+  {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T01:13:43+00:00",
+   "titel": "Case Study EnBW: Resilienz und Verantwortung stärken",
+   "region": "Industrie",
+   "quelle": "PwC",
+   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE55d1BCTkk0d2dtOE9Vd1FvT2l6TnZIeVcyRFZncERlSFpWZUxzVU81VEhlQkd6Ti13Nk1HNjBCSC03SEZzZHpWMk5tbklvX0lrQk5LdEFVdm1ZRFdYRVdRTUdBeW85SFBU?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-20",
@@ -280,6 +341,16 @@
    "teaser": "The Democratic Republic of the Congo (DRC) has pledged to cut its greenhouse gas emissions by 21% by 2035. The…",
    "titel_de": "Was das Klimaversprechen der Demokratischen Republik Kongo für 2035 für die Wälder bedeutet",
    "teaser_de": "Die Demokratische Republik Kongo (DRK) hat sich verpflichtet, ihre Treibhausgasemissionen bis 2035 um 21 % zu senken. Die…"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-18T11:14:23+00:00",
+   "titel": "United States: TotalEnergies and NextDecade Sign a Strategic",
+   "region": "Industrie",
+   "quelle": "TotalEnergies.com",
+   "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNRVlEYU55RUlpa0NvemlmWllxWG8tM2dKSjRIc2dGbFNTMG5XcGJ6WjdhVG9CVkpvQUVUNVJtTVcxQkhBV0VlWjFPVmZqUXlWLWl6aHJYSnlsUlNTSjJRSlV5Z2ZodHVlUDhmN0RHMk9rY1Q0VXBtRWZYdXRzb3MyMUVuYUtQemVIOGl0cFJ1NWQxMWd6N3dQWVdxRUFhY19qanVsczk1d2xOTThDVGtLcUpiMjJpbm05b3JUeWM2RkhKNUc2SXhuRmNhR0h6NU1qdzNtdHY1cThka05OMURTLXlRa05ZRWV3UU1UbjBxRS1XQlgwVmZVcmpXem9yY2htWTlVSzlBcVlacjQ?oc=5",
+   "teaser": "",
+   "titel_de": "Vereinigte Staaten: TotalEnergies und NextDecade unterzeichnen eine strategische"
   },
   {
    "datum": "2026-12-18",
@@ -336,34 +407,6 @@
   },
   {
    "datum": "2026-12-17",
-   "ts": "2026-12-17T09:46:00+00:00",
-   "titel": "EnBW baut 2,7 Gigawattstunden-Speicher auf ehemaliger AKW-Kühlturmfläche",
-   "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQWFkNTZCT29odFVZYmlYczJLNFhwYzhIOUZjQUxJRldnVHc5VmhHWnNFOXRnbHRqdDFjcEFqX2FlQ0xOczNRcVlLQkliVDhZMUUwTWZsaVd3QTJFanA4b0JVMUdlSUhrSG5oREJLUTdScGpvQVRsUGVfbkhlekZ5N2JoRFV3VjhxamhfREFVNTg5M01SQXhBczI3YVRJQ05VYjdrUEZXYkVETEhrendvQUlR?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T09:33:04+00:00",
-   "titel": "Klimaschutz: Peruaner reichen Klimaklage gegen RWE ein",
-   "region": "Industrie",
-   "quelle": "DIE ZEIT",
-   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOVVcwalhvelBrUDJQS3h0b3ItTmt5Z0xkeFRTOHo1ZHVXX2Ezem5oMHBRZnRDd1RuaWF3TGthT3kxNFBTNk55dnBPckhGSWZtM3BiVjhiSmc1a3lxSVdBMG5BaEFleXl0aDVUOWFYM2Qxam5hMF9HT2FibVUwQTI3QXQ2QTJaaGN1NV8xUGU5emRvemQ4ZlJB?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T08:01:06+00:00",
-   "titel": "ExxonMobil invests $14.5 billion in Papua New Guinea as the country eyes Asian energy market",
-   "region": "Industrie",
-   "quelle": "CNBC",
-   "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYd9IBgwFBVV95cUxPTVlPVWw3ZkhvTU9JZnhMY2R2YVY5YzY2QjJPV0M5XzlKdUtGQjJHTFY4OEtTd09sbUppVkpVb2VxSEJqTkt1RjBVY1BtT1VQOUdJRmhTUXd6Z2N5MTA3d3k5U29wVTJYT3NFb282Sk1aR0RQN1RLNXlFZmZDdG0tX3E2Zw?oc=5",
-   "teaser": "",
-   "titel_de": "ExxonMobil investiert 14,5 Milliarden US-Dollar in Papua-Neuguinea, da das Land den asiatischen Energiemarkt im Auge behält"
-  },
-  {
-   "datum": "2026-12-17",
    "ts": "2026-12-16T23:01:00+00:00",
    "titel": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
    "region": "Welt",
@@ -372,6 +415,36 @@
    "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…",
    "titel_de": "Der Klimawandel wird in den nächsten sechs Monaten zu einer „katastrophalen“ Massenbleiche von Korallen führen",
    "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
+  },
+  {
+   "datum": "2026-12-17",
+   "ts": "2026-12-16T23:00:00+00:00",
+   "titel": "Fortschritt beim Netzausbau: Bundesnetzagentur genehmigt weiteren Kabeltunnel unter der Elbe",
+   "region": "Deutschland",
+   "quelle": "Bundesnetzagentur",
+   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261217_V48.html",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-16",
+   "ts": "2026-12-16T00:30:00+00:00",
+   "titel": "KWKG-Novelle setzt wichtige Impulse für Flexibilität, Effizienz und Marktintegration der KWK",
+   "region": "Deutschland",
+   "quelle": "Bundeswirtschaftsministerium",
+   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261216-kwkg-novelle.html",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-16",
+   "ts": "2026-12-16T00:00:00+00:00",
+   "titel": "Kabinettsbeschluss zum Versorgungssicherheitsmonitoring der Bundesnetzagentur",
+   "region": "Deutschland",
+   "quelle": "Bundeswirtschaftsministerium",
+   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261216-versorgungssicherheitsmonitoring.html",
+   "teaser": "",
+   "art": "presse"
   },
   {
    "datum": "2026-12-15",
@@ -383,6 +456,16 @@
    "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
    "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
    "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
+  },
+  {
+   "datum": "2026-12-15",
+   "ts": "2026-12-15T03:00:00+00:00",
+   "titel": "Unabhängige Expertenkommission zum Energiewende-Monitoring legt ihren neuen Bericht vor",
+   "region": "Deutschland",
+   "quelle": "Bundeswirtschaftsministerium",
+   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261215-energiewende-monitoring.html",
+   "teaser": "",
+   "art": "presse"
   }
  ]
 }
