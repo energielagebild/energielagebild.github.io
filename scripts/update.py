@@ -1365,10 +1365,11 @@ try:
 except Exception:
     alt_l = {}
 kurz, lang, fehler, neu = [], {}, [], 0
-for sym, name, gruppe in AKTIEN:
+# Yahoo drosselt manchmal: nach vier Fehlschlägen endet der Abschnitt, der nächste Lauf beginnt mit den ältesten Kursen
+for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("geholt", 0)):
     try:
-        if len(fehler) >= 3 and not neu:
-            raise TimeoutError("Yahoo Finance antwortet nicht, übersprungen")
+        if len(fehler) >= 4:
+            raise TimeoutError("übersprungen")
         m, p5 = aktie(sym, "5d", "5m")
         _, tage = aktie(sym, "2y", "1d")
         ort = ZoneInfo(m.get("exchangeTimezoneName") or "Europe/Berlin")
@@ -1382,7 +1383,7 @@ for sym, name, gruppe in AKTIEN:
         p5 = [(t, v) for i, (t, v) in enumerate(p5) if tag_von(t) == heute or t % 900 == 0 or i == 0 or tag_von(p5[i - 1][0]) != tag_von(t)]
         if zeit > p5[-1][0]:
             p5.append((zeit, kurs))
-        f = {"sym": sym, "name": name, "gruppe": gruppe, "waehrung": m["currency"], "kurs": kurs_rund(kurs), "zeit": zeit, "vortag": kurs_rund(tage[-1][1]), **kurven(p5, 60)}
+        f = {"sym": sym, "name": name, "gruppe": gruppe, "waehrung": m["currency"], "kurs": kurs_rund(kurs), "zeit": zeit, "geholt": int(NOW.timestamp()), "vortag": kurs_rund(tage[-1][1]), **kurven(p5, 60)}
         # Wochenkurse nur einmal je Woche neu holen
         w = alt_l.get(sym, {}).get("woche")
         if not w or (NOW.timestamp() // 86400 - w["t0"] - sum(w["dt"])) > 13:
@@ -1399,6 +1400,7 @@ for sym, name, gruppe in AKTIEN:
             kurz.append(alt_k[sym])
             lang[sym] = alt_l[sym]
 if neu:
+    kurz.sort(key=lambda f: [a[0] for a in AKTIEN].index(f["sym"]))
     for n, obj in (("aktien", {"stand": stamp(), "firmen": kurz}), ("aktien_lang", {"firmen": lang})):
         with open(os.path.join(DATA, n + ".json"), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))

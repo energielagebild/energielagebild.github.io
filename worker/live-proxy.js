@@ -56,7 +56,16 @@ async function smardMix(start, end) {
 
 /* Aktienkurse: dieselbe Liste wie AKTIEN in scripts/update.py */
 const AKTIEN = ['RWE.DE', 'EOAN.DE', 'EBK.DE', 'UN0.DE', 'ENR.DE', 'NDX1.DE', 'S92.DE', 'ENEL.MI', 'IBE.MC', 'ENGI.PA', 'ORSTED.CO', 'VWS.CO', 'SHELL.AS', 'TTE.PA'];
+/* Letzter guter Stand je Abfrage (pro Instanz). Drosselt Yahoo (429), pausieren die Abfragen fünf Minuten und dieser Stand wird weiter ausgeliefert. */
+const AK = { m: new Map(), blockedUntil: 0 };
 async function aktie(sym, schritt) {
+  const key = sym + schritt, alt = AK.m.get(key), nowMs = Date.now();
+  if (alt && (nowMs - alt.at < 60000 || nowMs < AK.blockedUntil)) return alt.v;
+  if (nowMs < AK.blockedUntil) throw new Error(`Yahoo pausiert ${sym}`);
+  try { const v = await holeAktie(sym, schritt); AK.m.set(key, { at: nowMs, v }); return v; }
+  catch (e) { if (/^Yahoo 429/.test(e.message)) AK.blockedUntil = nowMs + 300000; if (alt) return alt.v; throw e; }
+}
+async function holeAktie(sym, schritt) {
   const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=1d&interval=${schritt}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, cf: { cacheTtl: 60, cacheEverything: true } });
   if (!r.ok) throw new Error(`Yahoo ${r.status} ${sym}`);
   const d = (await r.json()).chart.result[0], m = d.meta, kl = (d.indicators.quote[0] || {}).close || [];
