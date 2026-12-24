@@ -415,6 +415,30 @@ FEEDS = [
     ("https://news.google.com/rss/search?q=" + urllib.parse.quote('RWE OR EnBW OR Uniper OR "E.ON" OR Amprion OR TenneT OR 50Hertz OR TransnetBW OR "Siemens Energy" OR SEFE OR Vattenfall OR Ørsted OR Equinor when:7d') + "&hl=de&gl=DE&ceid=DE:de", "Google News", "Industrie", False),
     ("https://news.google.com/rss/search?q=" + urllib.parse.quote('ExxonMobil OR Shell OR BP OR Chevron OR TotalEnergies OR "Saudi Aramco" OR Equinor energy when:7d') + "&hl=en-US&gl=US&ceid=US:en", "Google News", "Industrie", False),
 ]
+# Pressemeldungen direkt vom Herausgeber. Gezeigt wird nur, was presse_wert() für wichtig hält.
+PRESSE = [
+    ("https://www.bundesnetzagentur.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/RSSNewsfeed_Pressemitteilungen.xml", "Bundesnetzagentur", "Deutschland"),
+    ("https://www.bundeswirtschaftsministerium.de/SiteGlobals/BMWI/Functions/RSSFeed/DE/RSSFeed-Pressemitteilung.xml", "Bundeswirtschaftsministerium", "Deutschland"),
+    ("https://www.umweltbundesamt.de/rss/presse", "Umweltbundesamt", "Deutschland"),
+    ("https://www.entsoe.eu/rss/news.xml", "ENTSO-E", "Europa"),
+    ("https://www.presseportal.de/rss/pm_108695.rss2?langid=1", "E.ON", "Industrie"),
+    ("https://www.presseportal.de/rss/pm_141412.rss2?langid=1", "TransnetBW", "Industrie"),
+    ("https://www.presseportal.de/rss/pm_159634.rss2?langid=1", "en2x", "Industrie"),
+    ("https://www.presseportal.de/rss/pm_51135.rss2?langid=1", "BEE", "Industrie"),
+]
+# Ohne eigenen Feed: Google-News-Suche nur im Pressebereich der Website (ohne Pfad kämen vor allem Stellenanzeigen und Ratgeber).
+# TenneT, 50Hertz, EnBW, SEFE und Siemens Energy sind so nicht auffindbar, sie kommen nur über die Industrie-Suche in FEEDS.
+PRESSEBEREICH = {
+    "RWE": "site:rwe.com/presse", "Amprion": "site:amprion.net/Presse", "Vattenfall": "site:group.vattenfall.com/de/newsroom", "LEAG": "site:leag.de/de/news",
+    "Uniper": "site:www.uniper.energy intitle:Uniper", "BDEW": "site:bdew.de/presse", "VKU": "site:vku.de/presse", "BSW-Solar": f"site:solarwirtschaft.de/{TODAY.year}",
+}
+PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:10d") + "&hl=de&gl=DE&ceid=DE:de", n, "Industrie") for n, q in PRESSEBEREICH.items()]
+# Websites der Unternehmen selbst: Treffer der Industrie-Suche von dort müssen ebenfalls wichtig sein
+HAEUSER = {
+    "rwe.com": "RWE", "enbw.com": "EnBW", "eon.com": "E.ON", "uniper.energy": "Uniper", "vattenfall.com": "Vattenfall", "vattenfall.de": "Vattenfall", "sefe.eu": "SEFE",
+    "siemens-energy.com": "Siemens Energy", "amprion.net": "Amprion", "tennet.eu": "TenneT", "50hertz.com": "50Hertz", "transnetbw.de": "TransnetBW",
+}
+PRESSE_JE_HAUS, PRESSE_GESAMT = 3, 10
 KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
 
 # Sport heraushalten: „RWE“ ist auch Rot-Weiss Essen, „Shell Energy Stadium“ ein Fußballstadion.
@@ -426,6 +450,42 @@ SPORT_QUELLE = re.compile(r"kicker|(?<!tran)sport|transfermarkt|liga[- ]?drei|li
 
 def ist_sport(titel, quelle=""):
     return bool(SPORT_TITEL.search(titel) or SPORT_QUELLE.search(quelle))
+
+
+# Wichtig ist eine Pressemeldung, wenn sie ein Ereignis (Bau, Genehmigung, Verkauf, Zahlen) oder ein Thema der Versorgung im Titel trägt.
+PRESSE_NIE = re.compile(r"\([mwfdx](?:\s*/\s*[mwfdxž]){1,2}\)|\b[dmwf]/[dmwf]/[dmwfx]\b|stellendetails|\bjobs?\b|jobboard|werkstudent|praktik|\bvergleich\b|im überblick|\bihre?n?\b.*(?:kosten|rechnung)|berufung|warnung vor|"
+                        r"sponsor|trikot|gewinnspiel|wettbewerb für|preisträger|auszeichnung|ausgezeichnet|\baward|jubiläum|ausbildung|azubi|karriere|girls.?day|spende|ehrenamt|\bmesse\b|"
+                        r"webinar|podcast|interview|einladung|terminhinweis|pressetermin|save the date|tag der offenen|nachhaltigkeitsbericht|newsletter|ratgeber|\btipps?\b|so sparen|\bapp\b|"
+                        r"neuer? (?:geschäftsführer|vorstand|pressesprecher|aufsichtsrat)|(?:mitglied|wechsel|verstärkung) (?:der|des|in der|im) (?:geschäftsführung|vorstand)|aufsichtsrat(?:s|smitglied)?\b|"
+                        r"\b(?:vacancy|vacancies|webinar|workshop|register now)\b", re.I)
+PRESSE_EREIGNIS = re.compile(r"in betrieb|inbetriebnahme|baustart|baubeginn|spatenstich|fertiggestellt|schließt .*\bab\b|leitungsbau|gleichstrom|genehmig|planfeststell|teilbeschluss|beschlie(?:ß|ss)t|festlegung|"
+                             r"zuschl(?:a|ä)g|ausschreibung|auktion|stilllegung|stillgelegt|abschaltung|vom netz|übernahme|übernimmt|\bkauft|verkauf|erwirbt|anteile an|beteiligt sich|installiert|tunnelbau|investi|grünes licht|"
+                             r"insolvenz|stellenabbau|großauftrag|quartal|halbjahr|geschäftsjahr|jahreszahlen|prognose|rekord|klage|urteil|sabotage|störung|"
+                             r"\b(?:acquisition|acquires|divest|commission(?:ed|ing)|approv|auction|outage|incident|blackout|record)", re.I)
+PRESSE_THEMA = re.compile(r"versorgungssicherheit|stromversorgung|gasversorgung|strompreis|gaspreis|kraftstoffpreis|spritpreis|netzentgelt|netzausbau|netzanschl|netzpaket|netzreserve|netzverstärkung|redispatch|gasspeicher|"
+                          r"kraftwerksstrategie|kraftwerkssicherheit|kapazitätsmarkt|kohleausstieg|\beeg\b|\benwg\b|gebäudeenergiegesetz|gebäudemodernisierungsgesetz|wärmeplanung|energiewende-monitoring|"
+                          r"emissionshandel|co[2₂]-preis|treibhausgas|emissionen|wasserstoff-?(?:kern)?netz|stromsteuer|umlage|\bkwkg|stromvkg|\bagnes\b|wasserstoffhochlauf|freifläche|preisdeckel|monitoringbericht|erneuerbare energien wachsen|grüner strom|großbatterie|batteriespeicher|"
+                          r"\b(?:security of supply|energy security|adequacy|grid connection|grids package|winter outlook|summer outlook|tyndp|bidding zone|electricity prices?)\b", re.I)
+PRESSE_MENGE = re.compile(r"\d[\d.,]*\s*(?:mw|gw|megawatt|gigawatt|gwh|twh|kilovolt|kv|mrd|milliarden?|billion)\b", re.I)
+
+
+def presse_wert(titel, teaser="", behoerde=False):
+    """Punkte für die Wichtigkeit einer Pressemeldung; ab 2 kommt sie in die Nachrichten.
+    Behörden schreiben auch über Post, Abfall oder Mittelstand, bei ihnen muss es zusätzlich um Energie gehen."""
+    if PRESSE_NIE.search(titel) or (behoerde and not (KEYWORDS.search(titel + " " + teaser[:200]) or PRESSE_THEMA.search(titel))):
+        return 0
+    return 2 * bool(PRESSE_EREIGNIS.search(titel)) + 2 * bool(PRESSE_THEMA.search(titel)) + bool(PRESSE_MENGE.search(titel)) + bool(PRESSE_MENGE.search(teaser))
+
+
+def haus(adresse):
+    """Name des Unternehmens oder Verbands, dem die Website gehört, sonst None"""
+    host = (urllib.parse.urlsplit(adresse or "").hostname or "").lower()
+    return next((n for d, n in HAEUSER.items() if host == d or host.endswith("." + d)), None)
+
+
+def titel_kern(t):
+    """Dieselbe Meldung kommt oft über zwei Wege: Titel ohne Zeichen und Groß/Klein vergleichen"""
+    return re.sub(r"[^a-z0-9äöüß]+", "", t.lower())[:90]
 
 
 def clean_text(raw, limit=420):
@@ -504,8 +564,9 @@ try:
 except Exception:
     old = []
 old_by_url = {r.get("url"): r for r in old if isinstance(r, dict)}
-items, feeds_ok = [], 0
-for url, name, region, needs_filter in FEEDS:
+items, feeds_ok, presse = [], 0, []
+for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in PRESSE]:
+    ist_presse = needs_filter is None
     try:
         root = ET.fromstring(get(url))
         ns = {"a": "http://www.w3.org/2005/Atom"}
@@ -517,7 +578,12 @@ for url, name, region, needs_filter in FEEDS:
             if not link:
                 le = it.find("a:link", ns)
                 link = le.get("href") if le is not None else ""
+            if link:
+                link = urllib.parse.urljoin(url, link)
             date = parse_date(it.findtext("pubDate") or it.findtext("a:updated", namespaces=ns) or "")
+            if not date and (m := re.search(r"/(20\d\d)(\d\d)(\d\d)_", link)):
+                # Die Bundesnetzagentur nennt das Datum nur in der Adresse: …/20261223_Agnes.html
+                date = parse_date(f"{m[1]}-{m[2]}-{m[3]}T00:00:00" + NOW.astimezone(BERLIN).strftime("%z"))
             if not title or not link.startswith("http") or not date:
                 continue
             CE = "{http://purl.org/rss/1.0/modules/content/}encoded"
@@ -527,30 +593,55 @@ for url, name, region, needs_filter in FEEDS:
                 continue
             if NOW - date > timedelta(days=10):
                 continue
-            quelle, titel = name, html.unescape(re.sub(r"<[^>]+>", "", title))
+            quelle, titel = name, re.sub("[\u00ad\u200b]", "", html.unescape(re.sub(r"<[^>]+>", "", title)))
             src = (it.findtext("source") or "").strip()
-            if name == "Google News":
+            if "news.google.com" in url:
                 # Titel endet mit " - Quelle", der Teaser wiederholt nur Links
                 if src:
-                    quelle = src
+                    quelle = name if ist_presse else src
                     titel = re.sub(r"\s+[-–]\s+" + re.escape(src) + r"\s*$", "", titel)
                 teaser = ""
             if ist_sport(titel, quelle):
                 continue
-            items.append({"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
-                          "titel": titel, "region": region, "quelle": quelle, "url": link, "teaser": teaser})
+            eigen, se = None, it.find("source")
+            if name == "Google News" and se is not None:
+                eigen = haus(se.get("url"))
+            elif "news.google.com" in url and (se is None or (urllib.parse.urlsplit(se.get("url") or "").hostname or "-").removeprefix("www.") not in urllib.parse.unquote(url)):
+                continue  # Treffer stammt nicht von der gesuchten Website
+            row = {"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
+                   "titel": titel, "region": region, "quelle": eigen or quelle, "url": re.sub(r"^http://", "https://", link) if ist_presse else link, "teaser": teaser}
+            if ist_presse or eigen:
+                wert = presse_wert(titel, teaser, region == "Deutschland")
+                if wert < 2:
+                    continue
+                if ist_presse:
+                    presse.append((wert + (region == "Deutschland"), {**row, "art": "presse"}))  # Behörden vor Unternehmen
+                    n += 1
+                    continue
+            items.append(row)
             n += 1
-            if n >= 6:
+            if n >= 6 and not ist_presse:
                 break
         feeds_ok += 1
         log.append(f"  feed {name}: {n}")
     except Exception as e:
         log.append(f"  feed {name}: {e}")
+# Je Herausgeber die wichtigsten Pressemeldungen, insgesamt gedeckelt; dieselbe Meldung nur einmal
+auswahl, je_haus, kerne = [], {}, set()
+for w, it in sorted(presse, key=lambda x: (x[0], x[1]["ts"]), reverse=True):
+    kern = titel_kern(it["titel"])
+    if kern in kerne or je_haus.get(it["quelle"], 0) >= PRESSE_JE_HAUS or len(auswahl) >= PRESSE_GESAMT:
+        continue
+    kerne.add(kern)
+    je_haus[it["quelle"]] = je_haus.get(it["quelle"], 0) + 1
+    auswahl.append(it)
+items = auswahl + items
+log.append(f"  Pressemeldungen: {len(auswahl)} von {len(presse)} wichtigen übernommen")
 if feeds_ok and items:
     seen, rows = set(), []
     for it in sorted(items, key=lambda r: r["ts"], reverse=True):
         k = it["url"]
-        if k in seen:
+        if k in seen or (it.get("art") != "presse" and titel_kern(it["titel"]) in kerne):
             continue
         seen.add(k)
         prev = old_by_url.get(k) or {}
