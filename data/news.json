@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T00:14:20Z",
+ "stand": "2026-12-24T06:27:38Z",
  "rows": [
   {
    "datum": "2026-12-24",
@@ -55,6 +55,15 @@
    "teaser": "The total number of active drilling rigs for oil and gas in the United States rose in the latest reporting period, according to new data that Baker Hughes published Friday. The total rig count in the US is now 614, up 69 from this same time last year. The number of active oil rigs rose to 477 during the latest reporting period, according to the data. This is 68 above this same time last year.",
    "titel_de": "Die Zahl der Ölbohrinseln in den USA steigt weiter an",
    "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten ist laut neuen Daten, die Baker Hughes am Freitag veröffentlicht hat, im letzten Berichtszeitraum gestiegen. Die Gesamtzahl der Bohranlagen in den USA beträgt jetzt 614, was einem Anstieg um 69 gegenüber dem gleichen Zeitraum des Vorjahres entspricht. Laut den Daten stieg die Zahl der aktiven Ölbohranlagen im letzten Berichtszeitraum auf 477. Das sind 68 mehr als zum gleichen Zeitpunkt im vergangenen Jahr."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T17:41:54+00:00",
+   "titel": "Omterra-Aktie (ex Siemens Energy): 2-Milliarden-Rückkauf beendet, nächste Milliarde ab Januar",
+   "region": "Industrie",
+   "quelle": "AktienCheck.de",
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT0h6SVlNS1RiTnFLXzRZNnNzSXY2UDhDajBBcVNCelYyeXlHSGVCOXZmdmxleE9RRUs2dWlEVmFZOURGdlRkYzBQOXAtTF9lUUNEdGlRT2ZWdGtvOE15SFBQdGlhYVZ4MkxXMWpGYjVrYXFyU1B1dzFIeGNXWmQzYm4ta24wSmxjWlpGclJVQ3hrLWprYmNMaDNTOHV0VkVKWFBFZQ?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-23",
@@ -197,15 +206,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T15:34:34+00:00",
-   "titel": "Wirtschaftsministerin Reiche: Mit Energie anecken",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/inland/innenpolitik/reiche-wirtschaftsministerin-bilanz-100.html",
-   "teaser": "Wirtschaftsministerin Reiche setzt auf mehr Marktwirtschaft und weniger staatliche Förderung in der Energiepolitik. Ihr Kurs sorgte in diesem Jahr mehrmals für Spannungen - auch innerhalb der schwarz-roten Koalition. Von Jakob Mayr."
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T14:08:00+00:00",
    "titel": "ATX-Netzteil mit eingebautem Akku überbrückt Stromausfälle",
    "region": "Deutschland",
@@ -336,6 +336,15 @@
   },
   {
    "datum": "2026-12-17",
+   "ts": "2026-12-17T09:46:00+00:00",
+   "titel": "EnBW baut 2,7 Gigawattstunden-Speicher auf ehemaliger AKW-Kühlturmfläche",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQQWFkNTZCT29odFVZYmlYczJLNFhwYzhIOUZjQUxJRldnVHc5VmhHWnNFOXRnbHRqdDFjcEFqX2FlQ0xOczNRcVlLQkliVDhZMUUwTWZsaVd3QTJFanA4b0JVMUdlSUhrSG5oREJLUTdScGpvQVRsUGVfbkhlekZ5N2JoRFV3VjhxamhfREFVNTg5M01SQXhBczI3YVRJQ05VYjdrUEZXYkVETEhrendvQUlR?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-17",
    "ts": "2026-12-17T09:33:04+00:00",
    "titel": "Klimaschutz: Peruaner reichen Klimaklage gegen RWE ein",
    "region": "Industrie",
@@ -352,24 +361,6 @@
    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE01c3BJY3Y3Skt4bHpjME1SRjVXYmtqRmpLMnJhT1o5SUpZdnZ0dHZKYVVNdlpCOF9zb0hobFVXYThlS0JHNVFDdGo0U3Rsakdyc2N1QzhkeXhEd3B6cVNhbGNUQkZVV2JBVnoyS1NtZWRHeDRGVUllU2Q1RWJYd9IBgwFBVV95cUxPTVlPVWw3ZkhvTU9JZnhMY2R2YVY5YzY2QjJPV0M5XzlKdUtGQjJHTFY4OEtTd09sbUppVkpVb2VxSEJqTkt1RjBVY1BtT1VQOUdJRmhTUXd6Z2N5MTA3d3k5U29wVTJYT3NFb282Sk1aR0RQN1RLNXlFZmZDdG0tX3E2Zw?oc=5",
    "teaser": "",
    "titel_de": "ExxonMobil investiert 14,5 Milliarden US-Dollar in Papua-Neuguinea, da das Land den asiatischen Energiemarkt im Auge behält"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T02:23:00+00:00",
-   "titel": "Klimawandel: Peruanische Kläger fordern Schutzmaßnahmen von RWE vor Gericht",
-   "region": "Industrie",
-   "quelle": "Spiegel",
-   "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOaUNUbVZ0UXVuLXhSZ0pVS2o2UF9Fdkp0Qm1STmVpN2xrOXRlbC1mNk9UcUZWcHFWcFQyb1FTWFZtc0RJNzNWbDVuaURIeHBMWVY4aWYxc2kxcE5NcVk1aVRSR01jN1FPTTJMWnpBeGpRU2xXR2pQRjVUVkdycDZKZmhIMHBMT1N5M0xUb3ZuV2VnUmVra3h5cmk4R1FqeGtoNW9LdF9qUFhHcUd2UlVkN1RwS1NfbXRob1k1N1RFc3lUbGptcEZSelVZVk5VTU03bkw5UVhrN2s5T1BQUWxyRGFyWQ?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T01:50:06+00:00",
-   "titel": "Wegen Klimafolgen: Peruaner reichen Klage wegen RWE ein",
-   "region": "Industrie",
-   "quelle": "T-Online",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOVHdxWmttUG0wbVJPWXVLbG9tLUswazRSblI2RjE5bDA1X19DS3I0bmxxbFpVVFNfdEtYSHNnNWkyeHM2Rk9KWXFaNFNWUFZRdkVBWklZZnJKRjV2ZVU1WHZaa2RsUXd2enZOQ3pBcFo5T2tFcEptemZ2SUgycXZqalN1cUN3N0hhV21hRFA5YTBwMmQzWG9hQXNQenplc3ZWWjNr?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-17",
@@ -392,17 +383,6 @@
    "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
    "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
    "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
-  },
-  {
-   "datum": "2026-12-14",
-   "ts": "2026-12-14T01:01:00+00:00",
-   "titel": "Analysis: How a surprise downturn in ‘coal-to-chemicals’ helped cut China’s CO2",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/analysis-how-a-surprise-downturn-in-coal-to-chemicals-helped-cut-chinas-co2",
-   "teaser": "When the fall in China’s carbon dioxide (CO2) emissions accelerated in the third quarter of 2026, the most surprising factor…",
-   "titel_de": "Analyse: Wie ein überraschender Rückgang bei der Umwandlung von Kohle in Chemikalien dazu beitrug, Chinas CO2 zu senken",
-   "teaser_de": "Als sich der Rückgang der Kohlendioxid (CO2)-Emissionen Chinas im dritten Quartal 2026 beschleunigte, war der überraschendste Faktor…"
   }
  ]
 }
