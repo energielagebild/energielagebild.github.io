@@ -1,5 +1,6 @@
 /* Laufband (laufband.js): schmale Leiste am unteren Rand.
-   --lb-u = Abstand zum unteren Rand, --lb-h = Höhe, --lb-r = Platz für die Bedienleiste des Handys darunter. */
+   --lb-u = Abstand zum unteren Rand, --lb-h = Höhe, --lb-r = Platz für die Bedienleiste des Handys darunter.
+   Technik-Seite, Spiele-Seite und 3D-Vollbild enden über dem Band: --band = seine ganze Höhe, --sa = Platz, den sie selbst noch für die Bedienleiste brauchen. */
 :root{--lb-h:38px;--lb-u:0px;--lb-r:0px}
 @media(max-width:720px){:root{--lb-h:34px;--lb-r:env(safe-area-inset-bottom)}}
 .lb{position:fixed;left:0;right:0;bottom:var(--lb-u);z-index:48;height:calc(var(--lb-h) + var(--lb-r));padding-bottom:var(--lb-r);box-sizing:border-box;display:flex;background:#0a0a0f;border-top:1px solid rgba(255,255,255,.1);
@@ -22,6 +23,10 @@
 /* Ohne Animationen: von Hand durchblättern */
 .still .lb-s{overflow-x:auto;touch-action:auto;scrollbar-width:none}.still .lb-s::-webkit-scrollbar{display:none}
 
+:root.band-an{--band:calc(var(--lb-u) + var(--lb-h) + var(--lb-r));--sa:0px}
+/* Auf der Technik-Seite, in den Spielen und im 3D-Vollbild läuft dasselbe Band weiter, dort liegt es über allem */
+html.gm-lock .lb,html.pp-lock .lb{z-index:270}
+
 /* Platz schaffen: Seitenende, runde Knöpfe und Meldungsfenster rücken über das Band */
 .band-an .main{padding-bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r))}
 @media(max-width:720px){
@@ -29,5 +34,3 @@
   .band-an .play-btn.pb-fab{bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r) + 14px)}
   .band-an .ml-p{bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r) + 10px);max-height:min(620px,calc(100dvh - 130px - env(safe-area-inset-top)))}
 }
-/* Spiele, Technik-Seite und 3D-Vollbild: kein Laufband */
-html.gm-lock .lb,html.pp-lock .lb{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}

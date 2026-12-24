@@ -1,9 +1,10 @@
 /* Laufband am unteren Rand, wie bei Nachrichtensendern. app.js übergibt den Inhalt mit zeige(), sobald neue Daten da sind.
-   Der Streifen enthält den Inhalt zweimal und läuft um genau eine Hälfte, dadurch schließt er ohne Naht an.
+   Der Streifen enthält den Inhalt dreimal und läuft um genau ein Drittel, dadurch schließt er ohne Naht an und hat links wie rechts
+   genug Vorrat für den Seitenwechsel: Er liegt über Technik-Seite, Lagebild und Spiele-Seite, die Kamera fährt an ihm entlang (bandCam).
    Bewegt wird nur transform, das übernimmt die Grafikkarte. */
 const TEMPO = 55; // Pixel je Sekunde
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let box, sicht, streifen, lauf = null, opt = {}, an = true, gruppen = [], stand = '', ruhe = 0;
+let box, sicht, streifen, lauf = null, opt = {}, an = true, gruppen = [], stand = '', ruhe = 0, fahrt = null;
 const gruende = new Set(); // was das Band gerade anhält: Maus, Finger, Tastatur
 
 const takt = () => { if (lauf) { if (gruende.size) lauf.pause(); else lauf.play(); } };
@@ -17,7 +18,7 @@ function eintrag(x, kopie) {
   b.append(el('span', 'lb-n', x.n), w); if (x.v) b.append(el('i', x.cls, (x.cls === 'auf' ? '▲ ' : x.cls === 'ab' ? '▼ ' : '') + x.v));
   return b;
 }
-function haelfte(mal, kopie) {
+function teil(mal, kopie) {
   const h = el('div', 'lb-h'); if (kopie) h.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < mal; i++) gruppen.forEach(([name, l]) => { const g = el('div', 'lb-g'); g.append(el('span', 'lb-k', name), ...l.map((x) => eintrag(x, kopie || i > 0))); h.append(g); });
   return h;
@@ -26,13 +27,31 @@ function baue() {
   /* Stelle merken, damit neue Daten das Band nicht zurückspringen lassen */
   const alt = streifen.firstChild ? streifen.firstChild.offsetWidth : 0, weg = lauf && alt ? (lauf.currentTime || 0) / 1000 * TEMPO % alt : 0;
   if (lauf) { lauf.cancel(); lauf = null; }
-  streifen.replaceChildren(haelfte(1, false)); if (opt.still) return;
+  streifen.replaceChildren(teil(1, false)); if (opt.still) return;
   const breite = streifen.firstChild.offsetWidth; if (!breite) return;
-  const mal = Math.ceil(sicht.clientWidth / breite); if (mal > 1) streifen.replaceChildren(haelfte(mal, false));
-  streifen.append(haelfte(mal, true));
+  /* Ein Teil ist mindestens zwei Bildschirme breit, sonst reicht der Vorrat bei der Fahrt nicht */
+  const mal = Math.ceil(2 * sicht.clientWidth / breite);
+  streifen.replaceChildren(teil(mal, true), teil(mal, false), teil(mal, true));
   const w = streifen.firstChild.offsetWidth;
-  lauf = streifen.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-50%,0,0)' }], { duration: w / TEMPO * 1000, iterations: Infinity });
+  lauf = streifen.animate([{ transform: 'translate3d(calc(-100% / 3),0,0)' }, { transform: 'translate3d(calc(-200% / 3),0,0)' }], { duration: w / TEMPO * 1000, iterations: Infinity });
   lauf.currentTime = Math.min(weg, w - 1) / TEMPO * 1000; takt();
+}
+/* Seitenwechsel (games.js, kraftwerk.js): Die Kamera rückt dx Pixel nach rechts, der Streifen gleitet mit derselben Startzeit und Kurve
+   vorbei wie die Seiten und läuft dabei weiter. Am Ziel geht der Weg in die Laufzeit über, der Streifen wird also nie neu aufgebaut. */
+function einrasten() {
+  if (!fahrt) return; const { a, dx } = fahrt; fahrt = null; a.cancel(); if (!lauf) return;
+  const d = lauf.effect.getTiming().duration; lauf.currentTime = ((((lauf.currentTime || 0) + dx / TEMPO * 1000) % d) + d) % d;
+}
+window.bandCam = (dx, ms, st) => {
+  einrasten(); if (!lauf) return;
+  const a = streifen.animate([{ translate: '0 0' }, { translate: `${-dx}px 0` }], { duration: ms, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' });
+  a.startTime = st; fahrt = { a, dx }; a.finished.then(() => { if (fahrt && fahrt.a === a) einrasten(); }, () => {});
+};
+/* Ein Eintrag führt zu seinem Thema im Lagebild. Sind Technik oder Spiele offen, fährt die Kamera erst zurück. */
+function hin(los) {
+  const h = document.documentElement; if (!h.classList.contains('gm-lock')) { los(); return; }
+  const mo = new MutationObserver(() => { if (h.classList.contains('gm-lock')) return; mo.disconnect(); los(); });
+  mo.observe(h, { attributeFilter: ['class'] }); dispatchEvent(new CustomEvent('zum-lagebild'));
 }
 export function zeige(g) {
   gruppen = g; if (!box) return;
@@ -54,7 +73,8 @@ function ziehen() {
   });
   const los = (e) => { if (e.pointerId !== id) return; id = null; clearTimeout(ruhe); /* nach dem Loslassen kurz stehen lassen, zum Lesen */ ruhe = setTimeout(() => weiter('finger'), e.pointerType === 'mouse' ? 0 : 2500); };
   addEventListener('pointerup', los); addEventListener('pointercancel', los);
-  sicht.addEventListener('click', (e) => { const b = e.target.closest('.lb-e'); if (!b || weit) { weit = false; return; } if (b._los) b._los(); });
+  sicht.addEventListener('click', (e) => { const b = e.target.closest('.lb-e'); if (!b || weit) { weit = false; return; } if (b._los) hin(b._los); });
+  sicht.addEventListener('mousedown', (e) => e.preventDefault()); /* Fokus bleibt, wo er war: Beim Stromwort soll die Eingabetaste weiter dem Spiel gehören */
   sicht.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
@@ -69,8 +89,11 @@ export function start(o) {
   box.append(sicht, zu); document.body.append(box); o.merke(an);
   sicht.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') halt('maus'); }); sicht.addEventListener('pointerleave', () => weiter('maus'));
   sicht.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; halt('taste'); zeigeFokus(e.target); }); sicht.addEventListener('focusout', () => { sicht.scrollLeft = 0; weiter('taste'); });
+  /* Wischen am Band wechselt nicht die Seite, Tasten am Band bedienen kein Spiel */
+  ['touchstart', 'touchend'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
   ziehen();
   let b = innerWidth; addEventListener('resize', () => { if (innerWidth === b) return; b = innerWidth; if (!box.hidden) baue(); });
 }
 /* Mit der Tastatur angesteuerte Einträge ins Bild holen */
-function zeigeFokus(b) { if (!lauf) return; sicht.scrollLeft = 0; const d = lauf.effect.getTiming().duration; lauf.currentTime = Math.max(0, Math.min(d - 1, (b.getBoundingClientRect().left - streifen.getBoundingClientRect().left - 40) / TEMPO * 1000)); }
+function zeigeFokus(b) { if (!lauf) return; sicht.scrollLeft = 0; const d = lauf.effect.getTiming().duration; lauf.currentTime = Math.max(0, Math.min(d - 1, (b.getBoundingClientRect().left - b.closest('.lb-h').getBoundingClientRect().left - 40) / TEMPO * 1000)); }

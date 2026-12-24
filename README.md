@@ -55,4 +55,4 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 ## Laufband
 
-`assets/laufband.js` zeigt am unteren Rand laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es, das X blendet es aus (wieder einschalten: Fußzeile, „Anzeige“). Auf der Spiele- und der Technik-Seite ist es ausgeblendet.
+`assets/laufband.js` zeigt am unteren Rand laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es, das X blendet es aus (wieder einschalten: Fußzeile, „Anzeige“). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild enden über dem Band (`--band`).

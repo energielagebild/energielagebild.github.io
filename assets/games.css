@@ -39,7 +39,7 @@ html.gm-lock,html.gm-lock body{overflow:hidden}
 html.gm-prep .glass,html.gm-prep .news,html.gm-prep .foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.gm-prep main *,html.gm-prep main *::before,html.gm-prep main *::after{animation-play-state:paused!important}
 html.gm-prep body>:not(#bg):not(.gm){will-change:translate}
-.gm{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:center;padding:clamp(14px,3vh,32px) clamp(0px,3vw,36px);
+.gm{position:fixed;inset:0 0 var(--band,0px);z-index:200;display:flex;justify-content:center;align-items:center;padding:clamp(14px,3vh,32px) clamp(0px,3vw,36px);
   will-change:translate}
 .gm[hidden]{display:none}
 /* Panel: nur transform/opacity, kein 3D, keine Unschärfe – läuft komplett auf der Grafikkarte */
@@ -176,7 +176,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .gm-hint .lg i.g0{background:#1f7cf0}.gm-hint .lg i.g1{background:#57e36b}.gm-hint .lg i.g2{background:#f2ea32}.gm-hint .lg i.g3{background:#ef1f2f}
 
 /* ---- Stromwort ---- */
-.gm-wort{--ts:clamp(26px,min(calc((min(100vw,720px) - 50px) / var(--L) - 7px),calc((100dvh - 330px) / 8 - 7px)),58px);display:flex;flex-direction:column;align-items:center}
+.gm-wort{--ts:clamp(26px,min(calc((min(100vw,720px) - 50px) / var(--L) - 7px),calc((100dvh - 374px - var(--band,0px)) / 8 - 7px)),58px);display:flex;flex-direction:column;align-items:center}
 .w-grid{display:grid;gap:7px;margin-bottom:18px}
 .w-row{display:flex;gap:7px}
 .w-t{position:relative;width:var(--ts);height:var(--ts);perspective:600px}
@@ -341,7 +341,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .gm{padding:0;align-items:stretch}
   .gm-panel{height:100%;max-height:none;border-radius:0;border:0}
   .gm-h{padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
-  .gm-body{padding:4px 12px calc(20px + env(safe-area-inset-bottom))}
+  .gm-body{padding:4px 12px calc(20px + var(--sa,env(safe-area-inset-bottom)))}
   .gm-card{grid-template-columns:96px 1fr;padding:16px;gap:6px 12px}
   .gm-card .art{height:70px;transform:scale(.72)}
   .gm-card .nm{font-size:18px}
@@ -428,7 +428,7 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play-btn.pb-fab::before,html.gm-prep .play-btn.pb-fab::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.play-btn.pb-fab,.play-btn.pb-fab *{animation:none!important}}
 @media(max-width:720px){
-  .play-btn.play-home{top:auto;transform:none;left:14px;bottom:max(16px,env(safe-area-inset-bottom));height:48px;padding:0 16px 0 12px;gap:8px;border-radius:999px}
+  .play-btn.play-home{top:auto;transform:none;left:14px;bottom:max(16px,var(--sa,env(safe-area-inset-bottom)));height:48px;padding:0 16px 0 12px;gap:8px;border-radius:999px}
   .play-btn.play-home::before{border-radius:999px;padding:2px}
   .play-btn.play-home::after{inset:-7px;border-radius:999px}
   .play-btn.play-home .pb-in{inset:2px;border-radius:999px}
