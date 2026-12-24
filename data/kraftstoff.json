@@ -1,8 +1,8 @@
 {
  "v": 2,
- "stand": "2026-12-14",
- "abgerufen": "2026-12-23T11:20:18Z",
- "stichtag_laender": "2026-12-14",
+ "stand": "2026-12-21",
+ "abgerufen": "2026-12-24T00:14:20Z",
+ "stichtag_laender": "2026-12-21",
  "quelle": "EU-Kommission, Weekly Oil Bulletin (Landesdurchschnitt inkl. Steuern)",
  "mwst": 0.19,
  "reihe": [
@@ -6132,98 +6132,109 @@
    "heizoel_netto": 1.0773050420168067,
    "super_eu": 1.737447525068658,
    "diesel_eu": 1.9013109667467103
+  },
+  {
+   "datum": "2026-12-21",
+   "super": 1.904,
+   "diesel": 2.078,
+   "heizoel": 1.5804,
+   "super_netto": 0.9377000000000001,
+   "diesel_netto": 1.254418487394958,
+   "heizoel_netto": 1.0927672268907562,
+   "super_eu": 1.7321175992266789,
+   "diesel_eu": 1.876288582924945
   }
  ],
  "laender": [
   {
    "land": "Österreich",
-   "super": 1.635,
-   "diesel": 1.91
+   "super": 1.636,
+   "diesel": 1.893
   },
   {
    "land": "Belgien",
-   "super": 1.703,
-   "diesel": 2.041
+   "super": 1.692,
+   "diesel": 1.981
   },
   {
    "land": "Bulgarien",
-   "super": 1.411,
-   "diesel": 1.726
+   "super": 1.404,
+   "diesel": 1.668
   },
   {
    "land": "Kroatien",
-   "super": 1.603,
-   "diesel": 1.874
+   "super": 1.615,
+   "diesel": 1.825
   },
   {
    "land": "Zypern",
-   "super": 1.475,
-   "diesel": 1.867
+   "super": 1.459,
+   "diesel": 1.818
   },
   {
    "land": "Tschechien",
-   "super": 1.541,
-   "diesel": 1.64
+   "super": 1.527,
+   "diesel": 1.593
   },
   {
    "land": "Dänemark",
-   "super": 2.029,
-   "diesel": 1.879
+   "super": 2.056,
+   "diesel": 1.92
   },
   {
    "land": "Estland",
-   "super": 1.636,
-   "diesel": 1.87
+   "super": 1.633,
+   "diesel": 1.822
   },
   {
    "land": "Finnland",
-   "super": 1.914,
-   "diesel": 2.268
+   "super": 2.073,
+   "diesel": 2.447
   },
   {
    "land": "Frankreich",
-   "super": 1.954,
-   "diesel": 1.962
+   "super": 1.934,
+   "diesel": 1.892
   },
   {
    "land": "Deutschland",
-   "super": 1.925,
-   "diesel": 2.08
+   "super": 1.904,
+   "diesel": 2.078
   },
   {
    "land": "Griechenland",
    "super": 1.882,
-   "diesel": 1.848
+   "diesel": 1.798
   },
   {
    "land": "Ungarn",
    "super": 1.574,
-   "diesel": 1.807
+   "diesel": 1.791
   },
   {
    "land": "Irland",
-   "super": 1.73,
-   "diesel": 1.917
+   "super": 1.689,
+   "diesel": 1.867
   },
   {
    "land": "Italien",
-   "super": 1.881,
-   "diesel": 2.157
+   "super": 1.868,
+   "diesel": 2.132
   },
   {
    "land": "Lettland",
-   "super": 1.655,
-   "diesel": 1.856
+   "super": 1.644,
+   "diesel": 1.824
   },
   {
    "land": "Litauen",
-   "super": 1.669,
-   "diesel": 2.078
+   "super": 1.65,
+   "diesel": 2.037
   },
   {
    "land": "Luxemburg",
-   "super": 1.591,
-   "diesel": 1.748
+   "super": 1.558,
+   "diesel": 1.745
   },
   {
    "land": "Malta",
@@ -6232,43 +6243,43 @@
   },
   {
    "land": "Niederlande",
-   "super": 2.082,
-   "diesel": 2.048
+   "super": 2.088,
+   "diesel": 2.049
   },
   {
    "land": "Polen",
-   "super": 1.303,
+   "super": 1.311,
    "diesel": 1.516
   },
   {
    "land": "Portugal",
-   "super": 1.837,
-   "diesel": 1.923
+   "super": 1.832,
+   "diesel": 1.906
   },
   {
    "land": "Rumänien",
    "super": 1.672,
-   "diesel": 1.848
+   "diesel": 1.9
   },
   {
    "land": "Slowakei",
-   "super": 1.542,
-   "diesel": 1.761
+   "super": 1.543,
+   "diesel": 1.718
   },
   {
    "land": "Slowenien",
-   "super": 1.412,
-   "diesel": 1.677
+   "super": 1.465,
+   "diesel": 1.683
   },
   {
    "land": "Spanien",
-   "super": 1.445,
-   "diesel": 1.66
+   "super": 1.428,
+   "diesel": 1.606
   },
   {
    "land": "Schweden",
-   "super": 1.613,
-   "diesel": 1.958
+   "super": 1.622,
+   "diesel": 1.998
   }
  ]
 }

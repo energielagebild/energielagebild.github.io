@@ -1,6 +1,28 @@
 {
- "stand": "2026-12-23T20:03:18Z",
+ "stand": "2026-12-24T00:14:20Z",
  "rows": [
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-23T23:00:00+00:00",
+   "titel": "$320 Billion LNG Investment Boom Revives Oversupply Fears",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Natural-Gas/320-Billion-LNG-Investment-Boom-Revives-Oversupply-Fears.html",
+   "teaser": "Two months ago, the price of liquefied gas on the Asian spot market topped $30 per million British thermal units, as war-driven supply disruption weighed on market balance. Now, there's talk about a glut and dropping prices.",
+   "titel_de": "LNG-Investitionsboom im Wert von 320 Mrd. USD lässt Befürchtungen hinsichtlich eines Überangebots wieder aufleben",
+   "teaser_de": "Vor zwei Monaten überstieg der Preis für Flüssiggas auf dem asiatischen Spotmarkt 30 US-Dollar pro Million British Thermal Units, da die kriegsbedingten Lieferunterbrechungen das Marktgleichgewicht belasteten. Jetzt ist von einem Überangebot und sinkenden Preisen die Rede."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T21:00:00+00:00",
+   "titel": "LNG Glut Pushed Back as Qatar’s Export Disruptions Drag Into 2027",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Natural-Gas/LNG-Glut-Pushed-Back-as-Qatars-Export-Disruptions-Drag-Into-2027.html",
+   "teaser": "The Middle East conflict has shifted expectations of an imminent global LNG oversupply as exports via the Strait of Hormuz remain heavily constrained and threats to shipping intensify with attacks on LNG tankers. What analysts expected to be the beginning of the glut in 2026 suddenly turned into a year of a tight global LNG market, with European and Asian prices doubling from last year.",
+   "titel_de": "LNG-Überangebot verzögert sich, da Katars Ausfuhrstörungen bis 2027 andauern",
+   "teaser_de": "Der Konflikt im Nahen Osten hat die Erwartungen eines bevorstehenden globalen LNG-Überangebots verändert, da die Exporte über die Straße von Hormus weiterhin stark eingeschränkt sind und die Bedrohungen für die Schifffahrt durch Angriffe auf LNG-Tanker zunehmen. Was Analysten als den Beginn eines Überangebots im Jahr 2026 erwartet hatten, entwickelte sich plötzlich zu einem Jahr mit einem angespannten globalen LNG-Markt, wobei sich die europäischen und asiatischen Preise gegenüber dem Vorjahr verdoppelten."
+  },
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T19:00:00+00:00",
@@ -47,34 +69,21 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T17:05:00+00:00",
-   "titel": "EIA Shows US Petroleum Inventories Resume Their Climb",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/EIA-Shows-US-Petroleum-Inventories-Resume-Their-Climb.html",
-   "teaser": "Crude oil inventories in the United States saw an increase of 800,000 barrels during the week ending December 18, according to new data from the U.S. Energy Information Administration (EIA) released on Wednesday. The increase brings commercial stockpiles to 423.3 million barrels, according to government data, which is right at the five-year average for this time of year.",
-   "titel_de": "EIA zeigt, dass die US-Erdölvorräte wieder ansteigen",
-   "teaser_de": "Die Rohölvorräte in den USA sind in der Woche bis zum 18. Dezember um 800.000 Barrel gestiegen, wie aus neuen Daten der US Energy Information Administration (EIA) hervorgeht, die am Mittwoch veröffentlicht wurden. Durch den Anstieg belaufen sich die kommerziellen Lagerbestände laut Regierungsangaben auf 423,3 Millionen Barrel, was genau dem Fünfjahresdurchschnitt für diese Jahreszeit entspricht."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T16:30:00+00:00",
-   "titel": "PJM Watchdog Wants Data Center Hookups Stopped Immediately",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/PJM-Watchdog-Wants-Data-Center-Hookups-Stopped-Immediately.html",
-   "teaser": "The independent watchdog of PJM Interconnection is urging the biggest U.S. grid operator to stop interconnecting large data center loads when there is not capacity available to serve them reliably.",
-   "titel_de": "Die Aufsichtsbehörde von PJM fordert die sofortige Einstellung von Rechenzentrumsanschlüssen",
-   "teaser_de": "Die unabhängige Aufsichtsbehörde von PJM Interconnection fordert den größten Netzbetreiber der USA auf, die Anbindung großer Rechenzentrenlasten einzustellen, wenn keine Kapazitäten vorhanden sind, um sie zuverlässig zu bedienen."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T15:27:07+00:00",
+   "ts": "2026-12-23T16:37:00+00:00",
    "titel": "AgNes-Festlegung veröffentlicht – Bestandsschutz für Großspeicher nur noch bis 31.12.",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/23/agnes-festlegung-veroeffentlicht-bestandsschutz-fuer-grossspeicher-nur-noch-bis-31-12/",
    "teaser": "In der nun veröffentlichten Festlegung zur Reform der Allgemeinen Netzentgeltsystematik Strom (AgNes) gibt es nur wenige Änderungen zum vorher konsultierten Entwurf. Die gemeinschaftliche Gebäudeversorgung erwirkt die Gleichstellung mit Mieterstrom, Datum für finale Investitionsentscheidung bleibt der 31.12. Wir geben einen Überblick über die neue Systematik."
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T16:25:00+00:00",
+   "titel": "Co-Location: Wer bis Ende 2026 handeln muss",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/23/co-location-wer-bis-ende-2026-handeln-muss/",
+   "teaser": "Der Vertrauensschutz bei der geplanten AgNes-Reform bei einer rechtzeitigen finalen Investitionsentscheidung ist nicht nur für Stand-alone-Großspeicher relevant, sondern auch für Photovoltaikanlagen mit und ohne Batteriespeicher. Rechtsanwältin Margarete von Oppen, Partnerin bei Orka, beantwortet Fragen von Teilnehmern des pv magazine Webinar+ vom 28. September."
   },
   {
    "datum": "2026-12-23",
@@ -93,16 +102,6 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/ausland/europa/kiew-massiv-angegriffen-100.html",
    "teaser": "Kurz vor der geplanten Weihnachtswaffenruhe hat Russland die Ukraine massiv angegriffen. In Saporischschja starben mindestens neun Menschen, in Kiew fünf. In beiden Städten fiel teils der Strom aus."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T14:49:00+00:00",
-   "titel": "Shell to Exit Silicon Ranch, Completes Sprng Energy Sale",
-   "region": "Industrie",
-   "quelle": "Rigzone",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbGhLeVBqLWZyNDNodXozZENWOFI2Vlp0VURlRTdYNU9vWDhxQ3pCN3lHdmZVZ2ZockpxZms4WFZ5M25kZWVaY0JJX0YyWEc5eWJLVjZsdkVlV3k1SmlpMXRNMGdYZEJndkllSnNJV2xQS1c4LUE3RkpnSjNoU2ZXMGNsQ0NMZlRaU25rLWhadjJYcGg4VkMyVTcwdVZ6ZnlfeE5IRHhqVFBFa3RxSXBxWXJR?oc=5",
-   "teaser": "",
-   "titel_de": "Shell zieht sich aus Silicon Ranch zurück und schließt den Verkauf von Sprng Energy ab"
   },
   {
    "datum": "2026-12-23",
@@ -160,21 +159,22 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T10:29:00+00:00",
-   "titel": "Jahresrückblick 2026: Agri-Photovoltaik-Feldstudie: Ackerpflanzen vertragen Beschattung gut",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/jahresrueckblick-2026-agri-photovoltaik-feldstudie-ackerpflanzen-vertragen-beschattung-gut/",
-   "teaser": "Eine Feldstudie der Universität Hohenheim zeigt, dass Gerste, Bohnen, Kartoffeln, Kohl und Mais ihre Photosynthese in Agri-Photovoltaik-Systemen anpassen – ihr Bedarf an Licht sinkt. Die Erkenntnisse sollen bei der Auswahl und Züchtung von Nutzpflanzen für Agri-Photovoltaik-Systeme helfen. Dieser Artikel wurde erstmals am 19. 8. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T08:03:38+00:00",
    "titel": "\"Die Volatilität wird ein Stück weit das neue Normal bleiben\"",
    "region": "Industrie",
    "quelle": "Vattenfall",
    "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOMlZqWmpWWFFSd3YxaXFqQ2N6ejh0RXFXUVBIRmdIQWtvZVR4clpMRU4xZWx4TUlKWkpYQUNnVzhvd05wOEk0Z2Q1UzlWR3NDWkhhR0czVElmSkFxanJqTXBmUmhLZEdfcXlCMlhsVWFWcXFsdFRkaHlQT3YzT1htNjc0N29QNjc0WVBhOE9tYU9MM3dKbmlkSGdpbTh3MFRpdjViTFNqSW9IeXpJcmlz?oc=5",
    "teaser": ""
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T03:41:23+00:00",
+   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
+   "region": "Industrie",
+   "quelle": "The Maritime Executive",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
+   "teaser": "",
+   "titel_de": "BP nutzt unerwartete Gewinne aus hohen Energiepreisen zur Finanzierung der Zahlungen für Deepwater Horizon"
   },
   {
    "datum": "2026-12-22",
