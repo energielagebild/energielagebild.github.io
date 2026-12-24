@@ -1,6 +1,60 @@
 {
- "stand": "2026-12-24T14:20:01Z",
+ "stand": "2026-12-24T20:06:54Z",
  "rows": [
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T20:00:00+00:00",
+   "titel": "Japan’s Nuclear Comeback Is Running Out of Time",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/Japans-Nuclear-Comeback-Is-Running-Out-of-Time.html",
+   "teaser": "Japan has ambitious plans for nuclear energy expansion after more than a decade spent shifting away from it. Its nuclear energy goals support the government’s plans for broader decarbonisation. However, several challenges could prevent Japan from reaching its green transition targets unless it doubles down on its efforts to accelerate the shift."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T18:00:00+00:00",
+   "titel": "These Zombie Energy Projects Are Rising From the Dead",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/These-Zombie-Energy-Projects-Are-Rising-From-the-Dead.html",
+   "teaser": "Over the course of the global clean energy transition, we’ve been promised many silver-bullet solutions that were supposed to save the world and the climate, from nuclear fusion to algal biofuels to green hydrogen. As of today, none of those panaceas have materialized. Some are still in the pipeline, inching ever closer to scientific and economic viability, while others have been lost to the sands of time."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T16:00:00+00:00",
+   "titel": "Syria’s Energy Comeback Threatens Russia’s Middle Eastern Ambitions",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Geopolitics/Middle-East/Syrias-Energy-Comeback-Threatens-Russias-Middle-Eastern-Ambitions.html",
+   "teaser": "The contracts signed last week by four Saudi Arabian companies with Hunt International Middle East in Damascus mark the onset of the next key phase in the rebuilding of Syria’s oil, gas, and power infrastructure following the removal of Bashar al-Assad in December 2025 that was catalysed by the West."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T15:58:00+00:00",
+   "titel": "Top 10: Speicher für Balkonkraftwerk im Test – ohne Cloud, lokal steuerbar",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-speicher-fuer-balkonkraftwerk-im-test-ohne-cloud-lokal-steuerbar/9g7b03h?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Wir zeigen die besten Speicher für Balkonkraftwerke. Viele Modelle lassen sich inzwischen lokal über Home Assistant ansteuern."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T15:29:00+00:00",
+   "titel": "Jahresrückblick 2026: BGH: Wohnungsgenossenschaft darf Mieter nicht zur Demontage einer Photovoltaik-Balkonanlage zwingen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-bgh-wohnungsgenossenschaft-darf-mieter-nicht-zur-demontage-einer-photovoltaik-balkonanlage-zwingen/",
+   "teaser": "Mit Verweis auf die Verpflichtung, die Anbringung eines Stecker-Solar-Geräts zu erlauben, urteilten die Richter, dass die Wohnungsgenossenschaft dessen Beseitigung nun nicht verlangen kann, auch wenn nicht alle Auflagen eingehalten wurden. Der Bundesgerichtshof wies damit eine Revision der Wohnungsgenossenschaft zurück. Dieser Artikel wurde erstmals am 26. 11. 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T15:08:00+00:00",
+   "titel": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
+   "teaser": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran."
+  },
   {
    "datum": "2026-12-24",
    "ts": "2026-12-24T13:41:00+00:00",
@@ -58,15 +112,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T07:21:00+00:00",
-   "titel": "Jahresrückblick 2026: EU nimmt Photovoltaik-Wechselrichter ins Visier – Risikoreiche Abhängigkeiten sollen verringert werden",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-eu-nimmt-photovoltaik-wechselrichter-ins-visier-risikoreiche-abhaengigkeiten-sollen-verringert-werden/",
-   "teaser": "Die Europäische Kommission hat Wechselrichter als eine von zwei Lieferketten benannt, in denen im Rahmen ihres neuen „DiversifyEU“-Pakets schneller gehandelt werden muss. Sie verwies dabei auf die hohe Abhängigkeit von 80 Prozent bei Wechselrichtern für Photovoltaik-Anlagen und 60 Prozent bei Wechselrichtern für Batteriespeicher. Dieser Artikel wurde erstmals am 10. Dezember 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-24T01:00:00+00:00",
    "titel": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
    "region": "Welt",
@@ -79,6 +124,16 @@
   {
    "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
+   "titel": "Incident in the power system of Montenegro",
+   "region": "Europa",
+   "quelle": "ENTSO-E",
+   "url": "https://www.entsoe.eu/news/2026/12/24/incident-in-the-power-system-of-montenegro/",
+   "teaser": "In the morning of 24 December 2026, a major grid incident occurred in the power system of Montenegro. The actions set up by the Transmission System Operator (CGES), in cooperation with neighbouring TSOs, allowed to fully restore power supply on the transmission grid within less than one hour. The rest of the Continental European power system was not affected by the incident.",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-23T23:00:00+00:00",
    "titel": "$320 Billion LNG Investment Boom Revives Oversupply Fears",
    "region": "Welt",
    "quelle": "OilPrice.com",
@@ -86,50 +141,6 @@
    "teaser": "Two months ago, the price of liquefied gas on the Asian spot market topped $30 per million British thermal units, as war-driven supply disruption weighed on market balance. Now, there's talk about a glut and dropping prices.",
    "titel_de": "LNG-Investitionsboom im Wert von 320 Mrd. USD lässt Befürchtungen hinsichtlich eines Überangebots wieder aufleben",
    "teaser_de": "Vor zwei Monaten überstieg der Preis für Flüssiggas auf dem asiatischen Spotmarkt 30 US-Dollar pro Million British Thermal Units, da die kriegsbedingten Lieferunterbrechungen das Marktgleichgewicht belasteten. Jetzt ist von einem Überangebot und sinkenden Preisen die Rede."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T21:00:00+00:00",
-   "titel": "LNG Glut Pushed Back as Qatar’s Export Disruptions Drag Into 2027",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/LNG-Glut-Pushed-Back-as-Qatars-Export-Disruptions-Drag-Into-2027.html",
-   "teaser": "The Middle East conflict has shifted expectations of an imminent global LNG oversupply as exports via the Strait of Hormuz remain heavily constrained and threats to shipping intensify with attacks on LNG tankers. What analysts expected to be the beginning of the glut in 2026 suddenly turned into a year of a tight global LNG market, with European and Asian prices doubling from last year.",
-   "titel_de": "LNG-Überangebot verzögert sich, da Katars Ausfuhrstörungen bis 2027 andauern",
-   "teaser_de": "Der Konflikt im Nahen Osten hat die Erwartungen eines bevorstehenden globalen LNG-Überangebots verändert, da die Exporte über die Straße von Hormus weiterhin stark eingeschränkt sind und die Bedrohungen für die Schifffahrt durch Angriffe auf LNG-Tanker zunehmen. Was Analysten als den Beginn eines Überangebots im Jahr 2026 erwartet hatten, entwickelte sich plötzlich zu einem Jahr mit einem angespannten globalen LNG-Markt, wobei sich die europäischen und asiatischen Preise gegenüber dem Vorjahr verdoppelten."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T19:00:00+00:00",
-   "titel": "China Makes New Inroads Into Central Asia’s Energy and Mining Sectors",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/China-Makes-New-Inroads-Into-Central-Asias-Energy-and-Mining-Sectors.html",
-   "teaser": "Construction of the China–Kyrgyzstan–Uzbekistan railway has reached the 20-percent completion point, Kyrgyz Deputy Minister of Transport and Communications Baktyluu Mombekov recently announced. Limited railway operations are expected to begin in 2031, while the overall target completion date is late 2033, Mombekov added.",
-   "titel_de": "China dringt weiter in die Energie- und Bergbausektoren Zentralasiens vor",
-   "teaser_de": "Der Bau der Eisenbahnstrecke China–Kirgisistan–Usbekistan hat den Punkt von 20 Prozent Fertigstellung erreicht, wie der kirgisische stellvertretende Minister für Verkehr und Kommunikation, Baktyluu Mombekov, kürzlich bekannt gab. Es wird erwartet, dass der eingeschränkte Betrieb der Eisenbahn im Jahr 2031 aufgenommen wird, während der geplante Gesamtabschluss für Ende 2033 vorgesehen ist, fügte Mombekov hinzu."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T19:00:00+00:00",
-   "titel": "Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Oil-Revenue-Heads-for-Six-Year-Low-Despite-Price-Surge.html",
-   "teaser": "Russia is on track to collect its lowest annual oil and gas revenue since 2020, despite a 50% surge in Brent crude prices this year. Even a sharp recovery in tax receipts during the final months of 2026 has failed to make up for falling production and a record bill for domestic fuel subsidies.",
-   "titel_de": "Russlands Öleinnahmen steuern trotz Preisanstiegs auf ein Sechsjahrestief zu",
-   "teaser_de": "Russland ist auf dem besten Weg, trotz eines Anstiegs der Brent-Rohölpreise um 50 % in diesem Jahr die niedrigsten jährlichen Öl- und Gaseinnahmen seit 2020 zu erzielen. Selbst eine deutliche Erholung der Steuereinnahmen in den letzten Monaten des Jahres 2026 konnte den Produktionsrückgang und die Rekordbelastung durch die Inlands-Kraftstoffsubventionen nicht ausgleichen."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T18:53:10+00:00",
-   "titel": "U.S. Oil Rig Count Continues to Creep Up",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/US-Oil-Rig-Count-Continues-to-Creep-Up.html",
-   "teaser": "The total number of active drilling rigs for oil and gas in the United States rose in the latest reporting period, according to new data that Baker Hughes published Friday. The total rig count in the US is now 614, up 69 from this same time last year. The number of active oil rigs rose to 477 during the latest reporting period, according to the data. This is 68 above this same time last year.",
-   "titel_de": "Die Zahl der Ölbohrinseln in den USA steigt weiter an",
-   "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten ist laut neuen Daten, die Baker Hughes am Freitag veröffentlicht hat, im letzten Berichtszeitraum gestiegen. Die Gesamtzahl der Bohranlagen in den USA beträgt jetzt 614, was einem Anstieg um 69 gegenüber dem gleichen Zeitraum des Vorjahres entspricht. Laut den Daten stieg die Zahl der aktiven Ölbohranlagen im letzten Berichtszeitraum auf 477. Das sind 68 mehr als zum gleichen Zeitpunkt im vergangenen Jahr."
   },
   {
    "datum": "2026-12-23",
@@ -188,6 +199,15 @@
   },
   {
    "datum": "2026-12-23",
+   "ts": "2026-12-23T09:04:33+00:00",
+   "titel": "DAX 40-Papier Siemens Energy-Aktie: So viel hätte eine Investition in Siemens Energy von vor 5 Jahren abgeworfen",
+   "region": "Industrie",
+   "quelle": "Finanzen.net",
+   "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOblh6dUtLWWx4Q1dqX3Z1U2dBa0I2czVEcktHQ2tuWkpSWU1RQ3cyYVlwWjJCRG5Qam5fX3RlMnoxSEVBRVNGZThZVDBETFBLbzJ5U2w3M0M2NGlJTnZobjBqd3pUSzVlZHVFbEROejdIdkI2Wjh2SDRLWjhwRzdfd1djX0piYkVqeVR5ZTZNWC1qcFQwRGZMR2c2QzdCbW5JV2NrSWVjdDFWTmtoNWstYlJDdGpLaGpOckp6Z2NXeDJUZUJ1VG4wUjRtdV9OejY2NHgybkk2cm9XVnlXbG5Wbm9iejQ4T2lJV2RHeXd0OHRKc2k5LUE?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-23",
    "ts": "2026-12-23T08:50:00+00:00",
    "titel": "Netzentgeltreform veröffentlicht: Über 3 Millionen Solaranlagen-Betreiber betroffen – Branche erwartet Klagen",
    "region": "Industrie",
@@ -243,8 +263,7 @@
    "region": "Industrie",
    "quelle": "RWE",
    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
-   "teaser": "",
-   "art": "presse"
+   "teaser": ""
   },
   {
    "datum": "2026-12-22",
@@ -293,15 +312,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T01:13:43+00:00",
-   "titel": "Case Study EnBW: Resilienz und Verantwortung stärken",
-   "region": "Industrie",
-   "quelle": "PwC",
-   "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE55d1BCTkk0d2dtOE9Vd1FvT2l6TnZIeVcyRFZncERlSFpWZUxzVU81VEhlQkd6Ti13Nk1HNjBCSC03SEZzZHpWMk5tbklvX0lrQk5LdEFVdm1ZRFdYRVdRTUdBeW85SFBU?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-20",
@@ -355,6 +365,15 @@
   },
   {
    "datum": "2026-12-18",
+   "ts": "2026-12-18T09:08:00+00:00",
+   "titel": "Omterra (Siemens Energy): Bereit für die Aufholjagd",
+   "region": "Industrie",
+   "quelle": "Der Aktionär",
+   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQVlZrTTBqNHBpVENMSjduRkl4VkpaREdoeV9LUmp3V28yZTBaY1ZZeVJ4eml6a21rRjRjbExkMDVwTVMyVXhXU1diRm1yZHAwWXUxVURSbWdSNE9MYkxIaTQ1YjVuMXVoZl9DTHRYUUdJX21RWTBIY1FWUTF1VHpuandBdUpULWQ5VzBTZlMwTFp6Tm1faGNhYkVuUlRVX3ZVRDUzdkZLV2t1dw?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-18",
    "ts": "2026-12-18T07:00:00+00:00",
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
@@ -363,15 +382,6 @@
    "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
    "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T07:00:00+00:00",
-   "titel": "Neue Klimaklage gegen RWE",
-   "region": "Industrie",
-   "quelle": "klimareporter°",
-   "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSVGpYRUdLaXZvR2RqSXNxS2t5V09OUHBtOVRWVm5kdGExZDBJcG1jTzNNMm1oWTViSFg4N010ay1NS2k2T2JaVER2ZkQydTFBNE1GdWdiWW40Y2VLSm1HNlhFMUhQbm5NTEpQOTVwMnI?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-18",
