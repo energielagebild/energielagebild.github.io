@@ -184,6 +184,7 @@ function mountPlant(A, host, zurueckZu) {
     if (view) view.setFull(on);
   }
   card.querySelector('.pp-out').addEventListener('click', () => { setMax(false); zurueckZu.los(); });
+  addEventListener('zum-lagebild', () => { if (card.classList.contains('pp-max')) setMax(false); });
   tools.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'max') setMax(!card.classList.contains('pp-max'));
@@ -1871,7 +1872,7 @@ function page() {
 
   /* Fahrt: Hauptseite gleitet nach rechts, Technik-Seite kommt von links, Wärmebild schwenkt mit (gemeinsame Startzeit) */
   const OPEN_MS = 950, CLOSE_MS = 800, EZ = 'cubic-bezier(.55,0,.25,1)';
-  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e !== pg && !e.classList.contains('pp-max') && !e.classList.contains('skip') && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
+  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e.id !== 'laufband' && e !== pg && !e.classList.contains('pp-max') && !e.classList.contains('skip') && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
   let fly = [], closing = false;
   const travel = (dir, ms, done) => {
     const W = pg.getBoundingClientRect().width || innerWidth;
@@ -1886,6 +1887,7 @@ function page() {
       const st = document.timeline.currentTime;
       fly.forEach((a) => { a.startTime = st; });
       if (window.bgCam) window.bgCam(-to * W / innerWidth, RM ? 1 : ms, st);
+      if (window.bandCam) window.bandCam(-dir * W, RM ? 1 : ms, st);
       fly[0].finished.then(done, () => {});
     }));
   };
@@ -1909,6 +1911,7 @@ function page() {
   };
   btn.addEventListener('click', () => open());
   pg.querySelector('.tk-home').addEventListener('click', close);
+  addEventListener('zum-lagebild', close); /* Laufband */
   document.addEventListener('keydown', (e) => {
     if (pg.hidden || e.defaultPrevented || e.key !== 'Escape' || document.querySelector('.pp-max')) return;
     e.preventDefault(); if (cur || area) up(); else close();

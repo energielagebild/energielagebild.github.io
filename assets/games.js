@@ -143,7 +143,7 @@
      Die Animationen werden erst angelegt, dann gemeinsam gestartet, sobald alle bereit sind;
      so kann keine Ebene hinterherhinken, auch wenn der Browser für die große Hauptseite länger braucht. */
   const EZ = 'cubic-bezier(.55,0,.25,1)';
-  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e !== dlg && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
+  const pageEls = () => [...document.body.children].filter((e) => e.id !== 'bg' && e.id !== 'laufband' && e !== dlg && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName));
   let fly = [];
   const travel = (dir, ms, done) => {
     const h = document.documentElement, W = dlg.getBoundingClientRect().width || innerWidth;
@@ -158,6 +158,7 @@
       const st = document.timeline.currentTime;
       fly.forEach((a) => { a.startTime = st; });
       if (window.bgCam) window.bgCam(to * W / innerWidth, RM ? 1 : ms, st);
+      if (window.bandCam) window.bandCam(dir * W, RM ? 1 : ms, st);
       const last = fly[0]; (last ? last.finished : Promise.resolve()).then(done, () => {});
     }));
   };
@@ -201,6 +202,7 @@
   btn.addEventListener('click', () => open());
   dlg.querySelector('.gm-x').addEventListener('click', close);
   dlg.querySelector('.gm-home').addEventListener('click', close);
+  addEventListener('zum-lagebild', close); /* Laufband */
   backBtn.addEventListener('click', () => { if (view === 'hub') close(); else { show('hub'); updBadge(); } });
   /* Wischen: vom rechten Rand nach links öffnet, auf der Übersicht nach rechts schließt */
   let sw = null;
