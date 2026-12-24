@@ -1340,7 +1340,7 @@ h1{font-size:clamp(50px,5.8vw,88px);line-height:.9;letter-spacing:-.065em;font-w
 .k .lab{font-size:14px;color:var(--fg)}
 @media(max-width:900px){.sec-h{gap:12px 18px;margin-bottom:28px}.sec-h :is(.no,h2,p){grid-column:1/-1}}
 @media(max-width:720px){h1{font-size:clamp(50px,15vw,72px)}.hero-txt .eyebrow{margin-bottom:28px}}
-@media(max-width:420px){.filter button{padding-inline:10px}}
+@media(max-width:420px){.filter{max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}.filter::-webkit-scrollbar{display:none}.filter button{padding-inline:6px;flex:none}}
 .vgl-h>:last-child{justify-self:end}
 
 /* ---------- Glas (assets/glass.js) ----------

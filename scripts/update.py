@@ -603,6 +603,9 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
                 teaser = ""
             if ist_sport(titel, quelle):
                 continue
+            if ist_presse:
+                # Presseportal stellt dem Text Absender, Titel und "Berlin, 23. Dezember 2026 -" voran
+                teaser = re.sub(r"^.{0,80}?" + re.escape(titel) + r"\s*(?:[A-ZÄÖÜ][^,–]{1,30}, \d[^–-]{4,20}[–-]\s*)?", "", teaser)
             eigen, se = None, it.find("source")
             if name == "Google News" and se is not None:
                 eigen = haus(se.get("url"))

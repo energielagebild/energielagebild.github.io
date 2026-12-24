@@ -2113,7 +2113,11 @@
     const ul = $('#news-liste'); ul.replaceChildren();
     const q = S.q.trim().toLowerCase();
     const text = (r) => [r.titel_de, r.titel, r.zusammenfassung, r.teaser_de, r.teaser, r.quelle, r.art === 'presse' ? 'Pressemeldung' : ''].filter(Boolean).join(' ').toLowerCase();
-    const list = S.news.filter((r) => (!S.region || r.region === S.region) && (!q || text(r).includes(q))).sort((a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum)).slice(0, 18);
+    const neueste = (a, b) => (b.ts || b.datum).localeCompare(a.ts || a.datum), presse = (r) => r.art === 'presse';
+    let list = S.news.filter((r) => (!S.region || (S.region === 'Presse' ? presse(r) : r.region === S.region)) && (!q || text(r).includes(q))).sort(neueste);
+    /* Unter „Alle“ behalten die fünf neuesten Pressemeldungen einen Platz, sonst verdrängen die vielen Tagesnachrichten sie */
+    if (!S.region && !q) { const fest = list.filter(presse).slice(0, 5); list = [...fest, ...list.filter((r) => !fest.includes(r)).slice(0, 18 - fest.length)].sort(neueste); }
+    list = list.slice(0, 18);
     if (!list.length) { const li = el('li'); li.append(el('span', 'empty', q ? `Keine Meldung enthält „${S.q.trim()}“.` : 'Keine Meldungen in dieser Auswahl.')); ul.append(li); return; }
     const hl = (node, t) => { if (!q) { node.textContent = t; return; } const i = t.toLowerCase().indexOf(q); if (i < 0) { node.textContent = t; return; } node.append(t.slice(0, i), el('mark', null, t.slice(i, i + q.length)), t.slice(i + q.length)); };
     const fD = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: 'numeric', month: 'short' }), fT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
