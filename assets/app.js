@@ -214,7 +214,7 @@
   function freqText(hz, t) {
     const last = { hz, t };
     const dev = (last.hz - 50) * 1000; const [st, cls] = freqState(dev);
-    $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3); $('#side-f').textContent = nf(last.hz, 3); const mf = $('#menu-f'); if (mf) mf.textContent = nf(last.hz, 3); if (band) band.frequenz(nf(last.hz, 3));
+    $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3); $('#side-f').textContent = nf(last.hz, 3); if (band) band.frequenz(nf(last.hz, 3));
     $('#kpi-f').closest('.kpi').style.setProperty('--heatc', Math.abs(dev) <= 50 ? C.y : Math.abs(dev) <= 200 ? C.o : C.red);
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
     $('#kpi-f-s').textContent = `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
@@ -435,12 +435,12 @@
 
   /* Erklärungen für das Info-Fenster */
   const INFO = {
-    frequenz: ['Jetzt', 'Netz', 'Die Frequenz des Wechselstroms im europäischen Verbundnetz. Sie liegt bei 50 Hz, wenn Erzeugung und Verbrauch genau gleich groß sind.', 'Wird mehr verbraucht als erzeugt, sinkt sie, bei Überschuss steigt sie. Ab ±10 mHz greift automatisch Regelleistung, bei <b>±200 mHz</b> ist sie voll im Einsatz. Typisch sind Sprünge zur vollen Stunde, wenn Kraftwerke und Handel umschalten.'],
-    ee_jahr: ['Ausbau', 'Strom', 'Wie viel des gesamten Stromverbrauchs eines Jahres aus Wind, Sonne, Biomasse und Wasser kam.', 'Das gesetzliche Ziel liegt bei <b>80 % bis 2030</b>. Dafür muss der Anteil jedes Jahr um gut 5 Prozentpunkte wachsen, deutlich schneller als bisher.'],
-    ee_heute: ['Jetzt', 'Strom', 'Anteil des heutigen Stromverbrauchs, den Erneuerbare bisher gedeckt haben (Tagesmittel bis zum letzten Messwert).', 'Der Wert hängt vor allem am Wetter: Viel Wind treibt ihn über 70 %, in einer Dunkelflaute fällt er unter 20 %.'],
+    frequenz: ['Strom', 'Netz', 'Die Frequenz des Wechselstroms im europäischen Verbundnetz. Sie liegt bei 50 Hz, wenn Erzeugung und Verbrauch genau gleich groß sind.', 'Wird mehr verbraucht als erzeugt, sinkt sie, bei Überschuss steigt sie. Ab ±10 mHz greift automatisch Regelleistung, bei <b>±200 mHz</b> ist sie voll im Einsatz. Typisch sind Sprünge zur vollen Stunde, wenn Kraftwerke und Handel umschalten.'],
+    ee_jahr: ['Zukunft', 'Ausbau', 'Wie viel des gesamten Stromverbrauchs eines Jahres aus Wind, Sonne, Biomasse und Wasser kam.', 'Das gesetzliche Ziel liegt bei <b>80 % bis 2030</b>. Dafür muss der Anteil jedes Jahr um gut 5 Prozentpunkte wachsen, deutlich schneller als bisher.'],
+    ee_heute: ['Strom', 'Heute', 'Anteil des heutigen Stromverbrauchs, den Erneuerbare bisher gedeckt haben (Tagesmittel bis zum letzten Messwert).', 'Der Wert hängt vor allem am Wetter: Viel Wind treibt ihn über 70 %, in einer Dunkelflaute fällt er unter 20 %.'],
     boerse: ['Märkte', 'Strom', 'Mittlerer Großhandelspreis für Strom, der heute geliefert wird, über alle Viertelstunden des Tages (Day-Ahead-Auktion).', 'Haushalte zahlen deutlich mehr, weil Netzentgelte, Steuern und Abgaben dazukommen. <b>100 €/MWh entsprechen 10 ct/kWh</b>.'],
-    strom_hh: ['Ausbau', 'Verbraucher', 'Durchschnittlicher Strompreis für private Haushalte inklusive Steuern, Abgaben und Netzentgelten.', 'Destatis veröffentlicht den Wert halbjährlich. Er reagiert verzögert auf den Börsenpreis, weil Versorger langfristig einkaufen.'],
-    gas_hh: ['Ausbau', 'Verbraucher', 'Durchschnittlicher Gaspreis für private Haushalte inklusive Steuern und Abgaben.', 'Darin steckt auch der nationale CO₂-Preis auf Heizgas.'],
+    strom_hh: ['Verbrauch', 'Haushalte', 'Durchschnittlicher Strompreis für private Haushalte inklusive Steuern, Abgaben und Netzentgelten.', 'Destatis veröffentlicht den Wert halbjährlich. Er reagiert verzögert auf den Börsenpreis, weil Versorger langfristig einkaufen.'],
+    gas_hh: ['Verbrauch', 'Haushalte', 'Durchschnittlicher Gaspreis für private Haushalte inklusive Steuern und Abgaben.', 'Darin steckt auch der nationale CO₂-Preis auf Heizgas.'],
     gas_de: ['Märkte', 'Gas', 'Füllstand aller deutschen Gasspeicher in Prozent ihrer Kapazität.', 'Speicher sind der Puffer für kalte Wochen. Ein niedriger Stand im Dezember bedeutet weniger Reserve bis zum Frühjahr und meist höhere Preise.'],
     gas_eu: ['Märkte', 'Gas', 'Füllstand aller Gasspeicher in der EU.', 'Europa ist über Pipelines verbunden: Knappheit in einem Land wirkt auf die Preise im ganzen Binnenmarkt.'],
     ttf: ['Märkte', 'Gas', 'Preis für Erdgas am niederländischen Handelspunkt TTF, dem wichtigsten in Europa (Terminkontrakt für den nächsten Monat).', 'Gaskraftwerke setzen oft den Strompreis. Steigt TTF, steigt meist auch der Börsenstrompreis.'],
@@ -2244,10 +2244,12 @@
     const E = S.zk && S.zk.emob, H = S.zk && S.zk.h2, sp = S.ks && S.ks.reihe && S.ks.reihe[S.ks.reihe.length - 1], br = S.vb && (S.vb.fakten || []).find((f) => f.id === 'brutto');
     const heute = S.news.filter((r) => r.datum === berlinDay()).length;
     DASH.werte({
-      jetzt: pz('ee_heute', 'Ökostrom'), system: CO2G && [nf(CO2G, 0) + ' g', 'CO₂/kWh'], verbrauch: br && [nf(br.wert, 0) + ' TWh', 'Strom'],
-      ausbau: pz('ee_jahr', 'in ' + ((/20\d\d/.exec((kRow('ee_jahr') || {}).label) || ['diesem Jahr'])[0])), maerkte: pz('gas_de', 'Gasvorrat'),
-      kraftstoff: sp && [nf(sp.super, 2) + ' €', 'Super'], wasserstoff: H && [nf(H.netz_km, 0) + ' km', 'Netz'], emobil: E && [nf(E.anteil_bev, 0) + ' %', 'Neuwagen'],
-      europa: S.europa && [rows(S.europa).length, 'Länder'], recht: [$$('.law').length, 'Regelwerke'], news: heute ? [heute, 'von heute'] : null, glossar: [$$('.gl-cat details').length, 'Begriffe']
+      strom: [pz('ee_heute', 'Ökostrom'), CO2G && [nf(CO2G, 0) + ' g', 'CO₂/kWh']],
+      verbrauch: [br && [nf(br.wert, 0) + ' TWh', 'Strom'], sp && [nf(sp.super, 2) + ' €', 'Super']],
+      maerkte: [pz('gas_de', 'Gasvorrat'), S.ak && [S.ak.firmen.length, 'Aktien']],
+      zukunft: [H && [nf(H.elektrolyse_mw, 0) + ' MW', 'Elektrolyse'], E && [nf(E.anteil_bev, 0) + ' %', 'E-Autos']],
+      welt: [S.europa && [rows(S.europa).length, 'Länder'], [$$('.law').length, 'Regelwerke']],
+      news: [heute ? [heute, 'von heute'] : null, [$$('.gl-cat details').length, 'Begriffe']]
     });
   }
 
@@ -2255,19 +2257,19 @@
   let band = null;
   function drawBand() {
     if (!band) return;
-    const zu = (sel, id) => () => { const z = $(sel); if (z) window.fahreZu(z.hidden ? z.closest('.sec') : z, id); };
-    const wert = (id, name, ziel, nav, d = 1) => { const r = kRow(id); if (!r) return null; const [v, u, dd] = conv(r); /* ältere Werte mit ihrem Datum zeigen */ const q = /(\d\d)\.(\d\d)\.(\d{4})/.exec(r.quelle || ''), alt = q && Date.now() - Date.parse(`${q[3]}-${q[2]}-${q[1]}T12:00:00Z`) > 3.5 * TAGMS; return { n: name + (alt ? ` (${q[1]}.${q[2]}.)` : ''), w: nf(v, dd ?? d) + ' ' + u, los: zu(ziel, nav) }; };
+    const zu = (sel) => () => { const z = $(sel); if (z) window.fahreZu(z.hidden ? z.closest('.sec') : z); };
+    const wert = (id, name, ziel, d = 1) => { const r = kRow(id); if (!r) return null; const [v, u, dd] = conv(r); /* ältere Werte mit ihrem Datum zeigen */ const q = /(\d\d)\.(\d\d)\.(\d{4})/.exec(r.quelle || ''), alt = q && Date.now() - Date.parse(`${q[3]}-${q[2]}-${q[1]}T12:00:00Z`) > 3.5 * TAGMS; return { n: name + (alt ? ` (${q[1]}.${q[2]}.)` : ''), w: nf(v, dd ?? d) + ' ' + u, los: zu(ziel) }; };
     const fr = S.freq.rows[S.freq.rows.length - 1], fNeu = fr && Date.now() / 1000 - fr.t < 900;
     /* Börsenpreis der laufenden Viertelstunde, sonst (Daten von gestern) keiner */
-    let preis = null; if (S.preis && S.preis.datum === berlinDay()) { const i = nowIdx(S.preis.rows.map((r) => r.zeit)); if (i >= 0) preis = { n: 'Börsenstrom jetzt', w: nf(S.preis.rows[i].preis * (S.ct ? .1 : 1), S.ct ? 2 : 1) + (S.ct ? ' ct/kWh' : ' €/MWh'), los: zu('#c-preis', 'jetzt') }; }
-    const netz = [fNeu && { n: 'Netzfrequenz', w: ($('#side-f').textContent || nf(fr.hz, 3)) + ' Hz', hz: true, los: zu('.freq', 'jetzt') }, preis, wert('ee_heute', 'Ökostrom heute', '#card-sankey', 'system'), wert('gas_de', 'Gasspeicher', '#tanks', 'maerkte', 2)];
-    const markt = [wert('ttf', 'Gaspreis TTF', '[data-tile="ttf"]', 'maerkte', 2), wert('brent', 'Ölpreis Brent', '[data-tile="brent"]', 'maerkte', 2), wert('co2', 'CO₂-Preis', '[data-tile="co2"]', 'maerkte', 2)];
-    const ak = (g) => (S.ak ? S.ak.firmen : []).filter((f) => f.gruppe === g).map((f) => { const v = akProz(f.kurs, f.vortag); return { n: f.name, w: akGeld(f.kurs, f), v: akPz(v), cls: akCls(v), los: () => { waehleAktie(f.sym); window.fahreZu($('#card-aktien'), 'maerkte'); } }; });
+    let preis = null; if (S.preis && S.preis.datum === berlinDay()) { const i = nowIdx(S.preis.rows.map((r) => r.zeit)); if (i >= 0) preis = { n: 'Börsenstrom jetzt', w: nf(S.preis.rows[i].preis * (S.ct ? .1 : 1), S.ct ? 2 : 1) + (S.ct ? ' ct/kWh' : ' €/MWh'), los: zu('#c-preis') }; }
+    const netz = [fNeu && { n: 'Netzfrequenz', w: ($('#side-f').textContent || nf(fr.hz, 3)) + ' Hz', hz: true, los: zu('.freq') }, preis, wert('ee_heute', 'Ökostrom heute', '#card-sankey'), wert('gas_de', 'Gasspeicher', '#tanks', 2)];
+    const markt = [wert('ttf', 'Gaspreis TTF', '[data-tile="ttf"]', 2), wert('brent', 'Ölpreis Brent', '[data-tile="brent"]', 2), wert('co2', 'CO₂-Preis', '[data-tile="co2"]', 2)];
+    const ak = (g) => (S.ak ? S.ak.firmen : []).filter((f) => f.gruppe === g).map((f) => { const v = akProz(f.kurs, f.vortag); return { n: f.name, w: akGeld(f.kurs, f), v: akPz(v), cls: akCls(v), los: () => { waehleAktie(f.sym); window.fahreZu($('#card-aktien')); } }; });
     /* Schlagzeilen der letzten zwei Tage: wichtige zuerst, dann Deutschland, dann der Rest; erneut veröffentlichte Rückblicke zuletzt. Je Quelle höchstens drei. */
     const alt = (r) => Date.now() - new Date(r.ts || r.datum + 'T12:00:00Z'), je = {};
     const rang = (r) => (/Jahresrückblick|Rückblick 20/.test(r.titel) ? 3 : melder && melder.istWichtig(r) ? 0 : r.region === 'Deutschland' ? 1 : 2);
     const zeig = (r) => () => { const li = () => $$('#news-liste>li').find((x) => x._r === r); if (!li()) { S.region = r.art === 'presse' ? 'Presse' : r.region; S.q = ''; $('#news-q').value = ''; $$('.filter button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.region === S.region))); drawNews(); }
-      const z = li(); window.fahreZu(z || $('#news'), 'news'); if (z) { z.classList.add('ziel'); setTimeout(() => z.classList.remove('ziel'), 6000); } };
+      const z = li(); window.fahreZu(z || $('#news')); if (z) { z.classList.add('ziel'); setTimeout(() => z.classList.remove('ziel'), 6000); } };
     const news = S.news.filter((r) => alt(r) < 2 * TAGMS && alt(r) > -36e5 && (r.titel_de || !looksEn(r.titel))).sort((a, b) => rang(a) - rang(b) || alt(a) - alt(b)).filter((r) => (je[r.quelle] = (je[r.quelle] || 0) + 1) <= 3).slice(0, 8).map((r) => ({ t: r.titel_de || r.titel, q: r.quelle, los: zeig(r) }));
     const N = (i) => ['Nachrichten', news.slice(i, i + 2)];
     band.zeige([['Netz', netz], N(0), ['Aktien', ak('de')], N(2), ['Märkte', markt], N(4), ['Aktien', ak('eu')], N(6)].map(([n, l]) => [n, l.filter(Boolean)]).filter(([, l]) => l.length));
@@ -2690,27 +2692,13 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
       $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 8) * 30 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
-    /* Navigation: aktueller Abschnitt, Fortschritt */
+    /* Navigation: Fortschritt, Themen, Sprünge */
     /* Europakarte nicht erst beim Hinscrollen zeichnen (das ruckelte), sondern in einer Ruhepause nach dem Laden */
     (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => startGlobe(), { timeout: 2500 });
-    const links = $$('a.da'), cur = $('#cur-sec');
-    let curId = null, fahrt = null;
-    const setCur = (id) => {
-      if (id === curId || (fahrt && id !== fahrt.id)) return; curId = id;
-      links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
-      if (cur) { cur.textContent = DASH.namen[id] || ''; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
-    };
     if ('IntersectionObserver' in window) {
       /* Animationen in Abschnitten außerhalb des Bildes anhalten */
       const io3 = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('idle', !e.isIntersecting)), { rootMargin: '15% 0px 15% 0px' });
       $$('.sec').forEach((x) => io3.observe(x));
-    }
-    /* „Quellen“ ist die Fußzeile: aktiv, sobald sie die Bildmitte erreicht oder die Seite zu Ende ist */
-    const foot = $('#quellen');
-    const amEnde = () => !!foot && (foot.getBoundingClientRect().top < innerHeight * .45 || scrollY >= document.documentElement.scrollHeight - innerHeight - 8);
-    if ('IntersectionObserver' in window) {
-      const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !amEnde()) setCur(e.target.id || 'top'); }), { rootMargin: '-40% 0px -55% 0px' });
-      $$('.sec').forEach((t) => io2.observe(t)); const h = $('.hero'); if (h) { h.id = h.id || ''; io2.observe(h); }
     }
     const bar = $('#topbar'), prog = $('#prog');
     let ticking = false;
@@ -2719,32 +2707,24 @@
       const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
       if (bar) bar.classList.toggle('solid', y > 40);
       if (prog) prog.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
-      if (amEnde()) setCur('quellen'); else if (curId === 'quellen') setCur('glossar');
-      if (y < innerHeight * .4) setCur('top');
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     onScroll();
-    /* Themen-Sprung: eigene Fahrt statt des Browser-Sprungs. Sie dauert bei weiten Wegen länger, bremst weich ab und misst das Ziel in
+    /* Sprung innerhalb eines Themas: eigene Fahrt statt des Browser-Sprungs. Sie dauert bei weiten Wegen länger, bremst weich ab und misst das Ziel in
        jedem Bild neu, damit sie auch dann genau ankommt, wenn unterwegs Karten ihre Höhe ändern. Eine Berührung bricht sie ab. */
-    const root = document.documentElement;
+    const root = document.documentElement; let fahrt = null;
     const zielY = (z) => {
       if (z === root) return 0;
       const pad = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(z).scrollMarginTop) || 0);
       return Math.max(0, Math.min(root.scrollHeight - innerHeight, z.getBoundingClientRect().top + scrollY - pad));
     };
-    const hier = () => {
-      if (amEnde()) return 'quellen'; if (scrollY < innerHeight * .4) return 'top';
-      const s = $$('.sec').find((x) => { const b = x.getBoundingClientRect(); return b.top <= innerHeight * .45 && b.bottom > innerHeight * .4; });
-      return s ? s.id : curId;
-    };
     let haltAus = null;
-    const fahrtEnde = (abbruch) => {
+    const fahrtEnde = () => {
       if (!fahrt) return;
       cancelAnimationFrame(fahrt.raf); fahrt = null; root.classList.remove('fahrt');
-      if (abbruch) setCur(hier());
       dispatchEvent(new Event('fahrt-ende'));
     };
-    const loslassen = () => { fahrtEnde(true); if (haltAus) haltAus(); };
+    const loslassen = () => { fahrtEnde(); if (haltAus) haltAus(); };
     ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, loslassen, { passive: true, capture: true }));
     /* Nach der Ankunft noch kurz am Ziel bleiben, falls dort gerade eine Karte aufgeht */
     const halten = (z) => {
@@ -2753,35 +2733,53 @@
       const t = setTimeout(() => haltAus && haltAus(), 3000);
       haltAus = () => { clearTimeout(t); ro.disconnect(); haltAus = null; };
     };
-    const fahreZu = (z, id) => {
+    /* anderes Thema zeigen und dort bei z beginnen; false, wenn es schon zu sehen ist */
+    const wechsle = (thema, z) => {
+      if (!DASH.zeige(thema)) return false;
+      loslassen(); root.classList.add('wechsel'); scrollTo({ top: zielY(z), behavior: 'instant' }); halten(z);
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('wechsel'))); return true;
+    };
+    /* z = Ziel im Lagebild oder root für den Anfang des Themas. Liegt es in einem anderen Thema, wird sofort dorthin gewechselt. */
+    const fahreZu = (z) => {
       loslassen();
+      const th = z.closest('.thema'); if (th && wechsle(th.dataset.thema, z)) return;
       const y0 = scrollY, dy = zielY(z) - y0, weg = Math.abs(dy);
-      if (!MOTION || weg < 2) { scrollTo({ top: y0 + dy, behavior: 'instant' }); setCur(id || hier()); halten(z); return; }
+      if (!MOTION || weg < 2) { scrollTo({ top: y0 + dy, behavior: 'instant' }); halten(z); return; }
       /* Karten auf dem Weg sofort zeigen, ihr Einblenden würde nur bremsen. Die am Ziel blenden wie gewohnt ein. */
       const von = Math.min(0, dy), bis = Math.max(0, dy) + innerHeight;
       $$('.rv:not(.in)').filter((n) => { const b = n.getBoundingClientRect(); return b.bottom > von && b.top < bis && (z === root || !z.contains(n)); }).forEach((n) => n.classList.add('sofort', 'in'));
       const dauer = Math.min(2800, 600 + 9.5 * Math.sqrt(weg)), f = (p) => .5 - .5 * Math.cos(Math.PI * p);
       let p = 0, y = y0, zuletzt = y0, t0 = 0, start = 0;
-      fahrt = { id: id || hier(), raf: 0 }; root.classList.add('fahrt'); if (id) setCur(id);
+      fahrt = { raf: 0 }; root.classList.add('fahrt');
       const bild = (t) => {
         /* Stockt das Gerät, wird die Fahrt länger statt sprunghaft, höchstens aber um 40 % */
         start = start || t; const q = Math.min(1, Math.max(p + Math.min(34, t0 ? t - t0 : 16) / dauer, (t - start) / (dauer * 1.4))); t0 = t;
         if (Math.abs(scrollY - zuletzt) > 1.5) y += scrollY - zuletzt;
         const ziel = zielY(z); y = q >= 1 ? ziel : ziel - (ziel - y) * (1 - f(q)) / (1 - f(p)); p = q;
         scrollTo(0, y); zuletzt = scrollY;
-        if (p < 1) fahrt.raf = requestAnimationFrame(bild); else { fahrtEnde(!id); halten(z); }
+        if (p < 1) fahrt.raf = requestAnimationFrame(bild); else { fahrtEnde(); halten(z); }
       };
       fahrt.raf = requestAnimationFrame(bild);
     };
     window.fahreZu = fahreZu;
-    [...links, ...$$('.brand[href="#top"]')].forEach((a) => a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href').slice(1), z = id === 'top' ? root : document.getElementById(id);
-      if (!z || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault(); if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
-      fahreZu(z, id);
+    /* Themenleiste und Name führen an den Anfang eines Themas, Kacheln und Sprungmarken zu einem Abschnitt */
+    const oben = (thema) => { if (!wechsle(thema, root)) fahreZu(root); };
+    const geheZu = (hash, a) => {
+      const id = hash.slice(1), z = id && id !== 'top' && document.getElementById(id), th = z && z.closest('.thema');
+      if (!z) oben('strom'); else if (!th) return; else if (a && a.dataset.thema) oben(th.dataset.thema); else fahreZu(z);
       /* Mit der Tastatur geht es danach am Ziel weiter, wie beim normalen Sprung */
-      if (!e.detail && z !== root) { z.tabIndex = -1; z.focus({ preventScroll: true }); }
+      return z;
+    };
+    $$('#tabs a, .teile a, a.da, .brand[href="#top"]').forEach((a) => a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const hash = a.getAttribute('href');
+      e.preventDefault(); if ((location.hash || '#top') !== hash) history.pushState(null, '', hash);
+      const z = geheZu(hash, a); if (!e.detail && z) { z.tabIndex = -1; z.focus({ preventScroll: true }); }
     }));
+    /* Zurück-Taste und Links mit Sprungziel */
+    history.scrollRestoration = 'manual';
+    const vonHash = () => { if (!/^#(technik|spiele)/.test(location.hash)) geheZu(location.hash); };
+    addEventListener('popstate', vonHash); if (location.hash) vonHash();
     sekSeg();
     segInit('#sp-seg', 'sp', () => { drawSpSub(); $$('[data-coins]').forEach((x) => drawCoins(x, true)); });
     /* Heatmap-Umschalter */

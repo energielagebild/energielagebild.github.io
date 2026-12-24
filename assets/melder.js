@@ -228,7 +228,7 @@ function statistiken(S, leise) {
 
   JAHR.forEach((id) => {
     const r = k(id); if (!r) return; const a = w[id]; w[id] = +r.wert;
-    if (a != null && a !== +r.wert) melde({ art: 'zahlen', id: `${id}-${r.wert}`, titel: `Neuer Wert: ${r.label}`, text: `${nf(+r.wert, stellen(r.wert))} ${r.einheit}, vorher ${nf(a, stellen(a))}.`, ziel: { co2: '#maerkte', ee_jahr: '#ausbau', strom_hh: '#ausbau', gas_hh: '#ausbau' }[id] || '#europa', leise });
+    if (a != null && a !== +r.wert) melde({ art: 'zahlen', id: `${id}-${r.wert}`, titel: `Neuer Wert: ${r.label}`, text: `${nf(+r.wert, stellen(r.wert))} ${r.einheit}, vorher ${nf(a, stellen(a))}.`, ziel: { co2: '#maerkte', ee_jahr: '#ausbau', strom_hh: '#verbrauch', gas_hh: '#verbrauch' }[id] || '#europa', leise });
   });
 
   const s = S.ks && S.ks.reihe && S.ks.reihe.slice(-2);
@@ -279,7 +279,6 @@ function zeichne() {
   const offen = !tafel.hidden && !liste.hidden; if (offen) { verlauf.neu = 0; merke('verlauf', verlauf); }
   zahl.textContent = verlauf.neu ? (verlauf.neu > 9 ? '9+' : verlauf.neu) : '';
   glocke.replaceChildren(icon(opt.an ? 'glocke' : 'stumm'), zahl);
-  dispatchEvent(new CustomEvent('meldungen', { detail: verlauf.neu || 0 })); /* Zahl am runden Knopf und in der Kachel (dashboard.js) */
   glocke.setAttribute('aria-label', `Meldungen${verlauf.neu ? `, ${verlauf.neu} neu` : ''}`);
   if (!offen) return;
   liste.replaceChildren();
