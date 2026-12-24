@@ -2243,12 +2243,12 @@
   function drawBand() {
     if (!band) return;
     const zu = (sel, id) => () => { const z = $(sel); if (z) window.fahreZu(z.hidden ? z.closest('.sec') : z, id); };
-    const wert = (id, name, ziel, nav, d = 1) => { const r = kRow(id); if (!r) return null; const [v, u, dd] = conv(r); return { n: name, w: nf(v, dd ?? d) + ' ' + u, los: zu(ziel, nav) }; };
+    const wert = (id, name, ziel, nav, d = 1) => { const r = kRow(id); if (!r) return null; const [v, u, dd] = conv(r); /* ältere Werte mit ihrem Datum zeigen */ const q = /(\d\d)\.(\d\d)\.(\d{4})/.exec(r.quelle || ''), alt = q && Date.now() - Date.parse(`${q[3]}-${q[2]}-${q[1]}T12:00:00Z`) > 3.5 * TAGMS; return { n: name + (alt ? ` (${q[1]}.${q[2]}.)` : ''), w: nf(v, dd ?? d) + ' ' + u, los: zu(ziel, nav) }; };
     const fr = S.freq.rows[S.freq.rows.length - 1], fNeu = fr && Date.now() / 1000 - fr.t < 900;
     /* Börsenpreis der laufenden Viertelstunde, sonst (Daten von gestern) keiner */
     let preis = null; if (S.preis && S.preis.datum === berlinDay()) { const i = nowIdx(S.preis.rows.map((r) => r.zeit)); if (i >= 0) preis = { n: 'Börsenstrom jetzt', w: nf(S.preis.rows[i].preis * (S.ct ? .1 : 1), S.ct ? 2 : 1) + (S.ct ? ' ct/kWh' : ' €/MWh'), los: zu('#c-preis', 'jetzt') }; }
     const netz = [fNeu && { n: 'Netzfrequenz', w: ($('#side-f').textContent || nf(fr.hz, 3)) + ' Hz', hz: true, los: zu('.freq', 'jetzt') }, preis, wert('ee_heute', 'Ökostrom heute', '#card-sankey', 'system'), wert('gas_de', 'Gasspeicher', '#tanks', 'maerkte', 2)];
-    const markt = [wert('ttf', 'Gas (TTF)', '[data-tile="ttf"]', 'maerkte', 2), wert('brent', 'Öl (Brent)', '[data-tile="brent"]', 'maerkte', 2), wert('co2', 'CO₂-Preis', '[data-tile="co2"]', 'maerkte', 2)];
+    const markt = [wert('ttf', 'Gaspreis TTF', '[data-tile="ttf"]', 'maerkte', 2), wert('brent', 'Ölpreis Brent', '[data-tile="brent"]', 'maerkte', 2), wert('co2', 'CO₂-Preis', '[data-tile="co2"]', 'maerkte', 2)];
     const ak = (g) => (S.ak ? S.ak.firmen : []).filter((f) => f.gruppe === g).map((f) => { const v = akProz(f.kurs, f.vortag); return { n: f.name, w: akGeld(f.kurs, f), v: akPz(v), cls: akCls(v), los: () => { waehleAktie(f.sym); window.fahreZu($('#card-aktien'), 'maerkte'); } }; });
     /* Schlagzeilen der letzten zwei Tage: wichtige zuerst, dann Deutschland, dann der Rest; erneut veröffentlichte Rückblicke zuletzt. Je Quelle höchstens drei. */
     const alt = (r) => Date.now() - new Date(r.ts || r.datum + 'T12:00:00Z'), je = {};
