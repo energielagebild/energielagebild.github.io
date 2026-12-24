@@ -59,6 +59,6 @@ html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 .ml-zu:hover{color:var(--fg);background:var(--raise)}
 
 @media(max-width:720px){
-  .ml-p{top:auto;right:12px;left:12px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-height:min(620px,calc(100dvh - 96px - env(safe-area-inset-top)));transform-origin:80% 100%}
-  .ml-s{inset:calc(12px + env(safe-area-inset-top)) 12px auto 12px;width:auto}
+  .ml-p{top:auto;right:12px;left:12px;width:auto;bottom:calc(var(--tabs) + 10px);max-height:min(620px,calc(100dvh - var(--tabs) - 24px - var(--oben,env(safe-area-inset-top))));transform-origin:80% 100%}
+  .ml-s{inset:calc(12px + var(--oben,env(safe-area-inset-top))) 12px auto 12px;width:auto}
 }

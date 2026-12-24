@@ -47,12 +47,12 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 ## Benachrichtigungen
 
-`assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke in der Leiste, am Handy Kachel „Meldungen“ im Dashboard): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.
+`assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke oben rechts): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.
 
-## Dashboard (Navigation)
+## Themen (Navigation)
 
-`assets/dashboard.js` zeigt alle Themen als Kacheln: am PC im Kopf der Seite und überall über den Knopf in der Leiste, am Handy über den mittleren der drei runden Knöpfe (Technik, Dashboard, Spiele). Ein neues Thema kommt in die Liste `THEMEN`, seinen Live-Wert liefert `drawDash()` in `app.js`.
+Das Lagebild ist in sechs Themen gegliedert: Strom, Verbrauch, Märkte, Zukunft, Welt, News. Immer eines ist zu sehen, gewechselt wird über die Themenleiste (am PC oben, am Handy unten). `assets/dashboard.js` enthält die Liste `THEMEN` mit den Abschnitten je Thema, `fahreZu()` in `app.js` wechselt und springt. Ein neuer Abschnitt kommt in `_src/index.html` in das passende `<div class="thema">`. Die Kacheln im Kopf (nur PC) bekommen ihre Live-Werte aus `drawDash()`.
 
 ## Laufband
 
-`assets/laufband.js` zeigt am unteren Rand laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es, das X blendet es aus (wieder einschalten: Fußzeile, „Anzeige“). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild enden über dem Band (`--band`).
+`assets/laufband.js` zeigt am unteren Rand (am Handy oben) laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es, das X blendet es aus (wieder einschalten: Thema News, „Quellen & Anzeige“). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild halten Abstand zum Band (`--band`, `--oben`).

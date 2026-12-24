@@ -36,18 +36,17 @@
 
 <header class="nbar" id="topbar">
   <a class="brand" href="#top" aria-label="Energie-Lagebild, nach oben"><span class="logo" aria-hidden="true"></span><span class="bt">Energie-Lagebild</span></a>
-  <button class="dash-btn" id="dash-btn" type="button" aria-controls="dash">Dashboard<span class="cur" id="cur-sec" aria-hidden="true"></span></button>
   <button class="play-btn" id="play-btn" type="button" aria-haspopup="dialog" aria-controls="spiele"><span class="pb-in"></span><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M216.86,207.57a28,28,0,0,1-24.66-7.77L150.09,152H172a51.94,51.94,0,0,0,51.2-61h0l16.36,84.17A28,28,0,0,1,216.86,207.57Z" opacity="0.2"/><path d="M176,112H152a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM104,96H96V88a8,8,0,0,0-16,0v8H72a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM241.48,200.65a36,36,0,0,1-54.94,4.81c-.12-.12-.24-.24-.35-.37L146.48,160h-37L69.81,205.09l-.35.37A36.08,36.08,0,0,1,44,216,36,36,0,0,1,8.56,173.75a.68.68,0,0,1,0-.14L24.93,89.52A59.88,59.88,0,0,1,83.89,40H172a60.08,60.08,0,0,1,59,49.25c0,.06,0,.12,0,.18l16.37,84.17a.68.68,0,0,1,0,.14A35.74,35.74,0,0,1,241.48,200.65ZM172,144a44,44,0,0,0,0-88H83.89A43.9,43.9,0,0,0,40.68,92.37l0,.13L24.3,176.59A20,20,0,0,0,58,194.3l41.92-47.59a8,8,0,0,1,6-2.71Zm59.7,32.59-8.74-45A60,60,0,0,1,172,160h-4.2L198,194.31a20.09,20.09,0,0,0,17.46,5.39,20,20,0,0,0,16.23-23.11Z"/></svg><span class="pb-t">Spiele</span><span class="pb-n"></span></button>
   <div class="hz" title="Netzfrequenz"><span class="dot" id="live-dot"></span><b id="side-f">–</b><small>Hz</small></div>
   <span class="prog" aria-hidden="true"><i id="prog"></i></span>
 </header>
-<nav class="dash" id="dash" aria-label="Dashboard: alle Themen" hidden>
-  <div class="dash-k"><a class="brand" href="#top"><span class="logo" aria-hidden="true"></span><span>Energie-Lagebild</span></a><span class="hz"><b id="menu-f">–</b><small>Hz</small></span></div>
-  <div class="dash-g" id="dash-g"></div>
-</nav>
+<nav class="tabs" id="tabs" aria-label="Themen"></nav>
 
 <main class="main" id="top">
 <div class="wrap">
+
+<!-- ===== Thema Strom ===== -->
+<div class="thema an" data-thema="strom">
   <section class="hero" data-temp="hero">
     <div class="hero-txt">
       <p class="eyebrow rv"><span class="dot" aria-hidden="true"></span><span id="stand">lädt …</span><button class="auto" id="auto-btn" type="button" role="switch" aria-checked="true" title="Live-Werte alle 15 Minuten, alles andere stündlich"><i aria-hidden="true"></i>Automatisch aktualisieren</button></p>
@@ -68,6 +67,7 @@
     </div>
     <nav class="dash-kopf rv" id="dash-kopf" aria-label="Alle Themen"></nav>
   </section>
+  <nav class="teile" data-teile="strom" aria-label="Abschnitte: Strom"></nav>
 
   <!-- JETZT -->
   <section class="sec" id="jetzt" data-temp="jetzt">
@@ -242,15 +242,20 @@
       </div>
     </article>
   </section>
+</div>
+
+<!-- ===== Thema Verbrauch ===== -->
+<div class="thema" data-thema="verbrauch">
+  <nav class="teile" data-teile="verbrauch" aria-label="Abschnitte: Verbrauch"></nav>
 
   <!-- VERBRAUCH -->
   <section class="sec" id="verbrauch" data-temp="verbrauch">
-    <header class="sec-h rv"><span class="no">04</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird, mit einem Blick in jeden Sektor. Jahreswerte.</p></header>
+    <header class="sec-h rv"><span class="no">01</span><h2>Wofür Deutschland Energie braucht</h2><p>Wer verbraucht wie viel, wofür und womit geheizt wird und was Haushalte zahlen, mit einem Blick in jeden Sektor. Jahreswerte.</p></header>
     <div class="grid">
       <article class="c glass s3 k rv" data-fakt="brutto" data-upd="fakt"></article>
       <article class="c glass s3 k rv" data-fakt="saldo" data-upd="fakt"></article>
-      <article class="c glass s3 k rv" data-fakt="pv" data-upd="fakt"></article>
-      <article class="c glass s3 k rv" data-fakt="wind" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-tile="strom_hh" data-upd="tile:strom_hh"></article>
+      <article class="c glass s3 k rv" data-tile="gas_hh" data-upd="tile:gas_hh"></article>
       <article class="c glass s3 k rv" data-fakt="speicher" data-upd="fakt"></article>
       <article class="c glass s3 k rv" data-fakt="gasverbrauch" data-upd="fakt"></article>
       <article class="c glass s3 k rv" data-fakt="lng" data-upd="fakt"></article>
@@ -317,45 +322,38 @@
     </div>
   </section>
 
-  <!-- AUSBAU -->
-  <section class="sec" id="ausbau" data-temp="ausbau">
-    <header class="sec-h rv"><span class="no">05</span><h2>Ökostrom-Ausbau</h2><p>Die Entwicklung der letzten Wochen und Jahre, dazu die Preise für Haushalte.</p></header>
+  <!-- TANKEN & HEIZEN -->
+  <section class="sec" id="kraftstoff" data-temp="kraftstoff">
+    <header class="sec-h rv"><span class="no">02</span><h2>Tanken &amp; Heizen</h2><p>Energie ist mehr als Strom: was Benzin, Diesel und Heizöl gerade kosten und wie viel davon Steuern sind. Wochenwerte, Durchschnitt über ganz Deutschland.</p></header>
     <div class="grid">
-      <article class="c glass s3 k rv" data-tile="ee_jahr" data-upd="tile:ee_jahr"></article>
-      <article class="c glass s3 k rv" data-upd="tile:std">
-        <div class="lab"><span>Ø Ökostrom, letzte 30 Tage</span></div>
-        <div class="val"><span id="ee30-mittel">–</span><span class="unit">%</span></div>
-        <div class="ctx" id="ee30-ctx"></div>
-        <div class="src">Energy-Charts (Fraunhofer ISE)</div>
+      <article class="c glass s12 rv" id="card-liter" data-upd="oil">
+        <div class="c-h"><h3>Was ein Liter kostet</h3><span class="tag" id="liter-tag"></span></div>
+        <p class="sub">Jede Säule ist ein Liter. Die Farben zeigen, wofür das Geld an der Zapfsäule oder beim Heizöl-Händler geht.</p>
+        <div class="liters" id="liters"></div>
+        <div class="legend" id="liter-legend"></div>
       </article>
-      <article class="c glass s3 k rv" data-tile="strom_hh" data-upd="tile:strom_hh"></article>
-      <article class="c glass s3 k rv" data-tile="gas_hh" data-upd="tile:gas_hh"></article>
-      <article class="c glass s8 rv" data-upd="std">
-        <div class="c-h"><h3>Anteil an der Last, Tag für Tag</h3></div>
-        <p class="sub">Tagesmittel der letzten 30 Tage · gestrichelt das Ziel für 2030</p>
-        <div class="chart" id="c-ee30" role="img" aria-label="Säulen: täglicher Anteil Erneuerbarer an der Last, letzte 30 Tage"></div>
+      <article class="c glass s6 rv" data-upd="oil">
+        <div class="c-h"><h3>Preise der letzten 10 Jahre</h3><span class="tag">wöchentlich</span></div>
+        <p class="sub">Euro je Liter, Deutschland. Gestrichelt: EU-Durchschnitt für Super.</p>
+        <div class="chart" id="c-sprit" role="img" aria-label="Linien: Preise für Super, Diesel und Heizöl der letzten zehn Jahre"></div>
+        <div class="legend" id="sprit-legend"></div>
       </article>
-      <article class="c glass s4 rv" data-upd="bdew_ee">
-        <div class="c-h"><h3>Ökostrom 2026 nach Quelle</h3></div>
-        <p class="sub">Erzeugung in TWh, Veränderung zu 2025 · BDEW/ZSW, vorläufig</p>
-        <div id="c-erz"></div>
-      </article>
-      <article class="c glass s12 rv" data-upd="uba_ee">
-        <div class="c-h"><h3>Der Weg zu 80 %</h3></div>
-        <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), Ziel 2030</p>
-        <div class="chart" id="c-jahr" role="img" aria-label="Linie: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 2030"></div>
-      </article>
-      <article class="c glass s12 rv" id="card-ees" data-upd="uba_ee">
-        <div class="c-h"><h3>Erneuerbare über den Strom hinaus</h3><span class="tag">2025</span></div>
-        <p class="sub">Beim Strom ist mehr als die Hälfte geschafft, beim Heizen und im Verkehr erst ein Bruchteil</p>
-        <div class="tanks ees" id="ee-sek"></div>
+      <article class="c glass s6 rv" data-upd="oil">
+        <div class="c-h"><h3>Super im EU-Vergleich</h3><span class="tag" id="eu-sprit-tag"></span></div>
+        <p class="sub" id="eu-sprit-sub">Jeder Punkt ist ein EU-Land</p>
+        <div class="chart" id="c-eusprit" role="img" aria-label="Punkte: Preis für Super 95 in den EU-Ländern"></div>
+        <p class="note" id="sprit-note"></p>
       </article>
     </div>
   </section>
+</div>
+
+<!-- ===== Thema Märkte ===== -->
+<div class="thema" data-thema="maerkte">
 
   <!-- MÄRKTE -->
   <section class="sec" id="maerkte" data-temp="maerkte">
-    <header class="sec-h rv"><span class="no">06</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer, Großhandelspreise für Gas, Öl und CO₂ und der Stromhandel vom Vortag bis zur letzten Viertelstunde.</p></header>
+    <header class="sec-h rv"><span class="no">01</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer, Großhandelspreise für Gas, Öl und CO₂ und der Stromhandel vom Vortag bis zur letzten Viertelstunde.</p></header>
     <div class="grid">
       <article class="c glass s6 rv" data-upd="agsi">
         <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas"></span></div>
@@ -403,35 +401,51 @@
       </article>
     </div>
   </section>
+</div>
 
-  <!-- TANKEN & HEIZEN -->
-  <section class="sec" id="kraftstoff" data-temp="kraftstoff">
-    <header class="sec-h rv"><span class="no">07</span><h2>Tanken &amp; Heizen</h2><p>Energie ist mehr als Strom: was Benzin, Diesel und Heizöl gerade kosten und wie viel davon Steuern sind. Wochenwerte, Durchschnitt über ganz Deutschland.</p></header>
+<!-- ===== Thema Zukunft ===== -->
+<div class="thema" data-thema="zukunft">
+  <nav class="teile" data-teile="zukunft" aria-label="Abschnitte: Zukunft"></nav>
+
+  <!-- AUSBAU -->
+  <section class="sec" id="ausbau" data-temp="ausbau">
+    <header class="sec-h rv"><span class="no">01</span><h2>Ökostrom-Ausbau</h2><p>Die Entwicklung der letzten Wochen und Jahre.</p></header>
     <div class="grid">
-      <article class="c glass s12 rv" id="card-liter" data-upd="oil">
-        <div class="c-h"><h3>Was ein Liter kostet</h3><span class="tag" id="liter-tag"></span></div>
-        <p class="sub">Jede Säule ist ein Liter. Die Farben zeigen, wofür das Geld an der Zapfsäule oder beim Heizöl-Händler geht.</p>
-        <div class="liters" id="liters"></div>
-        <div class="legend" id="liter-legend"></div>
+      <article class="c glass s3 k rv" data-tile="ee_jahr" data-upd="tile:ee_jahr"></article>
+      <article class="c glass s3 k rv" data-upd="tile:std">
+        <div class="lab"><span>Ø Ökostrom, letzte 30 Tage</span></div>
+        <div class="val"><span id="ee30-mittel">–</span><span class="unit">%</span></div>
+        <div class="ctx" id="ee30-ctx"></div>
+        <div class="src">Energy-Charts (Fraunhofer ISE)</div>
       </article>
-      <article class="c glass s6 rv" data-upd="oil">
-        <div class="c-h"><h3>Preise der letzten 10 Jahre</h3><span class="tag">wöchentlich</span></div>
-        <p class="sub">Euro je Liter, Deutschland. Gestrichelt: EU-Durchschnitt für Super.</p>
-        <div class="chart" id="c-sprit" role="img" aria-label="Linien: Preise für Super, Diesel und Heizöl der letzten zehn Jahre"></div>
-        <div class="legend" id="sprit-legend"></div>
+      <article class="c glass s3 k rv" data-fakt="pv" data-upd="fakt"></article>
+      <article class="c glass s3 k rv" data-fakt="wind" data-upd="fakt"></article>
+      <article class="c glass s8 rv" data-upd="std">
+        <div class="c-h"><h3>Anteil an der Last, Tag für Tag</h3></div>
+        <p class="sub">Tagesmittel der letzten 30 Tage · gestrichelt das Ziel für 2030</p>
+        <div class="chart" id="c-ee30" role="img" aria-label="Säulen: täglicher Anteil Erneuerbarer an der Last, letzte 30 Tage"></div>
       </article>
-      <article class="c glass s6 rv" data-upd="oil">
-        <div class="c-h"><h3>Super im EU-Vergleich</h3><span class="tag" id="eu-sprit-tag"></span></div>
-        <p class="sub" id="eu-sprit-sub">Jeder Punkt ist ein EU-Land</p>
-        <div class="chart" id="c-eusprit" role="img" aria-label="Punkte: Preis für Super 95 in den EU-Ländern"></div>
-        <p class="note" id="sprit-note"></p>
+      <article class="c glass s4 rv" data-upd="bdew_ee">
+        <div class="c-h"><h3>Ökostrom 2026 nach Quelle</h3></div>
+        <p class="sub">Erzeugung in TWh, Veränderung zu 2025 · BDEW/ZSW, vorläufig</p>
+        <div id="c-erz"></div>
+      </article>
+      <article class="c glass s12 rv" data-upd="uba_ee">
+        <div class="c-h"><h3>Der Weg zu 80 %</h3></div>
+        <p class="sub">Anteil Erneuerbarer am Bruttostromverbrauch · UBA (2000–2025), BDEW/ZSW (2026, vorläufig), Ziel 2030</p>
+        <div class="chart" id="c-jahr" role="img" aria-label="Linie: Anteil Erneuerbarer am Bruttostromverbrauch 2000 bis 2026 mit Ziel 2030"></div>
+      </article>
+      <article class="c glass s12 rv" id="card-ees" data-upd="uba_ee">
+        <div class="c-h"><h3>Erneuerbare über den Strom hinaus</h3><span class="tag">2025</span></div>
+        <p class="sub">Beim Strom ist mehr als die Hälfte geschafft, beim Heizen und im Verkehr erst ein Bruchteil</p>
+        <div class="tanks ees" id="ee-sek"></div>
       </article>
     </div>
   </section>
 
   <!-- WASSERSTOFF -->
   <section class="sec" id="wasserstoff" data-temp="wasserstoff">
-    <header class="sec-h rv"><span class="no">08</span><h2>Wasserstoff</h2><p>Der Hoffnungsträger für Stahl, Chemie und Schwerlast: wie weit der Hochlauf ist und was ein Kilo kostet.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Wasserstoff</h2><p>Der Hoffnungsträger für Stahl, Chemie und Schwerlast: wie weit der Hochlauf ist und was ein Kilo kostet.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" id="card-h2" data-upd="h2">
         <div class="c-h"><h3>Elektrolyse: Ziel und Wirklichkeit</h3><span class="tag" id="h2-tag"></span></div>
@@ -478,7 +492,7 @@
 
   <!-- E-MOBILITÄT -->
   <section class="sec" id="emobil" data-temp="emobil">
-    <header class="sec-h rv"><span class="no">09</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
+    <header class="sec-h rv"><span class="no">03</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" id="card-modi" data-upd="modi">
         <div class="c-h"><h3>Jenseits des Autos</h3><span class="tag">Straße, Schiene, Luft</span></div>
@@ -515,10 +529,15 @@
       </article>
     </div>
   </section>
+</div>
+
+<!-- ===== Thema Welt ===== -->
+<div class="thema" data-thema="welt">
+  <nav class="teile" data-teile="welt" aria-label="Abschnitte: Welt"></nav>
 
   <!-- EUROPA -->
   <section class="sec" id="europa" data-temp="europa">
-    <header class="sec-h rv"><span class="no">10</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
+    <header class="sec-h rv"><span class="no">01</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
     <div class="grid">
       <article class="c glass s7 rv globe-c" data-upd="std">
         <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
@@ -543,7 +562,7 @@
 
   <!-- RECHT -->
   <section class="sec" id="recht" data-temp="recht">
-    <header class="sec-h rv"><span class="no">11</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" data-upd="recht">
         <div class="c-h"><h3>Was wann gilt</h3><span class="tag" id="zl-tag">Zeitleiste</span></div>
@@ -624,10 +643,15 @@
     </div>
     <p class="note law-src">Quellen: Bundesregierung, Bundesrat, UNFCCC, Carbon Brief, ZDF, Euronews, Bundeswirtschaftsministerium, Europäisches Parlament, Rat der EU, ADAC, ZfK, energiezukunft, IHK. Keine Rechtsberatung.</p>
   </section>
+</div>
+
+<!-- ===== Thema News ===== -->
+<div class="thema" data-thema="news">
+  <nav class="teile" data-teile="news" aria-label="Abschnitte: News"></nav>
 
   <!-- NEWS -->
   <section class="sec" id="news" data-temp="news">
-    <header class="sec-h rv"><span class="no">12</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
+    <header class="sec-h rv"><span class="no">01</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
     <div class="newsbar rv">
       <div class="filter" role="group" aria-label="Region filtern">
         <button type="button" data-region="" aria-pressed="true">Alle</button>
@@ -644,7 +668,7 @@
 
   <!-- GLOSSAR -->
   <section class="sec" id="glossar" data-temp="glossar">
-    <header class="sec-h rv"><span class="no">13</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
     <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
     <div class="gl-grid">
       <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10 mHz Abweichung greift automatisch Regelleistung, bei ±200 mHz ist sie voll im Einsatz. Unter 49,0 Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung und NRV-Saldo</summary><div class="body"><b>Regelleistung:</b> Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen. <b>NRV-Saldo:</b> Saldo des Netzregelverbunds, also die Summe aller Regelenergie, die die vier deutschen Übertragungsnetzbetreiber gemeinsam gerade abrufen. Positiv heißt: Im Netz fehlt Strom, Regelkraftwerke fahren hoch. Negativ heißt: Es ist zu viel Strom da, Erzeugung wird gedrosselt. Je größer der Ausschlag, desto weiter lagen Prognosen und Fahrpläne daneben. Der Saldo bestimmt auch den Preis für Ausgleichsenergie (reBAP).</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380 kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Inselbetrieb und Schwarzstart</summary><div class="body"><b>Inselbetrieb:</b> Ein Netzteil oder ein einzelnes Kraftwerk läuft getrennt vom großen Verbundnetz weiter. Sinkt die Frequenz unter 47,5 Hz, trennen sich Kraftwerke ab und versorgen nur noch ihren Eigenbedarf (Pumpen, Mühlen, Lüfter), um schnell wieder einsatzbereit zu sein. <b>Schwarzstart:</b> Wiederaufbau des Netzes nach einem großflächigen Stromausfall mit Kraftwerken, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke und inzwischen auch große Batteriespeicher.</div></details></div></article>
@@ -665,7 +689,7 @@
     <h4>Anzeige</h4>
     <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
     <label class="sw"><input type="checkbox" id="pref-auto" checked><span class="tr"></span>Automatisch aktualisieren (Live-Werte alle 15 Minuten, alles andere stündlich)</label>
-    <label class="sw"><input type="checkbox" id="pref-band" checked><span class="tr"></span>Laufband am unteren Rand</label>
+    <label class="sw"><input type="checkbox" id="pref-band" checked><span class="tr"></span>Laufband</label>
     <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
   </div>
   <div class="qsl">
@@ -674,15 +698,16 @@
     <p class="note" data-keep>Alle Zahlen stammen aus den genannten Quellen und sind an jeder Karte verlinkt. Daten unter CC BY 4.0 oder der Datenlizenz Deutschland werden mit Namensnennung verwendet. Eigene Berechnungen (etwa Anteile, Kosten je 100 km oder Wasserstoffkosten) sind als solche beschrieben. Alle Angaben ohne Gewähr, keine Anlage- oder Rechtsberatung.</p>
   </div>
   <div class="credit"><span id="build"></span><!--LEGAL--></div>
-  <dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
-    <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
-    <div class="crumbs" id="modal-crumbs"></div>
-    <h3 id="modal-title"></h3>
-    <div class="v" id="modal-v"></div>
-    <div id="modal-body"></div>
-    <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
-  </div></dialog>
 </footer>
+</div>
 </div></main>
+<dialog class="modal" id="modal" aria-labelledby="modal-title"><div class="in">
+  <button class="close" type="button" aria-label="Schließen" data-close>✕</button>
+  <div class="crumbs" id="modal-crumbs"></div>
+  <h3 id="modal-title"></h3>
+  <div class="v" id="modal-v"></div>
+  <div id="modal-body"></div>
+  <div class="row"><span id="modal-src" class="src"></span><button class="btn" type="button" data-close>Verstanden</button></div>
+</div></dialog>
 </body>
 </html>

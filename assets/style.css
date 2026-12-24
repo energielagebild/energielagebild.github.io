@@ -60,9 +60,6 @@ p{text-wrap:pretty}
 .logo{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 200deg,var(--t1),var(--t2),var(--t3),var(--t4),var(--t5),var(--t6),var(--t7),var(--t1));position:relative;flex:none;animation:spin 14s linear infinite}
 .logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#07070b}
 @keyframes spin{to{transform:rotate(1turn)}}
-.cur{display:none;font:500 13px var(--sans);color:var(--fg);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
-.cur.flip{animation:curIn .35s var(--ease)}
-@keyframes curIn{from{opacity:0;transform:translateY(6px);filter:blur(4px)}}
 .hz{display:flex;align-items:baseline;gap:6px;font:500 13px var(--mono);padding:0 12px;height:40px;border-radius:99px;background:rgba(255,255,255,.05);white-space:nowrap;align-items:center}
 .hz small{color:var(--faint);font-size:11px}
 .prog{position:absolute;left:22px;right:22px;bottom:-1px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none}
@@ -378,7 +375,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .modal[open]{animation:pop .3s var(--ease)}
 .modal::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .btn{border-color:var(--line2)}
-@media(max-width:720px){.foot{margin-bottom:96px}}
 
 /* ---------- Europa-Globus ---------- */
 .globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;min-height:460px}
@@ -637,7 +633,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .modal[open]{animation:pop .3s var(--ease)}
 .modal::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .btn{border-color:var(--line2)}
-@media(max-width:720px){.foot{margin-bottom:96px}}
 
 /* ---------- Europa-Globus ---------- */
 .globe-c{display:flex;flex-direction:column;gap:6px;overflow:hidden;position:relative;min-height:460px}
@@ -1165,7 +1160,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .tip>div:first-child{flex-basis:100%;color:var(--fg);font-weight:500}
 .tip div{white-space:nowrap}
 
-/* ---------- Navigation: feste, durchgehende dunkle Leiste am PC. Am Handy ersetzen sie drei runde Knöpfe (dashboard.css) ---------- */
+/* ---------- Navigation: feste, durchgehende dunkle Leiste am PC. Themenleiste und Fassung fürs Handy: dashboard.css ---------- */
 :root{--top:64px}
 html{scroll-padding-top:76px}
 .nbar,.nbar.solid{left:0;right:0;top:0;transform:none;width:auto;max-width:none;height:56px;border-radius:0;
