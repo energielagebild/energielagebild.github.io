@@ -105,6 +105,7 @@
   const updBadge = () => {
     const open = GAMES.filter((g) => !isDone(g.k)).length;
     btn.dataset.open = open;
+    dispatchEvent(new CustomEvent('spiele-offen', { detail: open }));
     btn.querySelector('.pb-n').textContent = open ? open : '';
     btn.classList.toggle('all', !open);
     btn.setAttribute('aria-label', open ? `Tagesspiele, ${open} offen` : 'Tagesspiele, alle gespielt');

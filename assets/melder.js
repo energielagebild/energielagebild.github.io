@@ -279,6 +279,7 @@ function zeichne() {
   const offen = !tafel.hidden && !liste.hidden; if (offen) { verlauf.neu = 0; merke('verlauf', verlauf); }
   zahl.textContent = verlauf.neu ? (verlauf.neu > 9 ? '9+' : verlauf.neu) : '';
   glocke.replaceChildren(icon(opt.an ? 'glocke' : 'stumm'), zahl);
+  dispatchEvent(new CustomEvent('meldungen', { detail: verlauf.neu || 0 })); /* Zahl am runden Knopf und in der Kachel (dashboard.js) */
   glocke.setAttribute('aria-label', `Meldungen${verlauf.neu ? `, ${verlauf.neu} neu` : ''}`);
   if (!offen) return;
   liste.replaceChildren();

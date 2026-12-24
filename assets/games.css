@@ -412,7 +412,7 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 
 /* Handy (21.12., Toms Wunsch): Spiele als runder, schwebender Knopf unten rechts über der Leiste.
    Er hängt nicht am Rand, daher ist "Lagebild" auf der Spiele-Seite hier eine eigenständige Pille (kein Gegenstück). */
-.play-btn.pb-fab{position:fixed;z-index:60;right:14px;bottom:calc(58px + env(safe-area-inset-bottom) + 14px);width:62px;height:62px;padding:0;gap:0;justify-content:center;border-radius:50%}
+.play-btn.pb-fab{position:fixed;z-index:60;right:14px;bottom:18px;width:62px;height:62px;padding:0;gap:0;justify-content:center;border-radius:50%}
 .play-btn.pb-fab::before{padding:2.5px;animation-duration:1.4s}
 .play-btn.pb-fab::after{inset:-9px;filter:blur(14px);animation:pa-spin 1.4s linear infinite,pe-breathe 2.6s ease-in-out infinite}
 .play-btn.pb-fab .pb-in{inset:2.5px;overflow:hidden;background:radial-gradient(70% 70% at 50% 40%,rgba(255,122,26,.25),transparent 70%),#0a0a0f}
