@@ -603,9 +603,11 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
                 teaser = ""
             if ist_sport(titel, quelle):
                 continue
-            eigen = None
-            if name == "Google News" and (se := it.find("source")) is not None:
+            eigen, se = None, it.find("source")
+            if name == "Google News" and se is not None:
                 eigen = haus(se.get("url"))
+            elif "news.google.com" in url and (se is None or (urllib.parse.urlsplit(se.get("url") or "").hostname or "-").removeprefix("www.") not in urllib.parse.unquote(url)):
+                continue  # Treffer stammt nicht von der gesuchten Website
             row = {"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
                    "titel": titel, "region": region, "quelle": eigen or quelle, "url": re.sub(r"^http://", "https://", link) if ist_presse else link, "teaser": teaser}
             if ist_presse or eigen:
