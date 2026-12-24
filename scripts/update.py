@@ -426,16 +426,19 @@ PRESSE = [
     ("https://www.presseportal.de/rss/pm_159634.rss2?langid=1", "en2x", "Industrie"),
     ("https://www.presseportal.de/rss/pm_51135.rss2?langid=1", "BEE", "Industrie"),
 ]
-# Ohne eigenen Feed: Meldungen von der Website des Unternehmens oder Verbands über die Google-News-Suche
-HAEUSER = {
-    "rwe.com": "RWE", "enbw.com": "EnBW", "uniper.energy": "Uniper", "leag.de": "LEAG", "vattenfall.com": "Vattenfall", "vattenfall.de": "Vattenfall",
-    "sefe.eu": "SEFE", "siemens-energy.com": "Siemens Energy", "amprion.net": "Amprion", "tennet.eu": "TenneT", "50hertz.com": "50Hertz",
-    "bdew.de": "BDEW", "vku.de": "VKU", "wind-energie.de": "Bundesverband WindEnergie", "solarwirtschaft.de": "BSW-Solar",
+# Ohne eigenen Feed: Google-News-Suche nur im Pressebereich der Website (ohne Pfad kämen vor allem Stellenanzeigen und Ratgeber).
+# TenneT, 50Hertz, EnBW, SEFE und Siemens Energy sind so nicht auffindbar, sie kommen nur über die Industrie-Suche in FEEDS.
+PRESSEBEREICH = {
+    "RWE": "site:rwe.com/presse", "Amprion": "site:amprion.net/Presse", "Vattenfall": "site:group.vattenfall.com/de/newsroom", "LEAG": "site:leag.de/de/news",
+    "Uniper": "site:www.uniper.energy intitle:Uniper", "BDEW": "site:bdew.de/presse", "VKU": "site:vku.de/presse", "BSW-Solar": f"site:solarwirtschaft.de/{TODAY.year}",
 }
-_h = list(HAEUSER)
-for _teil in (_h[:8], _h[8:]):  # zwei Abfragen, damit kein Unternehmen die anderen verdrängt
-    PRESSE.append(("https://news.google.com/rss/search?q=" + urllib.parse.quote("(" + " OR ".join("site:" + d for d in _teil) + ") when:10d") + "&hl=de&gl=DE&ceid=DE:de", "Google News", "Industrie"))
-PRESSE_JE_HAUS, PRESSE_GESAMT = 3, 12
+PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:10d") + "&hl=de&gl=DE&ceid=DE:de", n, "Industrie") for n, q in PRESSEBEREICH.items()]
+# Websites der Unternehmen selbst: Treffer der Industrie-Suche von dort müssen ebenfalls wichtig sein
+HAEUSER = {
+    "rwe.com": "RWE", "enbw.com": "EnBW", "eon.com": "E.ON", "uniper.energy": "Uniper", "vattenfall.com": "Vattenfall", "vattenfall.de": "Vattenfall", "sefe.eu": "SEFE",
+    "siemens-energy.com": "Siemens Energy", "amprion.net": "Amprion", "tennet.eu": "TenneT", "50hertz.com": "50Hertz", "transnetbw.de": "TransnetBW",
+}
+PRESSE_JE_HAUS, PRESSE_GESAMT = 3, 10
 KEYWORDS = re.compile(r"energ|strom|erdgas|gaspreis|gasspeicher|heizöl|ölpreis|\boil\b|crude|opec|\bgas\b|lng|windkraft|windenerg|offshore|solar|photovolt|kohle|coal|atomkraft|nuclear|kraftwerk|stromnetz|\bgrid\b|power|wärmepumpe|heizung|co2|emission|wasserstoff|hydrogen|batterie|battery|refiner|pipeline|electric", re.I)
 
 # Sport heraushalten: „RWE“ ist auch Rot-Weiss Essen, „Shell Energy Stadium“ ein Fußballstadion.
@@ -450,17 +453,18 @@ def ist_sport(titel, quelle=""):
 
 
 # Wichtig ist eine Pressemeldung, wenn sie ein Ereignis (Bau, Genehmigung, Verkauf, Zahlen) oder ein Thema der Versorgung im Titel trägt.
-PRESSE_NIE = re.compile(r"sponsor|trikot|gewinnspiel|wettbewerb für|preisträger|auszeichnung|ausgezeichnet|\baward|jubiläum|ausbildung|azubi|karriere|girls.?day|spende|ehrenamt|\bmesse\b|"
+PRESSE_NIE = re.compile(r"\([mwfdx](?:\s*/\s*[mwfdxž]){1,2}\)|\b[dmwf]/[dmwf]/[dmwfx]\b|stellendetails|\bjobs?\b|jobboard|werkstudent|praktik|\bvergleich\b|im überblick|\bihre?n?\b.*(?:kosten|rechnung)|berufung|warnung vor|"
+                        r"sponsor|trikot|gewinnspiel|wettbewerb für|preisträger|auszeichnung|ausgezeichnet|\baward|jubiläum|ausbildung|azubi|karriere|girls.?day|spende|ehrenamt|\bmesse\b|"
                         r"webinar|podcast|interview|einladung|terminhinweis|pressetermin|save the date|tag der offenen|nachhaltigkeitsbericht|newsletter|ratgeber|\btipps?\b|so sparen|\bapp\b|"
                         r"neuer? (?:geschäftsführer|vorstand|pressesprecher|aufsichtsrat)|(?:mitglied|wechsel|verstärkung) (?:der|des|in der|im) (?:geschäftsführung|vorstand)|aufsichtsrat(?:s|smitglied)?\b|"
                         r"\b(?:vacancy|vacancies|webinar|workshop|register now)\b", re.I)
 PRESSE_EREIGNIS = re.compile(r"in betrieb|inbetriebnahme|baustart|baubeginn|spatenstich|fertiggestellt|schließt .*\bab\b|leitungsbau|gleichstrom|genehmig|planfeststell|teilbeschluss|beschlie(?:ß|ss)t|festlegung|"
-                             r"zuschl(?:a|ä)g|ausschreibung|auktion|stilllegung|stillgelegt|abschaltung|vom netz|übernahme|übernimmt|\bkauft|verkauf|investi|grünes licht|"
+                             r"zuschl(?:a|ä)g|ausschreibung|auktion|stilllegung|stillgelegt|abschaltung|vom netz|übernahme|übernimmt|\bkauft|verkauf|erwirbt|anteile an|beteiligt sich|installiert|tunnelbau|investi|grünes licht|"
                              r"insolvenz|stellenabbau|großauftrag|quartal|halbjahr|geschäftsjahr|jahreszahlen|prognose|rekord|klage|urteil|sabotage|störung|"
                              r"\b(?:acquisition|acquires|divest|commission(?:ed|ing)|approv|auction|outage|incident|blackout|record)", re.I)
 PRESSE_THEMA = re.compile(r"versorgungssicherheit|stromversorgung|gasversorgung|strompreis|gaspreis|kraftstoffpreis|spritpreis|netzentgelt|netzausbau|netzanschl|netzpaket|netzreserve|netzverstärkung|redispatch|gasspeicher|"
                           r"kraftwerksstrategie|kraftwerkssicherheit|kapazitätsmarkt|kohleausstieg|\beeg\b|\benwg\b|gebäudeenergiegesetz|gebäudemodernisierungsgesetz|wärmeplanung|energiewende-monitoring|"
-                          r"emissionshandel|co[2₂]-preis|treibhausgas|emissionen|wasserstoff-?(?:kern)?netz|stromsteuer|umlage|preisdeckel|monitoringbericht|erneuerbare energien|grüner strom|großbatterie|batteriespeicher|"
+                          r"emissionshandel|co[2₂]-preis|treibhausgas|emissionen|wasserstoff-?(?:kern)?netz|stromsteuer|umlage|\bkwkg|stromvkg|\bagnes\b|wasserstoffhochlauf|freifläche|preisdeckel|monitoringbericht|erneuerbare energien wachsen|grüner strom|großbatterie|batteriespeicher|"
                           r"\b(?:security of supply|energy security|adequacy|grid connection|grids package|winter outlook|summer outlook|tyndp|bidding zone|electricity prices?)\b", re.I)
 PRESSE_MENGE = re.compile(r"\d[\d.,]*\s*(?:mw|gw|megawatt|gigawatt|gwh|twh|kilovolt|kv|mrd|milliarden?|billion)\b", re.I)
 
@@ -468,7 +472,7 @@ PRESSE_MENGE = re.compile(r"\d[\d.,]*\s*(?:mw|gw|megawatt|gigawatt|gwh|twh|kilov
 def presse_wert(titel, teaser="", behoerde=False):
     """Punkte für die Wichtigkeit einer Pressemeldung; ab 2 kommt sie in die Nachrichten.
     Behörden schreiben auch über Post, Abfall oder Mittelstand, bei ihnen muss es zusätzlich um Energie gehen."""
-    if PRESSE_NIE.search(titel) or (behoerde and not KEYWORDS.search(titel + " " + teaser[:200])):
+    if PRESSE_NIE.search(titel) or (behoerde and not (KEYWORDS.search(titel + " " + teaser[:200]) or PRESSE_THEMA.search(titel))):
         return 0
     return 2 * bool(PRESSE_EREIGNIS.search(titel)) + 2 * bool(PRESSE_THEMA.search(titel)) + bool(PRESSE_MENGE.search(titel)) + bool(PRESSE_MENGE.search(teaser))
 
@@ -577,6 +581,9 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
             if link:
                 link = urllib.parse.urljoin(url, link)
             date = parse_date(it.findtext("pubDate") or it.findtext("a:updated", namespaces=ns) or "")
+            if not date and (m := re.search(r"/(20\d\d)(\d\d)(\d\d)_", link)):
+                # Die Bundesnetzagentur nennt das Datum nur in der Adresse: …/20261223_Agnes.html
+                date = parse_date(f"{m[1]}-{m[2]}-{m[3]}T00:00:00" + NOW.astimezone(BERLIN).strftime("%z"))
             if not title or not link.startswith("http") or not date:
                 continue
             CE = "{http://purl.org/rss/1.0/modules/content/}encoded"
@@ -586,32 +593,29 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
                 continue
             if NOW - date > timedelta(days=10):
                 continue
-            quelle, titel = name, html.unescape(re.sub(r"<[^>]+>", "", title))
+            quelle, titel = name, re.sub("[\u00ad\u200b]", "", html.unescape(re.sub(r"<[^>]+>", "", title)))
             src = (it.findtext("source") or "").strip()
-            if name == "Google News":
+            if "news.google.com" in url:
                 # Titel endet mit " - Quelle", der Teaser wiederholt nur Links
                 if src:
-                    quelle = src
+                    quelle = name if ist_presse else src
                     titel = re.sub(r"\s+[-–]\s+" + re.escape(src) + r"\s*$", "", titel)
                 teaser = ""
             if ist_sport(titel, quelle):
                 continue
+            eigen = None
+            if name == "Google News" and (se := it.find("source")) is not None:
+                eigen = haus(se.get("url"))
             row = {"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
-                   "titel": titel, "region": region, "quelle": quelle, "url": link, "teaser": teaser}
-            if name == "Google News":
-                se = it.find("source")
-                eigen = haus(se.get("url") if se is not None else "")
-                if ist_presse and not eigen:
+                   "titel": titel, "region": region, "quelle": eigen or quelle, "url": re.sub(r"^http://", "https://", link) if ist_presse else link, "teaser": teaser}
+            if ist_presse or eigen:
+                wert = presse_wert(titel, teaser, region == "Deutschland")
+                if wert < 2:
                     continue
-                if eigen:
-                    row["quelle"] = eigen
-            if ist_presse or (name == "Google News" and eigen):
-                # Was das Unternehmen selbst schreibt, ist eine Pressemeldung, egal über welchen Feed sie kommt
-                w = presse_wert(titel, teaser, region == "Deutschland")
-                if w >= 2:
-                    presse.append((w, {**row, "art": "presse"}))
+                if ist_presse:
+                    presse.append((wert + (region == "Deutschland"), {**row, "art": "presse"}))  # Behörden vor Unternehmen
                     n += 1
-                continue
+                    continue
             items.append(row)
             n += 1
             if n >= 6 and not ist_presse:
