@@ -23,8 +23,20 @@ function teil(mal, kopie) {
   for (let i = 0; i < mal; i++) gruppen.forEach(([name, l]) => { const g = el('div', 'lb-g'); g.append(el('span', 'lb-k', name), ...l.map((x) => eintrag(x, kopie || i > 0))); h.append(g); });
   return h;
 }
+/* Neue Daten ändern Breiten und Schlagzeilen. Ein Eintrag, der gerade zu sehen ist, bleibt deshalb genau an seiner Stelle, der Rest ordnet sich um ihn. */
+const name = (b) => b.firstChild.textContent;
+const imBild = () => [...streifen.querySelectorAll('.lb-e')].map((b) => [name(b), b.getBoundingClientRect()]).filter(([, r]) => r.right > 0 && r.left < innerWidth).map(([n, r]) => [n, r.left]);
+function festhalten(vorher) {
+  const alle = [...streifen.querySelectorAll('.lb-e')];
+  for (const [n, x] of vorher) {
+    const weg = alle.filter((b) => name(b) === n).map((b) => b.getBoundingClientRect().left - x); if (!weg.length) continue;
+    const dx = weg.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)), d = lauf.effect.getTiming().duration;
+    lauf.currentTime = (((lauf.currentTime + dx / TEMPO * 1000) % d) + d) % d; return;
+  }
+}
 function baue() {
   /* Stelle merken, damit neue Daten das Band nicht zurückspringen lassen */
+  const vorher = lauf ? imBild() : [];
   const alt = streifen.firstChild ? streifen.firstChild.offsetWidth : 0, weg = lauf && alt ? (lauf.currentTime || 0) / 1000 * TEMPO % alt : 0;
   if (lauf) { lauf.cancel(); lauf = null; }
   streifen.replaceChildren(teil(1, false)); if (opt.still) return;
@@ -34,7 +46,7 @@ function baue() {
   streifen.replaceChildren(teil(mal, true), teil(mal, false), teil(mal, true));
   const w = streifen.firstChild.offsetWidth;
   lauf = streifen.animate([{ transform: 'translate3d(calc(-100% / 3),0,0)' }, { transform: 'translate3d(calc(-200% / 3),0,0)' }], { duration: w / TEMPO * 1000, iterations: Infinity });
-  lauf.currentTime = Math.min(weg, w - 1) / TEMPO * 1000; takt();
+  lauf.currentTime = Math.min(weg, w - 1) / TEMPO * 1000; festhalten(vorher); takt();
 }
 /* Seitenwechsel (games.js, kraftwerk.js): Die Kamera rückt dx Pixel nach rechts, der Streifen gleitet mit derselben Startzeit und Kurve
    vorbei wie die Seiten und läuft dabei weiter. Am Ziel geht der Weg in die Laufzeit über, der Streifen wird also nie neu aufgebaut. */
