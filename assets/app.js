@@ -1370,7 +1370,7 @@
 
   /* CO₂-Uhr */
   const EF = { bk: 1.09, sk: .83, kohle: .95, gas: .40, oel: .75, rest: .25 }; /* t CO₂ je MWh Strom */
-  let CO2T = 0;
+  let CO2T = 0, CO2G = null; /* g/kWh gerade, auch fürs Dashboard */
   function co2Of(r) { const coal = (r.bk || 0) + (r.sk || 0) > .05 ? (r.bk || 0) * EF.bk + (r.sk || 0) * EF.sk : (r.kohle || 0) * EF.kohle; return coal + (r.gas || 0) * EF.gas + Math.max(0, (r.rest || 0) - (r.oel || 0)) * EF.rest + (r.oel || 0) * EF.oel; } /* GW × t/MWh = kt/h */
   function drawCO2() {
     const box = $('#co2'); const s = S.mix && S.mix.series; if (!box || !s || !s.length) return;
@@ -1385,7 +1385,7 @@
     const cx = W / 2, cy = 150, R = 118, A = (v) => Math.PI * (1 - Math.min(900, v) / 900);
     for (let i = 0; i < 60; i++) { const a0 = Math.PI * (1 - i / 60), a1 = Math.PI * (1 - (i + 1) / 60) + .006; sv('path', { d: `M${cx + Math.cos(a0) * R},${cy - Math.sin(a0) * R} A${R},${R} 0 0 1 ${cx + Math.cos(a1) * R},${cy - Math.sin(a1) * R}`, stroke: heat(.12 + i / 60 * .88), 'stroke-width': 14, fill: 'none' }, svg); }
     [0, 300, 600, 900].forEach((v) => { const a = A(v); const tx = sv('text', { x: cx + Math.cos(a) * (R - 26), y: cy - Math.sin(a) * (R - 26) + 4, class: 'tk', 'text-anchor': 'middle' }, svg); tx.textContent = v; });
-    const iv = inten(lr); const nd = sv('g', { class: 'co2-nd' }, svg); sv('path', { d: `M${cx - 4},${cy} L${cx},${cy - R + 18} L${cx + 4},${cy} Z`, fill: C.fg }, nd); sv('circle', { cx, cy, r: 7, fill: C.fg }, nd);
+    const iv = CO2G = inten(lr); const nd = sv('g', { class: 'co2-nd' }, svg); sv('path', { d: `M${cx - 4},${cy} L${cx},${cy - R + 18} L${cx + 4},${cy} Z`, fill: C.fg }, nd); sv('circle', { cx, cy, r: 7, fill: C.fg }, nd);
     nd.style.transform = `rotate(${-90}deg)`; nd.style.transformOrigin = `${cx}px ${cy}px`; requestAnimationFrame(() => requestAnimationFrame(() => { nd.style.transform = `rotate(${(90 - A(iv) * 180 / Math.PI)}deg)`; }));
     const gv = el('div', 'co2-gv'); const gb = el('b', null, nf(iv, 0)); gb.append(el('small', null, 'g/kWh')); gv.append(gb, el('span', null, `Strom gerade · Tagesmittel ${nf(d3.mean(rows2, inten), 0)} g/kWh`));
     g.append(gv);
@@ -2238,6 +2238,19 @@
       .on('pointerleave mouseleave pointercancel', () => { t.style.opacity = 0; ln.style('opacity', 0); pt.style('opacity', 0); });
   }
 
+  /* ---------------- Dashboard ---------------- (dashboard.js zeichnet die Kacheln, hier kommen die Live-Werte dazu) */
+  function drawDash() {
+    const pz = (id, text, d = 0) => { const r = kRow(id); return r && [nf(+r.wert, d) + ' %', text]; };
+    const E = S.zk && S.zk.emob, H = S.zk && S.zk.h2, sp = S.ks && S.ks.reihe && S.ks.reihe[S.ks.reihe.length - 1], br = S.vb && (S.vb.fakten || []).find((f) => f.id === 'brutto');
+    const heute = S.news.filter((r) => r.datum === berlinDay()).length;
+    DASH.werte({
+      jetzt: pz('ee_heute', 'Ökostrom'), system: CO2G && [nf(CO2G, 0) + ' g', 'CO₂/kWh'], verbrauch: br && [nf(br.wert, 0) + ' TWh', 'Strom'],
+      ausbau: pz('ee_jahr', 'in ' + ((/20\d\d/.exec((kRow('ee_jahr') || {}).label) || ['diesem Jahr'])[0])), maerkte: pz('gas_de', 'Gasvorrat'),
+      kraftstoff: sp && [nf(sp.super, 2) + ' €', 'Super'], wasserstoff: H && [nf(H.netz_km, 0) + ' km', 'Netz'], emobil: E && [nf(E.anteil_bev, 0) + ' %', 'Neuwagen'],
+      europa: S.europa && [rows(S.europa).length, 'Länder'], recht: [$$('.law').length, 'Regelwerke'], news: heute ? [heute, 'von heute'] : null, glossar: [$$('.gl-cat details').length, 'Begriffe']
+    });
+  }
+
   /* ---------------- Laufband ---------------- (laufband.js zeichnet und bewegt, hier entsteht der Inhalt) */
   let band = null;
   function drawBand() {
@@ -2667,7 +2680,7 @@
     try { drawNetz(); drawGasNetz(); drawH2Netz(); } catch (e) { console.error('drawNetz', e); }
     [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen, drawAktien].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
-    drawBand();
+    drawBand(); drawDash();
   }
 
   /* ---------------- Interaktion ---------------- */
@@ -2677,26 +2690,15 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: .06 });
       $$('.rv').forEach((n) => { const sib = n.parentElement ? [...n.parentElement.children].filter((c) => c.classList.contains('rv')).indexOf(n) : 0; n.style.transitionDelay = Math.min(sib, 8) * 30 + 'ms'; io.observe(n); });
     } else $$('.rv').forEach(reveal);
-    /* Navigation: gleitende Markierung, aktueller Abschnitt, Fortschritt */
+    /* Navigation: aktueller Abschnitt, Fortschritt */
     /* Europakarte nicht erst beim Hinscrollen zeichnen (das ruckelte), sondern in einer Ruhepause nach dem Laden */
     (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => startGlobe(), { timeout: 2500 });
-    const links = $$('.links a, .menu a'); const nav = $('.links'), ind = $('.links .ind'), cur = $('#cur-sec');
-    const NAMES = { top: 'Übersicht' }; $$('.menu a').forEach((a) => { NAMES[a.getAttribute('href').slice(1)] = a.querySelector('.t').textContent; });
+    const links = $$('a.da'), cur = $('#cur-sec');
     let curId = null, fahrt = null;
-    const moveInd = () => {
-      const a = nav && nav.querySelector('a.on'); if (!ind) return;
-      if (!a || !nav.offsetParent) { ind.classList.remove('on'); return; }
-      const vert = getComputedStyle(nav).flexDirection === 'column';
-      if (vert) { ind.style.width = ''; ind.style.transform = `translateY(${a.offsetTop}px)`; } else { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; }
-      ind.classList.add('on');
-      /* Leiste scrollbar (schmale Bildschirme): aktives Thema in die Mitte holen */
-      if (nav.scrollWidth > nav.clientWidth + 4) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: MOTION ? 'smooth' : 'auto' });
-    };
     const setCur = (id) => {
       if (id === curId || (fahrt && id !== fahrt.id)) return; curId = id;
       links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
-      moveInd();
-      if (cur) { cur.textContent = NAMES[id] || 'Übersicht'; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
+      if (cur) { cur.textContent = DASH.namen[id] || ''; cur.classList.remove('flip'); void cur.offsetWidth; if (MOTION) cur.classList.add('flip'); }
     };
     if ('IntersectionObserver' in window) {
       /* Animationen in Abschnitten außerhalb des Bildes anhalten */
@@ -2710,7 +2712,6 @@
       const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !amEnde()) setCur(e.target.id || 'top'); }), { rootMargin: '-40% 0px -55% 0px' });
       $$('.sec').forEach((t) => io2.observe(t)); const h = $('.hero'); if (h) { h.id = h.id || ''; io2.observe(h); }
     }
-    addEventListener('resize', moveInd);
     const bar = $('#topbar'), prog = $('#prog');
     let ticking = false;
     const onScroll = () => {
@@ -2781,21 +2782,6 @@
       /* Mit der Tastatur geht es danach am Ziel weiter, wie beim normalen Sprung */
       if (!e.detail && z !== root) { z.tabIndex = -1; z.focus({ preventScroll: true }); }
     }));
-    /* Index: öffnet als Kreis aus dem Knopf heraus, schließt in den Knopf zurück (20 % schneller) */
-    const menu = $('#menu'), mb = $('#menu-btn');
-    let closeT = 0;
-    const setMenu = (open) => {
-      if (!menu || !mb) return;
-      const r = mb.getBoundingClientRect(); menu.style.setProperty('--mx', (r.left + r.width / 2) + 'px'); menu.style.setProperty('--my', (r.top + r.height / 2) + 'px');
-      mb.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open);
-      mb.querySelector('.sr').textContent = open ? 'Index schließen' : 'Index öffnen';
-      clearTimeout(closeT);
-      if (open) { menu.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('in'))); const f = menu.querySelector('a'); if (f) f.focus({ preventScroll: true }); }
-      else { menu.classList.remove('in'); closeT = setTimeout(() => { menu.hidden = true; }, MOTION ? 400 : 0); }
-    };
-    if (mb) mb.addEventListener('click', () => setMenu(!menu.classList.contains('in')));
-    if (menu) menu.addEventListener('click', (e) => { if (e.target.closest('a') || e.target === menu) setMenu(false); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) { setMenu(false); mb.focus(); } });
     sekSeg();
     segInit('#sp-seg', 'sp', () => { drawSpSub(); $$('[data-coins]').forEach((x) => drawCoins(x, true)); });
     /* Heatmap-Umschalter */
@@ -2808,7 +2794,7 @@
         $('#he-tag').textContent = $(b.dataset.heat === 'preis' ? '#hp-tag' : '#he-tag').dataset.n || $('#he-tag').textContent;
         segMove();
       }));
-      requestAnimationFrame(segMove); addEventListener('resize', segMove); document.fonts && document.fonts.ready.then(() => { segMove(); moveInd(); });
+      requestAnimationFrame(segMove); addEventListener('resize', segMove); document.fonts && document.fonts.ready.then(() => { segMove(); });
     }
     $$('.kpi[data-info]').forEach((b) => b.addEventListener('click', () => openInfo(b.dataset.info)));
     const ct = $('#pref-ct'), mo = $('#pref-motion');

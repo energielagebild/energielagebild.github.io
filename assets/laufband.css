@@ -1,7 +1,7 @@
-/* Laufband (laufband.js): schmale Leiste unten, am Handy über der Navigationsleiste.
-   --lb-u = Abstand zum unteren Rand, --lb-h = Höhe. Fällt die Navigationsleiste am Handy weg, genügt --lb-u:0px und --lb-r:env(safe-area-inset-bottom). */
+/* Laufband (laufband.js): schmale Leiste am unteren Rand.
+   --lb-u = Abstand zum unteren Rand, --lb-h = Höhe, --lb-r = Platz für die Bedienleiste des Handys darunter. */
 :root{--lb-h:38px;--lb-u:0px;--lb-r:0px}
-@media(max-width:720px){:root{--lb-h:34px;--lb-u:calc(58px + env(safe-area-inset-bottom))}}
+@media(max-width:720px){:root{--lb-h:34px;--lb-r:env(safe-area-inset-bottom)}}
 .lb{position:fixed;left:0;right:0;bottom:var(--lb-u);z-index:48;height:calc(var(--lb-h) + var(--lb-r));padding-bottom:var(--lb-r);box-sizing:border-box;display:flex;background:#0a0a0f;border-top:1px solid rgba(255,255,255,.1);
   font:400 13px/1 var(--sans);color:var(--fg);-webkit-user-select:none;user-select:none;contain:layout paint;transition:opacity .25s var(--ease)}
 .lb[hidden]{display:none}
@@ -25,8 +25,9 @@
 /* Platz schaffen: Seitenende, runde Knöpfe und Meldungsfenster rücken über das Band */
 .band-an .main{padding-bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r))}
 @media(max-width:720px){
-  .band-an .play-btn.pb-fab{bottom:calc(var(--lb-u) + var(--lb-h) + 14px)}
-  .band-an .ml-p{bottom:calc(var(--lb-u) + var(--lb-h) + 10px);max-height:min(620px,calc(100dvh - 130px - env(safe-area-inset-top)))}
+  .band-an .main{padding-bottom:calc(var(--lb-h) + var(--lb-r) + 92px)}
+  .band-an .play-btn.pb-fab{bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r) + 14px)}
+  .band-an .ml-p{bottom:calc(var(--lb-u) + var(--lb-h) + var(--lb-r) + 10px);max-height:min(620px,calc(100dvh - 130px - env(safe-area-inset-top)))}
 }
 /* Spiele, Technik-Seite und 3D-Vollbild: kein Laufband */
 html.gm-lock .lb,html.pp-lock .lb{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}

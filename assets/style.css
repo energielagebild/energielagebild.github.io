@@ -60,65 +60,21 @@ p{text-wrap:pretty}
 .logo{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 200deg,var(--t1),var(--t2),var(--t3),var(--t4),var(--t5),var(--t6),var(--t7),var(--t1));position:relative;flex:none;animation:spin 14s linear infinite}
 .logo::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#07070b}
 @keyframes spin{to{transform:rotate(1turn)}}
-.links{position:relative;display:flex;align-items:center;height:40px}
-.links a{position:relative;z-index:1;text-decoration:none;font:500 13px var(--sans);color:var(--mute);padding:0 12px;height:40px;display:flex;align-items:center;border-radius:99px;white-space:nowrap;transition:color .25s var(--ease)}
-.links a:hover{color:var(--fg)}
-.links a.on{color:#000}
-.ind{position:absolute;left:0;top:0;height:40px;width:0;border-radius:99px;background:var(--fg);opacity:0;
-  transition:transform .45s var(--ease),width .45s var(--ease),opacity .3s;box-shadow:0 0 24px rgba(255,255,255,.18)}
-.ind.on{opacity:1}
 .cur{display:none;font:500 13px var(--sans);color:var(--fg);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 .cur.flip{animation:curIn .35s var(--ease)}
 @keyframes curIn{from{opacity:0;transform:translateY(6px);filter:blur(4px)}}
 .hz{display:flex;align-items:baseline;gap:6px;font:500 13px var(--mono);padding:0 12px;height:40px;border-radius:99px;background:rgba(255,255,255,.05);white-space:nowrap;align-items:center}
 .hz small{color:var(--faint);font-size:11px}
-.menu-btn{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:background .25s,transform .15s}
-.menu-btn:hover{background:rgba(255,255,255,.16)}
-.menu-btn:active{transform:scale(.94)}
-.menu-btn i{width:16px;height:8px;position:relative;display:block}
-.menu-btn i::before,.menu-btn i::after{content:"";position:absolute;left:0;right:0;height:1.5px;border-radius:2px;background:var(--fg);transition:transform .35s var(--ease),top .35s var(--ease)}
-.menu-btn i::before{top:0}.menu-btn i::after{top:6.5px}
-.menu-open .menu-btn i::before{top:3.25px;transform:rotate(45deg)}
-.menu-open .menu-btn i::after{top:3.25px;transform:rotate(-45deg)}
-.menu-btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .prog{position:absolute;left:22px;right:22px;bottom:-1px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none}
 .prog i{display:block;height:100%;background:var(--heat);transform-origin:left;transform:scaleX(var(--p,0));opacity:.9}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none;display:inline-block}
 .dot.on{background:var(--t6);box-shadow:0 0 0 0 rgba(255,122,26,.6);animation:ping 2.2s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 7px rgba(255,122,26,0)}100%{box-shadow:0 0 0 0 rgba(255,122,26,0)}}
-@media(max-width:1180px){.links{display:none}.cur{display:block}}
 @media(max-width:720px){
-  .nbar{top:auto;bottom:max(12px,env(safe-area-inset-bottom));height:56px;width:calc(100vw - 24px);justify-content:space-between}
-  .brand .bt{display:none}.brand{padding:0 2px}
-  .cur{flex:1;text-align:left;max-width:none}
-  .prog{top:-1px;bottom:auto}
   html{scroll-padding-top:16px}
 }
 
-/* ---------- Menü (Index) ---------- */
-.menu{position:fixed;inset:0;z-index:45;display:flex;overflow-y:auto;
-  background:rgba(6,6,10,.62);-webkit-backdrop-filter:blur(36px) saturate(1.6);backdrop-filter:blur(36px) saturate(1.6);
-  clip-path:circle(0 at var(--mx,90%) var(--my,40px));transition:clip-path .38s var(--ease-in)}
-.menu.in{clip-path:circle(150% at var(--mx,90%) var(--my,40px));transition:clip-path .55s var(--ease)}
-.menu[hidden]{display:none}
-.menu-in{position:relative;width:100%;max-width:1100px;margin:auto;padding:110px clamp(20px,4vw,48px) 110px}
 .eyebrow{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:0;display:flex;align-items:center;gap:10px}
-.menu ol{list-style:none;margin:18px 0 0;padding:0}
-.menu li{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .3s,transform .3s var(--ease),filter .3s}
-.menu.in li{opacity:1;transform:none;filter:none;transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s var(--ease)}
-.menu.in li:nth-child(2){transition-delay:.03s}.menu.in li:nth-child(3){transition-delay:.06s}.menu.in li:nth-child(4){transition-delay:.09s}.menu.in li:nth-child(5){transition-delay:.12s}.menu.in li:nth-child(6){transition-delay:.15s}.menu.in li:nth-child(7){transition-delay:.18s}.menu.in li:nth-child(8){transition-delay:.21s}
-.menu a{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:16px;padding:clamp(6px,1.2vh,12px) 16px;margin:0 -16px;text-decoration:none;border-radius:16px;transition:background .25s}
-.menu a:hover,.menu a:focus-visible{background:rgba(255,255,255,.06)}
-.menu .n{font:500 12px var(--mono);color:var(--faint)}
-.menu .t{font-weight:600;font-size:clamp(30px,min(5.4vw,7vh),68px);line-height:1.05;letter-spacing:-.045em}
-.menu .d{font:500 12px var(--mono);color:var(--faint);text-align:right}
-.menu a:hover .t,.menu a:focus-visible .t,.menu a.on .t{background:linear-gradient(90deg,var(--t3),var(--t4),var(--t5),var(--t6));-webkit-background-clip:text;background-clip:text;color:transparent}
-.menu a.on .n{color:var(--t6)}
-.menu-foot{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font:500 12px var(--mono);color:var(--faint)}
-.menu-foot b{color:var(--fg)}
-.menu-open{overflow:hidden}
-.menu-open .links,.menu-open .cur{opacity:0;pointer-events:none}
-@media(max-width:620px){.menu a{grid-template-columns:34px 1fr}.menu .d{display:none}}
 
 /* ---------- Scrollleiste ----------
    Echte Leiste des Browsers (ziehbar wie gewohnt), nur eingefärbt: schmale Pille im Wärmebild-Verlauf auf dunklem Glas.
@@ -462,8 +418,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .still .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 .still .sec-h h2{clip-path:none!important}
 .still *{animation:none!important;transition:none!important}
-.still .menu{clip-path:none!important}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}.menu{clip-path:none!important}}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgba(14,14,20,.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
 .hero-txt,.sec-h{text-shadow:0 1px 20px rgba(0,0,0,.6)}.bg-note{color:var(--mute)}
@@ -722,8 +677,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .still .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 .still .sec-h h2{clip-path:none!important}
 .still *{animation:none!important;transition:none!important}
-.still .menu{clip-path:none!important}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}.menu{clip-path:none!important}}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgba(14,14,20,.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
 .hero-txt,.sec-h{text-shadow:0 1px 20px rgba(0,0,0,.6)}.bg-note{color:var(--mute)}
@@ -1035,7 +989,7 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .sk-lead{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1}
 @media (max-width:600px){.chart .sk-n{font-size:11.5px}.chart .sk-v{font-size:11.5px}}
 .sk-back{fill:#08080c;opacity:.95}
-@media (max-width:600px){.tl-read b{font-size:17px}.tl-read span{font-size:9.5px}}@media(max-width:1380px){.links a{padding:0 9px}}@media(max-width:1260px){.links a{padding:0 7px;font-size:12.5px}}
+@media (max-width:600px){.tl-read b{font-size:17px}.tl-read span{font-size:9.5px}}
 
 /* Frequenzstufen */
 .fs-chart{margin:6px 0 4px}
@@ -1211,29 +1165,19 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .tip>div:first-child{flex-basis:100%;color:var(--fg);font-weight:500}
 .tip div{white-space:nowrap}
 
-/* ---------- Navigation (21.12., Toms Wunsch): feste, durchgehende dunkle Leiste – PC oben, Handy unten ---------- */
+/* ---------- Navigation: feste, durchgehende dunkle Leiste am PC. Am Handy ersetzen sie drei runde Knöpfe (dashboard.css) ---------- */
 :root{--top:64px}
 html{scroll-padding-top:76px}
 .nbar,.nbar.solid{left:0;right:0;top:0;transform:none;width:auto;max-width:none;height:56px;border-radius:0;
   background:#0a0a0f;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 8px 24px -16px rgba(0,0,0,.9);
   padding:0 clamp(12px,2vw,28px);gap:clamp(6px,1.2vw,18px);justify-content:space-between}
 .nbar .brand{flex:none}
-.nbar .links{display:flex;flex:1 1 auto;min-width:0;justify-content:center;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
-.nbar .links::-webkit-scrollbar{display:none}
-.nbar .links a{padding:0 clamp(6px,calc(2.4vw - 22px),13px);flex:none}
-.nbar .cur,.nbar .menu-btn{display:none}
 .nbar .hz{flex:none}
 .nbar .prog{left:0;right:0;bottom:-1px;top:auto;height:2px;width:auto;border-radius:0}
 .nbar .prog i{background:var(--heat);transform-origin:left;transform:scaleX(var(--p,0))}
-@media(max-width:1100px){.nbar .links{justify-content:flex-start}}
 @media(max-width:720px){
   :root{--top:16px}
   html{scroll-padding-top:12px}
-  .nbar,.nbar.solid{top:auto;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid rgba(255,255,255,.07);gap:6px}
-  .nbar .brand{padding:0 2px}.nbar .brand .bt{display:none}
-  .nbar .hz{display:none} /* am Handy zählt der Platz für die Themen, die Frequenz steht im Kopf und in ihrer Karte */
-  .nbar .prog{top:-1px;bottom:auto}
-  .main{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 }
 
 /* Handy (Toms Wunsch 21.12.): Wärmebild auch unter der Notch/Statusleiste und unter der Browserleiste.

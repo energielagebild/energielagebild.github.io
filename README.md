@@ -47,7 +47,11 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 ## Benachrichtigungen
 
-`assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke in der Leiste): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.
+`assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke in der Leiste, am Handy Kachel „Meldungen“ im Dashboard): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.
+
+## Dashboard (Navigation)
+
+`assets/dashboard.js` zeigt alle Themen als Kacheln: am PC im Kopf der Seite und überall über den Knopf in der Leiste, am Handy über den mittleren der drei runden Knöpfe (Technik, Dashboard, Spiele). Ein neues Thema kommt in die Liste `THEMEN`, seinen Live-Wert liefert `drawDash()` in `app.js`.
 
 ## Laufband
 
