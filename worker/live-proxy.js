@@ -13,6 +13,9 @@
  *   /ec/public_power_forecast  Prognose Last/Wind/Solar (Durchreiche, 15 min Cache)
  *   /smard/mix?start=&end=     Strommix aus SMARD (Bundesnetzagentur) als zweite Quelle, im Format
  *                     von Energy-Charts (unix_seconds + production_types). SMARD ist oft ~1 h aktueller.
+ *   /aktien           Kurse aller Firmen aus AKTIEN für den laufenden Handelstag, 5-Minuten-Schritte (1 min Cache)
+ *   /aktien?s=RWE.DE  eine Firma in 1-Minuten-Schritten, für die Ansicht „letzte Stunde“
+ *                     Quelle Yahoo Finance, etwa 15 Minuten verzögert. Format wie data/aktien.json: t0 + dt in Minuten.
  */
 const UPSTREAM = 'https://api.energy-charts.info';
 const ALLOWED_ORIGINS = [
@@ -49,6 +52,18 @@ async function smardMix(start, end) {
   const share = times.map((t, i) => { const l = load && load.data[i]; if (!l) return null; let e = 0, any = false; for (const p of pts) if (EE.has(p.name) && p.data[i] != null) { e += p.data[i]; any = true; } return any ? Math.round(e / l * 1000) / 10 : null; });
   pts.push({ name: 'Renewable share of load', data: share });
   return { unix_seconds: times, production_types: pts, quelle: 'SMARD' };
+}
+
+/* Aktienkurse: dieselbe Liste wie AKTIEN in scripts/update.py */
+const AKTIEN = ['RWE.DE', 'EOAN.DE', 'EBK.DE', 'UN0.DE', 'ENR.DE', 'NDX1.DE', 'S92.DE', 'ENEL.MI', 'IBE.MC', 'ENGI.PA', 'ORSTED.CO', 'VWS.CO', 'SHELL.AS', 'TTE.PA'];
+async function aktie(sym, schritt) {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=1d&interval=${schritt}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, cf: { cacheTtl: 60, cacheEverything: true } });
+  if (!r.ok) throw new Error(`Yahoo ${r.status} ${sym}`);
+  const d = (await r.json()).chart.result[0], m = d.meta, kl = (d.indicators.quote[0] || {}).close || [];
+  const rund = (v) => (v < 10 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100);
+  const p = (d.timestamp || []).map((t, i) => [Math.floor(t / 60), kl[i]]).filter((x) => x[1]);
+  if (!p.length || Math.floor(m.regularMarketTime / 60) > p[p.length - 1][0]) p.push([Math.floor(m.regularMarketTime / 60), m.regularMarketPrice]);
+  return { sym, waehrung: m.currency, kurs: rund(m.regularMarketPrice), zeit: m.regularMarketTime, vortag: rund(m.chartPreviousClose), t0: p[0][0], dt: p.map((x, i) => (i ? x[0] - p[i - 1][0] : 0)), k: p.map((x) => rund(x[1])) };
 }
 
 function cors(origin) {
@@ -124,6 +139,12 @@ export default {
       const start = Math.max(end - 3 * 86400, parseInt(url.searchParams.get('start') || '0', 10) || end - 86400);
       try { res = new Response(JSON.stringify(await smardMix(start, end)), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }); }
       catch (e) { res = new Response(JSON.stringify({ error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); }
+    } else if (url.pathname === '/aktien') {
+      const s = url.searchParams.get('s');
+      if (s && !AKTIEN.includes(s)) return new Response('Unbekannte Aktie', { status: 400, headers: cors(origin) });
+      const a = await Promise.allSettled((s ? [s] : AKTIEN).map((x) => aktie(x, s ? '1m' : '5m')));
+      const firmen = a.filter((x) => x.status === 'fulfilled').map((x) => x.value), fehler = a.filter((x) => x.status === 'rejected').map((x) => String(x.reason.message || x.reason));
+      res = new Response(JSON.stringify({ firmen, fehler }), { status: firmen.length ? 200 : 502, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': firmen.length ? 'public, max-age=60' : 'no-store' } });
     } else if (PASS[url.pathname]) {
       const q = new URLSearchParams();
       for (const k of ['country', 'bzn', 'start', 'end', 'production_type', 'forecast_type']) { const v = url.searchParams.get(k); if (v && /^[\w:.+-]{1,40}$/.test(v)) q.set(k, v); }

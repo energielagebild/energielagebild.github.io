@@ -1324,5 +1324,88 @@ try:
 except Exception as e:
     fail("aachen", e)
 
+# 18) Aktienkurse der wichtigsten Energieunternehmen (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
+#     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: zwei Jahre täglich, zehn Jahre wöchentlich.
+#     Zeiten stehen platzsparend als Abstände: t0 = erster Zeitpunkt, dt = Schritte (Minuten bzw. Tage). Dieselbe Liste steht in worker/live-proxy.js.
+AKTIEN = [
+    ("RWE.DE", "RWE", "de"), ("EOAN.DE", "E.ON", "de"), ("EBK.DE", "EnBW", "de"), ("UN0.DE", "Uniper", "de"),
+    ("ENR.DE", "Siemens Energy", "de"), ("NDX1.DE", "Nordex", "de"), ("S92.DE", "SMA Solar", "de"),
+    ("ENEL.MI", "Enel", "eu"), ("IBE.MC", "Iberdrola", "eu"), ("ENGI.PA", "Engie", "eu"), ("ORSTED.CO", "Ørsted", "eu"),
+    ("VWS.CO", "Vestas", "eu"), ("SHELL.AS", "Shell", "eu"), ("TTE.PA", "TotalEnergies", "eu"),
+]
+
+
+def aktie(sym, spanne, schritt):
+    j = getjson(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={spanne}&interval={schritt}")
+    r = j["chart"]["result"][0]
+    k = r["indicators"]["quote"][0].get("close") or []
+    return r["meta"], [(t, v) for t, v in zip(r.get("timestamp") or [], k) if v]
+
+
+def kurs_rund(v):
+    return round(v, 3 if v < 10 else 2)
+
+
+def kurven(punkte, teiler):
+    """[(Zeit, Kurs)] -> t0, dt, k; teiler 60 = Minuten, 86400 = Tage"""
+    z = [int(t // teiler) for t, _ in punkte]
+    return {"t0": z[0], "dt": [b - a for a, b in zip(z[:1] + z, z)], "k": [kurs_rund(v) for _, v in punkte]}
+
+
+def vor_jahren(d, n):
+    return d.replace(year=d.year - n, day=28) if (d.month, d.day) == (2, 29) else d.replace(year=d.year - n)
+
+
+try:
+    alt_k = {f["sym"]: f for f in load("aktien")["firmen"]}
+except Exception:
+    alt_k = {}
+try:
+    alt_l = load("aktien_lang")["firmen"]
+except Exception:
+    alt_l = {}
+kurz, lang, fehler, neu = [], {}, [], 0
+for sym, name, gruppe in AKTIEN:
+    try:
+        if len(fehler) >= 3 and not neu:
+            raise TimeoutError("Yahoo Finance antwortet nicht, übersprungen")
+        m, p5 = aktie(sym, "5d", "5m")
+        _, tage = aktie(sym, "2y", "1d")
+        ort = ZoneInfo(m.get("exchangeTimezoneName") or "Europe/Berlin")
+        tag_von = lambda t: datetime.fromtimestamp(t, ort).date()
+        kurs, zeit = m["regularMarketPrice"], m["regularMarketTime"]
+        heute = tag_von(zeit)
+        # Der laufende Tag gehört noch nicht zu den Tagesschlusskursen
+        tage = [(t, v) for t, v in tage if tag_von(t) < heute and tag_von(t) >= vor_jahren(heute, 1) - timedelta(days=10)]
+        if not tage or not p5:
+            raise ValueError("keine Kurse")
+        p5 = [(t, v) for i, (t, v) in enumerate(p5) if tag_von(t) == heute or t % 900 == 0 or i == 0 or tag_von(p5[i - 1][0]) != tag_von(t)]
+        if zeit > p5[-1][0]:
+            p5.append((zeit, kurs))
+        f = {"sym": sym, "name": name, "gruppe": gruppe, "waehrung": m["currency"], "kurs": kurs_rund(kurs), "zeit": zeit, "vortag": kurs_rund(tage[-1][1]), **kurven(p5, 60)}
+        # Wochenkurse nur einmal je Woche neu holen
+        w = alt_l.get(sym, {}).get("woche")
+        if not w or (NOW.timestamp() // 86400 - w["t0"] - sum(w["dt"])) > 13:
+            _, wo = aktie(sym, "10y", "1wk")
+            wo = [(t, v) for t, v in wo if tag_von(t) <= heute - timedelta(days=7)]
+            # Mittag statt Mitternacht, damit der Kalendertag in jeder Zeitzone derselbe bleibt
+            w = kurven([(t + 43200, v) for t, v in wo], 86400)
+        neu += 1
+        kurz.append(f)
+        lang[sym] = {"tag": kurven([(t + 7200, v) for t, v in tage], 86400), "woche": w}
+    except Exception as e:
+        fehler.append(f"{name}: {e}")
+        if sym in alt_k and sym in alt_l:  # letzter Stand bleibt stehen
+            kurz.append(alt_k[sym])
+            lang[sym] = alt_l[sym]
+if neu:
+    for n, obj in (("aktien", {"stand": stamp(), "firmen": kurz}), ("aktien_lang", {"firmen": lang})):
+        with open(os.path.join(DATA, n + ".json"), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+if fehler:
+    fail("yahoo/aktien", "; ".join(fehler))
+else:
+    ok("yahoo/aktien")
+
 save("meta", meta)
 print(f"fertig nach {time.monotonic() - START:.0f} s", flush=True)
