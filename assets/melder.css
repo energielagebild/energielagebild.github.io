@@ -12,7 +12,12 @@
 .ml-p[hidden],.ml-p [hidden]{display:none}
 html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 @keyframes ml-auf{from{opacity:0;transform:translateY(-6px) scale(.98)}}
-.ml-k{display:flex;gap:18px;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.ml-o{flex:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.ml-o:active{cursor:grabbing}
+.ml-g{all:unset;box-sizing:border-box;display:grid;place-items:center;width:100%;height:28px;cursor:inherit}
+.ml-g::before{content:"";width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.38);transition:width .25s var(--ease),background .2s}
+.ml-g:hover::before,.ml-g:focus-visible::before{width:60px;background:var(--fg)}
+.ml-k{display:flex;gap:18px;padding:4px 20px 12px;border-bottom:1px solid var(--line)}
 .ml-k button{all:unset;cursor:pointer;font:500 14px var(--sans);color:var(--mute);border-radius:4px}
 .ml-k button[aria-pressed=true],.ml-k button:hover{color:var(--fg)}
 .ml-k button{position:relative}.ml-k button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:2px;border-radius:2px;background:var(--heat-hot)}
@@ -49,8 +54,8 @@ html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 .ml-t{pointer-events:auto;position:relative;display:flex;gap:6px;align-items:flex-start;margin-bottom:10px;padding:14px 10px 14px 16px;border-radius:18px;background:rgba(12,12,18,.98);border:1px solid var(--line2);box-shadow:0 18px 50px -12px rgba(0,0,0,.85);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
 .ml-t.aus{opacity:0;transform:translateY(-6px) scale(.98)}
 .ml-t .ml-x span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.ml-zu{all:unset;cursor:pointer;flex:none;width:28px;height:28px;margin-top:-4px;border-radius:50%;display:grid;place-items:center;color:var(--faint)}
-.ml-zu svg{width:13px;height:13px}
+.ml-zu{all:unset;cursor:pointer;flex:none;width:40px;height:40px;margin:-9px -4px -9px 0;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.ml-zu svg{width:17px;height:17px}
 .ml-zu:hover{color:var(--fg);background:var(--raise)}
 
 @media(max-width:720px){

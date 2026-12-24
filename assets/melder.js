@@ -314,6 +314,36 @@ function oeffne(auf) {
   if (auf) { stapel.querySelectorAll('.ml-zu').forEach((b) => b.click()); if (verlauf.neu) zumVerlauf(); }
   zeichne();
 }
+/* Tafel gleitet nach unten (1) oder oben (-1) hinaus, ab ist der schon gezogene Weg */
+function schiebeWeg(richtung, ab = 0) {
+  const fertig = () => { tafel.style.transform = ''; oeffne(false); };
+  if (document.documentElement.classList.contains('still')) { fertig(); return; }
+  tafel.animate([{ transform: `translateY(${ab}px)`, opacity: 1 }, { transform: `translateY(${ab + richtung * 140}px)`, opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)' }).onfinish = fertig;
+}
+/* Leiste und Kopf greifen: am Handy nach unten, am PC in beide Richtungen wegziehen. Kurze Wege federn zurück. */
+function ziehbar(flaeche) {
+  let y0 = null, dy = 0, zieht = false, zuletzt = null, tempo = 0;
+  flaeche.addEventListener('pointerdown', (e) => { if (e.button) return; y0 = e.clientY; dy = 0; tempo = 0; zieht = false; zuletzt = [e.timeStamp, e.clientY]; });
+  flaeche.addEventListener('pointermove', (e) => {
+    if (y0 == null) return;
+    if (!e.buttons) { los(e); return; } /* außerhalb des Fensters losgelassen */
+    dy = e.clientY - y0;
+    if (!zieht) { if (Math.abs(dy) < 6) return; zieht = true; flaeche.setPointerCapture(e.pointerId); }
+    if (dy < 0 && innerWidth <= 720) dy *= .15;
+    const dt = e.timeStamp - zuletzt[0]; if (dt > 0) tempo = (e.clientY - zuletzt[1]) / dt; zuletzt = [e.timeStamp, e.clientY];
+    tafel.style.transform = `translateY(${dy}px)`;
+  });
+  const los = (e) => {
+    if (y0 == null) return; y0 = null; if (!zieht) return;
+    const wurf = Math.abs(tempo) > .5 && Math.sign(tempo) === Math.sign(dy) && e.timeStamp - zuletzt[0] < 80;
+    if (e.type === 'pointerup' && (dy > 70 || dy < -45 || (wurf && Math.abs(dy) > 14))) { schiebeWeg(Math.sign(dy), dy); return; }
+    tafel.style.transform = '';
+    if (!document.documentElement.classList.contains('still')) tafel.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+  };
+  flaeche.addEventListener('pointerup', los); flaeche.addEventListener('pointercancel', los);
+  /* nach dem Ziehen kein Klick auf Leiste oder Reiter */
+  flaeche.addEventListener('click', (e) => { if (zieht) { zieht = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
 export function start() {
   const bar = document.getElementById('topbar'); if (!bar || gestartet) return;
   const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('melder.css', import.meta.url).href; document.head.append(css);
@@ -323,7 +353,8 @@ export function start() {
   liste = el('div', 'ml-l'); const ein = el('div', 'ml-e'); ein.hidden = true; einstellungen(ein);
   const kopf = el('div', 'ml-k'), tabs = [['Meldungen', liste], ['Einstellungen', ein]].map(([t, box]) => { const b = knopf(null, t); b.setAttribute('aria-pressed', String(box === liste)); b.addEventListener('click', () => { [liste, ein].forEach((x) => { x.hidden = x !== box; }); tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zeichne(); }); return b; });
   zumVerlauf = () => tabs[0].click();
-  kopf.append(...tabs); tafel.append(kopf, liste, ein); bar.after(tafel);
+  const griff = knopf('ml-g'), oben = el('div', 'ml-o'); griff.setAttribute('aria-label', 'Meldungen schließen'); griff.title = 'Antippen oder wegziehen'; griff.addEventListener('click', () => schiebeWeg(1));
+  kopf.append(...tabs); oben.append(griff, kopf); ziehbar(oben); tafel.append(oben, liste, ein); bar.after(tafel);
   /* außerhalb von body: die Kamerafahrt zu Spielen und Technik verschiebt alle Kinder von body */
   stapel = el('div', 'ml-s'); if ('popover' in stapel) stapel.popover = 'manual'; document.documentElement.append(stapel);
   glocke.addEventListener('click', () => oeffne(tafel.hidden));
