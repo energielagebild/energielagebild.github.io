@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-24T13:14:45Z",
+ "stand": "2026-12-24T14:20:01Z",
  "rows": [
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T13:41:00+00:00",
+   "titel": "Jahresrückblick 2026: Total Energies übernimmt Enerparc",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-total-energies-uebernimmt-enerparc/",
+   "teaser": "Der französische Konzern will direkt zwei Gigawatt an Photovoltaik-Anlagen aus dem Portfolio und fünf Gigawatt in Entwicklung befindliche Projekte sowie das Handelsgeschäft von Enerparc übernehmen. Total Energies hat zudem das „exklusive Recht“ auf den Kauf der restlichen drei Gigawatt an Anlagen und Projekten des insolventen Hamburger Unternehmens. Dieser Artikel wurde erstmals am 2. Dezember 2026 veröffentlicht."
+  },
   {
    "datum": "2026-12-24",
    "ts": "2026-12-24T12:12:00+00:00",
@@ -55,6 +64,17 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-eu-nimmt-photovoltaik-wechselrichter-ins-visier-risikoreiche-abhaengigkeiten-sollen-verringert-werden/",
    "teaser": "Die Europäische Kommission hat Wechselrichter als eine von zwei Lieferketten benannt, in denen im Rahmen ihres neuen „DiversifyEU“-Pakets schneller gehandelt werden muss. Sie verwies dabei auf die hohe Abhängigkeit von 80 Prozent bei Wechselrichtern für Photovoltaik-Anlagen und 60 Prozent bei Wechselrichtern für Batteriespeicher. Dieser Artikel wurde erstmals am 10. Dezember 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-24",
+   "ts": "2026-12-24T01:00:00+00:00",
+   "titel": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Natural-Gas/Gas-Demand-After-2027-Depends-on-Whether-Will-AI-Pay-for-Itself.html",
+   "teaser": "Wall Street is split on whether AI revenue will grow fast enough to pay for the data center buildout, which is the trillion-dollar question for future gas demand.",
+   "titel_de": "Die Gasnachfrage nach 2027 hängt davon ab, ob sich KI selbst finanziert",
+   "teaser_de": "An der Wall Street herrscht Uneinigkeit darüber, ob die Einnahmen aus der KI schnell genug wachsen werden, um den Ausbau der Rechenzentren zu finanzieren – eine Frage, die sich auf eine Billion US-Dollar beläuft und die Zukunft der Gasnachfrage betrifft."
   },
   {
    "datum": "2026-12-24",
@@ -119,26 +139,6 @@
    "quelle": "AktienCheck.de",
    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT0h6SVlNS1RiTnFLXzRZNnNzSXY2UDhDajBBcVNCelYyeXlHSGVCOXZmdmxleE9RRUs2dWlEVmFZOURGdlRkYzBQOXAtTF9lUUNEdGlRT2ZWdGtvOE15SFBQdGlhYVZ4MkxXMWpGYjVrYXFyU1B1dzFIeGNXWmQzYm4ta24wSmxjWlpGclJVQ3hrLWprYmNMaDNTOHV0VkVKWFBFZQ?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T17:30:00+00:00",
-   "titel": "Germany's Chemical Industry Braces for a Tougher 2027",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Germanys-Chemical-Industry-Braces-for-a-Tougher-2027.html",
-   "teaser": "Following a brief reprieve earlier this year, Germany’s chemicals industry expects a more difficult 2027 amid high energy and raw material costs, which are expected to expose the structural weakness of Europe’s chemicals sector.",
-   "titel_de": "Deutschlands Chemieindustrie bereitet sich auf ein schwierigeres Jahr 2027 vor",
-   "teaser_de": "Nach einer kurzen Atempause zu Beginn dieses Jahres rechnet die deutsche Chemieindustrie aufgrund der hohen Energie- und Rohstoffkosten mit einem schwierigeren Jahr 2027, das voraussichtlich die strukturellen Schwächen des europäischen Chemiesektors offenlegen wird."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T16:37:00+00:00",
-   "titel": "AgNes-Festlegung veröffentlicht – Bestandsschutz für Großspeicher nur noch bis 31.12.",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/23/agnes-festlegung-veroeffentlicht-bestandsschutz-fuer-grossspeicher-nur-noch-bis-31-12/",
-   "teaser": "In der nun veröffentlichten Festlegung zur Reform der Allgemeinen Netzentgeltsystematik Strom (AgNes) gibt es nur wenige Änderungen zum vorher konsultierten Entwurf. Die gemeinschaftliche Gebäudeversorgung erwirkt die Gleichstellung mit Mieterstrom, Datum für finale Investitionsentscheidung bleibt der 31.12. Wir geben einen Überblick über die neue Systematik."
   },
   {
    "datum": "2026-12-23",

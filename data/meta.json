@@ -1,63 +1,63 @@
 {
- "updated": "2026-12-24T13:14:45Z",
+ "updated": "2026-12-24T14:20:01Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "energy-charts/price": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": false,
    "at": "2026-12-23T14:19:06Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "energy-charts/europa": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "nur 1 Länder",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "agsi": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "energy-charts/heat_preis": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "energy-charts/heat_ee": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "energy-charts/frequency": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "keine Daten",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "live-proxy": {
    "ok": true,
@@ -65,55 +65,53 @@
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "energy-charts/mixvergleich": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "kraftwerke": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "grenzfluss": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "keine vollständigen Grenzflüsse",
-   "tried": "2026-12-24T13:14:45Z"
+   "tried": "2026-12-24T14:20:01Z"
   },
   "rekorde (26 Wochen neu)": {
    "ok": true,
    "at": "2026-12-20T16:16:15Z"
   },
   "wetter": {
-   "ok": false,
-   "at": "2026-12-24T09:53:30Z",
-   "error": "The read operation timed out",
-   "tried": "2026-12-24T13:14:45Z"
+   "ok": true,
+   "at": "2026-12-24T14:20:01Z"
   },
   "aachen": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   },
   "yahoo/aktien": {
    "ok": true,
-   "at": "2026-12-24T13:14:45Z"
+   "at": "2026-12-24T14:20:01Z"
   }
  }
 }
