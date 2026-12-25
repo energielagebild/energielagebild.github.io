@@ -1,6 +1,28 @@
 {
- "stand": "2026-12-25T19:58:04Z",
+ "stand": "2026-12-25T23:54:27Z",
  "rows": [
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T22:00:00+00:00",
+   "titel": "World’s Largest Wind Farm Begins Operations in North Sea",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Wind-Power/Worlds-Largest-Wind-Farm-Begins-Operations-in-North-Sea.html",
+   "teaser": "The blades have started turning on the world’s largest wind farm, located about 74 miles off England’s Norfolk coast. First power was generated from the Hornsea 3 offshore wind farm project, which is jointly owned by Denmark’s Ørsted and Apollo-managed funds. The site covers about 269 square miles or 696 square kilometers.",
+   "titel_de": "Weltgrößter Windpark nimmt in der Nordsee den Betrieb auf",
+   "teaser_de": "Die Rotorblätter des größten Windparks der Welt, der etwa 74 Meilen vor der Küste Englands in Norfolk liegt, haben begonnen, sich zu drehen. Der erste Strom wurde aus dem Offshore-Windparkprojekt Hornsea 3 erzeugt, das sich im gemeinsamen Besitz der von Ørsted und Apollo verwalteten dänischen Fonds befindet. Das Gelände umfasst etwa 269 Quadratmeilen oder 696 Quadratkilometer."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T20:00:00+00:00",
+   "titel": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Can-Nigeria-Become-an-Oil-Powerhouse-and-a-Clean-Energy-Leader.html",
+   "teaser": "Nigeria is steadily expanding its oil and gas production while also pursuing long-term ambitions to develop its renewable energy capacity to support a green transition. The government hopes to add value to drilling operations by developing the country’s refining capacity. Meanwhile, the development of more wind and solar projects is expected to help Nigeria achieve its longer-term energy security goals.",
+   "titel_de": "Kann Nigeria ein Ölkraftwerk und ein Vorreiter bei sauberer Energie werden?",
+   "teaser_de": "Nigeria baut seine Öl- und Gasproduktion stetig aus und verfolgt gleichzeitig langfristige Ambitionen, seine Kapazitäten für erneuerbare Energien auszubauen, um einen grünen Wandel zu unterstützen. Die Regierung hofft, den Bohrbetrieb durch den Ausbau der Raffineriekapazitäten des Landes aufzuwerten. Unterdessen wird erwartet, dass die Entwicklung weiterer Wind- und Solarprojekte Nigeria dabei helfen wird, seine längerfristigen Energiesicherheitsziele zu erreichen."
+  },
   {
    "datum": "2026-12-25",
    "ts": "2026-12-25T16:27:00+00:00",
@@ -68,17 +90,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T18:00:00+00:00",
-   "titel": "These Zombie Energy Projects Are Rising From the Dead",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/These-Zombie-Energy-Projects-Are-Rising-From-the-Dead.html",
-   "teaser": "Over the course of the global clean energy transition, we’ve been promised many silver-bullet solutions that were supposed to save the world and the climate, from nuclear fusion to algal biofuels to green hydrogen. As of today, none of those panaceas have materialized. Some are still in the pipeline, inching ever closer to scientific and economic viability, while others have been lost to the sands of time.",
-   "titel_de": "Diese Zombie-Energieprojekte erheben sich von den Toten",
-   "teaser_de": "Im Zuge der globalen Energiewende hin zu sauberer Energie wurden uns viele Allheilmittel versprochen, die die Welt und das Klima retten sollten – von der Kernfusion über Algen-Biokraftstoffe bis hin zu grünem Wasserstoff. Bis heute hat sich keines dieser Allheilmittel verwirklicht. Einige befinden sich noch in der Entwicklung und kommen der wissenschaftlichen und wirtschaftlichen Umsetzbarkeit immer näher, während andere in den Tiefen der Vergangenheit verschwunden sind."
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-24T16:00:00+00:00",
    "titel": "Syria’s Energy Comeback Threatens Russia’s Middle Eastern Ambitions",
    "region": "Welt",
@@ -130,17 +141,6 @@
    "art": "presse",
    "titel_de": "Störung im Stromnetz von Montenegro",
    "teaser_de": "Am Morgen des 24. Dezember 2026 kam es im Stromnetz Montenegros zu einem schwerwiegenden Netzvorfall. Durch die vom Übertragungsnetzbetreiber (CGES) in Zusammenarbeit mit den benachbarten ÜNB ergriffenen Maßnahmen konnte die Stromversorgung im Übertragungsnetz innerhalb von weniger als einer Stunde vollständig wiederhergestellt werden. Der Rest des kontinentaleuropäischen Stromnetzes war von dem Vorfall nicht betroffen."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-23T23:00:00+00:00",
-   "titel": "$320 Billion LNG Investment Boom Revives Oversupply Fears",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/320-Billion-LNG-Investment-Boom-Revives-Oversupply-Fears.html",
-   "teaser": "Two months ago, the price of liquefied gas on the Asian spot market topped $30 per million British thermal units, as war-driven supply disruption weighed on market balance. Now, there's talk about a glut and dropping prices.",
-   "titel_de": "LNG-Investitionsboom im Wert von 320 Mrd. USD lässt Befürchtungen hinsichtlich eines Überangebots wieder aufleben",
-   "teaser_de": "Vor zwei Monaten überstieg der Preis für Flüssiggas auf dem asiatischen Spotmarkt 30 US-Dollar pro Million British Thermal Units, da die kriegsbedingten Lieferunterbrechungen das Marktgleichgewicht belasteten. Jetzt ist von einem Überangebot und sinkenden Preisen die Rede."
   },
   {
    "datum": "2026-12-23",
@@ -238,7 +238,7 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T22:23:00+00:00",
+   "ts": "2026-12-22T22:27:57+00:00",
    "titel": "Argentina's YPF, Shell apply for investment scheme for $23 billion energy projects",
    "region": "Industrie",
    "quelle": "Reuters",
@@ -251,7 +251,7 @@
    "ts": "2026-12-22T19:30:12+00:00",
    "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
    "region": "Industrie",
-   "quelle": "Onvista",
+   "quelle": "OnVista",
    "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
    "teaser": ""
   },
