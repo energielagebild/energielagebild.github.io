@@ -1,6 +1,51 @@
 {
- "stand": "2026-12-25T06:34:55Z",
+ "stand": "2026-12-25T14:18:23Z",
  "rows": [
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T12:08:00+00:00",
+   "titel": "Jahresrückblick 2026: MiSpeL-Festlegung ist beschlossen – die Umsetzung dauert noch",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-mispel-festlegung-ist-beschlossen-die-umsetzung-dauert-noch/",
+   "teaser": "23 Gigawattstunden an Heimspeichern und 3,3 Millionen Fahrzeuge können bald im Stromnetz vermarktet werden. Die Regeln stehen, jetzt kommt es auf die Umsetzung der Netzbetreiber an. Ein Jahr dürfte der Rollout noch dauern. Dieser Artikel wurde erstmals am 5.10.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T10:04:00+00:00",
+   "titel": "Jahresrückblick 2026: Max Glas, was kann KI dem Solarteur von Angebot bis Netzanmeldung abnehmen? – pv magazine Podcast",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-max-glas-was-kann-ki-dem-solarteur-von-angebot-bis-netzanmeldung-abnehmen-pv-magazine-podcast/",
+   "teaser": "Bisher war teure Spezialsoftware nötig, um Prozesse im Unternehmen zu digitalisieren, jetzt hilft schon ein preisgünstiges KI-Tool bei Angebotserstellung, Dokumentation oder Netzanmeldung. Im Podcast diskutieren wir mit Maximilian Glas, von AI Worx wie Solarteure den Einstieg schaffen und damit die größten Zeitfresser im Büro zurückdrängen. Dieser Podcast wurde erstmals am 19.10.2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T09:44:00+00:00",
+   "titel": "Jahresrückblick 2026: Netzanschlüsse für Batteriespeicher: 574 Gigawatt angefragt, 54 Gigawatt zugesagt",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-netzanschluesse-fuer-batteriespeicher-574-gigawatt-angefragt-54-gigawatt-zugesagt/",
+   "teaser": "Die Zahl der Netzanschlussbegehren für Batteriespeicher ist 2025 stark gestiegen. Bei den Verteil- und Übertragungsnetzbetreibern gingen insgesamt 18.158 Anfragen über rund 574 Gigawatt Leistung und 1583 Gigawattstunden Kapazität ein. Anschlusszusagen erteilten die Netzbetreiber im Jahresverlauf für insgesamt gut 54 Gigawatt und 142 Gigawattstunden. Das ist deutlich mehr als im Vorjahr."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T08:37:00+00:00",
+   "titel": "Jahresrückblick 2026: Ausfall des Umspannwerks von Amprion verursacht Preisspitzen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-ausfall-des-umspannwerks-von-amprion-verursacht-preisspitzen/",
+   "teaser": "Erst gab es einen vermutlichen Anschlag auf das Umspannwerk von 50 Hertz und dann einen Vorfall rund um ein Umspannwerk von Amprion. Letzteres führte dazu, dass Kraftwerke mit 4,2 Gigawatt Gesamtleistung vom Netz gingen und die Preise für Regel- und Ausgleichsenergie sowie Minutenreserve in die Höhe schossen. Dieser Artikel wurde erstmals am 2. 9. 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T07:01:00+00:00",
+   "titel": "Jahresrückblick 2026: Photovoltaik-Anlagen in Deutschland haben längere Lebensdauer als erwartet",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-photovoltaik-anlagen-in-deutschland-haben-laengere-lebensdauer-als-erwartet/",
+   "teaser": "Forscher analysierten Daten aus 16 Jahren von über einer Million Photovoltaik-Anlagen in Deutschland und stellten fest, dass die jährliche Degradation bei nur 0,52 bis 0,61 Prozent liegt. Das ist nur halb so viel wie zuvor angenommen. Dieser Artikel wurde erstmals am 19. März 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
   {
    "datum": "2026-12-24",
    "ts": "2026-12-24T20:00:00+00:00",
@@ -65,48 +110,13 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T13:41:00+00:00",
-   "titel": "Jahresrückblick 2026: Total Energies übernimmt Enerparc",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-total-energies-uebernimmt-enerparc/",
-   "teaser": "Der französische Konzern will direkt zwei Gigawatt an Photovoltaik-Anlagen aus dem Portfolio und fünf Gigawatt in Entwicklung befindliche Projekte sowie das Handelsgeschäft von Enerparc übernehmen. Total Energies hat zudem das „exklusive Recht“ auf den Kauf der restlichen drei Gigawatt an Anlagen und Projekten des insolventen Hamburger Unternehmens. Dieser Artikel wurde erstmals am 2. Dezember 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T12:12:00+00:00",
-   "titel": "Jahresrückblick 2026: Ein Prozent der weltweiten Agrarfläche bietet Platz für 32,8 Terawatt Agri-Photovoltaik",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-ein-prozent-der-weltweiten-agrarflaeche-bietet-platz-fuer-328-terawatt-agri-photovoltaik/",
-   "teaser": "Laut einem Positionspapier des Global Solar Council könnte Agri-Photovoltaik theoretisch auf 32,8 Terawatt skaliert werden – gut das Zehnfache der heute insgesamt installierten Photovoltaik-Leistung. Das größte regionale Potenzial bietet Afrika. Dieser Artikel wurde erstmals am 9. 12. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T11:34:00+00:00",
-   "titel": "Jahresrückblick 2026: Leag Clean Power und Sungrow realisieren 4000 Megawattstunden-Speicher in Boxberg",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-leag-clean-power-und-sungrow-realisieren-4000-megawattstunden-speicher-in-boxberg/",
-   "teaser": "Die „GigaBattery Boxberg 1000“ soll ab August 2027 gebaut werden. Die Inbetriebnahme des 4-Stunden-Speichers ist für Oktober 2028 geplant. Dieser Artikel wurde erstmals am 7. Dezember 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T10:06:00+00:00",
-   "titel": "Jahresrückblick 2026: SMA eröffnet 80 Millionen Euro teure Gigawatt Factory in Deutschland",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-sma-eroeffnet-80-millionen-euro-teure-gigawatt-factory-in-deutschland/",
-   "teaser": "Mit dem Ausbau seiner Fertigung reagiert das Unternehmen auf die steigende Nachfrage nach verlässlicher Energieinfrastruktur. Bei voller Auslastung verfügt das Werk über eine jährliche Produktionskapazität von mehr als 60 Gigawatt. Dieser Artikel wurde erstmals am 17. September 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T08:11:00+00:00",
-   "titel": "Jahresrückblick 2026: Insolvenzen in Photovoltaik- und Speicherbranche treffen immer größere Unternehmen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-insolvenzen-in-photovoltaik-und-speicherbranche-treffen-immer-groessere-unternehmen/",
-   "teaser": "Fast jede zehnte Großinsolvenz, also von Unternehmen mit mehr als zehn Millionen Euro Umsatz im Jahr, kam aus dem Photovoltaik- und Speichersektor. Neben Installations- und Handelsfirmen sind mittlerweile auch Projektentwickler und Speicherhersteller betroffen, wie der neue Quartalsbericht von Falkensteg zeigt. Dieser Artikel wurde erstmals am 23. November 2026 veröffentlicht."
+   "ts": "2026-12-24T14:14:00+00:00",
+   "titel": "Why ExxonMobil's Low Debt Matters in a Volatile Energy Market",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPV0FKZHpONVhxaldfMTIzR1hMeHZ6U0VtUmpnQTZhaHpCLWVQNkdoMFFucFlGWFA5bGNTTzJQN1BBRWp5cThTTGJESWZwcjZhaXRESTNySGNOT0J1TGNLZkpwaW5Ud212SGZacVExakJ0YVlJbndTdXVjNy02amZUUEVUNVVzbkpDTDBZanZsWGY?oc=5",
+   "teaser": "",
+   "titel_de": "Warum die niedrige Verschuldung von ExxonMobil in einem volatilen Energiemarkt wichtig ist"
   },
   {
    "datum": "2026-12-24",
@@ -149,6 +159,15 @@
    "region": "Industrie",
    "quelle": "AktienCheck.de",
    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT0h6SVlNS1RiTnFLXzRZNnNzSXY2UDhDajBBcVNCelYyeXlHSGVCOXZmdmxleE9RRUs2dWlEVmFZOURGdlRkYzBQOXAtTF9lUUNEdGlRT2ZWdGtvOE15SFBQdGlhYVZ4MkxXMWpGYjVrYXFyU1B1dzFIeGNXWmQzYm4ta24wSmxjWlpGclJVQ3hrLWprYmNMaDNTOHV0VkVKWFBFZQ?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T14:21:00+00:00",
+   "titel": "Omterra (Siemens Energy): Der Verkauf rückt näher",
+   "region": "Industrie",
+   "quelle": "Der Aktionär",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOUGw5TDZadlRkeDFNWUdxYWtzVXRDSG1zYk5SS3hjd1pBR0dJWHJNaXFRRVFzUkNSSFFvNUhOYmVuSDNlMkJuY2g2RjF4dlJLTnYzcXAwb3gwU1BOV0hnbnNvTC1HcWlseGFuRGJ6NW5WSHhTNWF1MHF0UEd2cEVZR0habEFuTkxUYlFCVERQY3BiR0h1eThWX29FaFFjWnZETW1aV0dDaXJRM2NNaExmSWZVTXBlTmZYZ1ZzQnNR?oc=5",
    "teaser": ""
   },
   {
@@ -316,16 +335,6 @@
   },
   {
    "datum": "2026-12-21",
-   "ts": "2026-12-21T16:47:35+00:00",
-   "titel": "ExxonMobil threatens to end FuelCell Energy deal over patent dispute",
-   "region": "Industrie",
-   "quelle": "Hartford Business Journal",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQYzNwMl9xdW1iMXliZWVyMFZZMUM0eGNnSHRYT21zVFR4RDc3QTBmOUdzNGJuRzRZVmJ1YXhGdVhPSUZKWHdyYWEtMm51ajhwLVZiMlFsU3NYNzQ0Ym9aWnJvZlNwQVZMMlJVS2hSQmJua2hpWXpDZ2tSZk5UOUtIWUFKRGFlUUhndDR1cGFURmdnQWVCWi14VHRDSi0waGJ5WW5vOE1IQUs4QQ?oc=5",
-   "teaser": "",
-   "titel_de": "ExxonMobil droht, den Vertrag mit FuelCell Energy wegen eines Patentstreits zu beenden"
-  },
-  {
-   "datum": "2026-12-21",
    "ts": "2026-12-21T11:20:00+00:00",
    "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
    "region": "Deutschland",
@@ -373,15 +382,6 @@
    "teaser": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future b.wehrmann Fri, 18 Dec 2026 - 11:26",
    "titel_de": "Vorschau 2027: Die Umsetzung und Bezahlbarkeit der Energiepläne wird die Zukunft der Regierung Merz prägen",
    "teaser_de": "Vorschau 2027: Umsetzung und Bezahlbarkeit der Energiepläne werden die Zukunft der Merz-Regierung prägen b.wehrmann Fr, 18.12.2026 - 11:26 Uhr"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T09:08:00+00:00",
-   "titel": "Omterra (Siemens Energy): Bereit für die Aufholjagd",
-   "region": "Industrie",
-   "quelle": "Der Aktionär",
-   "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQVlZrTTBqNHBpVENMSjduRkl4VkpaREdoeV9LUmp3V28yZTBaY1ZZeVJ4eml6a21rRjRjbExkMDVwTVMyVXhXU1diRm1yZHAwWXUxVURSbWdSNE9MYkxIaTQ1YjVuMXVoZl9DTHRYUUdJX21RWTBIY1FWUTF1VHpuandBdUpULWQ5VzBTZlMwTFp6Tm1faGNhYkVuUlRVX3ZVRDUzdkZLV2t1dw?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-18",
