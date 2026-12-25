@@ -18,7 +18,9 @@
   const kRow = (id) => S.k.find((r) => r.id === id);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  /* Zahl und Einheit bleiben in einer Zeile (geschütztes Leerzeichen), sonst steht das %-Zeichen am Handy allein in der nächsten */
+  const fest = (s) => String(s).replace(/(\d) (?=(?:%|€|ct|°C|m?Hz|[kMGT]Wh?|PJ|Mt|km|kg|kV|V|Mrd|Mio|Pp|MWp|m\/s|W\/m²)(?![\wäöüß]))/g, '$1\u00a0');
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = fest(txt); return e; };
   const safeUrl = (u) => /^https?:\/\//.test(u || '') ? u : null;
   const berlinDay = (d = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d);
   /* Mitternacht in Berlin als Unix-Sekunden (Sommer-/Winterzeit beachtet) */
@@ -398,6 +400,9 @@
     card.append(srcNode(r, 'src'));
   }
 
+  /* „Tagesveränderung +0,04 Pp.“ kürzer, damit es am Handy in eine Zeile passt */
+  const vortag = (s) => (s || '').replace(/^Tagesveränderung (.+)$/, '$1 zum Vortag');
+
   function drawText() {
     $$('[data-k]').forEach((e, ix) => {
       const r = kRow(e.dataset.k); if (!r) { e.textContent = '–'; return; }
@@ -409,7 +414,7 @@
     $$('[data-tile]').forEach((card) => { const r = kRow(card.dataset.tile); card.hidden = !r; if (r) tile(card, r); });
     if (S.vb) $$('[data-fakt]').forEach((card) => { const r = (S.vb.fakten || []).find((f) => f.id === card.dataset.fakt); card.hidden = !r; if (r) { tile(card, r, { info: false }); addIcon(card, r.id); } });
     const ee = kRow('ee_heute'); if (ee) $('#kpi-ee-s').textContent = ee.kontext && ee.kontext.includes('zuletzt') ? 'zuletzt ' + ee.kontext.split('zuletzt ')[1] : 'Anteil an der Last';
-    const g = kRow('gas_de'); if (g) $('#kpi-gas-s').textContent = g.kontext || 'Füllstand Deutschland';
+    const g = kRow('gas_de'); if (g) $('#kpi-gas-s').textContent = fest(vortag(g.kontext) || 'Füllstand Deutschland');
     if (S.ee30 && S.ee30.length) {
       const v = S.ee30.map((r) => +r.anteil); const mm = v.reduce((a, b) => a + b, 0) / v.length; const lo = S.ee30[v.indexOf(Math.min(...v))];
       $('#ee30-mittel').textContent = nf(mm, 1);
@@ -745,13 +750,20 @@
     const line = svg.append('path').datum(d).attr('fill', 'none').attr('stroke', `url(#${gid})`).attr('stroke-width', 2.4).attr('stroke-linecap', 'round').attr('d', d3.line().x((r) => x(r.i)).y((r) => y(r.v)).curve(curve));
     if (first('preis')) { const L = line.node().getTotalLength(); line.attr('stroke-dasharray', L).attr('stroke-dashoffset', L).transition().duration(1400).ease(d3.easeCubicOut).attr('stroke-dashoffset', 0).on('end', () => line.attr('stroke-dasharray', null)); area.attr('opacity', 0).transition().delay(300).duration(1100).attr('opacity', 1); }
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(avg)).attr('y2', y(avg)).attr('stroke', C.faint).attr('stroke-dasharray', '3 3');
-    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', y(avg) - 5).text(`Ø ${nf(avg, S.ct ? 1 : 0)}`);
-    const mx = d3.greatest(d, (r) => r.v), mn = d3.least(d, (r) => r.v);
+    const mx = d3.greatest(d, (r) => r.v), mn = d3.least(d, (r) => r.v), belegt = [];
     [[mx, 'Hoch', -9], [mn, 'Tief', 15]].forEach(([r, l, dy]) => {
       svg.append('circle').attr('cx', x(r.i)).attr('cy', y(r.v)).attr('r', 3).attr('fill', C.surface).attr('stroke', C.fg).attr('stroke-width', 1.4);
       const anc = x(r.i) < m.l + 50 ? 'start' : x(r.i) > W - 70 ? 'end' : 'middle';
       svg.append('text').attr('class', 'ann').attr('x', x(r.i)).attr('y', y(r.v) + dy).attr('text-anchor', anc).text(`${l} ${nf(r.v, S.ct ? 1 : 0)} · ${r.zeit}`);
+      const bx = x(r.i) - (anc === 'start' ? 0 : anc === 'end' ? 100 : 50); belegt.push([bx, y(r.v) + dy - 11, bx + 100, y(r.v) + dy + 3]);
     });
+    /* „Ø“ steht an der Durchschnittslinie dort, wo die Kurve am weitesten weg ist */
+    const oB = 48; let oP = [m.l + 6, y(avg) - 5], oS = -1;
+    for (let ox = m.l + 6; ox < W - m.r - oB; ox += 8) for (const oy of [y(avg) - 5, y(avg) + 14]) {
+      if (belegt.some((q) => ox < q[2] && ox + oB > q[0] && oy - 11 < q[3] && oy + 3 > q[1])) continue;
+      const s = Math.min(24, d3.min(d.filter((r) => x(r.i) > ox - 5 && x(r.i) < ox + oB + 5), (r) => { const a = y(r.v); return a < oy - 11 ? oy - 11 - a : a > oy + 3 ? a - oy - 3 : 0; }) ?? 24); if (s > oS + .5) { oS = s; oP = [ox, oy]; }
+    }
+    svg.append('text').attr('class', 'ann').attr('x', oP[0]).attr('y', oP[1]).text(`Ø ${nf(avg, S.ct ? 1 : 0)}`);
     if (S.preis.datum === berlinDay()) { const k = nowIdx(d.map((r) => r.zeit)); if (k >= 0) { svg.append('line').attr('x1', x(k)).attr('x2', x(k)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', C.faint).attr('stroke-dasharray', '2 3'); svg.append('circle').attr('cx', x(k)).attr('cy', y(d[k].v)).attr('r', 4.5).attr('fill', C.y).attr('stroke', C.surface).attr('stroke-width', 2); } }
     const dot = svg.append('circle').attr('r', 3.5).attr('fill', C.fg).style('opacity', 0); const t = tip(box);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
@@ -857,14 +869,15 @@
     const R = K.reihe, cur = R[R.length - 1], prev = R[R.length - 2], jahr = R.find((r) => r.datum >= String(+cur.datum.slice(0, 4) - 1) + cur.datum.slice(4)) || R[0];
     const mw = K.mwst || .19; const max = Math.ceil(Math.max(...FUEL.map(([k]) => cur[k] || 0)) * 2 + .5) / 2;
     const cols = [C.o, C.cool, C.g2]; const lbl = ['Produkt, Transport & Händler', 'Energiesteuer & CO₂-Preis', 'Mehrwertsteuer'];
-    box.replaceChildren(); box.classList.add('tanks');
+    box.replaceChildren(); box.classList.add('tanks'); const schmal = innerWidth <= 720;
     FUEL.forEach(([k, name], ix) => {
       const b = cur[k]; if (b == null) return; const n = cur[k + '_netto'];
       const mwst = b - b / (1 + mw), steuer = n != null ? Math.max(0, b / (1 + mw) - n) : 0, prod = n != null ? n : b / (1 + mw);
       const t = el('div', 'tank liter');
       const W = 160, X0 = 30, X1 = 130, RX = (X1 - X0) / 2, RY = 9, TOP = 24, BOT = 222, H = BOT - TOP, px = H / max;
       const lvl = BOT - b * px;
-      const svg = sv('svg', { viewBox: `0 0 ${W} 250`, role: 'img', 'aria-label': `${name}: ${nf(b, 2)} Euro je Liter, davon ${nf(steuer + mwst, 2)} Euro Steuern` });
+      /* Handy: Bild enger zuschneiden, dann werden Säule und Schrift größer (Schriftgrößen dazu in style.css) */
+      const svg = sv('svg', { viewBox: schmal ? '20 0 142 250' : `0 0 ${W} 250`, role: 'img', 'aria-label': `${name}: ${nf(b, 2)} Euro je Liter, davon ${nf(steuer + mwst, 2)} Euro Steuern` });
       const defs = sv('defs', {}, svg); const cid = nid('lc'), sid = nid('ls');
       const body = `M${X0},${TOP} a${RX},${RY} 0 0 1 ${2 * RX},0 V${BOT} a${RX},${RY} 0 0 1 ${-2 * RX},0 Z`;
       sv('path', { d: body }, sv('clipPath', { id: cid }, defs));
@@ -877,7 +890,7 @@
       const parts = [[mwst, 2], [steuer, 1], [prod, 0]]; let y = BOT;
       let topC = null; parts.forEach(([v, ci], j) => { const h = v * px + (j === 2 ? 260 : 0); if (v <= 0) return; const tp = topC == null ? 4 : 0; if (topC == null) topC = cols[ci]; sv('rect', { x: X0 - 4, y: y + tp, width: X1 - X0 + 8, height: Math.max(0, h - tp), fill: cols[ci] }, lv);
         if (j < 2) sv('rect', { x: X0 - 4, y: y + v * px - .6, width: X1 - X0 + 8, height: 1.2, fill: 'rgba(0,0,0,.25)' }, lv);
-        if (v * px > 22) { const tx = sv('text', { x: W / 2, y: y + Math.min(v * px, 120) / 2 + 4, class: 'lval' }, lv); tx.textContent = nf(v, 2); }
+        if (v * px > 22) { const tx = sv('text', { x: W / 2, y: y + Math.min(v * px, 120) / 2 + (tp ? 7 : 5), class: 'lval' + (ci === 2 ? ' hell' : '') }, lv); tx.textContent = nf(v, 2); }
         y += v * px; });
       const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 8} H${X0 - len * 2} Z`; };
       sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: topC || cols[2], opacity: .45 }, sv('g', {}, lv));
@@ -1117,10 +1130,11 @@
     const ee = kRow('ee_heute'); const rows = G2.rows.slice();
     if (ee) rows.splice(1, 0, { name: 'Strom im Netz heute', v: +ee.wert, live: true, txt: 'Wer heute an einer normalen Steckdose lädt' });
     rows.forEach((r, i) => {
-      const li = el('div', 'gr-r' + (r.live ? ' gr-live' : '') + (r.hi ? ' hi' : '')); li.style.setProperty('--d', i * 70 + 'ms');
+      const voll = !r.bis && r.v > 100; // mehr Ökostrom als Verbrauch: Batterie ist randvoll, der Überschuss steht darin
+      const li = el('div', 'gr-r' + (voll ? ' voll' : '') + (r.live ? ' gr-live' : '') + (r.hi ? ' hi' : '')); li.style.setProperty('--d', i * 70 + 'ms');
       const n = el('div', 'gr-n'); n.append(el('b', null, r.name), el('span', null, r.txt || ''));
       /* ein einziger Balken: fester Teil bis zum unteren Wert, gestreift bis zum oberen, nahtlos */
-      const bt = el('div', 'gr-bt'); const f = el('i', 'f' + (r.bis ? ' rng' : '')); f.style.setProperty('--w', (r.bis || r.v) / 100); if (r.bis) f.style.setProperty('--s', r.v / r.bis * 100 + '%'); bt.append(f);
+      const bt = el('div', 'gr-bt'); const f = el('i', 'f' + (r.bis ? ' rng' : '')); f.style.setProperty('--w', Math.min(100, r.bis || r.v) / 100); if (r.bis) f.style.setProperty('--s', r.v / r.bis * 100 + '%'); bt.append(f); if (voll) bt.append(el('span', 'gr-plus', `+${nf(r.v - 100, 1)} % Überschuss`));
       const p = el('div', 'gr-p', r.bis ? `${nf(r.v, 0)}–${nf(r.bis, 0)} %` : nf(r.v, r.v % 1 ? 1 : 0) + ' %');
       li.append(n, bt, p); box.append(li);
     });
@@ -1245,7 +1259,7 @@
       const d = el('div', 'mo-k sk-k'); const l = el('span'); const i = el('i'); i.style.background = c; l.append(i, a); const b = el('b', null, pc(x)); d.append(l, b, el('em', null, nf(x, 1) + ' GW')); return d; }));
     /* Maße */
     const H = narrow ? 460 : 420, m = { t: 34, b: 8 }; const [svg, W] = svgIn(box, H);
-    const labW = narrow ? 78 : 168, nw = 8, gap = narrow ? 7 : 9, hubW = 8;
+    const labW = narrow ? 88 : 168, nw = 8, gap = narrow ? 7 : 9, hubW = 8;
     const xL = labW, xR = W - labW - nw, hx = (xL + nw + xR) / 2 - hubW / 2;
     const k = (H - m.t - m.b - gap * (Math.max(L.length, R.length) - 1)) / tot;
     const place = (arr) => { const hsum = d3.sum(arr, (d) => d.v * k) + gap * (arr.length - 1); let y = m.t + (H - m.t - m.b - hsum) / 2; arr.forEach((d) => { d.h = Math.max(2, d.v * k); d.y0 = y; y += d.h + gap; }); };
@@ -1360,7 +1374,7 @@
     const g0 = sv('g', {}, svg); const codes = new Set(['DE', ...Object.keys(GR_PT)]);
     geo.countries.filter((f) => codes.has(f.id) || ['IT', 'GB', 'HU', 'SK', 'SI', 'LT', 'HR'].includes(f.id)).forEach((f) => sv('path', { d: path(f), class: 'gr-c' + (f.id === 'DE' ? ' de' : codes.has(f.id) ? ' nb' : '') }, g0));
     const de = proj([10.4, 51.1]); const mx = Math.max(1, d3.max(G.laender, (l) => Math.abs(l[key]))); const t = tip(box);
-    const sum = d3.sum(G.laender, (l) => l[key]);
+    const sum = d3.sum(G.laender, (l) => l[key]); const hin = [], orte = [];
     G.laender.forEach((l, i) => {
       const p = GR_PT[l.code]; if (!p) return; const q = proj(p); const v = l[key]; const imp = v > 0; const a = imp ? q : de, b = imp ? de : q;
       const dx = b[0] - a[0], dy = b[1] - a[1]; const cx = (a[0] + b[0]) / 2 - dy * .18, cy = (a[1] + b[1]) / 2 + dx * .18;
@@ -1369,10 +1383,23 @@
       sv('path', { d, class: 'gr-base', stroke: c, 'stroke-width': w }, gg);
       if (Math.abs(v) >= .02) sv('path', { d, class: 'gr-flow', 'stroke-width': Math.max(1.2, w * .35), style: `--sp:${(3.2 - Math.min(2.2, Math.abs(v) / mx * 2.2)).toFixed(2)}s;--d:${i * 60}ms` }, gg);
       sv('circle', { cx: q[0], cy: q[1], r: 3.5, fill: c }, svg);
-      const tx = sv('text', { x: q[0], y: q[1] + (q[1] < de[1] ? -10 : 18), class: 'gr-t', 'text-anchor': 'middle' }, svg); tx.textContent = `${l.code} ${Math.abs(v) < .02 ? '0' : (imp ? '+' : '−') + nf(Math.abs(v), 1)}`;
+      for (let k = 0; k <= 1; k += .04) hin.push([(1 - k) ** 2 * a[0] + 2 * k * (1 - k) * cx + k * k * b[0], (1 - k) ** 2 * a[1] + 2 * k * (1 - k) * cy + k * k * b[1], w / 2]);
+      hin.push([q[0], q[1], 4]); orte.push([q, `${l.code} ${Math.abs(v) < .02 ? '0' : (imp ? '+' : '−') + nf(Math.abs(v), 1)}`]);
       gg.addEventListener('pointerenter', () => showTip(box, t, [[l.land], [Math.abs(v) < .02 ? 'kein Austausch' : imp ? `${nf(v, 2)} GW nach Deutschland` : `${nf(-v, 2)} GW ins Ausland`, '', c]], q[0], q[1] - 20)); gg.addEventListener('pointerleave', () => { t.style.opacity = 0; });
     });
     sv('circle', { cx: de[0], cy: de[1], r: 16, class: 'gr-hub' }, svg); const ht = sv('text', { x: de[0], y: de[1] + 4, class: 'gr-ht', 'text-anchor': 'middle' }, svg); ht.textContent = 'DE';
+    /* Beschriftung: rund um den Punkt die Stelle, an der sie weder Leitungen noch Punkte noch andere Schrift trifft */
+    const frei = [];
+    orte.forEach(([q, s]) => {
+      const tx = sv('text', { class: 'gr-t', 'text-anchor': 'middle' }, svg); tx.textContent = s; const bw = (tx.getComputedTextLength() || s.length * 7) / 2 + 2; let best = null;
+      [[0, q[1] < de[1] ? -12 : 13], [0, q[1] < de[1] ? 13 : -12], [q[0] < de[0] ? -bw - 7 : bw + 7, 0], [q[0] < de[0] ? bw + 7 : -bw - 7, 0], [-bw, -12], [bw, -12], [-bw, 13], [bw, 13], [0, 20], [0, -19]].forEach(([ox, oy], n) => {
+        const x = q[0] + ox, y = q[1] + oy, r = [x - bw, y - 7, x + bw, y + 7];
+        let c = n * .3 + hin.filter((h) => h[0] > r[0] - h[2] && h[0] < r[2] + h[2] && h[1] > r[1] - h[2] && h[1] < r[3] + h[2]).length * 3;
+        if (frei.some((f) => r[0] < f[2] && r[2] > f[0] && r[1] < f[3] && r[3] > f[1])) c += 40; if (r[0] < 2 || r[2] > W - 2 || r[1] < 2 || r[3] > H - 2) c += 60; if (Math.hypot(Math.max(0, Math.abs(x - de[0]) - bw), Math.max(0, Math.abs(y - de[1]) - 7)) < 18) c += 40;
+        if (!best || c < best.c) best = { c, x, y, r };
+      });
+      frei.push(best.r); tx.setAttribute('x', best.x); tx.setAttribute('y', best.y + 4);
+    });
     legendSet('#gr-legend', [[C.cool, 'Import nach Deutschland'], [C.o, 'Export'], [C.g3, 'kein Austausch']]);
     const sb = $('#gr-sub'); if (sb) sb.textContent = sum >= 0 ? `Deutschland importiert ${S.grMode === 'tag' ? 'heute im Mittel' : 'gerade'} netto ${nf(sum, 1)} GW. Die Pfeile zeigen die physikalischen Flüsse über jede Grenze.` : `Deutschland exportiert ${S.grMode === 'tag' ? 'heute im Mittel' : 'gerade'} netto ${nf(-sum, 1)} GW. Die Pfeile zeigen die physikalischen Flüsse über jede Grenze.`;
     const tg = $('#gr-tag'); if (tg) tg.textContent = S.grMode === 'tag' ? 'Tagesmittel' : `${G.stand} Uhr`;
@@ -1410,8 +1437,9 @@
   /* 30 Tage */
   function drawEE30() {
     const box = $('#c-ee30'); if (!S.ee30 || !S.ee30.length) { box.replaceChildren(el('p', 'err', 'Daten derzeit nicht verfügbar.')); return; }
-    const d = S.ee30.map((r) => ({ dt: new Date(r.datum + 'T12:00:00Z'), v: +r.anteil })); const H = 240, m = { t: 14, r: 6, b: 24, l: 38 }; const [svg, W] = svgIn(box, H);
-    const x = d3.scaleBand().domain(d.map((r, i) => i)).range([m.l, W - m.r]).padding(.3); const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+    const d = S.ee30.map((r) => ({ dt: new Date(r.datum + 'T12:00:00Z'), v: +r.anteil })); const H = 240, m = { t: 14, r: 6, b: 24, l: 43 }; const [svg, W] = svgIn(box, H);
+    /* an sehr windigen Tagen deckt Ökostrom mehr als den ganzen Verbrauch, dann wächst die Skala mit */
+    const x = d3.scaleBand().domain(d.map((r, i) => i)).range([m.l, W - m.r]).padding(.3); const y = d3.scaleLinear().domain([0, Math.max(100, Math.ceil(d3.max(d, (r) => r.v) / 20) * 20)]).range([H - m.b, m.t]);
     yGrid(svg, y, m, W, (v) => v + ' %');
     const f = d3.utcFormat('%d.%m.'), f2 = d3.utcFormat('%d.%m.%Y'), step = W < 500 ? 10 : 5;
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d.map((r, i) => i).filter((i) => i % step === 0)).tickSize(0).tickPadding(9).tickFormat((i) => f(d[i].dt)));
@@ -1419,10 +1447,13 @@
     const bars = svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('rx', Math.min(3, x.bandwidth() / 2)).attr('fill', (r) => heat(.15 + r.v / 100 * .85));
     if (first('ee30')) bars.attr('y', y(0)).attr('height', 0).transition().delay((r, i) => i * 15).duration(600).ease(d3.easeCubicOut).attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v));
     else bars.attr('y', (r) => y(r.v)).attr('height', (r) => y(0) - y(r.v));
+    /* Schrift an einer Linie dort, wo die Balken unter ihr bleiben, möglichst weit rechts; sonst wo sie am niedrigsten sind */
+    const platz = (br, linie) => { let b = null; for (let x0 = W - m.r - br; x0 >= m.l + 2; x0 -= 4) { const h = d3.max(d, (r, i) => (x(i) + x.bandwidth() > x0 - 3 && x(i) < x0 + br + 3 ? r.v : 0)); if (h < linie) return x0; if (!b || h < b[1]) b = [x0, h]; } return b ? b[0] : m.l + 6; };
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(80)).attr('y2', y(80)).attr('stroke', C.mute).attr('stroke-dasharray', '4 4');
-    svg.append('text').attr('class', 'ann').attr('x', W - m.r).attr('y', y(80) - 6).attr('text-anchor', 'end').text('Ziel 2030 · 80 %');
+    svg.append('text').attr('class', 'ann').attr('x', platz(100, 80)).attr('y', y(80) - 6).text('Ziel 2030 · 80 %');
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(avg)).attr('y2', y(avg)).attr('stroke', C.fg).attr('stroke-width', 1);
-    svg.append('text').attr('class', 'ann').attr('x', m.l + 6).attr('y', y(avg) - 6).text(`Ø ${nf(avg, 1)} %`);
+    const xo = platz(56, avg); svg.append('rect').attr('class', 'ann-bg').attr('x', xo - 4).attr('y', y(avg) - 20).attr('width', 62).attr('height', 17).attr('rx', 5);
+    svg.append('text').attr('class', 'ann').attr('x', xo + 1).attr('y', y(avg) - 7).text(`Ø ${nf(avg, 1)} %`);
     const t = tip(box);
     bars.on('pointerenter', function (ev, r) { d3.select(this).attr('opacity', .7); showTip(box, t, [[f2(r.dt)], [nf(r.v, 1) + ' % erneuerbar']], +this.getAttribute('x'), +this.getAttribute('y') - 30); })
       .on('pointerleave mouseleave', function () { d3.select(this).attr('opacity', 1); t.style.opacity = 0; });
@@ -1432,11 +1463,11 @@
   function drawJahr() {
     const box = $('#c-jahr'); if (!S.jahr.length) return;
     const d = S.jahr.map((r) => ({ j: +r.jahr, v: +r.anteil, a: r.art })); const ist = d.filter((r) => r.a !== 'Ziel'), ziel = d.find((r) => r.a === 'Ziel');
-    const H = 260, m = { t: 26, r: 24, b: 24, l: 38 }; const [svg, W] = svgIn(box, H);
+    const H = 260, m = { t: 26, r: 24, b: 24, l: 43 }; const [svg, W] = svgIn(box, H);
     const x = d3.scaleLinear().domain([2000, 2030]).range([m.l, W - m.r]); const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
     yGrid(svg, y, m, W, (v) => v + ' %');
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(W < 460 ? [2000, 2010, 2020, 2030] : [2000, 2005, 2010, 2015, 2020, 2025, 2030]).tickSize(0).tickPadding(9).tickFormat(d3.format('d')));
-    const last = ist[ist.length - 1];
+    const last = ist[ist.length - 1], eng = ist.length > 1 && x(last.j) - x(ist[ist.length - 2].j) < 34; // die letzten zwei Jahre liegen am Handy zu dicht für zwei Zahlen nebeneinander
     svg.append('rect').attr('x', x(last.j)).attr('y', m.t).attr('width', x(2030) - x(last.j)).attr('height', H - m.t - m.b).attr('fill', C.fg).attr('opacity', .025);
     svg.append('path').datum(ist).attr('fill', C.o).attr('opacity', .12).attr('d', d3.area().x((r) => x(r.j)).y0(y(0)).y1((r) => y(r.v)).curve(d3.curveMonotoneX));
     const line = svg.append('path').datum(ist).attr('fill', 'none').attr('stroke', C.o).attr('stroke-width', 2.2).attr('d', d3.line().x((r) => x(r.j)).y((r) => y(r.v)).curve(d3.curveMonotoneX));
@@ -1445,10 +1476,10 @@
       svg.append('line').attr('x1', x(last.j)).attr('y1', y(last.v)).attr('x2', x(ziel.j)).attr('y2', y(ziel.v)).attr('stroke', C.mute).attr('stroke-dasharray', '4 4');
       svg.append('circle').attr('cx', x(ziel.j)).attr('cy', y(ziel.v)).attr('r', 5).attr('fill', C.surface).attr('stroke', C.fg).attr('stroke-width', 1.5);
       svg.append('text').attr('class', 'ann').attr('x', x(ziel.j) - 10).attr('y', y(ziel.v) - 12).attr('text-anchor', 'end').text(`Ziel ${ziel.v} %`);
-      svg.append('text').attr('class', 'ann').attr('x', (x(last.j) + x(2030)) / 2).attr('y', H - m.b - 10).attr('text-anchor', 'middle').text(`+${nf((ziel.v - last.v) / (ziel.j - last.j), 1)} Pp./Jahr nötig`);
+      svg.append('text').attr('class', 'ann').attr('x', W - m.r).attr('y', H - m.b - 10).attr('text-anchor', 'end').text(`+${nf((ziel.v - last.v) / (ziel.j - last.j), 1)} Pp./Jahr nötig`);
     }
     const dots = svg.selectAll('circle.p').data(ist).join('circle').attr('class', 'p').attr('cx', (r) => x(r.j)).attr('cy', (r) => y(r.v)).attr('r', 3.5).attr('fill', (r) => r.a === 'vorläufig' ? C.surface : C.y).attr('stroke', C.y).attr('stroke-width', 1.5);
-    svg.selectAll('text.v').data(ist).join('text').attr('class', 'v').attr('x', (r) => x(r.j)).attr('y', (r) => y(r.v) - 11).attr('text-anchor', (r, i) => i === 0 ? 'start' : 'middle').style('fill', C.fg).text((r) => nf(r.v, 1));
+    svg.selectAll('text.v').data(ist).join('text').attr('class', 'v').attr('x', (r) => x(r.j) + (eng && r === last ? 9 : 0)).attr('y', (r) => y(r.v) + (eng && r === last ? 13 : -11)).attr('text-anchor', (r, i) => i === 0 || (eng && r === last) ? 'start' : eng && r === ist[ist.length - 2] ? 'end' : 'middle').style('fill', C.fg).text((r) => nf(r.v, 1));
     const t = tip(box); dots.on('pointerenter', (ev, r) => showTip(box, t, [[String(r.j)], [nf(r.v, 1) + ' %', r.a === 'vorläufig' ? 'vorläufig' : '']], x(r.j), y(r.v) - 30)).on('pointerleave mouseleave', () => { t.style.opacity = 0; });
   }
 
@@ -1809,7 +1840,7 @@
       sv('ellipse', { cx: W / 2, cy: BOT + 18, rx: RX + 8, ry: 5, fill: 'rgba(0,0,0,.35)' }, svg);
       const fig = el('div', 'tk-fig'); fig.append(svg); fig.style.setProperty('--d', ix * 160 + 'ms');
       const top = el('div', 'top'); const b = el('b', null, nf(v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, name), b);
-      t.append(fig, top, el('div', 'c2 t-' + (r.bewertung || 'neutral'), r.kontext || ''), srcNode(r, 'src')); box.append(t);
+      t.append(fig, top, el('div', 'c2 t-' + (r.bewertung || 'neutral'), vortag(r.kontext)), srcNode(r, 'src')); box.append(t);
     });
   }
 
@@ -1872,7 +1903,7 @@
     const blk = S.vb && S.vb.gas_import; if (!blk || !window.d3) return;
     let geo; try { geo = await loadGeo(); } catch (e) { return; }
     box.replaceChildren(); box.classList.add('gasflow');
-    const W = 420, H = 330; const share = (k) => (blk.rows.find((r) => r.name.startsWith(k)) || {}).wert || 0;
+    const W = 420, H = 330, ZL = innerWidth <= 720 ? 18 : 15; const share = (k) => (blk.rows.find((r) => r.name.startsWith(k)) || {}).wert || 0;
     const feats = geo.countries.filter((f) => ['DE', 'NL', 'BE', 'LU', 'FR', 'DK', 'NO', 'SE', 'PL', 'CZ', 'AT', 'CH', 'GB'].includes(f.id));
     const proj = d3.geoConicConformal().parallels([48, 58]).rotate([-9, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: 'MultiPoint', coordinates: [[1.6, 47.4], [17, 47.4], [1.6, 59.6], [17, 59.6]] });
     const path = d3.geoPath(proj);
@@ -1896,7 +1927,7 @@
       sv('path', { d, class: 'pipe', stroke: col(s), 'stroke-width': w(s) }, fl);
       sv('path', { d, class: 'gas', 'stroke-width': Math.max(1.2, w(s) * .42), style: `--sp:${2.2 + i * .3}s` }, fl);
       sv('circle', { cx: o.a[0], cy: o.a[1], r: 3, fill: col(s) }, fl);
-      const t = sv('text', { x: o.lab[0], y: o.lab[1], class: 'fl', 'text-anchor': o.anchor }, svg); t.textContent = o.k; const p = sv('tspan', { x: o.lab[0], dy: 15, class: 'fp' }, t); p.textContent = nf(s, 0) + ' %';
+      const t = sv('text', { x: o.lab[0], y: o.lab[1], class: 'fl', 'text-anchor': o.anchor }, svg); t.textContent = o.k; const p = sv('tspan', { x: o.lab[0], dy: ZL, class: 'fp' }, t); p.textContent = nf(s, 0) + ' %';
     });
     /* LNG: Schiffe vor der Küste, Terminals an Nord- und Ostsee */
     const lng = share('LNG'); const terms = [[8.13, 53.58, 7.6, 54.55], [9.14, 53.89, 8.6, 54.75], [13.62, 54.5, 13.9, 55.25], [13.65, 54.14, 14.6, 54.75]];
@@ -1909,7 +1940,7 @@
       sv('circle', { cx: b[0], cy: b[1], r: 2.6, fill: '#fff' }, fl);
       sv('path', { d: curve(b, hub, .05), class: 'pipe thin', stroke: heat(.42), 'stroke-width': 1 }, fl);
     });
-    const lp = P(16.2, 55.75); const lt = sv('text', { x: lp[0], y: lp[1], class: 'fl', 'text-anchor': 'middle' }, svg); lt.textContent = 'LNG-Schiffe'; const lpp = sv('tspan', { x: lp[0], dy: 15, class: 'fp' }, lt); lpp.textContent = nf(lng, 0) + ' %';
+    const lp = P(16.2, 55.75); const lt = sv('text', { x: lp[0], y: lp[1], class: 'fl', 'text-anchor': 'middle' }, svg); lt.textContent = 'LNG-Schiffe'; const lpp = sv('tspan', { x: lp[0], dy: ZL, class: 'fp' }, lt); lpp.textContent = nf(lng, 0) + ' %';
     sv('circle', { cx: hub[0], cy: hub[1], r: 22, class: 'hub-ring' }, svg); sv('circle', { cx: hub[0], cy: hub[1], r: 15, class: 'hub' }, svg);
     const ht = sv('text', { x: hub[0], y: hub[1] + 4, class: 'hl', 'text-anchor': 'middle' }, svg); ht.textContent = 'DE';
     const fig = el('div', 'g-fig'); fig.append(svg);
@@ -1968,7 +1999,7 @@
         if (e < 1 || !MOTION) { n.x = tx; n.y = ty; n.vx = n.vy = 0; } else { n.x += n.vx * dt * 6; n.y += n.vy * dt * 6; }
         n.R = n.r * n.s * (1 + n.hov * .07);
         const w = e < 1 ? n.d.wert * (1 - (1 - e) ** 3) : n.d.wert, tt = nf(w, 0); if (tt !== n.wert) { n.wert = tt; n.num.textContent = tt; }
-        n.lb.classList.toggle('da', e >= 1);
+        n.lb.classList.toggle('fertig', e >= 1);
       });
       /* berühren sich zwei Wolken, weichen sie aus (die kleinere stärker) */
       for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) {
@@ -2081,7 +2112,9 @@
     const build = () => {
       const W = Math.max(280, Math.round(wrap.clientWidth || 640)), H = Math.max(320, Math.round(wrap.clientHeight || 560));
       const dm = data(); size = W + 'x' + H + ':' + dm.size;
-      const top = W < 520 ? 64 : 74, bot = W < 520 ? 62 : 52;
+      /* Handy: Karte zwischen Kopf und Farbskala einpassen, damit Länder nicht unter der Schrift liegen */
+      const kopf = wrap.parentElement.querySelector('.c-h'), skala = wrap.parentElement.querySelector('.heat-leg'), b0 = wrap.getBoundingClientRect();
+      const top = W < 520 ? kopf.getBoundingClientRect().bottom - b0.top + 12 : 74, bot = W < 520 ? b0.bottom - skala.getBoundingClientRect().top + 12 : 52;
       const proj = d3.geoConicConformal().parallels([40, 62]).rotate([-12, 0]).fitExtent([[18, top], [W - 18, H - bot]], fitGeo(dm));
       const path = d3.geoPath(proj);
       const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('class', 'emap').attr('role', 'img').attr('aria-label', 'Karte: Europa, Länder eingefärbt nach Ökostrom-Anteil heute');

@@ -53,7 +53,7 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 ## Themen (Navigation)
 
-Das Lagebild ist in sechs Themen gegliedert: Strom, Verbrauch, Märkte, Zukunft, Welt, News. Immer eines ist zu sehen, gewechselt wird über die Themenleiste (am PC oben, am Handy unten). `assets/dashboard.js` enthält die Liste `THEMEN` mit den Abschnitten je Thema, `fahreZu()` in `app.js` wechselt und springt. Ein neuer Abschnitt kommt in `_src/index.html` in das passende `<div class="thema">`. Die Kacheln im Kopf (nur PC) bekommen ihre Live-Werte aus `drawDash()`.
+Das Lagebild ist in sechs Themen gegliedert: Strom, Verbrauch, Märkte, Zukunft, Welt, News. Immer eines ist zu sehen, gewechselt wird über die Themenleiste (am PC oben, am Handy unten). `assets/dashboard.js` enthält die Liste `THEMEN` mit den Abschnitten je Thema, `fahreZu()` in `app.js` wechselt und springt. Ein neuer Abschnitt kommt in `_src/index.html` in das passende `<div class="thema">`. Die Kacheln im Kopf (nur PC) bekommen ihre Live-Werte aus `drawDash()`. Am Handy ruhen die runden Knöpfe Technik und Spiele halb im Rand und fahren beim Runterscrollen ganz hinaus (Klasse `fab-weg`), damit sie auf keinem Text liegen.
 
 ## Laufband
 
