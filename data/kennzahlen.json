@@ -12,10 +12,10 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 52.5,
+  "wert": 49.9,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 14:15 Uhr · zuletzt 42 %",
-  "bewertung": "gut",
+  "kontext": "Tagesmittel bis 20:00 Uhr · zuletzt 50 %",
+  "bewertung": "schlecht",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
  },
@@ -32,21 +32,21 @@
  {
   "id": "gas_de",
   "label": "Gasspeicher Deutschland",
-  "wert": 44.3,
+  "wert": 44.67,
   "einheit": "%",
-  "kontext": "Tagesveränderung +0,04 Pp.",
+  "kontext": "Tagesveränderung +0,37 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 23.12.2026",
+  "quelle": "GIE AGSI+, Gastag 24.12.2026",
   "link": "https://agsi.gie.eu/"
  },
  {
   "id": "gas_eu",
   "label": "Gasspeicher EU",
-  "wert": 54.78,
+  "wert": 54.74,
   "einheit": "%",
-  "kontext": "Tagesveränderung -0,17 Pp.",
+  "kontext": "Tagesveränderung +-0,00 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 23.12.2026",
+  "quelle": "GIE AGSI+, Gastag 24.12.2026",
   "link": "https://agsi.gie.eu/"
  },
  {

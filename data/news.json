@@ -1,6 +1,33 @@
 {
- "stand": "2026-12-25T14:18:23Z",
+ "stand": "2026-12-25T19:58:04Z",
  "rows": [
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T16:27:00+00:00",
+   "titel": "Kleinsterzeugungsanlagen: 10 Kilowatt als Steckersolar?",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/kleinsterzeugungsanlagen-mehr-als-steckersolar/",
+   "teaser": "pv+: Mit der VDE-AR-N 4105 gibt es eine neue Klasse von Anlagen, deren Leistung am Netzanschluss auf 800 Watt begrenzt ist, doch hinter dem Wechselrichter keine Leistungsbegrenzung vorsieht. Wie sinnvoll ist es für Haushalte, mit Einspeisebegrenzung Anlagen mit beispielsweise zehn Kilowatt Photovoltaik und zehn Kilowattstunden Speicher zu versehen, und was haben Handwerker von diesem Modell?"
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T15:24:00+00:00",
+   "titel": "Jahresrückblick 2026: 54 neue Netzanschlüsse im ersten Reifegradverfahren der Übertragungsnetzbetreiber vergeben – davon 35 für große Batteriespeicher und 12 für Rechenzentren",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-54-neue-netzanschluesse-im-ersten-reifegradverfahren-der-uebertragungsnetzbetreiber-vergeben-davon-35-fuer-grosse-batteriespeicher-und-12-fuer-rechenzentren/",
+   "teaser": "Die Anschlussleistung der Batteriespeicher, die ein Netzanschlussangebot erhalten, liegt bei insgesamt 12,4 Gigawatt. Insgesamt erhielten die Übertragungsnetzbetreiber fast 350 Netzanschlussbegehren und fordern nun von der Politik erneut eine Kontingentierung nach Anlagentypen für verbleibende und neu zu schaffende Anschlusskapazitäten. Dieser Artikel wurde erstmals am 1. Dezember 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T14:26:00+00:00",
+   "titel": "Jahresrückblick 2026: Solarpower Europe geht nun doch für 2026 von Photovoltaik-Rekordzubau von 69,2 Gigawatt in EU aus",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-solarpower-europe-geht-nun-doch-fuer-2026-von-photovoltaik-rekordzubau-von-692-gigawatt-in-eu-aus/",
+   "teaser": "Entgegen früherer Erwartungen wird nun wohl doch der bisherige Rekord aus dem Vorjahr leicht übertroffen. Für Deutschland rechnet der europäische Verband mit einem Photovoltaik-Zubau von 19,1 Gigawatt in diesem Jahr, womit es der größte Nachfragemarkt in der EU bleibt. Bis 2030 gehen die Prognosen allerdings von eher rückläufigen Zahlen aus. Dieser Artikel wurde erstmals am 15. Dezember 2026 veröffentlicht."
+  },
   {
    "datum": "2026-12-25",
    "ts": "2026-12-25T12:08:00+00:00",
@@ -27,24 +54,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-netzanschluesse-fuer-batteriespeicher-574-gigawatt-angefragt-54-gigawatt-zugesagt/",
    "teaser": "Die Zahl der Netzanschlussbegehren für Batteriespeicher ist 2025 stark gestiegen. Bei den Verteil- und Übertragungsnetzbetreibern gingen insgesamt 18.158 Anfragen über rund 574 Gigawatt Leistung und 1583 Gigawattstunden Kapazität ein. Anschlusszusagen erteilten die Netzbetreiber im Jahresverlauf für insgesamt gut 54 Gigawatt und 142 Gigawattstunden. Das ist deutlich mehr als im Vorjahr."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T08:37:00+00:00",
-   "titel": "Jahresrückblick 2026: Ausfall des Umspannwerks von Amprion verursacht Preisspitzen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-ausfall-des-umspannwerks-von-amprion-verursacht-preisspitzen/",
-   "teaser": "Erst gab es einen vermutlichen Anschlag auf das Umspannwerk von 50 Hertz und dann einen Vorfall rund um ein Umspannwerk von Amprion. Letzteres führte dazu, dass Kraftwerke mit 4,2 Gigawatt Gesamtleistung vom Netz gingen und die Preise für Regel- und Ausgleichsenergie sowie Minutenreserve in die Höhe schossen. Dieser Artikel wurde erstmals am 2. 9. 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T07:01:00+00:00",
-   "titel": "Jahresrückblick 2026: Photovoltaik-Anlagen in Deutschland haben längere Lebensdauer als erwartet",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-photovoltaik-anlagen-in-deutschland-haben-laengere-lebensdauer-als-erwartet/",
-   "teaser": "Forscher analysierten Daten aus 16 Jahren von über einer Million Photovoltaik-Anlagen in Deutschland und stellten fest, dass die jährliche Degradation bei nur 0,52 bis 0,61 Prozent liegt. Das ist nur halb so viel wie zuvor angenommen. Dieser Artikel wurde erstmals am 19. März 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
   },
   {
    "datum": "2026-12-24",
@@ -90,15 +99,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T15:29:00+00:00",
-   "titel": "Jahresrückblick 2026: BGH: Wohnungsgenossenschaft darf Mieter nicht zur Demontage einer Photovoltaik-Balkonanlage zwingen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/24/jahresrueckblick-2026-bgh-wohnungsgenossenschaft-darf-mieter-nicht-zur-demontage-einer-photovoltaik-balkonanlage-zwingen/",
-   "teaser": "Mit Verweis auf die Verpflichtung, die Anbringung eines Stecker-Solar-Geräts zu erlauben, urteilten die Richter, dass die Wohnungsgenossenschaft dessen Beseitigung nun nicht verlangen kann, auch wenn nicht alle Auflagen eingehalten wurden. Der Bundesgerichtshof wies damit eine Revision der Wohnungsgenossenschaft zurück. Dieser Artikel wurde erstmals am 26. 11. 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-24T15:08:00+00:00",
    "titel": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
    "region": "Welt",
@@ -107,16 +107,6 @@
    "teaser": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran.",
    "titel_de": "Öl gibt Kriegsaufschlag zurück, nachdem Tankerangriffe eine Rally ausgelöst haben",
    "teaser_de": "Ölhändler haben diese Woche die Kriegsprämie wieder in den Ölpreis eingepreist, nachdem Angriffe auf Tanker und Berichte über Angriffe auf saudi-arabische Energieanlagen das Risiko für die Versorgung im Nahen Osten erhöht hatten. Bis Mittwoch nahmen die Verkäufer einen Teil davon wieder zurück, nachdem Präsident Donald Trump erklärt hatte, dass die USA keinen unmittelbaren Plan für neue militärische Aktionen gegen den Iran hätten."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T14:14:00+00:00",
-   "titel": "Why ExxonMobil's Low Debt Matters in a Volatile Energy Market",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPV0FKZHpONVhxaldfMTIzR1hMeHZ6U0VtUmpnQTZhaHpCLWVQNkdoMFFucFlGWFA5bGNTTzJQN1BBRWp5cThTTGJESWZwcjZhaXRESTNySGNOT0J1TGNLZkpwaW5Ud212SGZacVExakJ0YVlJbndTdXVjNy02amZUUEVUNVVzbkpDTDBZanZsWGY?oc=5",
-   "teaser": "",
-   "titel_de": "Warum die niedrige Verschuldung von ExxonMobil in einem volatilen Energiemarkt wichtig ist"
   },
   {
    "datum": "2026-12-24",
@@ -159,15 +149,6 @@
    "region": "Industrie",
    "quelle": "AktienCheck.de",
    "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT0h6SVlNS1RiTnFLXzRZNnNzSXY2UDhDajBBcVNCelYyeXlHSGVCOXZmdmxleE9RRUs2dWlEVmFZOURGdlRkYzBQOXAtTF9lUUNEdGlRT2ZWdGtvOE15SFBQdGlhYVZ4MkxXMWpGYjVrYXFyU1B1dzFIeGNXWmQzYm4ta24wSmxjWlpGclJVQ3hrLWprYmNMaDNTOHV0VkVKWFBFZQ?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T14:21:00+00:00",
-   "titel": "Omterra (Siemens Energy): Der Verkauf rückt näher",
-   "region": "Industrie",
-   "quelle": "Der Aktionär",
-   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOUGw5TDZadlRkeDFNWUdxYWtzVXRDSG1zYk5SS3hjd1pBR0dJWHJNaXFRRVFzUkNSSFFvNUhOYmVuSDNlMkJuY2g2RjF4dlJLTnYzcXAwb3gwU1BOV0hnbnNvTC1HcWlseGFuRGJ6NW5WSHhTNWF1MHF0UEd2cEVZR0habEFuTkxUYlFCVERQY3BiR0h1eThWX29FaFFjWnZETW1aV0dDaXJRM2NNaExmSWZVTXBlTmZYZ1ZzQnNR?oc=5",
    "teaser": ""
   },
   {
@@ -254,6 +235,35 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T22:23:00+00:00",
+   "titel": "Argentina's YPF, Shell apply for investment scheme for $23 billion energy projects",
+   "region": "Industrie",
+   "quelle": "Reuters",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
+   "teaser": "",
+   "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T19:30:12+00:00",
+   "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
+   "region": "Industrie",
+   "quelle": "Onvista",
+   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T18:31:57+00:00",
+   "titel": "Shell reshapes power portfolio with two divestments",
+   "region": "Industrie",
+   "quelle": "Oil & Gas Journal",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdjYzcG5aNGlRdEhfNWZvNkJPQW1LRlhhU0ZsN0lwSFE4ZlJYeXVvR3E1TnhCWEtwTUlqbVp4WmRPVUFORzVkNjhWY3RTVjlubzk3cG82cVpKUFIwYUNGdkthSEhZZHZ1aGNsb1ZBblRveFBndkV2UVBPaGMyZGs4R1JoOXNLM2lyTC10X0VRY1draEJwYmlKZ1V3UW0teVhiYThFSU5B?oc=5",
+   "teaser": "",
+   "titel_de": "Shell gestaltet sein Energieportfolio mit zwei Veräußerungen neu"
   },
   {
    "datum": "2026-12-22",
@@ -353,16 +363,6 @@
   },
   {
    "datum": "2026-12-18",
-   "ts": "2026-12-18T15:53:21+00:00",
-   "titel": "Shell signs agreement to sell its French mobility business to DCC Energy",
-   "region": "Industrie",
-   "quelle": "Reuters",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOcWUyd1JFa2xJVHQ2NWw2U0toRmVOOUFxVGlnWFNMcm44aUFacFVZYUZ0WUFwS2tTWkxVMVVvOXAzekRnaEJOOU1kYVdiNDlpbmlMdWo5dHFBWjZLYkRMbXpULXZzSnJNR2FVX25tSmNDNkl5b1pkRW9TNFBLOHRFZ3dRRFdpc0lrdWQ4TFVXZ3duNXdjT2lvM19EMGdkMFo3cXRSVXduUmN6VGE4bDd0SnRaNk45aGxKZVE?oc=5",
-   "teaser": "",
-   "titel_de": "Shell unterzeichnet Vereinbarung zum Verkauf seines französischen Mobilitätsgeschäfts an DCC Energy"
-  },
-  {
-   "datum": "2026-12-18",
    "ts": "2026-12-18T12:10:52+00:00",
    "titel": "What the Democratic Republic of the Congo’s 2035 climate pledge means for forests",
    "region": "Welt",
@@ -456,17 +456,6 @@
    "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261216-versorgungssicherheitsmonitoring.html",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-15",
-   "ts": "2026-12-15T17:10:28+00:00",
-   "titel": "Q&A: Why China is joining ‘Corsia’ – and what it means for aviation emissions",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/qa-why-china-is-joining-corsia-and-what-it-means-for-aviation-emissions",
-   "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
-   "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
-   "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
   }
  ]
 }
