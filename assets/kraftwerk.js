@@ -639,11 +639,18 @@ function build(T, { card, stage, dots, onPick, A }) {
     renderer.render(scene, camera);
     // Punkte projizieren
     const W = stage.clientWidth, H = stage.clientHeight;
-    for (const id of ORDER) {
+    /* Handy: kein Punkt unter den Knöpfen rechts und keine zwei Punkte aufeinander, das gewählte Bauteil hat Vorrang */
+    const klein = W < 640, belegt = [], kn = card.querySelector('.pp-tools');
+    for (const id of klein && selId ? [selId, ...ORDER.filter((x) => x !== selId)] : ORDER) {
       const el = dotEls[id]; const p = dyn[id] ? dyn[id](tmpV) : anchor[id]; if (!p || !el) continue;
       const show = !(mdl.solo && mdl.solo()) && (id === selId || id === hovId || camera.position.distanceTo(p) < (DOTR[id] ?? 1e9));
       tmpV.copy(p).project(camera);
-      const vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
+      let vis = show && tmpV.z < 1 && Math.abs(tmpV.x) < 1.05 && Math.abs(tmpV.y) < 1.05;
+      if (vis && klein) {
+        const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H, lim = el.classList.contains('vis') ? 17 : 21;
+        vis = x > 6 && x < W - 6 && !(x > kn.offsetLeft - 13 && y < kn.offsetTop + kn.offsetHeight + 13) && !belegt.some((q) => Math.hypot(q[0] - x, q[1] - y) < lim);
+        if (vis) belegt.push([x, y]);
+      }
       el.classList.toggle('vis', vis);
       if (vis) el.style.transform = `translate3d(${((tmpV.x + 1) / 2 * W).toFixed(1)}px,${((1 - tmpV.y) / 2 * H).toFixed(1)}px,0)`;
     }
