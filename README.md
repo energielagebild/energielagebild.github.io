@@ -33,6 +33,8 @@ und http://localhost:8000 öffnen.
 
 Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für den Live-Graphen im Sekundentakt läuft deshalb ein kleiner, kostenloser Cloudflare Worker als Vermittler (`worker/live-proxy.js`). Er speichert nichts und braucht keine Schlüssel.
 
+Ist Energy-Charts gestört oder sind dessen Werte älter als 5 Minuten, holt der Worker die Frequenz von [netzfrequenzmessung.de](https://www.netzfrequenzmessung.de/aktuelles.htm) (alle 3 Sekunden ein Wert, nur für private Nutzung). Die Karte nennt immer die Quelle, die gerade läuft. Sobald Energy-Charts wieder frische Werte hat, schaltet er von selbst zurück.
+
 1. Kostenloses Konto auf https://dash.cloudflare.com anlegen.
 2. Links **Workers & Pages** → **Erstellen** → **Worker erstellen** („Hello World“), Name z. B. `energie-live` → **Bereitstellen**.
 3. **Code bearbeiten**, den Inhalt von `worker/live-proxy.js` komplett einfügen → **Bereitstellen**.

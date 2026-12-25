@@ -8,6 +8,9 @@
  *   /frequenz?s=300   Netzfrequenz, letzte s Sekunden (10–900). Der Worker fragt Energy-Charts
  *                     höchstens alle 10 s ab (die Quelle liefert ohnehin in Paketen) und hält
  *                     die letzten 15 Minuten im Speicher. Bei 429 bedient er aus dem Puffer.
+ *                     Ist Energy-Charts gestört oder älter als 5 Minuten, springt netzfrequenzmessung.de ein
+ *                     (Mittelwert über 3 s, nur private Nutzung, höchstens 1 Abfrage/s; hier höchstens alle 3 s).
+ *                     Das Feld quelle nennt, woher die Werte stammen: ec oder nfm. Quellen werden nie gemischt.
  *   /ec/public_power  Strommix (Durchreiche, 5 min Cache)
  *   /ec/price         Day-Ahead-Preis (Durchreiche, 5 min Cache)
  *   /ec/public_power_forecast  Prognose Last/Wind/Solar (Durchreiche, 15 min Cache)
@@ -93,17 +96,17 @@ async function upstream(url, ttl) {
 }
 
 /* Frequenz-Puffer im Speicher des Workers (pro Instanz) */
-const FQ = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null, last: '' };
+const FQ = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null, last: '', fails: 0 };
 async function refreshFreq() {
   const nowMs = Date.now();
   if (nowMs - FQ.fetchedAt < 10000 || nowMs < FQ.blockedUntil) return;
   if (FQ.pending) return FQ.pending;
   FQ.pending = (async () => {
-    FQ.fetchedAt = nowMs;
+    FQ.fetchedAt = nowMs; let ok = false;
     const now = Math.floor(nowMs / 1000);
     const from = FQ.t.length ? Math.max(now - 900, FQ.t[FQ.t.length - 1] - 30) : now - 900;
     try {
-      const r = await fetch(`${UPSTREAM}/v2/frequency?start=${from}&end=${now}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' } });
+      const r = await fetch(`${UPSTREAM}/v2/frequency?start=${from}&end=${now}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, signal: AbortSignal.timeout(8000) });
       FQ.last = `${r.status} ${new Date(nowMs).toISOString()}`;
       if (r.status === 429) { const ra = parseInt(r.headers.get('Retry-After') || '60', 10); FQ.blockedUntil = nowMs + Math.min(600, Math.max(10, ra || 60)) * 1000; FQ.last += ` retry ${ra}`; return; }
       if (!r.ok) return;
@@ -122,14 +125,62 @@ async function refreshFreq() {
       const m = new Map(FQ.t.map((t, i) => [t, FQ.v[i]]));
       ts.forEach((t, i) => { if (typeof vs[i] === 'number' && vs[i] > 49 && vs[i] < 51) m.set(t, vs[i]); });
       const keys = [...m.keys()].sort((a, b) => a - b).filter((t) => t >= now - 900);
-      FQ.t = keys; FQ.v = keys.map((t) => m.get(t));
-    } catch (e) { FQ.last = 'Fehler ' + e.message; } finally { FQ.pending = null; }
+      FQ.t = keys; FQ.v = keys.map((t) => m.get(t)); ok = ts.length > 0;
+    } catch (e) { FQ.last = 'Fehler ' + e.message; } finally {
+      FQ.pending = null; FQ.fails = ok ? 0 : FQ.fails + 1;
+      /* Bei anhaltender Störung nur noch einmal pro Minute nachfragen */
+      if (FQ.fails >= 3) FQ.blockedUntil = Math.max(FQ.blockedUntil, nowMs + 60000);
+    }
   })();
   return FQ.pending;
 }
 
+/* Ersatzquelle: https://www.netzfrequenzmessung.de/aktuelles.htm, liefert nur den neuesten Wert:
+   <r><f>49.976</f><z>2025-09-30T16:37:41+00:00</z></r> */
+const NFM = 'https://dat.netzfrequenzmessung.de:9080/frequenz.xml';
+const NF = { t: [], v: [], fetchedAt: 0, blockedUntil: 0, pending: null, last: '', fails: 0 };
+async function refreshErsatz() {
+  const nowMs = Date.now();
+  if (nowMs - NF.fetchedAt < 3000 || nowMs < NF.blockedUntil) return;
+  if (NF.pending) return NF.pending;
+  NF.pending = (async () => {
+    NF.fetchedAt = nowMs; let ok = false;
+    try {
+      const r = await fetch(NFM, { headers: { 'User-Agent': 'energie-lagebild-proxy' }, signal: AbortSignal.timeout(4000) });
+      NF.last = `${r.status} ${new Date(nowMs).toISOString()}`;
+      if (!r.ok) return;
+      const x = await r.text(), now = Date.now() / 1000;
+      const hz = parseFloat((x.match(/<f>\s*([\d.]+)\s*<\/f>/) || [])[1]), t = Math.floor(Date.parse((x.match(/<z>\s*([^<]+?)\s*<\/z>/) || [])[1]) / 1000);
+      if (!(hz > 49 && hz < 51) || !(Math.abs(now - t) < ERSATZ_FRISCH)) { NF.last += ' unbrauchbar'; return; }
+      ok = true;
+      if (NF.t.length && t <= NF.t[NF.t.length - 1]) return;
+      NF.t.push(t); NF.v.push(hz);
+      let i = 0; while (NF.t[i] < now - 900) i++;
+      NF.t.splice(0, i); NF.v.splice(0, i);
+    } catch (e) { NF.last = 'Fehler ' + e.message; } finally {
+      NF.pending = null; NF.fails = ok ? 0 : NF.fails + 1;
+      if (NF.fails >= 3) NF.blockedUntil = nowMs + 30000;
+    }
+  })();
+  return NF.pending;
+}
+
+/* Welche Quelle gilt? Energy-Charts, solange der neueste Wert höchstens 5 Minuten alt ist (üblich sind 1–3),
+   sonst die Ersatzquelle, sonst die Quelle mit dem jüngsten Wert. */
+const EC_FRISCH = 300, ERSATZ_FRISCH = 60;
+const alter = (q) => (q.t.length ? Date.now() / 1000 - q.t[q.t.length - 1] : Infinity);
+async function frequenz(ctx) {
+  const warte = (p, ms) => { ctx.waitUntil(p); return Promise.race([p, new Promise((f) => setTimeout(f, ms))]); };
+  /* Beide Quellen gleichzeitig fragen, sobald Energy-Charts nicht frisch ist: die Website wartet höchstens 5 s */
+  if (alter(FQ) <= EC_FRISCH) await warte(refreshFreq(), 2500);
+  else await Promise.all([warte(refreshFreq(), 2500), warte(refreshErsatz(), 4000)]);
+  if (alter(FQ) <= EC_FRISCH) return ['ec', FQ];
+  if (alter(NF) <= ERSATZ_FRISCH) return ['nfm', NF];
+  return alter(NF) < alter(FQ) ? ['nfm', NF] : ['ec', FQ];
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
@@ -138,10 +189,10 @@ export default {
     let res;
     if (url.pathname === '/frequenz') {
       const s = Math.min(900, Math.max(10, parseInt(url.searchParams.get('s') || '300', 10) || 300));
-      await refreshFreq();
-      const cut = Math.floor(Date.now() / 1000) - s; let i0 = 0; while (i0 < FQ.t.length && FQ.t[i0] < cut) i0++;
-      const body = JSON.stringify({ unix_seconds: FQ.t.slice(i0), data: FQ.v.slice(i0), fetched: Math.floor(FQ.fetchedAt / 1000), upstream: FQ.last });
-      res = new Response(body, { status: FQ.t.length ? 200 : 503, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+      const [quelle, Q] = await frequenz(ctx);
+      const cut = Math.floor(Date.now() / 1000) - s; let i0 = 0; while (i0 < Q.t.length && Q.t[i0] < cut) i0++;
+      const body = JSON.stringify({ unix_seconds: Q.t.slice(i0), data: Q.v.slice(i0), quelle, fetched: Math.floor(Q.fetchedAt / 1000), upstream: { ec: FQ.last, nfm: NF.last } });
+      res = new Response(body, { status: Q.t.length ? 200 : 503, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     } else if (url.pathname === '/smard/mix') {
       const now = Math.floor(Date.now() / 1000);
       const end = Math.min(now + 3600, parseInt(url.searchParams.get('end') || '0', 10) || now);

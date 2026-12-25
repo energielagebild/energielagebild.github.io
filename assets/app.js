@@ -9,7 +9,7 @@
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } } };
   const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && store.get('lagebild-motion') !== 'off';
   if (!MOTION) document.documentElement.classList.add('still');
-  const S = { ct: store.get('lagebild-ct') === '1', auto: store.get('lagebild-auto') !== 'off', q: '', k: [], mix: null, preis: null, ee30: null, jahr: [], erz: [], welt: [], europa: null, news: [], meta: null, vb: null, region: '', live: { mix: false, preis: false }, freq: { rows: [], live: false, at: null, endpoint: null } };
+  const S = { ct: store.get('lagebild-ct') === '1', auto: store.get('lagebild-auto') !== 'off', q: '', k: [], mix: null, preis: null, ee30: null, jahr: [], erz: [], welt: [], europa: null, news: [], meta: null, vb: null, region: '', live: { mix: false, preis: false }, freq: { rows: [], live: false, at: null, endpoint: null, quelle: 'ec' } };
   const once = new Set();
   const first = (key) => { if (!MOTION || once.has(key)) return false; once.add(key); return true; };
 
@@ -67,7 +67,7 @@
     S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter;
     if (v.aktien) { S.ak = v.aktien; akLive(); }
     S.hp = v.heat_preis; S.he = v.heat_ee;
-    if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.endpoint = v.frequenz.endpoint || null; }
+    if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.quelle = 'ec'; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
     if (S.zk) $$('[data-zfakt]').forEach((card) => { const r = (S.zk.h2.fakten || []).find((f) => f.id === card.dataset.zfakt); card.hidden = !r; if (r) tile(card, r, { info: false }); });
   }
@@ -144,6 +144,11 @@
     else if (js && Array.isArray(js.data)) out = js.data.map((d) => { const v = Object.values(d.values || {}).find((x) => typeof x === 'number'); return { t: Math.floor(Date.parse(d.timestamp) / 1000), hz: v }; });
     return out.filter((r) => typeof r.hz === 'number' && r.hz > 49 && r.hz < 51 && r.t > 0);
   }
+  /* Quellen der Frequenz: Energy-Charts, bei Störung netzfrequenzmessung.de. frisch = so alt darf der neueste Wert sein (s) */
+  const FQQ = {
+    ec: { n: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', note: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte mit 1–3 Minuten Verzug', u: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE', frisch: 300 },
+    nfm: { n: 'netzfrequenzmessung.de, Mittelwerte über 3 Sekunden', note: 'Ersatzquelle netzfrequenzmessung.de, alle 3 Sekunden ein Wert. Energy-Charts ist gerade gestört.', u: 'https://www.netzfrequenzmessung.de/', frisch: 60 },
+  };
   let freqPath = null, freqFails = 0, freqTimer = null;
   const FREQ_WIN = 180; // Sekunden im Live-Graphen
   function mergeFreq(rs) {
@@ -155,14 +160,18 @@
     const now = Math.floor(Date.now() / 1000);
     if (LIVE) {
       try {
-        const first = !S.freq.live; const rs = parseFreq(await j(`${LIVE}/frequenz?s=${first ? 900 : 300}`, 5000));
+        const js = await j(`${LIVE}/frequenz?s=${S.freq.live ? 300 : 900}`, 5000), rs = parseFreq(js), q = FQQ[js.quelle] ? js.quelle : 'ec';
         if (rs.length) {
+          const alt = S.freq.rows[S.freq.rows.length - 1], wechsel = q !== S.freq.quelle;
+          /* Quelle nur wechseln, wenn die bisherige veraltet ist oder die Hauptquelle wieder frische Werte hat; sonst spränge die Kurve hin und her */
+          if (S.freq.live && wechsel && alt && now - alt.t <= FQQ[S.freq.quelle].frisch && !(q === 'ec' && now - rs[rs.length - 1].t <= FQQ.ec.frisch)) { freqFails = 0; drawFreq(); return; }
+          const first = !S.freq.live || wechsel; S.freq.quelle = q;
           const oldLast = S.freq.rows.length ? S.freq.rows[S.freq.rows.length - 1].t : null;
           S.freq.rows = first ? rs : mergeFreq(rs); S.freq.live = true; freqFails = 0; S.freq.at = new Date().toISOString();
           const newLast = S.freq.rows[S.freq.rows.length - 1].t;
           /* Abstand merken, den die Quelle bis zum nächsten Paket braucht: daraus ergibt sich der Wiedergabe-Versatz */
           if (!first && oldLast && newLast > oldLast) { fc.gaps.push(now - oldLast); if (fc.gaps.length > 4) fc.gaps.shift(); }
-          if (first) fc.gaps = [now - newLast + 75];
+          if (first) { fc.gaps = [q === 'nfm' ? 6 : now - newLast + 75]; fc.D = fc.tShow = null; if (wechsel) drawStamps(); }
           drawFreq(true); melde('frequenz', S.freq.rows); return;
         }
       } catch (e) { /* unten */ }
@@ -182,7 +191,7 @@
   function startFreq() {
     const loop = async () => {
       if (!document.hidden || (LIVE && melder && melder.imHintergrund())) await pollFreq();
-      const wait = LIVE && document.hidden ? 60000 : LIVE ? (freqFails > 10 ? 30000 : freqFails ? 5000 : 2000) : (freqFails > 2 ? 600000 : 5000);
+      const wait = LIVE && document.hidden ? (S.freq.quelle === 'nfm' ? 5000 : 60000) : LIVE ? (freqFails > 10 ? 30000 : freqFails ? 5000 : 2000) : (freqFails > 2 ? 600000 : 5000);
       freqTimer = setTimeout(loop, wait);
     };
     loop();
@@ -202,8 +211,9 @@
     const rs = S.freq.rows; const last = rs.length ? rs[rs.length - 1] : null;
     const tag = $('#f-tag'), live = $('#f-live');
     if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
+    const note = $('#f-note'); if (note) note.textContent = FQQ[S.freq.quelle].note;
     const age = Date.now() / 1000 - last.t;
-    const isLive = S.freq.live && age < (LIVE ? 900 : 180);
+    const isLive = S.freq.live && age < (!LIVE ? 180 : S.freq.quelle === 'nfm' ? 120 : 900);
     tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
     if (!(isLive && LIVE && fc.cv)) freqText(last.hz, last.t);
     const box = $('#c-freq');
@@ -221,7 +231,7 @@
     fsNow(last.hz);
     const mfm = $('#m-f-mark'); if (mfm) mfm.style.left = Math.max(0, Math.min(100, 50 + dev / 400 * 100)) + '%';
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
-    Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: 'Energy-Charts (Fraunhofer ISE), Sekundenwerte', link: 'https://www.energy-charts.info/charts/frequency/chart.htm?l=de&c=DE' });
+    Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: FQQ[S.freq.quelle].n, link: FQQ[S.freq.quelle].u });
   }
   /* Frequenzleiter: Schutzstufen von 47 bis 52 Hz, aktueller Wert als Marker */
   const FST = [
@@ -2515,7 +2525,7 @@
     live15: () => [autoT(), 'alle 15 Minuten'],
     std: () => [autoT(), 'stündlich automatisch'],
     kw: () => [autoT(), 'Leistung stündlich, Kraftwerksliste monatlich (Marktstammdatenregister)'],
-    freq: () => [null, 'live, jede Sekunde'],
+    freq: () => [null, S.freq.quelle === 'nfm' ? 'live, alle 3 Sekunden' : 'live, jede Sekunde'],
     wx: () => [S.wx ? fmtDT.format(new Date(S.wx.stand)) + ' Uhr' : '', 'alle 3 Stunden (Wettermodell, keine Messwerte)'],
     fst: () => ['Regelwerk der Netzbetreiber, Bericht 2023', 'nur bei neuen Regeln'],
     da: () => [autoT(), 'stündlich, Preise für morgen ab etwa 13 Uhr'],
@@ -2564,6 +2574,7 @@
   /* Quellen: ein Register für alle Karten (Name, Link, Lizenz, Logo aus logos.js). Behördenlogos mit Bundesadler bewusst nicht, er ist als Hoheitszeichen geschützt. Jede Karte zeigt ihre Quellen verlinkt in der Stand-Zeile. */
   const QS = {
     ec: ['Energy-Charts (Fraunhofer ISE)', 'https://www.energy-charts.info/', 'CC BY 4.0', 'fraunhofer'],
+    nfm: ['netzfrequenzmessung.de (Ersatz für die Netzfrequenz)', 'https://www.netzfrequenzmessung.de/', 'private Nutzung'],
     smard: ['SMARD (Bundesnetzagentur)', 'https://www.smard.de/', 'CC BY 4.0', 'smard'],
     dwd: ['Deutscher Wetterdienst (Modell ICON)', 'https://www.dwd.de/', 'CC BY 4.0', 'dwd'],
     om: ['Open-Meteo', 'https://open-meteo.com/', 'CC BY 4.0', 'openmeteo'],
@@ -2637,6 +2648,7 @@
     const k = card.dataset.upd;
     const f = card.dataset.fakt ? ((S.vb && S.vb.fakten) || []).find((x) => x.id === card.dataset.fakt) : card.dataset.zfakt ? ((S.zk && S.zk.h2 && S.zk.h2.fakten) || []).find((x) => x.id === card.dataset.zfakt) : null;
     if (f) return idsOf(f.quelle);
+    if (k === 'freq') return [S.freq.quelle];
     if (SRCK[k]) { const h = (card.querySelector('h3') || {}).textContent || ''; const m = SRCH.find(([rx]) => rx.test(h)); return m ? m[1] : SRCK[k]; }
     if (k.startsWith('tile:')) { const r = kRow(k.slice(5)); return idsOf(r && r.quelle); }
     return [];
