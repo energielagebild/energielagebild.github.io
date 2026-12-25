@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-25T00:14:31Z",
+ "stand": "2026-12-25T06:34:55Z",
  "rows": [
   {
    "datum": "2026-12-24",
@@ -101,16 +101,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T09:24:00+00:00",
-   "titel": "Shell Completes $1.6B Sprng Energy Exit, Refines Power Strategy",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRlN5OWFTV1lhYlRpMEJXOFB4eHI0OHJwVmhPdFdPZUx3WEVZRXJKTk9rYmt0X3VPak9wd3AxZFNCZGNTQmtKNFBza3hnSG9OMDI0RnRSaVJsYzRKblhXeHdBUk5neVBvSm9RMlMtSFRkZk9MaGxZb0gzRzdHYjN1MFpKaktVWllyeEhV?oc=5",
-   "teaser": "",
-   "titel_de": "Shell schließt den Verkauf von Sprng Energy für 1,6 Mrd. USD ab und überarbeitet seine Energiestrategie"
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-24T08:11:00+00:00",
    "titel": "Jahresrückblick 2026: Insolvenzen in Photovoltaik- und Speicherbranche treffen immer größere Unternehmen",
    "region": "Deutschland",
@@ -164,7 +154,7 @@
   {
    "datum": "2026-12-23",
    "ts": "2026-12-23T13:54:00+00:00",
-   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie – RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
+   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie - RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
    "region": "Industrie",
    "quelle": "pv magazine Deutschland",
    "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
@@ -273,7 +263,18 @@
    "region": "Industrie",
    "quelle": "RWE",
    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T14:34:00+00:00",
+   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZV9CUjgxZzJpUy1WOHhXUjd0OVhXMUhwc05FVUtDUTRRZkdVbEt1TGFTOVl3cnhnM2RISDBva1Q4VExVNkh2QTBtMXRFQWxhRjlybUQtT1kyTVJLeGl4QXdIdGliWVJVMUZHQUVZNm5tWEhNblI4Q3dDMkR5NVNPbkJLaEZSLUc1WnZhVg?oc=5",
+   "teaser": "",
+   "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
   },
   {
    "datum": "2026-12-22",
@@ -283,6 +284,15 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/ATX-Netzteil-mit-eingebautem-Akku-ueberbrueckt-Stromausfaelle-11569615.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Der Hersteller FSP zeigt auf der CES ATX-Netzteile mit integrierten LiFePO-Akkus für eine USV-Funktion; fliegende DC-Netzteile mit Akkus gibt es bereits."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T13:06:25+00:00",
+   "titel": "Bekanntmachung der TenneT TSO GmbH Abschnitt 1 + 2",
+   "region": "Industrie",
+   "quelle": "Stadt Burghausen",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQRXRvZjhNXzZLczVGbzQyQUQwY0FzSzMyeFBySWJzTXZKamFYUnFXMFR4WDJ1TWtuNVJhVlN3SkVXTFl0cHpYYTVMdF9SMFFxc3NINF9YS0NpSHA2bWhzcjhQUENzWFBjSmJuU3lTUjg1WXRWU1FncVptTWU4LWtGYTFyOG9ua1NfYjIyamhkMFBuRkF4bnkwc3FNSEN3NWRqaVJN?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-22",
@@ -385,15 +395,6 @@
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
   },
   {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T03:19:53+00:00",
-   "titel": "Neue Kläger wollen RWE für seinen Anteil am Klimawandel zur Verantwortung ziehen",
-   "region": "Industrie",
-   "quelle": "taz.de",
-   "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE4zOW9EMkt5TGktMnptT3RBZ054eUJKWlBiZDRMQkc3bFVvcnZHeUR3cDdTM19oUXVhN3lsZ1N2RTNPMlFrMDhESmRiRG16dUxqY1dFLXIyT3Z2U3Z0bVNmc182SDBXUQ?oc=5",
-   "teaser": ""
-  },
-  {
    "datum": "2026-12-17",
    "ts": "2026-12-17T17:56:27+00:00",
    "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
@@ -466,16 +467,6 @@
    "teaser": "China’s aviation regulator has announced that the country will participate in global efforts to offset international flight emissions in 2027-2029.…",
    "titel_de": "Fragen und Antworten: Warum China sich „Corsia“ anschließt – und was das für die Luftfahrtemissionen bedeutet",
    "teaser_de": "Chinas Luftfahrtregulierungsbehörde hat angekündigt, dass sich das Land im Zeitraum 2027–2029 an den weltweiten Bemühungen zum Ausgleich der Emissionen internationaler Flüge beteiligen wird.…"
-  },
-  {
-   "datum": "2026-12-15",
-   "ts": "2026-12-15T03:00:00+00:00",
-   "titel": "Unabhängige Expertenkommission zum Energiewende-Monitoring legt ihren neuen Bericht vor",
-   "region": "Deutschland",
-   "quelle": "Bundeswirtschaftsministerium",
-   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261215-energiewende-monitoring.html",
-   "teaser": "",
-   "art": "presse"
   }
  ]
 }
