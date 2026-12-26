@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 63.4,
+  "wert": 61.2,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 05:45 Uhr · zuletzt 63 %",
+  "kontext": "Tagesmittel bis 11:45 Uhr · zuletzt 56 %",
   "bewertung": "gut",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
