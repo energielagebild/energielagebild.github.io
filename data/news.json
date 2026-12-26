@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-26T11:58:57Z",
+ "stand": "2026-12-26T17:38:09Z",
  "rows": [
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T16:00:00+00:00",
+   "titel": "7 Commodities That Could Choke the Clean Energy Boom",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Metals/Commodities/7-Commodities-That-Could-Choke-the-Clean-Energy-Boom.html",
+   "teaser": "We all know that lithium is absolutely critical to the clean energy transition, but it’s far from the only make-or-break critical mineral increasingly upholding the global energy sector. A wide range of obscure metals are now cash cows with increasing sway in the global economy.",
+   "titel_de": "7 Rohstoffe, die den Clean-Energy-Boom abwürgen könnten",
+   "teaser_de": "Wir alle wissen, dass Lithium für den Übergang zu sauberer Energie von entscheidender Bedeutung ist, aber es ist bei weitem nicht das einzige entscheidende Mineral, das den globalen Energiesektor zunehmend stützt. Eine Vielzahl unbekannter Metalle sind mittlerweile Cash Cows mit zunehmendem Einfluss auf die Weltwirtschaft."
+  },
   {
    "datum": "2026-12-26",
    "ts": "2026-12-26T05:30:00+00:00",
@@ -130,17 +141,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T01:00:00+00:00",
-   "titel": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/Gas-Demand-After-2027-Depends-on-Whether-Will-AI-Pay-for-Itself.html",
-   "teaser": "Wall Street is split on whether AI revenue will grow fast enough to pay for the data center buildout, which is the trillion-dollar question for future gas demand.",
-   "titel_de": "Die Gasnachfrage nach 2027 hängt davon ab, ob sich KI selbst finanziert",
-   "teaser_de": "An der Wall Street herrscht Uneinigkeit darüber, ob die Einnahmen aus der KI schnell genug wachsen werden, um den Ausbau der Rechenzentren zu finanzieren – eine Frage, die sich auf eine Billion US-Dollar beläuft und die Zukunft der Gasnachfrage betrifft."
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
    "titel": "Incident in the power system of Montenegro",
    "region": "Europa",
@@ -208,7 +208,7 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T09:04:33+00:00",
+   "ts": "2026-12-23T09:00:45+00:00",
    "titel": "DAX 40-Papier Siemens Energy-Aktie: So viel hätte eine Investition in Siemens Energy von vor 5 Jahren abgeworfen",
    "region": "Industrie",
    "quelle": "Finanzen.net",
@@ -266,16 +266,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T18:31:57+00:00",
-   "titel": "Shell reshapes power portfolio with two divestments",
-   "region": "Industrie",
-   "quelle": "Oil & Gas Journal",
-   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdjYzcG5aNGlRdEhfNWZvNkJPQW1LRlhhU0ZsN0lwSFE4ZlJYeXVvR3E1TnhCWEtwTUlqbVp4WmRPVUFORzVkNjhWY3RTVjlubzk3cG82cVpKUFIwYUNGdkthSEhZZHZ1aGNsb1ZBblRveFBndkV2UVBPaGMyZGs4R1JoOXNLM2lyTC10X0VRY1draEJwYmlKZ1V3UW0teVhiYThFSU5B?oc=5",
-   "teaser": "",
-   "titel_de": "Shell gestaltet sein Energieportfolio mit zwei Veräußerungen neu"
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T17:30:00+00:00",
    "titel": "Shell Ditches More Renewable Energy Assets",
    "region": "Industrie",
@@ -322,6 +312,16 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/ATX-Netzteil-mit-eingebautem-Akku-ueberbrueckt-Stromausfaelle-11569615.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Der Hersteller FSP zeigt auf der CES ATX-Netzteile mit integrierten LiFePO-Akkus für eine USV-Funktion; fliegende DC-Netzteile mit Akkus gibt es bereits."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T13:40:00+00:00",
+   "titel": "Is BP (BP) Stock Outpacing Its Oils-Energy Peers This Year?",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbTIyMUhEQ0RFRnRMQWRPZEVaZVJZeGV3bFI1M25nWWRpNVI2cHg1bDRXSEctZi1MTnE2dFg3YjdFYkRWNy04S2Myb0cxTzhDUWc1bTd1ZGFVc0t2eE85YzNkX2diTG5FZ1gwSGxiVEFXWUEyby1IR2o2ZGNRQTZmUktzbTZSTVJrMEE?oc=5",
+   "teaser": "",
+   "titel_de": "Übertrifft die BP-Aktie (BP) in diesem Jahr ihre Konkurrenten im Öl- und Energiesektor?"
   },
   {
    "datum": "2026-12-22",

@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 61.2,
+  "wert": 62.9,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 11:45 Uhr · zuletzt 56 %",
+  "kontext": "Tagesmittel bis 17:30 Uhr · zuletzt 75 %",
   "bewertung": "gut",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -32,7 +32,7 @@
  {
   "id": "gas_de",
   "label": "Gasspeicher Deutschland",
-  "wert": 44.67,
+  "wert": 44.68,
   "einheit": "%",
   "kontext": "Tagesveränderung +0,37 Pp.",
   "bewertung": "schlecht",
