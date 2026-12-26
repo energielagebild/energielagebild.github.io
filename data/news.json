@@ -1,6 +1,24 @@
 {
- "stand": "2026-12-26T17:38:09Z",
+ "stand": "2026-12-26T21:07:11Z",
  "rows": [
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T20:00:00+00:00",
+   "titel": "The Hidden Cost of the World’s Nuclear Revival",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-Hidden-Cost-of-the-Worlds-Nuclear-Revival.html",
+   "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy."
+  },
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T19:00:02+00:00",
+   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
+   "region": "Industrie",
+   "quelle": "The Motley Fool",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOS1JFM21CeHVrZzY0VTd6OE82and1Y1hzWDJZcHdhLU9EVlUycE1VUktlV2hQekJydnNfdzYtNHBNQWdTNWttd1I5QUxOeFdDSkJrTHdubWRDUFFrbnZvTm1mZGs2T3RQTUo0aDNhcHJIUlNabTFXZlpwOHZwb3ZjYmExeFpQNzk1cDNpLUNnS192T2JGalhmbUVfcmdicHNCVGZLcHJHNk05S19XYmtGTHUzVW1iVVU?oc=5",
+   "teaser": ""
+  },
   {
    "datum": "2026-12-26",
    "ts": "2026-12-26T16:00:00+00:00",
@@ -127,17 +145,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/bestenlisten/testsieger/top-10-speicher-fuer-balkonkraftwerk-im-test-ohne-cloud-lokal-steuerbar/9g7b03h?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Wir zeigen die besten Speicher für Balkonkraftwerke. Viele Modelle lassen sich inzwischen lokal über Home Assistant ansteuern."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T15:08:00+00:00",
-   "titel": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
-   "teaser": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran.",
-   "titel_de": "Öl gibt Kriegsaufschlag zurück, nachdem Tankerangriffe eine Rally ausgelöst haben",
-   "teaser_de": "Ölhändler haben diese Woche die Kriegsprämie wieder in den Ölpreis eingepreist, nachdem Angriffe auf Tanker und Berichte über Angriffe auf saudi-arabische Energieanlagen das Risiko für die Versorgung im Nahen Osten erhöht hatten. Bis Mittwoch nahmen die Verkäufer einen Teil davon wieder zurück, nachdem Präsident Donald Trump erklärt hatte, dass die USA keinen unmittelbaren Plan für neue militärische Aktionen gegen den Iran hätten."
   },
   {
    "datum": "2026-12-24",
@@ -315,16 +322,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T13:40:00+00:00",
-   "titel": "Is BP (BP) Stock Outpacing Its Oils-Energy Peers This Year?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbTIyMUhEQ0RFRnRMQWRPZEVaZVJZeGV3bFI1M25nWWRpNVI2cHg1bDRXSEctZi1MTnE2dFg3YjdFYkRWNy04S2Myb0cxTzhDUWc1bTd1ZGFVc0t2eE85YzNkX2diTG5FZ1gwSGxiVEFXWUEyby1IR2o2ZGNRQTZmUktzbTZSTVJrMEE?oc=5",
-   "teaser": "",
-   "titel_de": "Übertrifft die BP-Aktie (BP) in diesem Jahr ihre Konkurrenten im Öl- und Energiesektor?"
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T13:06:25+00:00",
    "titel": "Bekanntmachung der TenneT TSO GmbH Abschnitt 1 + 2",
    "region": "Industrie",
@@ -372,15 +369,6 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261222_Solar.html",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T11:20:00+00:00",
-   "titel": "Im passenden Format: Powerbank speziell fürs iPhone Duo",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Im-passenden-Format-Powerbank-speziell-fuers-iPhone-Duo-11552392.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Apples erstes Foldable kommt mit einer neuen Bauform. Das bedeutet unter anderem, dass reguläre Powerbanks überstehen. Anbieter BMX änderte daher das Format."
   },
   {
    "datum": "2026-12-19",

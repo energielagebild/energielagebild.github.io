@@ -1,63 +1,63 @@
 {
- "updated": "2026-12-26T17:38:09Z",
+ "updated": "2026-12-26T21:07:11Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "energy-charts/price": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "The read operation timed out",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "energy-charts/ren_share_daily_avg": {
    "ok": false,
    "at": "2026-12-23T14:19:06Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "The read operation timed out",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "energy-charts/europa": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "nur 1 Länder",
-   "tried": "2026-12-26T17:38:09Z"
+   "tried": "2026-12-26T21:07:11Z"
   },
   "agsi": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "energy-charts/heat_preis": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "energy-charts/heat_ee": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "energy-charts/frequency": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "keine Daten",
-   "tried": "2026-12-26T17:38:09Z"
+   "tried": "2026-12-26T21:07:11Z"
   },
   "live-proxy": {
    "ok": true,
@@ -65,53 +65,57 @@
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "energy-charts/mixvergleich": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "kraftwerke": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
-   "error": "HTTP Error 503: Service Unavailable",
-   "tried": "2026-12-26T17:38:09Z"
+   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   },
   "grenzfluss": {
    "ok": false,
    "at": "2026-12-23T20:03:18Z",
    "error": "keine vollständigen Grenzflüsse",
-   "tried": "2026-12-26T17:38:09Z"
+   "tried": "2026-12-26T21:07:11Z"
   },
   "rekorde (26 Wochen neu)": {
    "ok": true,
    "at": "2026-12-20T16:16:15Z"
   },
   "wetter": {
-   "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "ok": false,
+   "at": "2026-12-26T17:38:09Z",
+   "error": "HTTP Error 429: Too Many Requests",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "aachen": {
-   "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "ok": false,
+   "at": "2026-12-26T17:38:09Z",
+   "error": "HTTP Error 429: Too Many Requests",
+   "tried": "2026-12-26T21:07:11Z"
   },
   "yahoo/aktien": {
    "ok": true,
-   "at": "2026-12-26T17:38:09Z"
+   "at": "2026-12-26T21:07:11Z"
   }
  }
 }
