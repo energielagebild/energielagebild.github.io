@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-25T23:54:27Z",
+ "stand": "2026-12-26T05:43:13Z",
  "rows": [
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T05:30:00+00:00",
+   "titel": "Günstiger heizen: Wärmepumpen, Thermostate und mehr | c’t uplink",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Guenstiger-heizen-Waermepumpen-Thermostate-und-mehr-c-t-uplink-11570471.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
+  },
   {
    "datum": "2026-12-25",
    "ts": "2026-12-25T22:00:00+00:00",
@@ -325,6 +334,16 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T12:08:32+00:00",
+   "titel": "Unambitionierter Vorschlag für Wasserstoffhochlauf muss nachgebessert werden",
+   "region": "Industrie",
+   "quelle": "BDEW",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWRhekJGajBoSGJtdi1KcDFRVTdnUWRtTEFPWDNLNGJoUUZSRHJ1RW1ZWHR6bEhoMjY1RFFQU2VFYlFjLVF4S3I1NUczSi00TWZtejFwbGpJaG9MVDAyVU1ydjBSNHRzS01lbkpOaTI0RkZWVVNyb0txelBpMGNiTGVPbExjTVU1VE9TVkVJaG1QTU5OemJYSzRreFpRaEJXUnBEVzZISTk?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-22T11:57:14+00:00",
    "titel": "Shell completes sale of Sprng Energy group",
    "region": "Industrie",
@@ -332,6 +351,17 @@
    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
    "teaser": "",
    "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T09:40:00+00:00",
+   "titel": "Solarpark-Auktion erzielt niedrigsten durchschnittlichen Zuschlagswert seit fast acht Jahren",
+   "region": "Industrie",
+   "quelle": "BSW-Solar",
+   "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNdHhPdnNrZnFPeUQxX3JtNFJrekxfQTFhTkhYQ1ZCdTViaTZ4VDFQYXFCemhKSXRuSldsUnpocHNMcTh6d19qT2tRdTk4UkVFTVRabDdDRjRnNGpEWWZKVVZxOXZOTHIzODl5cFM4MVk4T3VkNnZKQWNPdy1DSzVIRUtBblRFblNWejdWalNIM3dxc2x4b3ZKTjlSTVRvMUZ4TkdxT3ZMM3pQTDRUUTVyRGZkNnNmUUtxVWxXa1ZRTWIzMTA4c1lkdG5lR2FKYjRL?oc=5",
+   "teaser": "",
+   "art": "presse",
+   "titel_de": "Solarpark-Auktion erzielt seit fast acht Jahren den günstigsten durchschnittlichen Zuschlagswert"
   },
   {
    "datum": "2026-12-22",
@@ -434,26 +464,6 @@
    "region": "Deutschland",
    "quelle": "Bundesnetzagentur",
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261217_V48.html",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-16",
-   "ts": "2026-12-16T00:30:00+00:00",
-   "titel": "KWKG-Novelle setzt wichtige Impulse für Flexibilität, Effizienz und Marktintegration der KWK",
-   "region": "Deutschland",
-   "quelle": "Bundeswirtschaftsministerium",
-   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261216-kwkg-novelle.html",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-16",
-   "ts": "2026-12-16T00:00:00+00:00",
-   "titel": "Kabinettsbeschluss zum Versorgungssicherheitsmonitoring der Bundesnetzagentur",
-   "region": "Deutschland",
-   "quelle": "Bundeswirtschaftsministerium",
-   "url": "https://www.bundeswirtschaftsministerium.de/Redaktion/DE/Pressemitteilungen/2026/12/20261216-versorgungssicherheitsmonitoring.html",
    "teaser": "",
    "art": "presse"
   }
