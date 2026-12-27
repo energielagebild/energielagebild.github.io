@@ -4,7 +4,7 @@
    Bewegt wird nur transform, das übernimmt die Grafikkarte. */
 const TEMPO = 55; // Pixel je Sekunde
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let box, sicht, streifen, lauf = null, opt = {}, an = true, gruppen = [], stand = '', ruhe = 0, fahrt = null;
+let box, sicht, streifen, lauf = null, opt = {}, gruppen = [], stand = '', ruhe = 0, fahrt = null;
 const gruende = new Set(); // was das Band gerade anhält: Maus, Finger, Tastatur
 
 const takt = () => { if (lauf) { if (gruende.size) lauf.pause(); else lauf.play(); } };
@@ -67,14 +67,13 @@ function hin(los) {
 }
 export function zeige(g) {
   gruppen = g; if (!box) return;
-  document.documentElement.classList.toggle('band-an', an && g.length > 0); box.hidden = !(an && g.length); if (box.hidden) return;
+  document.documentElement.classList.toggle('band-an', g.length > 0); box.hidden = !g.length; if (box.hidden) return;
   /* Aktionen immer erneuern, neu aufbauen nur bei neuem Inhalt; die Frequenz läuft getrennt */
   const neu = JSON.stringify(g.map(([n, l]) => [n, l.map((x) => [x.n, x.t, x.hz ? '' : x.w, x.v])]));
   if (neu === stand && streifen.firstChild) { const l = g.flatMap(([, x]) => x); streifen.querySelectorAll('.lb-e').forEach((b, i) => { b._los = l[i % l.length].los; }); return; }
   stand = neu; baue();
 }
 export function frequenz(txt) { if (streifen) streifen.querySelectorAll('[data-hz]').forEach((n) => { n.textContent = txt + ' Hz'; }); }
-export function schalte(on) { an = on; opt.merke(on); if (!on && lauf) { lauf.cancel(); lauf = null; streifen.replaceChildren(); stand = ''; } zeige(gruppen); }
 
 function ziehen() {
   let x0 = 0, zeit0 = 0, id = null, weit = false;
@@ -91,14 +90,11 @@ function ziehen() {
 }
 
 export function start(o) {
-  opt = o; an = o.an;
+  opt = o;
   const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('laufband.css', import.meta.url).href; css.onload = () => { if (gruppen.length) baue(); }; document.head.append(css);
   box = el('aside', 'lb'); box.id = 'laufband'; box.hidden = true; box.setAttribute('aria-label', 'Laufband mit Live-Werten, Aktienkursen und Schlagzeilen');
   sicht = el('div', 'lb-s'); streifen = el('div', 'lb-b'); sicht.append(streifen);
-  const zu = el('button', 'lb-x'); zu.type = 'button'; zu.title = 'Laufband ausblenden. Wieder einschalten: Thema News, „Quellen & Anzeige“'; zu.setAttribute('aria-label', zu.title);
-  zu.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  zu.addEventListener('click', () => schalte(false));
-  box.append(sicht, zu); document.body.append(box); o.merke(an);
+  box.append(sicht); document.body.append(box);
   sicht.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') halt('maus'); }); sicht.addEventListener('pointerleave', () => weiter('maus'));
   sicht.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; halt('taste'); zeigeFokus(e.target); }); sicht.addEventListener('focusout', () => { sicht.scrollLeft = 0; weiter('taste'); });
   /* Wischen am Band wechselt nicht die Seite, Tasten am Band bedienen kein Spiel */
