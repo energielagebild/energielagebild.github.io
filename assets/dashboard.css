@@ -114,7 +114,7 @@
   .thema.an:not([data-thema=start]){padding-top:10px}
   .startseite{gap:10px;padding:0 0 8px}
   .st-kopf{flex-direction:column;align-items:flex-start;gap:9px;padding:8px 0 2px}.st-kopf .auto{display:none}
-  .st-kopf h1{font-size:clamp(27px,8.1vw,40px)}
+  .st-kopf h1{font-size:min(40px,calc((100vw - 28px)/12))}
   .stz-r{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px;border-radius:20px}.stz{padding:9px 12px 8px;gap:3px;border-radius:15px}.stz-v b{font-size:28px}
   .st-k-r{grid-template-columns:minmax(0,1fr);gap:10px}.ow{min-height:290px;gap:12px}.st-werte .st-zn small{display:block;margin:0}.st-werte .st-z{justify-content:flex-start}.st-k{padding:16px 14px 12px}.st-z{min-height:42px;font-size:15.5px}
   .teile{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(14px,3.4vw,44px));padding:0 clamp(14px,3.4vw,44px)}.teile::-webkit-scrollbar{display:none}
