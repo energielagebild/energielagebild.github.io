@@ -20,7 +20,7 @@ html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 .ml-k{display:flex;gap:18px;padding:4px 20px 12px;border-bottom:1px solid var(--line)}
 .ml-k button{all:unset;cursor:pointer;font:500 14px var(--sans);color:var(--mute);border-radius:4px}
 .ml-k button[aria-pressed=true],.ml-k button:hover{color:var(--fg)}
-.ml-k button{position:relative}.ml-k button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:2px;border-radius:2px;background:var(--heat-hot)}
+.ml-k button{position:relative}.ml-k button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:2px;border-radius:2px;background:#fff}
 .ml-l,.ml-e{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--g3) transparent}
 .ml-l{padding:8px}
 .ml-leer{margin:0;padding:22px 14px 26px;color:var(--mute);font-size:14px}

@@ -17,7 +17,7 @@ void main(){gl_FragColor=vec4(scene(gl_FragCoord.xy+uO),1.);}`;
 const LENS = `precision highp float;
 varying vec2 vP;
 uniform sampler2D uTex;
-uniform vec2 uC,uM;uniform vec4 uB;uniform float uRad,uW,uA,uTint,uPx,uG;
+uniform vec2 uC,uM;uniform vec4 uB;uniform float uRad,uW,uA,uTint,uPx,uG,uBl;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* Abstand zum Rand eines Rechtecks mit runden Ecken, innen negativ */
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
@@ -25,35 +25,53 @@ vec2 dir(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;vec2 m=max(q,0.);vec2 n=dot(m,
 vec3 tex(vec2 p){return texture2D(uTex,vec2(p.x/uC.x,1.-p.y/uC.y)).rgb;}
 void main(){
   vec2 b=uB.zw*.5,p=vP-uB.xy-b;
-  float cover=clamp(.5-box(p,b,uRad)/uPx,0.,1.);
-  if(cover<=0.)discard;
+  float sd=box(p,b,uRad),cover=clamp(.5-sd/uPx,0.,1.);
+  /* Die Scheibe liegt vor dem Hintergrund: weicher Schatten, nach unten versetzt */
+  float schatten=.62*exp(-max(0.,box(p-vec2(0.,uW*.16),b,uRad))/(uW*.26))*(1.-smoothstep(uW*.5,uW*.72,sd));
+  if(cover<=0.){gl_FragColor=vec4(0.,0.,0.,schatten*uA);return;}
   /* Schliff: für die Brechung mindestens so rund wie der Rand breit ist, sonst entstehen Knicke in den Ecken */
   float R=min(max(uRad,uW*1.12),min(b.x,b.y));
   float d=max(0.,-box(p,b,R)),u=1.-clamp(d/uW,0.,1.);
-  vec3 ink=vec3(.028,.028,.032),col=ink;
+  vec3 ink=vec3(.03,.03,.034),col=ink;
   /* Zur Mitte hin geht die Linse in reine Tönung über, dort scheint der Hintergrund selbst durch */
   float w=smoothstep(0.,.3,u);
   if(u>0.){
     vec2 n=dir(p,b,R);
-    float s=uW*4.6*pow(u,2.3);
-    col=vec3(tex(vP-n*s*.985).r,tex(vP-n*s).g,tex(vP-n*s*1.015).b);
-    float edge=max(0.,-box(p,b,uRad));
-    /* Tönung nur unter dem Inhalt, der geschliffene Rand bleibt klar */
-    float k=pow(u,2.1);
-    col=mix(col,ink,uTint*(1.-.92*k));
-    col*=1.+.35*k;
-    /* Licht von oben links, Gegenlicht unten rechts, dazu der Zeiger als Lichtquelle */
+    /* Wölbung wie eine geschliffene Kante: flach zur Mitte, steil am Rand. Nach außen wird das Bild gestaucht und spiegelt sich. */
+    float s=uW*(1.1*u*u+3.1*pow(u,5.));
+    /* Spektrum in neun Schritten statt drei Farbauszügen: Blau bricht stärker als Rot. Die Summe ist wieder Weiß, und
+       weil jeder Bildpunkt über die Stauchung mittelt, bleiben feine Blitze ruhig und glatt. */
+    vec3 sum=vec3(0.),gew=vec3(0.);float breit=.05+.05*u;
+    float zufall=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+    for(int i=0;i<9;i++){
+      float t=(float(i)+zufall*.7-4.)/4.;
+      vec3 g=max(vec3(0.),1.-abs(vec3(t+.62,t,t-.62))*vec3(.95,1.15,.95));
+      sum+=g*tex(vP-n*(s*(1.+t*breit)+t*(.6+2.2*u)));gew+=g;
+    }
+    col=sum/gew;
+    float edge=max(0.,-sd),k=u*u;
+    /* Tönung nur unter dem Inhalt, der geschliffene Rand bleibt klar und sammelt Licht */
+    col=mix(col,ink,uTint*(1.-.97*smoothstep(.64,.92,u)));
+    col*=1.+.75*k;
+    /* Spiegelung der Umgebung an der steilen Kante (Fresnel) */
+    float fres=pow(u,5.);
+    col+=tex(vP+n*(4.+uW*.9*(1.-u)))*fres*.45;
+    /* Licht von oben links, Gegenlicht unten rechts, dazu der Zeiger als Lichtquelle; ein Einschlag lässt die Kanten aufblitzen */
     float l=dot(n,normalize(vec2(-.62,-.78)));
-    float lobe=.16+.84*pow(max(l,0.),2.5)+.6*pow(max(-l,0.),3.5);
+    float lobe=.10+.90*pow(max(l,0.),3.)+.62*pow(max(-l,0.),4.);
     float pt=uG*exp(-dot(vP-uM,vP-uM)/52000.);
-    float line=1.-smoothstep(.6*uPx,1.1+uPx,abs(edge-.6));
-    float glow=pow(u,7.)*.16;
-    col+=(line*.72+glow)*(lobe+pt*.9);
-    /* feine dunkle Kehle innen an der Lichtkante: gibt dem Rand Dicke */
-    col*=1.-.22*smoothstep(1.4,3.,edge)*(1.-smoothstep(3.,uW*.34,edge));
+    float licht=(lobe+pt*.9)*(1.+uBl*.9);
+    /* Kante: haarfeine helle Linie, darunter eine dunkle Kehle, dahinter der weiche Schein im Glas. Das gibt der Scheibe Dicke. */
+    float linie=1.-smoothstep(.55*uPx,.9+uPx,abs(edge-.6));
+    float kehle=smoothstep(1.2,2.6,edge)*(1.-smoothstep(2.6,uW*.22,edge));
+    float zweite=exp(-pow((edge-uW*.17)/(uW*.05),2.));
+    col*=1.-.38*kehle;
+    col+=linie*.85*licht+zweite*.075*licht+(pow(u,4.)*.10+k*.03)*licht;
   }
-  col+=(hash(gl_FragCoord.xy)-.5)*(2./255.);
-  gl_FragColor=mix(vec4(ink,1.)*uTint,vec4(clamp(col,0.,1.),1.),w)*cover*uA;
+  col=1.-exp(-col*1.18);col*=1.18;
+  col+=(hash(gl_FragCoord.xy+7.)-.5)*(2./255.);
+  vec4 glas=mix(vec4(ink,1.)*uTint,vec4(clamp(col,0.,1.),1.),w);
+  gl_FragColor=(glas*cover+vec4(0.,0.,0.,schatten*(1.-cover)))*uA;
 }`;
 
 /* Eine Glas-Ebene: eine Leinwand, die alle übergebenen Flächen als Linsen zeichnet */
@@ -67,9 +85,9 @@ function layer(cv, opt) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'Glas-Shader');
     const u = {}; names.forEach((k) => { u[k] = gl.getUniformLocation(pr, k); }); return { pr, u };
   };
-  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ', 'uF', 'uL', 'uImg', 'uTakt']);
+  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ', 'uF', 'uL', 'uE', 'uImg', 'uTakt']);
   gl.useProgram(scene.pr); gl.uniform1i(scene.u.uImg, 0); gl.uniform1i(scene.u.uTakt, 1);
-  const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG']);
+  const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG', 'uBl']);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -115,7 +133,7 @@ function layer(cv, opt) {
         if (imgV !== SC.v) { imgV = SC.v; gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, SC.img);
           gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, takt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, SC.takt); gl.activeTexture(gl.TEXTURE0); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); gl.useProgram(scene.pr);
-        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform2f(U.uZ, SC.z[0], SC.z[1]); gl.uniform1f(U.uX, SC.x); gl.uniform4fv(U.uF, SC.F); gl.uniform4fv(U.uL, SC.L);
+        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform2f(U.uZ, SC.z[0], SC.z[1]); gl.uniform1f(U.uX, SC.x); gl.uniform4fv(U.uF, SC.F); gl.uniform4fv(U.uL, SC.L); gl.uniform2fv(U.uE, SC.E);
         gl.uniform3fv(U.uP, SC.P); gl.uniform2f(U.uO, o.left * q, (innerHeight - o.bottom) * q);
         /* Reserve von 270 px: weiter greift die Brechung am Rand nicht nach innen */
         const s0 = Math.max(0, Math.floor((h - vis1 - 270) * q)), s1 = Math.min(th, Math.ceil((h - vis0 + 270) * q));
@@ -126,19 +144,19 @@ function layer(cv, opt) {
       const L = lens.u;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.useProgram(lens.pr); gl.uniform2f(L.uC, w, h); gl.uniform1f(L.uPx, 1 / dpr);
-      gl.uniform2f(L.uM, ptr.x - o.left, ptr.y - o.top); gl.uniform1f(L.uG, ptr.on);
+      gl.uniform2f(L.uM, ptr.x - o.left, ptr.y - o.top); gl.uniform1f(L.uG, ptr.on); gl.uniform1f(L.uBl, Math.max(0, SC.E[0], ...SC.F) - .14);
       for (const [x, y, bw, bh, a, e] of list) {
         const m = Math.min(bw, bh), rad = Math.min(e.r, m / 2), W = Math.max(10, Math.min(44, m * .3)), R = Math.min(Math.max(rad, W * 1.12), m / 2);
         /* Teuer ist nur der geschliffene Rand: vier Streifen. Die Mitte ist reine Tönung und wird als Fläche gefüllt. */
         const I = Math.max(W, R - (R - W) * .7071), px = (v) => Math.round(v * dpr) / dpr;
-        const T = Math.max(y - 1, vis0), B = Math.min(y + bh + 1, vis1); if (B <= T) continue;
+        const aus = Math.ceil(W * .75), T = Math.max(y - aus, vis0), B = Math.min(y + bh + aus, vis1); if (B <= T) continue;
         const x0 = px(x + I), x1 = px(x + bw - I), y0 = Math.min(px(B), Math.max(px(T), px(y + I))), y1 = Math.max(y0, Math.min(px(B), px(y + bh - I)));
         gl.uniform4f(L.uB, x, y, bw, bh); gl.uniform1f(L.uRad, rad); gl.uniform1f(L.uW, W); gl.uniform1f(L.uA, a); gl.uniform1f(L.uTint, e.tint);
-        for (const [qx, qy, qr, qb] of [[x - 1, T, x + bw + 1, y0], [x - 1, y1, x + bw + 1, B], [x - 1, y0, x0, y1], [x1, y0, x + bw + 1, y1]]) {
+        for (const [qx, qy, qr, qb] of [[x - aus, T, x + bw + aus, y0], [x - aus, y1, x + bw + aus, B], [x - aus, y0, x0, y1], [x1, y0, x + bw + aus, y1]]) {
           if (qr <= qx || qb <= qy) continue; gl.uniform4f(L.uQ, qx, qy, qr - qx, qb - qy); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
         if (x1 > x0 && y1 > y0) {
-          const k = e.tint * a; gl.enable(gl.SCISSOR_TEST); gl.clearColor(.028 * k, .028 * k, .032 * k, k);
+          const k = e.tint * a; gl.enable(gl.SCISSOR_TEST); gl.clearColor(.03 * k, .03 * k, .034 * k, k);
           gl.scissor(Math.round(x0 * dpr), cv.height - Math.round(y1 * dpr), Math.round((x1 - x0) * dpr), Math.round((y1 - y0) * dpr)); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
         }
       }
@@ -176,7 +194,7 @@ if (SC) {
     const fade = new Map(), near = new Map(), known = new WeakSet();
     new ResizeObserver(() => { docH = main.offsetHeight; top = main.offsetTop; }).observe(main);
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) near.set(e.target, { el: e.target, r: radius(e.target), tint: .9 }); else near.delete(e.target);
+      if (e.isIntersecting) near.set(e.target, { el: e.target, r: radius(e.target), tint: .88 }); else near.delete(e.target);
     }), { rootMargin: '30% 0px' });
     const scan = () => document.querySelectorAll('main :is(.glass,.news,.filter,.search),.foot').forEach((el) => {
       if (known.has(el)) return; known.add(el); const f = el.closest('.rv'); if (f) fade.set(el, f); io.observe(el);

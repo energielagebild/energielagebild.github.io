@@ -148,7 +148,7 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-panel{position:relative;width:min(1360px,100%);max-height:100%;display:flex;flex-direction:column;border-radius:28px;overflow:hidden;
   background:linear-gradient(180deg,rgba(16,16,24,.92),rgba(8,8,12,.9) 40%);border:1px solid rgba(255,255,255,.09);
   box-shadow:0 40px 120px -20px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4)}
-.tk-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--heat);opacity:.9;z-index:3}
+.tk-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--akzent);opacity:.9;z-index:3}
 .tk-panel::after{content:"";position:absolute;left:-20%;right:-20%;top:-180px;height:320px;pointer-events:none;
   background:radial-gradient(50% 50% at 70% 50%,rgba(141,149,163,.15),transparent 70%),radial-gradient(40% 50% at 25% 40%,rgba(255,255,255,.13),transparent 70%)}
 .tk-h{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:16px clamp(14px,3vw,28px) 10px}
@@ -182,7 +182,7 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk-links button.on{color:#000}
 .tk-ind{position:absolute;left:0;top:0;height:40px;width:0;border-radius:99px;background:var(--fg);box-shadow:0 0 24px rgba(255,255,255,.18);transition:transform .45s var(--ease),width .45s var(--ease)}
 .tk-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden;pointer-events:none}
-.tk-prog i{display:block;height:100%;background:var(--heat);transform-origin:left;transform:scaleX(0);opacity:.9}
+.tk-prog i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);opacity:.9}
 /* Umschalter auf die anderen Modelle des Bereichs */
 .tk-sw{flex:none;display:flex;gap:6px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tk-sw button{all:unset;box-sizing:border-box;flex:none;display:flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 11px;border-radius:99px;cursor:pointer;font:500 13px var(--sans);color:var(--mute);white-space:nowrap;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);transition:color .2s,background-color .2s,border-color .2s}

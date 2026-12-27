@@ -50,7 +50,7 @@ html.gm-prep body>:not(#bg):not(.gm){will-change:translate}
 /* Karten nach der Fahrt nacheinander von rechts */
 html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(420ms + var(--i)*110ms)}
 @keyframes gm-card-in{from{opacity:0;transform:translateX(60px)}}
-.gm-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--heat);opacity:.9}
+.gm-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--akzent);opacity:.9}
 .gm-panel::after{content:"";position:absolute;left:-20%;right:-20%;top:-180px;height:320px;pointer-events:none;
   background:radial-gradient(50% 50% at 30% 50%,rgba(255,255,255,.16),transparent 70%),radial-gradient(40% 50% at 75% 40%,rgba(31,124,240,.14),transparent 70%)}
 .gm-x{display:none!important}
@@ -219,7 +219,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .gm-res .eyebrow{justify-content:center}
 .gm-res{text-align:center;padding:8px 0 4px;animation:gm-in .5s var(--ease) both}
 .gm-res .rw{display:flex;justify-content:center;gap:4px;margin:4px 0 12px;font:750 clamp(24px,5vw,34px)/1 var(--sans);letter-spacing:.06em}
-.gm-res .rw i{font-style:normal;background:var(--heat-hot);-webkit-background-clip:text;background-clip:text;color:transparent;animation:gm-up .5s var(--ease) both;animation-delay:calc(var(--i)*40ms)}
+.gm-res .rw i{font-style:normal;color:var(--fg);animation:gm-up .5s var(--ease) both;animation-delay:calc(var(--i)*40ms)}
 .gm-res.lost .rw i{background:none;color:var(--fg)}
 @keyframes gm-up{from{opacity:0;transform:translateY(10px)}}
 .gm-res .ex{max-width:520px;margin:0 auto;color:#d6d6df;font:400 15px/1.55 var(--sans)}
@@ -325,7 +325,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-ctl{display:flex;justify-content:center;margin-top:22px}
 .s-ctl .gm-btn{min-width:180px}
 .s-total{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 18px}
-.s-total b{font:800 clamp(64px,14vw,92px)/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;background:var(--heat-hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-total b{font:800 clamp(64px,14vw,92px)/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--fg)}
 .s-total small{color:var(--mute);font:500 14px/1 var(--sans)}
 .s-list{display:grid;gap:6px;text-align:left}
 .s-li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--fg);text-decoration:none;
