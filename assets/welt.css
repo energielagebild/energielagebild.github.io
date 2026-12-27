@@ -1,105 +1,75 @@
-/* Karten aus assets/welt.js. Präfix wk-, damit nichts mit den anderen Stylesheets kollidiert. */
-.wk .chart text{font-size:11.5px}
-.wk .chart .wk-h{fill:var(--fg);font-weight:500;font-size:12px}
-.wk .chart .wk-n{fill:var(--mute);font-size:13px}
-.wk .chart .wk-z{fill:var(--fg);font:600 20px var(--sans);letter-spacing:-.03em}
-.wk .chart .wk-gr{font-family:var(--sans);font-weight:600;letter-spacing:-.04em;text-shadow:none}
-.wk .legend:empty{display:none}
+/* Karten aus assets/welt.js. Sie nutzen die Formen der übrigen Seite (.tanks, .vgl, .h2grid, .hc, .gr-bt); hier steht nur, was dort fehlt.
+   Präfix wk-, damit nichts mit den anderen Stylesheets kollidiert. */
+.wk .legend:empty,.wk .note:empty{display:none}
 .wk .c-ctl{margin-bottom:16px}
-.wk .minis b em{font-size:13px;letter-spacing:0;color:var(--mute)}
-.wk-pt{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.wk h4{margin:0 0 12px;font:600 14px/1.3 var(--sans);color:var(--fg)}
 .wk figure{margin:0;min-width:0}
-/* Füllungen steigen beim ersten Blick auf */
-.wk-fl{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.3s var(--ease)}
-.js .rv:not(.in) .wk-fl{transform:scaleY(0)}
-.wk-lade{transform-origin:0 0;transition:transform 1.6s var(--ease)}
-.js .rv:not(.in) .wk-lade{transform:scaleX(0)}
+.wk-pt{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:6px}
+.wk .lval{font:600 12px var(--mono);fill:#0b0b12;text-anchor:middle;opacity:.8;text-shadow:none}
 
-/* Glastanks */
-.wk-mix,.wk-tanks{position:relative;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:18px 16px;justify-items:center}
-.wk-t{width:100%;max-width:132px;text-align:center}
-.wk-t svg{display:block;width:100%}
-.wk-in{font:600 13px var(--sans);letter-spacing:-.02em;text-shadow:none}
-.wk-t figcaption{margin-top:10px;font-size:14px;font-weight:500;color:var(--fg);line-height:1.25}
-.wk-t small{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:var(--faint)}
-.wk-t b{display:block;margin-top:10px;font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1}
-.wk-t b+figcaption{margin-top:5px;font-size:13px;font-weight:400;color:var(--mute)}
-#mix-wahl{margin:16px 0 0}
+/* Strommix der Welt: Ländernamen brauchen mehr Platz als Jahreszahlen */
+.wk .vgl-h,.wk ul.vgl li{grid-template-columns:104px 1fr 62px}
+.wk ul.vgl li:first-child .l{color:var(--fg);font-weight:600}
+#mix-wahl{margin:18px 0 0}
 
-/* Zubau: ein Kästchen je 5 GW */
-.wk-china{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.wk-cn figcaption{font-size:14px;color:var(--mute)}
-.wk-gw{display:flex;align-items:baseline;gap:6px;margin:2px 0 14px}
-.wk-gw b{font-size:40px;font-weight:600;letter-spacing:-.05em;line-height:1}
-.wk-gw span{font-size:14px;color:var(--mute)}
-.wk-k{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.wk-k i{aspect-ratio:1;border-radius:22%;transition:opacity .4s var(--d),transform .4s var(--ease) var(--d)}
-.wk-k i.de{box-shadow:inset 0 0 0 2.5px #fff}
-.js .rv:not(.in) .wk-k i{opacity:0;transform:scale(.4)}
-.legend .wk-rand{background:none;box-shadow:inset 0 0 0 2px #fff;border-radius:3px}
+/* Felder */
+.wk .wk-feld{grid-template-columns:repeat(var(--n,10),1fr);margin:0}
+.wk-feld .voll{background:var(--c)}
+.wk-feld .plan{background:repeating-linear-gradient(135deg,var(--c) 0 3px,rgba(255,255,255,.05) 3px 6px)}
+.wk-feld .de{box-shadow:inset 0 0 0 2px var(--fg)}
+.wk-china{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.legend .wk-rand{box-shadow:inset 0 0 0 2px var(--fg)}
+.wk-racks{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:36px}
+.wk-racks .wk-feld i{aspect-ratio:3/2}
 
 /* Kosten */
-.wk-ko{cursor:pointer;outline:none}
-.wk-ko:focus-visible circle{stroke:#fff;stroke-width:3}
-.wk-text{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--mute)}
-.wk-text b{color:var(--fg);font-weight:600}
-#c-kosten{min-height:250px}
+@media(min-width:721px){#c-kosten .hc{grid-template-columns:300px 1fr 104px}}
+#c-kosten .hc-l span span{font-size:inherit}
 
 /* CO₂: Kurve und Rangliste */
 .wk-zwei{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 44px;align-items:start}
-.wk h4{margin:0 0 12px;font:500 15px/1.3 var(--sans);color:var(--fg)}
 
-/* Speicher */
+/* Eine große Batterie */
+.wk .wk-bat{height:72px;border-radius:14px;padding:5px;display:flex}
+.wk .wk-bat::after{top:22px;height:25px}
+.wk-lade{display:flex;width:var(--w);border-radius:9px 0 0 9px;overflow:hidden;transform-origin:left;transition:transform 1.3s var(--ease)}
+.wk-plan{width:var(--w);border-radius:0 9px 9px 0;background:repeating-linear-gradient(135deg,rgba(47,159,168,.6) 0 5px,rgba(47,159,168,.22) 5px 10px)}
+.js .rv:not(.in) .wk-lade{transform:scaleX(0)}
 .wk-sp{margin:16px 0 0}
-.wk-min{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin:22px 0 0;font-size:15px;line-height:1.45;color:var(--mute)}
-.wk-min b{font-size:clamp(34px,4.4vw,56px);font-weight:600;letter-spacing:-.055em;line-height:1;color:var(--fg);white-space:nowrap}
-.wk-min>span{flex:1 1 280px;max-width:56ch}
-
-/* Serverschränke */
-.wk-racks{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:22px}
-.wk-rack{max-width:340px}
-.wk-rack svg{display:block;width:100%}
-.wk-rack figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
-.wk-rack b{display:block;font-size:30px;font-weight:600;letter-spacing:-.045em;line-height:1.15}
-.wk-rack b em{font-style:normal;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
-.wk-rack small{font-size:13px;color:var(--mute)}
-.wk-led{transition:opacity .3s var(--d)}
-.js .rv:not(.in) .wk-led{opacity:0}
+.wk-min{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin:20px 0 0;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.wk-min b{font-size:34px;font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--fg);white-space:nowrap}
+.wk-min>span{flex:1 1 280px;max-width:64ch}
 
 /* Vergleichswochen */
-.wk-woche{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px}
+.wk-woche{display:grid;grid-template-columns:1fr 1fr;gap:26px 36px}
 .wk-w{min-width:0}
-.wk-wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
-.wk-wh b{font-size:28px;font-weight:600;letter-spacing:-.045em}
-.wk-wh span{font-size:13.5px;color:var(--mute)}
-.wk-wh strong{margin-left:auto;font-size:14px;font-weight:600}
-.wk-wh em{font-style:normal;font-size:13px;font-weight:500}
+.wk-df{margin-left:8px;font-size:12.5px;font-weight:400;letter-spacing:0;white-space:nowrap}
 
 /* Leistung und Strommenge */
-.wk-lei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px 44px}
-.wk-lei section+section{border-left:1px solid var(--line2);padding-left:44px}
-.wk-lei h4{margin:0 0 2px;font-size:16px}
+/* zwei und vier Tanks, alle gleich breit */
+.wk-lei{display:grid;grid-template-columns:calc((100% - 132px)/3 + 22px) minmax(0,1fr);gap:0 44px}
+.wk-lei h4{margin:0}
+/* gemeinsame Zeilen, damit die Tanks beider Hälften auf einer Höhe stehen */
+.wk-lei section{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+.wk-lei .tanks.ees:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
 
 /* Wasserstoff beimischen */
 .wk-h2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:26px 48px;align-items:center}
-.wk-reg{max-width:none;margin-top:20px;font:400 13px var(--sans)}
-.wk-reg b{min-width:52px;text-align:right;font-size:20px;font-weight:600;letter-spacing:-.03em;color:var(--fg)}
+.wk-h2 .tanks{gap:22px}
+.wk-h2 .tk-fig svg{max-width:150px}
 
 /* noch ohne Daten: Platz freihalten, damit Sprünge ans Ziel genau ankommen */
-#c-prim:empty{min-height:360px}#c-kohle:empty,#c-zubau:empty{min-height:330px}#c-co2w:empty{min-height:370px}#c-mix:empty,#c-rz:empty{min-height:280px}#c-woche:empty{min-height:300px}
+#c-prim:empty{min-height:300px}#c-kohle:empty{min-height:260px}#c-zubau:empty{min-height:290px}#c-co2w:empty{min-height:340px}#c-mix:empty,#c-rz:empty{min-height:280px}#c-woche:empty,#c-kosten:empty{min-height:300px}
 
 @media(min-width:721px) and (max-width:1120px){#verbrauch .k.s4{grid-column:span 4}}
-@media(max-width:900px){
-  .wk-zwei,.wk-h2,.wk-lei{grid-template-columns:minmax(0,1fr)}
-  .wk-lei section+section{border-left:0;padding-left:0;border-top:1px solid var(--line2);padding-top:22px}
-  .wk-lei .wk-tanks{justify-items:start}
-}
+@media(max-width:1120px){.wk .tk-fig .tk{font-size:13px}.wk-lei .top{flex-direction:column;align-items:flex-start;gap:0}}
+@media(max-width:900px){.wk-zwei,.wk-h2,.wk-lei{grid-template-columns:minmax(0,1fr)}.wk-lei section+section{margin-top:30px}}
 @media(max-width:720px){
-  .wk-mix{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
   .wk-woche{grid-template-columns:minmax(0,1fr)}
-  .wk-racks{gap:12px}.wk-rack figcaption{font-size:12px;line-height:1.25}.wk-rack b{font-size:23px}.wk-rack b em{font-size:12px}
-  .wk-lei .wk-tanks{gap:10px}
-  .wk-t b{font-size:22px}.wk-t b+figcaption{font-size:12.5px}
-  .wk-china{gap:18px}.wk-gw b{font-size:32px}.wk-k{gap:3px}
+  .wk-china{gap:18px}.wk .wk-feld{gap:3px}
+  .wk-racks{grid-template-columns:minmax(0,1fr);gap:20px}.wk-racks .wk-feld{grid-template-columns:repeat(20,1fr)}.wk-racks .wk-feld i{aspect-ratio:1}
+  .wk .vgl-h,.wk ul.vgl li{grid-template-columns:92px 1fr 40px;gap:8px}.wk .vgl-h>:last-child{justify-self:end}
   .wk .minis{gap:10px 22px}
+  .wk .lval{font-size:15.5px;opacity:1}
+  .wk .wk-bat{height:56px}.wk .wk-bat::after{top:16px;height:21px}
 }

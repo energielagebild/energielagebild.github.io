@@ -1,23 +1,23 @@
 /* Firmenlogos für Lagebild und Technik-Seite. Dateien: assets/logos/<id>.webp, gebaut mit scripts/build_logos.py.
-   Gezeigt wird die Form als Maske in der Schriftfarbe, damit alle Logos auf dunklem Grund lesbar und ruhig bleiben.
+   Gezeigt wird jedes Logo in seinen eigenen Farben auf einem weißen Schild (.lg in style.css), so bleiben auch dunkle Logos lesbar.
    Neues Logo: Datei bauen und hier eintragen: id: [Name, Breite ÷ Höhe, Muster für Firmennamen in Daten und Texten (kann fehlen)]. */
 window.LOGOS = (() => {
   const L = {
-    amprion: ['Amprion', 2.15, /\bAmprion\b/],
+    amprion: ['Amprion', 2.24, /\bAmprion\b/],
     tennet: ['TenneT', 5.51, /\bTenneT\b/i],
-    '50hertz': ['50Hertz', 3.78, /\b50 ?Hertz\b/i],
-    transnetbw: ['TransnetBW', 8.31, /\bTransnet ?BW\b/i],
+    '50hertz': ['50Hertz', 3.77, /\b50 ?Hertz\b/i],
+    transnetbw: ['TransnetBW', 8.24, /\bTransnet ?BW\b/i],
     rwe: ['RWE', 3.48, /\bRWE\b/],
     leag: ['LEAG', 4.89, /\bLEAG\b|Lausitz Energie/],
     enbw: ['EnBW', 5.70, /\bEnBW\b/],
     vattenfall: ['Vattenfall', 6.46, /\bVattenfall\b/],
-    swd: ['Stadtwerke Düsseldorf', 3.90, /Stadtwerke Düsseldorf/],
-    basf: ['BASF', 5.26, /\bBASF\b/],
+    swd: ['Stadtwerke Düsseldorf', 3.43, /Stadtwerke Düsseldorf/],
+    basf: ['BASF', 3.24, /\bBASF\b/],
     volkswagen: ['Volkswagen', 1.00, /\bVolkswagen\b|\bVW\b/],
     siemens: ['Siemens', 6.00, /\bSiemens\b(?! Energy)|\bS[GS]T5-|\bSICAM\b/],
-    nordex: ['Nordex', 4.33, /\bNordex\b/],
-    byd: ['BYD', 5.19, /\bBYD\b/],
-    ecostor: ['ECO STOR', 4.00, /\bECO ?STOR\b/],
+    nordex: ['Nordex', 4.35, /\bNordex\b/],
+    byd: ['BYD', 5.17, /\bBYD\b/],
+    ecostor: ['ECO STOR', 3.98, /\bECO ?STOR\b/],
     ksb: ['KSB', 3.51, /\bKSB\b/],
     huawei: ['Huawei', 1.33, /\bHuawei\b/],
     jinko: ['JinkoSolar', 2.98, /\bJinko ?Solar\b/i],
@@ -47,24 +47,24 @@ window.LOGOS = (() => {
     dwd: ['Deutscher Wetterdienst', 0.59, /Deutsche[rn]? Wetterdienst/],
     entsoe: ['ENTSO-E', 3.69, /\bENTSO-?E\b/],
     bdew: ['BDEW', 3.14, /\bBDEW\b/],
-    uba: ['Umweltbundesamt', 2.89, /\bUmweltbundesamt/],
-    iea: ['IEA', 2.44, /\bIEA\b/],
+    uba: ['Umweltbundesamt', 2.00, /\bUmweltbundesamt/],
+    iea: ['IEA', 2.38, /\bIEA\b/],
     ember: ['Ember', 4.92],
-    fnb: ['FNB Gas', 5.09, /\bFNB Gas\b/],
+    fnb: ['FNB Gas', 5.03, /\bFNB Gas\b/],
     fraunhofer: ['Fraunhofer', 0.99, /\bFraunhofer\b/],
     vde: ['VDE', 4.48],
-    netztransparenz: ['Netztransparenz.de', 9.09],
+    netztransparenz: ['Netztransparenz.de', 9.00],
     agsi: ['GIE AGSI', 3.31],
     ageb: ['AG Energiebilanzen', 1.93],
-    dehst: ['DEHSt', 2.33],
+    dehst: ['DEHSt', 1.99],
     diw: ['DIW Berlin', 6.98, /\bDIW\b/],
     rwth: ['RWTH Aachen', 3.71, /\bRWTH\b/],
     regionetz: ['Regionetz', 4.46, /\bRegionetz\b/],
     ec: ['Europäische Kommission', 3.85],
-    eu: ['Europäische Union', 1.48],
+    eu: ['Europäische Union', 1.49],
     ice: ['ICE', 0.99],
-    gmk: ['GMK Center', 3.16],
-    dpa: ['dpa', 1.56],
+    gmk: ['GMK Center', 3.15],
+    dpa: ['dpa', 1.55],
     openmeteo: ['Open-Meteo', 1.07],
     opsd: ['Open Power System Data', 1.20],
     osm: ['OpenStreetMap', 1.00],
@@ -74,8 +74,8 @@ window.LOGOS = (() => {
   };
   const src = (id) => `assets/logos/${id}.webp`;
   /* Optischer Ausgleich: lange Schriftzüge flacher, kompakte Zeichen höher, damit alle etwa gleich groß wirken */
-  const k = (r) => Math.min(1.7, Math.max(.72, Math.sqrt(3.6 / r))).toFixed(2);
-  const css = (id) => `--r:${L[id][1]};--k:${k(L[id][1])};-webkit-mask-image:url(${src(id)});mask-image:url(${src(id)})`;
+  const k = (r) => Math.min(1.5, Math.max(.75, Math.sqrt(3.6 / r))).toFixed(2);
+  const css = (id) => `--r:${L[id][1]};--k:${k(L[id][1])};background-image:url(${src(id)})`;
   const html = (id, still) => (L[id] ? `<span class="lg" style="${css(id)}" ${still ? 'aria-hidden="true"' : `role="img" aria-label="${L[id][0]}"`}></span>` : '');
   const el = (id, still) => { const t = document.createElement('template'); t.innerHTML = html(id, still); return t.content.firstChild; };
   /* Alle Firmen, die in einem Text vorkommen, in der Reihenfolge ihrer Nennung */
