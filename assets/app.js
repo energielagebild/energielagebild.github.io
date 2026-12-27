@@ -2368,10 +2368,6 @@
     }
     const kr = (S.ks && S.ks.reihe) || [], k1 = kr[kr.length - 1], k0 = kr[kr.length - 2]; setze('super', k1 && nf(k1.super, 2), k1 && k0 && pfeil((k1.super - k0.super) * 100, 1, 'ct zur Vorwoche', -1));
 
-    /* Nachrichten: dieselbe Auswahl wie im Laufband */
-    const jetztMs = Date.now(), vorZeit = (r) => { if (!r.ts) return tagKurz(r.datum); const m = Math.round((jetztMs - new Date(r.ts)) / 6e4); return m < 60 ? `vor ${Math.max(1, m)} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : 'gestern'; };
-    const nl = schlagzeilen(4); $('#st-news').replaceChildren(...(nl.length ? nl.map((r) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', null, r.titel_de || r.titel), el('span', null, `${r.quelle}, ${vorZeit(r)}`)); b.addEventListener('click', () => { history.pushState(null, '', '#news'); zeigMeldung(r); }); li.append(b); return li; }) : [el('li', 'st-hin', 'Keine neuen Meldungen.')]));
-
     /* Aktien: die größten Gewinner und Verlierer des letzten Handelstags */
     const fi = S.ak ? S.ak.firmen.map((x) => [x, akProz(x.kurs, x.vortag)]).sort((a, b) => b[1] - a[1]) : [], wahl = fi.length > 6 ? [...fi.slice(0, 3), ...fi.slice(-3)] : fi;
     $('#st-aktien').replaceChildren(...wahl.map(([x, v]) => { const z = zeile(x.name, akPz(v, 1), akGeld(x.kurs, x), DASH.klasse(akCls(v) === 'null' ? 0 : v, 1), () => { history.pushState(null, '', '#card-aktien'); waehleAktie(x.sym); window.fahreZu($('#card-aktien')); }); return z; }));

@@ -69,7 +69,6 @@
       <article class="c glass st-k st-k-pr rv"><div class="c-h"><h3 id="st-preis-t">Strompreis heute</h3><a class="st-mehr" href="#card-preis">Verlauf</a></div><div class="st-pr" id="st-preis"></div></article>
       <article class="c glass st-k rv"><div class="c-h"><h3>Aktien</h3><a class="st-mehr" href="#card-aktien">Alle</a></div><div class="st-l" id="st-aktien"></div></article>
       <article class="c glass st-k rv"><div class="c-h"><h3>Wetter</h3><a class="st-mehr" href="#card-wx">Deutschland</a></div><div class="ow" id="st-wetter"></div></article>
-      <article class="c glass st-k st-k-n rv"><div class="c-h"><h3>Nachrichten</h3><a class="st-mehr" href="#news">Alle</a></div><ol class="st-news" id="st-news"></ol></article>
     </div>
   </section>
 </div>
@@ -587,11 +586,8 @@
   </section>
 </div>
 
-<!-- ===== Thema Welt ===== -->
-<div class="thema" data-thema="welt">
-  <nav class="teile" data-teile="welt" aria-label="Abschnitte: Welt"></nav>
-
-  <!-- NEWS -->
+<!-- ===== Thema News ===== -->
+<div class="thema" data-thema="news">
   <section class="sec" id="news" data-temp="news">
     <header class="sec-h rv"><span class="no">01</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
     <div class="newsbar rv">
@@ -607,10 +603,15 @@
     </div>
     <ol class="news" id="news-liste"></ol>
   </section>
+</div>
+
+<!-- ===== Thema Welt ===== -->
+<div class="thema" data-thema="welt">
+  <nav class="teile" data-teile="welt" aria-label="Abschnitte: Welt"></nav>
 
   <!-- EUROPA -->
   <section class="sec" id="europa" data-temp="europa">
-    <header class="sec-h rv"><span class="no">02</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken.</p></header>
+    <header class="sec-h rv"><span class="no">01</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken.</p></header>
     <div class="grid">
       <article class="c glass s7 rv globe-c" data-upd="std">
         <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
@@ -628,7 +629,7 @@
 
   <!-- ENERGIE DER WELT -->
   <section class="sec" id="weltenergie" data-temp="weltenergie">
-    <header class="sec-h rv"><span class="no">03</span><h2>Energie der Welt</h2><p>Womit die Welt läuft, wer am meisten baut, was neuer Strom kostet und wer das CO₂ ausstößt.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Energie der Welt</h2><p>Womit die Welt läuft, wer am meisten baut, was neuer Strom kostet und wer das CO₂ ausstößt.</p></header>
     <div class="grid">
       <article class="c glass s12 rv wk" id="card-prim" data-upd="w_prim">
         <div class="c-h"><h3>Womit die Welt läuft</h3><button class="info" type="button" data-info="prim" aria-label="Erklärung: Womit die Welt läuft">i</button></div>
@@ -691,7 +692,7 @@
 
   <!-- RECHT -->
   <section class="sec" id="recht" data-temp="recht">
-    <header class="sec-h rv"><span class="no">04</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
+    <header class="sec-h rv"><span class="no">03</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" data-upd="recht">
         <div class="c-h"><h3>Was wann gilt</h3><span class="tag" id="zl-tag">Zeitleiste</span></div>
@@ -775,7 +776,7 @@
 
   <!-- GLOSSAR -->
   <section class="sec" id="glossar" data-temp="glossar">
-    <header class="sec-h rv"><span class="no">05</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <header class="sec-h rv"><span class="no">04</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
     <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
     <div class="gl-grid">
       <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10&nbsp;mHz Abweichung greift automatisch Regelleistung, bei ±200&nbsp;mHz ist sie voll im Einsatz. Unter 49,0&nbsp;Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung und NRV-Saldo</summary><div class="body"><b>Regelleistung:</b> Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen. <b>NRV-Saldo:</b> Saldo des Netzregelverbunds, also die Summe aller Regelenergie, die die vier deutschen Übertragungsnetzbetreiber gemeinsam gerade abrufen. Positiv heißt: Im Netz fehlt Strom, Regelkraftwerke fahren hoch. Negativ heißt: Es ist zu viel Strom da, Erzeugung wird gedrosselt. Je größer der Ausschlag, desto weiter lagen Prognosen und Fahrpläne daneben. Der Saldo bestimmt auch den Preis für Ausgleichsenergie (reBAP).</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380&nbsp;kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Inselbetrieb und Schwarzstart</summary><div class="body"><b>Inselbetrieb:</b> Ein Netzteil oder ein einzelnes Kraftwerk läuft getrennt vom großen Verbundnetz weiter. Sinkt die Frequenz unter 47,5&nbsp;Hz, trennen sich Kraftwerke ab und versorgen nur noch ihren Eigenbedarf (Pumpen, Mühlen, Lüfter), um schnell wieder einsatzbereit zu sein. <b>Schwarzstart:</b> Wiederaufbau des Netzes nach einem großflächigen Stromausfall mit Kraftwerken, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke und inzwischen auch große Batteriespeicher.</div></details></div></article>
