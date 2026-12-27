@@ -719,7 +719,16 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
         feeds_ok += 1
         log.append(f"  feed {name}: {n}")
     except Exception as e:
-        log.append(f"  feed {name}: {e}")
+        # Fällt ein Feed aus (Google News antwortet GitHub zeitweise mit 503), bleiben seine letzten Meldungen stehen, bis sie zu alt sind
+        frist = timedelta(days=30 if name in FORSCHUNG else 10)
+        alt = [r for r in old if isinstance(r, dict) and (r.get("art") == "presse") == ist_presse
+               and (r.get("region") == "Industrie" if name == "Google News" else r.get("quelle") == name)
+               and NOW - (parse_date(r.get("ts") or "") or NOW - frist * 2) <= frist]
+        if ist_presse:
+            presse += [(max(2, presse_wert(r["titel"], r.get("teaser") or "", region == "Deutschland")), r) for r in alt]
+        else:
+            items += alt
+        log.append(f"  feed {name}: {e}, {len(alt)} frühere Meldungen behalten")
 # Google findet die Meldungen der Institute nicht bei jeder Abfrage: bereits gezeigte bleiben, bis sie 30 Tage alt sind
 presse += [(2, r) for r in old if isinstance(r, dict) and r.get("quelle") in FORSCHUNG and r.get("art") == "presse"
            and NOW - (parse_date(r["ts"]) or NOW) <= timedelta(days=30) and forschung_passt(r["titel"])]
