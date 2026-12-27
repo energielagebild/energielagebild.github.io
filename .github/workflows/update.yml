@@ -21,6 +21,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # neuester Stand des Branches: Ein Lauf, der in der Warteschlange stand, startet sonst mit
+          # den Daten von vorher und verliert, was der Lauf davor behalten hat (z. B. Nachrichten)
+          ref: ${{ github.ref }}
       - name: Daten noch frisch?
         id: alter
         run: |
