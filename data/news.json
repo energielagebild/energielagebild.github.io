@@ -1,6 +1,25 @@
 {
- "stand": "2026-12-27T10:47:43Z",
+ "stand": "2026-12-27T14:03:50Z",
  "rows": [
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T13:59:27+00:00",
+   "titel": "Konjunkturumfrage: Jeder vierte Industriebetrieb streicht Stellen",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/unternehmen/dihk-stellenabbau-2027-100.html",
+   "teaser": "Deutschlands Industrie droht weiterhin Stellenabbau: Hohe Energiekosten und Bürokratie belasten sie. Investitionen wandern ins Ausland. KI und Start-ups sorgen für Hoffnung - sie könnten neue Arbeitsplätze schaffen."
+  },
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T12:15:34+00:00",
+   "titel": "From data centers to Venezuelan oil deals: 10 Houston energy companies that dominated 2026",
+   "region": "Industrie",
+   "quelle": "Houston Chronicle",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOYnViYk5NWmVpWkNQdTRiV3Y3ejFXMVhUX2tmRHBQeEFDajdyX0VNQU5tY0piVnBDWDdpeDhjQmQ0OXAzaGFFTlZzeUlWLXZjY0dPZ2F3OVl3Uld4OE90ajNMbFZBdDNZbk4xVXNDZ0ZCcE1vSUxvVGh2LWd4TE84dnVCVFJXS0xiZFBCS0lXLTFYdmNVUE93VEFhaENMYVI2V0hFMENPRkNmMzhuN3ZLLVRB?oc=5",
+   "teaser": "",
+   "titel_de": "Von Rechenzentren bis hin zu venezolanischen Ölgeschäften: 10 Energieunternehmen aus Houston, die das Jahr 2026 dominierten"
+  },
   {
    "datum": "2026-12-27",
    "ts": "2026-12-27T06:41:00+00:00",
@@ -52,6 +71,15 @@
    "teaser": "We all know that lithium is absolutely critical to the clean energy transition, but it’s far from the only make-or-break critical mineral increasingly upholding the global energy sector. A wide range of obscure metals are now cash cows with increasing sway in the global economy.",
    "titel_de": "7 Rohstoffe, die den Clean-Energy-Boom abwürgen könnten",
    "teaser_de": "Wir alle wissen, dass Lithium für den Übergang zu sauberer Energie von entscheidender Bedeutung ist, aber es ist bei weitem nicht das einzige entscheidende Mineral, das den globalen Energiesektor zunehmend stützt. Eine Vielzahl unbekannter Metalle sind mittlerweile Cash Cows mit zunehmendem Einfluss auf die Weltwirtschaft."
+  },
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T10:05:42+00:00",
+   "titel": "RWE: Doch kein Ende im Fall Kölmel in Sicht? Essen droht ein Millionen-Streit",
+   "region": "Industrie",
+   "quelle": "WAZ",
+   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNNzJ3S3FsTkNLTTJBWm83SEhwVFI0dVpJNWRLNS13allfZDgwanA2Y2xheEVLRVpISzZJaTJPcllqN2RPaGwweERsQUZXVXNCdDdBSTJXYWVuVjV6dEpyYWFuVV9OdC1GYnJDOW8zRS0zZC1VRGgzc1VnMTVHSXI3Rl9FblM0d3JKYzlQSk8zSkdtcDd1Rlo2QzhaME8xVEMzSEdnbE5sU3NhWnRaaXRybVc4eElCU3hXa0V1X3hDNURKWTI4WndJTlVJdEtHVGRqZzhIQ3VR?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-26",
@@ -256,16 +284,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T00:33:27+00:00",
-   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
-   "region": "Industrie",
-   "quelle": "NewsBreak: Local News & Alerts",
-   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOLXcxM2RtblNyeFpRcWZUQUZPQVVidkVHekxxemxSZWtQTkJBVUQ0N1haU1VncTZyNzhYbDNQNkdPcGtOTTZWa2E2eEVhMG84QmxMTm50RlIzMDJIS01JcEYtSTFkQm5VNklDUWNNbFM5NFg0Mk1lWGl3VFNXbkVNd0IyWUtqdHlOVjhPYnNtRnF6UTZfbWZFS2h2QkRaUVltb1drclJuMFJfVGxPbTh1dEdVS0F2c1BqVFhwdWIxUmZxRzl0Q2trTWl3?oc=5",
-   "teaser": "",
-   "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -273,15 +291,6 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T19:30:12+00:00",
-   "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
-   "region": "Industrie",
-   "quelle": "OnVista",
-   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-22",
@@ -334,12 +343,13 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T13:06:25+00:00",
-   "titel": "Bekanntmachung der TenneT TSO GmbH Abschnitt 1 + 2",
+   "ts": "2026-12-22T13:09:21+00:00",
+   "titel": "Bekanntmachung TenneT TSO GmbH Kartierungsarbeiten",
    "region": "Industrie",
    "quelle": "Stadt Burghausen",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQRXRvZjhNXzZLczVGbzQyQUQwY0FzSzMyeFBySWJzTXZKamFYUnFXMFR4WDJ1TWtuNVJhVlN3SkVXTFl0cHpYYTVMdF9SMFFxc3NINF9YS0NpSHA2bWhzcjhQUENzWFBjSmJuU3lTUjg1WXRWU1FncVptTWU4LWtGYTFyOG9ua1NfYjIyamhkMFBuRkF4bnkwc3FNSEN3NWRqaVJN?oc=5",
-   "teaser": ""
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQbEVxbmFsdkRQbDg3SHk0RklIWDkyQ2JVMFJWNDhaQzlsb0tpZ09SaVU2LWpCSUlZYXBCREFaNUpweHNwWlFUb0hJVnVpOHZJQnBJNkk0X21qY1doQlhaLVVIQ3VRMDU2X3duaWNZdjNsQ0ItZW5hdTlUdndDTko1d0pCNlVlOG1hMURhM1g2ckwtYkZGWWdMX0dKVm5pMkpNUUxCX1pMVzhueko3ME5iOE1pd2Q?oc=5",
+   "teaser": "",
+   "titel_de": "Bekanntmachung TenneT TSO GmbH Kartierungsarbeiten"
   },
   {
    "datum": "2026-12-22",
@@ -444,17 +454,6 @@
    "teaser": "UK prime minister Andy Burnham’s new 10-year plan says the country will “not turn away from tackling” the “national security”…",
    "titel_de": "Fragen und Antworten: Was Andy Burnhams britischer „10-Jahres-Plan“ für Klima, Energie und Natur bedeutet",
    "teaser_de": "Der neue 10-Jahres-Plan des britischen Premierministers Andy Burnham besagt, dass das Land „sich nicht von der Bewältigung“ der „nationalen Sicherheit“ abwenden wird …"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T12:36:26+00:00",
-   "titel": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany",
-   "region": "Europa",
-   "quelle": "Clean Energy Wire",
-   "url": "https://www.cleanenergywire.org/news/preview-2027-special-dispatch-eu-france-poland-italy-croatia-and-germany",
-   "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
-   "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
-   "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
   },
   {
    "datum": "2026-12-10",
