@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T14:03:50Z",
+ "stand": "2026-12-27T14:20:08Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -53,11 +53,11 @@
   },
   {
    "datum": "2026-12-26",
-   "ts": "2026-12-26T19:20:00+00:00",
+   "ts": "2026-12-26T19:00:02+00:00",
    "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
    "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
+   "quelle": "The Motley Fool",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOS1JFM21CeHVrZzY0VTd6OE82and1Y1hzWDJZcHdhLU9EVlUycE1VUktlV2hQekJydnNfdzYtNHBNQWdTNWttd1I5QUxOeFdDSkJrTHdubWRDUFFrbnZvTm1mZGs2T3RQTUo0aDNhcHJIUlNabTFXZlpwOHZwb3ZjYmExeFpQNzk1cDNpLUNnS192T2JGalhmbUVfcmdicHNCVGZLcHJHNk05S19XYmtGTHUzVW1iVVU?oc=5",
    "teaser": "",
    "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
@@ -274,16 +274,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T03:41:23+00:00",
-   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
-   "region": "Industrie",
-   "quelle": "The Maritime Executive",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": "",
-   "titel_de": "BP nutzt unerwartete Gewinne aus hohen Energiepreisen zur Finanzierung der Zahlungen für Deepwater Horizon"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -340,6 +330,16 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/ATX-Netzteil-mit-eingebautem-Akku-ueberbrueckt-Stromausfaelle-11569615.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Der Hersteller FSP zeigt auf der CES ATX-Netzteile mit integrierten LiFePO-Akkus für eine USV-Funktion; fliegende DC-Netzteile mit Akkus gibt es bereits."
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T13:40:00+00:00",
+   "titel": "Is BP (BP) Stock Outpacing Its Oils-Energy Peers This Year?",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbTIyMUhEQ0RFRnRMQWRPZEVaZVJZeGV3bFI1M25nWWRpNVI2cHg1bDRXSEctZi1MTnE2dFg3YjdFYkRWNy04S2Myb0cxTzhDUWc1bTd1ZGFVc0t2eE85YzNkX2diTG5FZ1gwSGxiVEFXWUEyby1IR2o2ZGNRQTZmUktzbTZSTVJrMEE?oc=5",
+   "teaser": "",
+   "titel_de": "Übertrifft die BP-Aktie (BP) in diesem Jahr ihre Konkurrenten im Öl- und Energiesektor?"
   },
   {
    "datum": "2026-12-22",

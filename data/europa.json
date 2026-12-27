@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T14:03:50Z",
+ "stand": "2026-12-27T14:20:08Z",
  "rows": [
   {
    "land": "Deutschland",
@@ -10,11 +10,6 @@
    "land": "Lettland",
    "code": "LV",
    "anteil": 100
-  },
-  {
-   "land": "Griechenland",
-   "code": "GR",
-   "anteil": 85.3
   },
   {
    "land": "Österreich",
