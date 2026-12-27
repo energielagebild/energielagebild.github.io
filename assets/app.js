@@ -1553,6 +1553,8 @@
       inner.append(sv('ellipse', { cx: 0, cy: -h, rx: r, ry, class: 'kw-cap', stroke: c }));
       gg.append(inner); g.append(gg); s.gg = gg; s.c = c; s.r = r; s.h = h;
     });
+    /* Kerken als Ortspunkt auf der Bodenfläche */
+    { const [x, y] = P([6.43, 51.45]), o = sv('g', { class: 'kw-ort', transform: `translate(${x.toFixed(1)},${y.toFixed(1)})` }), n = sv('text', { x: -7, y: 4, 'text-anchor': 'end' }); n.textContent = 'Kerken'; o.append(sv('circle', { r: 3 }), n); svg.append(o); }
     /* Ausschnitt eng um Karte und Säulen legen */
     const bb = d3.geoPath(proj).bounds(de); let x0 = bb[0][0], x1 = bb[1][0], y0 = Y0 + bb[0][1] * T, y1 = Y0 + bb[1][1] * T + 14;
     sites.forEach((s) => { const r = 3 + Math.sqrt(s.mw) * .17, h = 14 + s.mw / maxMW * 150; x0 = Math.min(x0, s.x - r); x1 = Math.max(x1, s.x + r); y0 = Math.min(y0, s.y - h - r); });
@@ -1662,7 +1664,7 @@
     const mk = (cls, k) => { const c = el('canvas', cls); c.width = W * k; c.height = H * k; wrap.append(c); return c; };
     const cF = mk('wx-f', dpr), cP = mk('wx-p', dpr), fx = cF.getContext('2d'), px = cP.getContext('2d');
     const small = document.createElement('canvas'); small.width = w; small.height = h; const sx = small.getContext('2d'), img = sx.createImageData(w, h);
-    const labs = D.orte.map((o) => { const p = proj(o.ll), e = el('div', 'wx-o' + (p[0] > W * .8 || o.n === 'Leipzig' ? ' li' : '')); e.style.left = p[0] / W * 100 + '%'; e.style.top = p[1] / H * 100 + '%'; const b = el('b'); e.append(b, el('span', null, o.n)); wrap.append(e); return [e, b]; });
+    const labs = D.orte.map((o) => { const p = proj(o.ll), e = el('div', 'wx-o' + (p[0] > W * .8 || o.n === 'Leipzig' || o.n === 'Kerken' ? ' li' : '')); e.style.left = p[0] / W * 100 + '%'; e.style.top = p[1] / H * 100 + '%'; const b = el('b'); e.append(b, el('span', null, o.n)); wrap.append(e); return [e, b]; });
     const t = tip(box); box.replaceChildren(wrap, t);
 
     const lut = {}; Object.entries(WXM).forEach(([k, m]) => { const sc = d3.scaleLinear().domain(m.col.map((_, i) => i / (m.col.length - 1))).range(m.col).interpolate(d3.interpolateRgb); lut[k] = Array.from({ length: 256 }, (_, i) => { const c = d3.rgb(sc(i / 255)); return [c.r, c.g, c.b]; }); });
@@ -2376,7 +2378,8 @@
      Daten: assets/netz-strom.json (scripts/build_netz.py), assets/netz-gas.json (scripts/build_netz_gas.py) und assets/netz-h2.json
      (scripts/build_netz_h2.py). Sie werden erst geladen, wenn die Karte in die Nähe des Bildes kommt. */
   const NZ_NB = ['DE', 'NL', 'BE', 'LU', 'FR', 'DK', 'SE', 'PL', 'CZ', 'AT', 'CH', 'LI', 'IT'];
-  const NZ_ORTE = [['Hamburg', 9.99, 53.55], ['Berlin', 13.4, 52.52], ['Köln', 6.96, 50.94], ['Frankfurt', 8.68, 50.11], ['München', 11.58, 48.14], ['Stuttgart', 9.18, 48.78], ['Leipzig', 12.37, 51.34], ['Hannover', 9.73, 52.37], ['Nürnberg', 11.08, 49.45], ['Bremen', 8.8, 53.08], ['Rostock', 12.1, 54.09], ['Dortmund', 7.47, 51.51], ['Aachen', 6.08, 50.78]];
+  /* wichtigste zuerst: Was einen schon gesetzten Namen überdecken würde, erscheint erst beim Hineinzoomen */
+  const NZ_ORTE = [['Kerken', 6.43, 51.45], ['Hamburg', 9.99, 53.55], ['Berlin', 13.4, 52.52], ['Köln', 6.96, 50.94], ['Frankfurt', 8.68, 50.11], ['München', 11.58, 48.14], ['Stuttgart', 9.18, 48.78], ['Leipzig', 12.37, 51.34], ['Hannover', 9.73, 52.37], ['Nürnberg', 11.08, 49.45], ['Bremen', 8.8, 53.08], ['Rostock', 12.1, 54.09], ['Dortmund', 7.47, 51.51], ['Aachen', 6.08, 50.78]];
   const nzP = {}; const nzLoad = (n) => (nzP[n] = nzP[n] || j(`assets/${n}.json`, 30000).catch((e) => { nzP[n] = null; throw e; }));
   const nzNear = (box, f) => { if (box._near) { f(); return; } if (box._nz) return; box._nz = true; const go = () => { box._near = true; f(); };
     if (!('IntersectionObserver' in window)) { go(); return; } const io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting && !document.documentElement.classList.contains('fahrt')) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' }); io.observe(box);
