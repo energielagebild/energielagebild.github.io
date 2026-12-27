@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T00:46:57Z",
+ "stand": "2026-12-27T06:41:25Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -247,6 +247,16 @@
   },
   {
    "datum": "2026-12-23",
+   "ts": "2026-12-23T00:33:27+00:00",
+   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
+   "region": "Industrie",
+   "quelle": "NewsBreak: Local News & Alerts",
+   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOLXcxM2RtblNyeFpRcWZUQUZPQVVidkVHekxxemxSZWtQTkJBVUQ0N1haU1VncTZyNzhYbDNQNkdPcGtOTTZWa2E2eEVhMG84QmxMTm50RlIzMDJIS01JcEYtSTFkQm5VNklDUWNNbFM5NFg0Mk1lWGl3VFNXbkVNd0IyWUtqdHlOVjhPYnNtRnF6UTZfbWZFS2h2QkRaUVltb1drclJuMFJfVGxPbTh1dEdVS0F2c1BqVFhwdWIxUmZxRzl0Q2trTWl3?oc=5",
+   "teaser": "",
+   "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
+  },
+  {
+   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -254,16 +264,6 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T22:27:57+00:00",
-   "titel": "Argentina's YPF, Shell apply for investment scheme for $23 billion energy projects",
-   "region": "Industrie",
-   "quelle": "Reuters",
-   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
-   "teaser": "",
-   "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
   },
   {
    "datum": "2026-12-22",
