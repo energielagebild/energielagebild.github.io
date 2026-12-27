@@ -70,6 +70,13 @@
   .tabs a.on{color:var(--fg);background:none}.tabs a.on .ph path[opacity]{opacity:.6}
   .tabs a.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;border-radius:2px;background:var(--heat)}
   .tabs a:active .ph{transform:scale(.9)}
-  .play-btn.pb-fab{bottom:calc(var(--tabs) + 14px)}
+  /* Technik und Spiele ruhen halb im Rand, so liegen sie auf keinem Text. Beim Lesen (nach unten scrollen) fahren sie ganz hinaus, nach oben kommen sie kurz zurück. */
+  .play-btn.pb-fab{--zu:28px;bottom:calc(var(--tabs) + 14px);width:58px;height:58px;right:0;transform:translateX(var(--zu));transition:transform .32s var(--ease)}
+  .play-btn.tk-edge.pb-fab{--zu:-28px;left:0;right:auto}
+  .play-btn.pb-fab:hover,.play-btn.pb-fab:active{transform:translateX(var(--zu))}
+  .play-btn.pb-fab .ph{width:23px;height:23px;translate:-13px 0}.play-btn.tk-edge.pb-fab .ph{translate:13px 0}
+  .play-btn.pb-fab .pb-n{left:-5px;right:auto}
+  .play-btn.pb-fab::after{inset:-4px;opacity:.4;filter:blur(8px)}
+  .fab-weg .play-btn.pb-fab{--zu:80px;pointer-events:none}.fab-weg .play-btn.tk-edge.pb-fab{--zu:-80px}
 }
-@media(prefers-reduced-motion:reduce){.main{transition:none}}
+@media(prefers-reduced-motion:reduce){.main,.play-btn.pb-fab{transition:none!important}}

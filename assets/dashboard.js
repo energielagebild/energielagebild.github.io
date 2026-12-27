@@ -47,6 +47,14 @@ window.DASH = (() => {
   const markiere = (id) => $$('#tabs a').forEach((a) => { const on = a.dataset.thema === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   markiere($('.thema.an').dataset.thema);
 
+  /* Handy: runde Knöpfe beim Lesen aus dem Weg (dashboard.css). Oben und am Ende sind sie da, beim Zurückscrollen für drei Sekunden. */
+  let yWende = 0, yAlt = 0, fabUhr = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY, k = document.documentElement.classList; if ((y > yAlt) !== (yAlt > yWende)) yWende = yAlt; yAlt = y;
+    const rand = y < 40 || y + innerHeight > document.documentElement.scrollHeight - 60;
+    if (rand || y < yWende - 16) { k.remove('fab-weg'); clearTimeout(fabUhr); if (!rand) fabUhr = setTimeout(() => k.add('fab-weg'), 3000); } else if (y > yWende + 16) k.add('fab-weg');
+  }, { passive: true });
+
   /* Unterzeile einer Kachel: Paare aus Zahl und dem, wofür sie steht */
   const setze = (id, paare) => { const n = $(`[data-da="${id}"]`); n.replaceChildren(...paare.flatMap(([zahl, text], i) => { const b = document.createElement('b'); b.textContent = zahl; return [i ? ' · ' : '', b, ' ' + text]; })); };
   addEventListener('spiele-offen', (e) => setze('spiele', [e.detail ? [e.detail, 'offen'] : ['Alle', 'gespielt']]));
