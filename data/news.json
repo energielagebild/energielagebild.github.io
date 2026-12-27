@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T14:20:08Z",
+ "stand": "2026-12-27T16:03:50Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -165,6 +165,15 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-netzanschluesse-fuer-batteriespeicher-574-gigawatt-angefragt-54-gigawatt-zugesagt/",
    "teaser": "Die Zahl der Netzanschlussbegehren für Batteriespeicher ist 2025 stark gestiegen. Bei den Verteil- und Übertragungsnetzbetreibern gingen insgesamt 18.158 Anfragen über rund 574 Gigawatt Leistung und 1583 Gigawattstunden Kapazität ein. Anschlusszusagen erteilten die Netzbetreiber im Jahresverlauf für insgesamt gut 54 Gigawatt und 142 Gigawattstunden. Das ist deutlich mehr als im Vorjahr."
+  },
+  {
+   "datum": "2026-12-25",
+   "ts": "2026-12-24T23:00:00+00:00",
+   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-24",
@@ -340,16 +349,6 @@
    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbTIyMUhEQ0RFRnRMQWRPZEVaZVJZeGV3bFI1M25nWWRpNVI2cHg1bDRXSEctZi1MTnE2dFg3YjdFYkRWNy04S2Myb0cxTzhDUWc1bTd1ZGFVc0t2eE85YzNkX2diTG5FZ1gwSGxiVEFXWUEyby1IR2o2ZGNRQTZmUktzbTZSTVJrMEE?oc=5",
    "teaser": "",
    "titel_de": "Übertrifft die BP-Aktie (BP) in diesem Jahr ihre Konkurrenten im Öl- und Energiesektor?"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T13:09:21+00:00",
-   "titel": "Bekanntmachung TenneT TSO GmbH Kartierungsarbeiten",
-   "region": "Industrie",
-   "quelle": "Stadt Burghausen",
-   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQbEVxbmFsdkRQbDg3SHk0RklIWDkyQ2JVMFJWNDhaQzlsb0tpZ09SaVU2LWpCSUlZYXBCREFaNUpweHNwWlFUb0hJVnVpOHZJQnBJNkk0X21qY1doQlhaLVVIQ3VRMDU2X3duaWNZdjNsQ0ItZW5hdTlUdndDTko1d0pCNlVlOG1hMURhM1g2ckwtYkZGWWdMX0dKVm5pMkpNUUxCX1pMVzhueko3ME5iOE1pd2Q?oc=5",
-   "teaser": "",
-   "titel_de": "Bekanntmachung TenneT TSO GmbH Kartierungsarbeiten"
   },
   {
    "datum": "2026-12-22",
