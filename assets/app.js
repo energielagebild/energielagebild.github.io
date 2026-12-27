@@ -23,7 +23,7 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = fest(txt); return e; };
   const safeUrl = (u) => /^https?:\/\//.test(u || '') ? u : null;
   const berlinDay = (d = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(d);
-  const tagKurz = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+  const tagMonat = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
   /* Mitternacht in Berlin als Unix-Sekunden (Sommer-/Winterzeit beachtet) */
   const dayStartBerlin = (day) => { const u = Date.parse(day + 'T00:00:00Z'); const off = (new Date(u).toLocaleString('en-US', { timeZone: 'Europe/Berlin', timeZoneName: 'shortOffset' }).match(/GMT([+-]\d+)/) || [0, '+1'])[1]; return Math.floor(u / 1000) - (+off) * 3600; };
   const hhmm = (ts) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(ts * 1000));
@@ -57,13 +57,8 @@
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
     if (v.strommix && !S.live.mix) S.mix = { rows: rows(v.strommix), series: v.strommix.series || null, zeitraum: v.strommix.zeitraum || '', stand: v.strommix.stand };
-    /* Nach Mitternacht gilt der am Vortag gespeicherte Satz "morgen", bis der erste Datenlauf des Tages durch ist */
-    if (v.dayahead && !(S.live.preis && S.preis.datum === berlinDay())) {
-      const D = v.dayahead, M = D.morgen && D.morgen.datum === berlinDay() ? D.morgen : null; S.live.preis = false;
-      S.preis = { rows: rows(M || D), datum: (M || D).datum || null };
-      if (M) preisKachel(S.preis.rows, D.quelle || 'SMARD (Bundesnetzagentur)', false); else { const r = kRow('boerse'), n = v.kennzahlen && rows(v.kennzahlen).find((x) => x.id === 'boerse'); if (r && n) Object.assign(r, { live: false }, n); }
-    }
-    if (v.ee30) { S.ee30 = rows(v.ee30); S.ee30Q = v.ee30.quelle; S.ee30S = v.ee30.stand; }
+    if (v.dayahead && !S.live.preis) S.preis = { rows: rows(v.dayahead), datum: v.dayahead.datum || null };
+    if (v.ee30) S.ee30 = rows(v.ee30);
     if (v.eejahr) S.jahr = rows(v.eejahr);
     if (v.erzeugung2026) S.erz = rows(v.erzeugung2026);
     if (v.welt) S.welt = rows(v.welt);
@@ -75,6 +70,14 @@
     S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter;
     if (v.aktien) { S.ak = v.aktien; akLive(); }
     S.hp = v.heat_preis; S.he = v.heat_ee;
+    if (v.ee30) { S.ee30Q = v.ee30.quelle; S.ee30S = v.ee30.stand; }
+    /* Nach Mitternacht: Live-Preise von gestern verwerfen und den am Vortag gespeicherten Satz "morgen" nehmen, bis der erste Datenlauf des Tages durch ist */
+    if (v.dayahead && !(S.live.preis && S.preis.datum === berlinDay())) {
+      const D = v.dayahead, M = D.morgen && D.morgen.datum === berlinDay() ? D.morgen : null; S.live.preis = false;
+      S.preis = { rows: rows(M || D), datum: (M || D).datum || null };
+      if (M) preisKachel(S.preis.rows, D.quelle || 'SMARD (Bundesnetzagentur)', false);
+      else { const r = kRow('boerse'), n = v.kennzahlen && rows(v.kennzahlen).find((x) => x.id === 'boerse'); if (r && n) Object.assign(r, { live: false }, n); }
+    }
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.quelle = 'ec'; S.freq.endpoint = v.frequenz.endpoint || null; }
     S.meta = v.meta;
     if (S.zk) $$('[data-zfakt]').forEach((card) => { const r = (S.zk.h2.fakten || []).find((f) => f.id === card.dataset.zfakt); card.hidden = !r; if (r) tile(card, r, { info: false }); });
@@ -435,9 +438,8 @@
     if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
     for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : ''; b.classList.toggle('on', on); }
     /* Preise eines früheren Tages nie als heutige ausgeben */
-    const pAlt = S.preis && S.preis.datum && S.preis.datum !== berlinDay() ? 'vom ' + tagKurz(S.preis.datum) : '';
+    const pAlt = S.preis && S.preis.datum && S.preis.datum !== berlinDay() ? 'vom ' + tagMonat(S.preis.datum) : '';
     if (pAlt) { const b = $('#live-preis'); b.textContent = pAlt; b.classList.remove('on'); }
-    const pk = $('.kpi[data-info="boerse"] .s'); if (pk) pk.textContent = pAlt ? 'Day-Ahead ' + pAlt : 'Day-Ahead, Tagesmittel';
     const gasOk = S.meta && S.meta.sources && S.meta.sources.agsi && S.meta.sources.agsi.ok; $('#live-gas').textContent = ''; $('#live-gas').classList.toggle('on', !!gasOk);
     const up = S.meta && S.meta.updated ? new Date(S.meta.updated) : null;
     const anyLive = S.live.mix || S.live.preis || S.freq.live;
@@ -1420,10 +1422,10 @@
     /* Datum nennen, wenn die Werte nicht von heute sind, und "gerade" nur sagen, solange sie höchstens drei Stunden alt sind */
     const vonHeute = !G.datum || G.datum === berlinDay(), [gh, gm] = G.stand.split(':').map(Number);
     const frisch = !G.datum || Date.now() / 1000 - (dayStartBerlin(G.datum) + gh * 3600 + gm * 60) < 3 * 3600;
-    const wann = S.grMode === 'tag' ? (vonHeute ? 'heute im Mittel' : `am ${tagKurz(G.datum)} im Mittel`) : frisch ? 'gerade' : `${vonHeute ? 'heute' : 'am ' + tagKurz(G.datum)} um ${G.stand} Uhr`;
+    const wann = S.grMode === 'tag' ? (vonHeute ? 'heute im Mittel' : `am ${tagMonat(G.datum)} im Mittel`) : frisch ? 'gerade' : `${vonHeute ? 'heute' : 'am ' + tagMonat(G.datum)} um ${G.stand} Uhr`;
     const alt = !vonHeute || (S.grMode !== 'tag' && !frisch);
     const sb = $('#gr-sub'); if (sb) sb.textContent = `Deutschland ${sum >= 0 ? (alt ? 'importierte' : 'importiert') : (alt ? 'exportierte' : 'exportiert')} ${wann} netto ${nf(Math.abs(sum), 1)} GW. Die Pfeile zeigen die physikalischen Flüsse über jede Grenze.`;
-    const tg = $('#gr-tag'); if (tg) tg.textContent = (vonHeute ? '' : tagKurz(G.datum) + ' ') + (S.grMode === 'tag' ? 'Tagesmittel' : `${G.stand} Uhr`);
+    const tg = $('#gr-tag'); if (tg) tg.textContent = (vonHeute ? '' : tagMonat(G.datum) + ' ') + (S.grMode === 'tag' ? 'Tagesmittel' : `${G.stand} Uhr`);
   }
 
   /* CO₂-Uhr */
@@ -2585,7 +2587,7 @@
     freq: () => [null, S.freq.quelle === 'nfm' ? 'live, alle 3 Sekunden' : 'live, jede Sekunde'],
     wx: () => [S.wx ? fmtDT.format(new Date(S.wx.stand)) + ' Uhr' : '', 'alle 3 Stunden (Wettermodell, keine Messwerte)'],
     fst: () => ['Regelwerk der Netzbetreiber, Bericht 2023', 'nur bei neuen Regeln'],
-    da: () => [S.preis && S.preis.datum && S.preis.datum !== berlinDay() ? tagKurz(S.preis.datum) : autoT(), 'stündlich, Preise für morgen ab etwa 13 Uhr'],
+    da: () => [S.preis && S.preis.datum && S.preis.datum !== berlinDay() ? tagMonat(S.preis.datum) : autoT(), 'stündlich, Preise für morgen ab etwa 13 Uhr'],
     bdew_ev: () => ['BDEW, Jahr 2025 (vorläufig)', 'voraussichtlich Anfang 2027 mit den Zahlen für 2026'],
     ageb_eev: () => ['AG Energiebilanzen 04/2026, Jahr 2024', 'voraussichtlich Frühjahr 2027 (Jahr 2025)'],
     ageb_anw: () => ['Anwendungsbilanz 2024', 'voraussichtlich Herbst 2027 (Jahr 2025)'],
