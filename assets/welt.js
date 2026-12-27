@@ -128,11 +128,10 @@ window.WELTKARTEN = (H) => {
       g.append('rect').attr('x', x(j) - 2).attr('width', x.step()).attr('y', m.t).attr('height', Hh - m.t - m.b).attr('fill', 'transparent').on('pointermove pointerdown', () => showTip(box, t, [[String(j), `· ${nf(b, 0)} GW neu`], ...ZL.slice().reverse().map(([k, n, o]) => [n, nf(d[k][i], d[k][i] < 10 ? 1 : 0) + ' GW', farbe(o)])], x(j) + x.bandwidth() / 2, 0));
     });
     const yb = y(d.bestand_de); svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', yb).attr('y2', yb).attr('stroke', WEISS).attr('stroke-width', 1.8).attr('stroke-dasharray', '6 5').style('pointer-events', 'none');
-    /* Der Maßstab steht dort, wo die Säulen die Linie noch nicht erreichen */
-    const hoch = Math.max(...d.welt.slice(0, 4)); T(svg, m.l + 4, Math.min(yb - 8, y(hoch) - 24), `Alles, was in Deutschland steht: ${nf(d.bestand_de, 0)} GW`, 'start', 'v wk-h');
+    svg.selectAll('text.v').raise();
     /* Anderswo auf der Seite steht die Zahl des BDEW, der mehr Solarleistung zählt */
     const pv = ((S.vb && S.vb.fakten) || []).find((q) => q.id === 'pv'); $('#zu-note').textContent = S.zuArt === 'solar' && pv ? H.fest(`Nach Zählung von IRENA. Der BDEW kommt für Deutschland auf ${nf(pv.wert, 0)} GW.`) : '';
-    legendSet('#zu-legend', ZL.map(([, n, o]) => [o == null ? WEISS : `color-mix(in srgb, ${c} ${o * 100}%, #0c0c12)`, n]));
+    legendSet('#zu-legend', ZL.map(([, n, o]) => [o == null ? WEISS : `color-mix(in srgb, ${c} ${o * 100}%, #0c0c12)`, n]).concat([[WEISS, `alles, was in Deutschland steht: ${nf(d.bestand_de, 0)} GW`, 'dashed']]));
   }
 
   /* 12 China und der Rest der Welt */
