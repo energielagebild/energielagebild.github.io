@@ -1408,7 +1408,7 @@ for src, hole in (("smard/grenzfluss", grenz_smard), ("energy-charts/grenzfluss"
 #     Das Modell rechnet alle 3 Stunden neu, daher höchstens so oft laden (jeder Punkt zählt bei Open-Meteo als Abruf, 10.000 am Tag frei).
 WX_GRID = {"lon0": 5.25, "dlon": .7, "nx": 16, "lat0": 46.9, "dlat": .5, "ny": 18}
 WX_ORTE = [("Nordsee", 54.05, 6.6), ("Ostsee", 54.8, 14.0), ("Kiel", 54.32, 10.13), ("Rostock", 54.09, 12.1), ("Hamburg", 53.55, 10.0),
-           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
+           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Kerken", 51.45, 6.43), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
            ("Aachen", 50.78, 6.08), ("Frankfurt", 50.11, 8.68), ("Nürnberg", 49.45, 11.08), ("Stuttgart", 48.78, 9.18), ("München", 48.14, 11.58),
            ("Freiburg", 48.0, 7.85)]
 WX_VARS = {"t": "temperature_2m", "w10": "wind_speed_10m", "w": "wind_speed_120m", "d": "wind_direction_120m",
@@ -1432,7 +1432,8 @@ def wx_fetch(points):
 try:
     try:
         alt = load("wetter")
-        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
+        # Kommt ein Ort neu dazu, wird sofort geladen
+        frisch = [o["n"] for o in alt["orte"]] == [n for n, _, _ in WX_ORTE] and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
     except Exception:
         frisch = False
     if not frisch:

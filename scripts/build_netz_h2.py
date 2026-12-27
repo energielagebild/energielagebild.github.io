@@ -22,7 +22,7 @@ KLN033-01 KLN034-01 KLU051-01 KLU052-01 KLU053-01 KLU054-01 KLU066-01 KLU087-01 
 FIRMA = {"GUD": "Gasunie Deutschland", "OGE": "OGE", "GRTD": "NaTran Deutschland", "LBTG": "Lubmin-Brandov Gastransport", "Fluxys D": "Fluxys Deutschland",
          "Gasnetz Hamburg GmbH": "Hamburger Energienetze", "NBB Netzgesellschaft Berlin-Brandenburg mbH & Co. KG": "NBB Berlin-Brandenburg"}
 NAMEN = {"KLU013-01": "OPAL, Lubmin – Uckermark", "KLU014-01": "OPAL, Uckermark – Radeland", "KLU016-01": "JAGAL, Radeland – Bobbau"}
-ORTE = [("Lubmin", 13.62, 54.13), ("Hamburg", 9.97, 53.52), ("Wilhelmshaven", 8.05, 53.53), ("Leuna", 12.0, 51.31), ("Marl", 7.09, 51.68), ("Ludwigshafen", 8.43, 49.49),
+ORTE = [("Kerken", 6.43, 51.45), ("Lubmin", 13.62, 54.13), ("Hamburg", 9.97, 53.52), ("Wilhelmshaven", 8.05, 53.53), ("Leuna", 12.0, 51.31), ("Marl", 7.09, 51.68), ("Ludwigshafen", 8.43, 49.49),
         ("Rostock", 12.1, 54.15), ("Salzgitter", 10.4, 52.13), ("Berlin", 13.42, 52.51), ("Burghausen", 12.83, 48.17), ("Lingen", 7.32, 52.53), ("Köln", 6.96, 50.94),
         ("Stuttgart", 9.35, 48.72), ("Saarlouis", 6.77, 49.32), ("Ingolstadt", 11.43, 48.77), ("Eisenhüttenstadt", 14.63, 52.15), ("Freiburg", 7.83, 48.0), ("Nürnberg", 11.05, 49.42)]
 
