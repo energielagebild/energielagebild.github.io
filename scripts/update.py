@@ -1489,6 +1489,38 @@ try:
 except Exception as e:
     fail("aachen", e)
 
+# 17b) Mini-Wetterkarte der Startseite: alle Wetterwerte für Aachen und Kerken (Toms Wunsch, 27.12.2026), ab heute 0 Uhr drei Tage, höchstens stündlich.
+#      gef = gefühlte Temperatur, code = Wetterzustand (WMO), tag = 1 bei Tageslicht, h = Luftfeuchte, wo = Bewölkung, n = Niederschlag der letzten Stunde,
+#      nw = Niederschlagswahrscheinlichkeit (fehlt in manchen Läufen), w/b/d = Wind, Böen, Richtung in 10 m, r = Globalstrahlung, p = Luftdruck auf Meereshöhe.
+SW_ORTE = [("Kerken", 51.45, 6.43), ("Aachen", 50.78, 6.08)]
+SW_VARS = {"t": "temperature_2m", "gef": "apparent_temperature", "code": "weather_code", "tag": "is_day", "h": "relative_humidity_2m", "wo": "cloud_cover",
+           "n": "precipitation", "nw": "precipitation_probability", "w": "wind_speed_10m", "b": "wind_gusts_10m", "d": "wind_direction_10m",
+           "r": "shortwave_radiation_instant", "p": "pressure_msl"}
+try:
+    try:
+        alt = load("startwetter")
+        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
+    except Exception:
+        frisch = False
+    if not frisch:
+        q = {"latitude": ",".join(str(a) for _, a, _ in SW_ORTE), "longitude": ",".join(str(o) for _, _, o in SW_ORTE), "hourly": ",".join(SW_VARS.values()),
+             "daily": "sunrise,sunset", "models": "icon_seamless", "wind_speed_unit": "kmh", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        if len(js) != len(SW_ORTE):
+            raise ValueError(f"{len(js)} von {len(SW_ORTE)} Orten")
+        orte = []
+        for (n, a, o), p in zip(SW_ORTE, js):
+            h = p["hourly"]
+            if len(h["time"]) < 48 or any(v is None for k, x in SW_VARS.items() if k != "nw" for v in h[x][:48]):
+                raise ValueError(f"Lücken in den Modelldaten für {n}")
+            orte.append({"ort": n, "ll": [o, a], "auf": p["daily"]["sunrise"], "unter": p["daily"]["sunset"],
+                         **{k: [None if v is None else round(v, 1) if k in ("t", "gef", "n", "w", "b", "p") else round(v) for v in h[x]] for k, x in SW_VARS.items()}})
+        with open(os.path.join(DATA, "startwetter.json"), "w", encoding="utf-8") as f:
+            json.dump({"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": js[0]["hourly"]["time"][0], "n": len(js[0]["hourly"]["time"]), "orte": orte}, f, ensure_ascii=False, separators=(",", ":"))
+        ok("startwetter")
+except Exception as e:
+    fail("startwetter", e)
+
 # 18) Aktienkurse der wichtigsten Energieunternehmen (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
 #     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: ein Jahr täglich, zehn Jahre wöchentlich.
 #     aktien_alle.json: Monatsschlüsse, so weit die Aufzeichnung der jeweiligen Börse zurückreicht.
