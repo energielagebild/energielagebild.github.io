@@ -53,7 +53,7 @@
   /* unvollständige Viertelstunden am Ende abschneiden (dort fehlt noch alles außer Wind und Last) */
   const vollstaendig = (a) => { let n = (a || []).length; while (n && !(a[n - 1].bio > 0)) n--; return n ? a.slice(0, n) : a || null; };
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'aktien'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'aktien', 'weltdaten', 'wochen', 'ausblick'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -68,7 +68,7 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
-    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter;
+    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter; S.wd = v.weltdaten; S.wo = v.wochen; S.ab = v.ausblick;
     if (v.aktien) { S.ak = v.aktien; akLive(); }
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.frequenz && !S.freq.live) { S.freq.rows = rows(v.frequenz).map((r) => ({ t: +r.t, hz: +r.hz })); S.freq.at = v.frequenz.stand; S.freq.quelle = 'ec'; S.freq.endpoint = v.frequenz.endpoint || null; }
@@ -421,6 +421,7 @@
       $('#ee30-ctx').textContent = `Spanne ${nf(Math.min(...v), 1)} % (${lo.datum.slice(8, 10)}.${lo.datum.slice(5, 7)}.) bis ${nf(Math.max(...v), 1)} %`;
     }
     const z = S.welt.find((r) => r.kennzahl === 'Zuwachs Nachfrage'); $('#welt-zuwachs').textContent = z ? nf(+z.wert, 0) : '–';
+    const ws = kRow('welt_solar'); if (ws) $('#welt-solar').textContent = fest(`Solarstrom weltweit: ${nf(+ws.wert, 0)} TWh ${(ws.kontext.match(/\(\+\d+ %\)/) || [''])[0]}`);
     if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
     for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : ''; b.classList.toggle('on', on); }
     const gasOk = S.meta && S.meta.sources && S.meta.sources.agsi && S.meta.sources.agsi.ok; $('#live-gas').textContent = ''; $('#live-gas').classList.toggle('on', !!gasOk);
@@ -461,11 +462,13 @@
     ttf: ['Märkte', 'Gas', 'Preis für Erdgas am niederländischen Handelspunkt TTF, dem wichtigsten in Europa (Terminkontrakt für den nächsten Monat).', 'Gaskraftwerke setzen oft den Strompreis. Steigt TTF, steigt meist auch der Börsenstrompreis.'],
     co2: ['Märkte', 'Klima', 'Preis eines Zertifikats im EU-Emissionshandel, das zum Ausstoß einer Tonne CO₂ berechtigt.', 'Ein hoher CO₂-Preis macht Kohlestrom teurer als Gasstrom und Ökostrom wettbewerbsfähiger.'],
     brent: ['Märkte', 'Öl', 'Preis für ein Barrel (159 Liter) der Nordsee-Ölsorte Brent, Referenz für den Weltmarkt.', 'Er bestimmt Heizöl-, Diesel- und Benzinpreise und reagiert stark auf Konflikte und OPEC-Entscheidungen.'],
+    prim: ['Welt', 'Energie', 'Die gesamte Energie, die eine Region einsetzt: für Strom, Wärme, Verkehr und Industrie.', 'Wie hoch der fossile Anteil ist, hängt von der Rechenmethode ab. Hier zählt eine Kilowattstunde aus Wind, Sonne, Wasser oder Kernkraft rund <b>2,4-mal</b>, weil ein Kraftwerk mit Feuerung etwa so viel Brennstoff dafür bräuchte. Zählt man nur den Strom selbst, liegt der fossile Anteil höher.',
+      () => { const w = S.wd && S.wd.primaer && S.wd.primaer.welt; if (!w) return null; const e = w[w.length - 1]; const t = e.slice(1, 6).reduce((a, b) => a + b, 0); return { id: 'prim', label: 'Fossiler Anteil am Energieverbrauch der Welt ' + e[0], wert: Math.round((e[1] + e[2] + e[3]) / t * 100), einheit: '%', quelle: 'Our World in Data', link: 'https://github.com/owid/energy-data' }; }],
     welt_ee: ['Welt', 'Strom', 'Anteil von Wind, Sonne, Wasser, Biomasse und Geothermie an der weltweiten Stromerzeugung 2025.', '2025 lagen Erneuerbare damit erstmals vor Kohle (33,0 %).'],
     welt_solar: ['Welt', 'Solar', 'Weltweit erzeugter Solarstrom 2025.', 'Solar wächst so schnell wie keine andere Quelle und deckte allein drei Viertel des zusätzlichen Strombedarfs.'],
   };
   function openInfo(id) {
-    const r = kRow(id); const inf = INFO[id]; if (!r || !inf) return; const m = $('#modal');
+    const inf = INFO[id]; const r = kRow(id) || (inf && inf[4] && inf[4]()); if (!r || !inf) return; const m = $('#modal');
     $('#modal-crumbs').replaceChildren(...[inf[0], inf[1]].map((t) => el('span', null, t)));
     $('#modal-title').textContent = r.label;
     const [cv, cu, cd] = conv(r); const dec = id === 'frequenz' ? 3 : cd ?? (Math.abs(cv) >= 1000 ? 0 : Math.min(2, decOf(cv)));
@@ -2643,6 +2646,15 @@
     lade: () => [S.zk && S.zk.emob ? S.zk.emob.lade_stand : '', 'monatlich (Ladesäulenregister)'],
     gruen: () => ['Studie 11/2026, Strommix 2025, Netz live', 'Netzanteil stündlich, Rest bei neuen Studien'],
     ember: () => ['Ember Global Electricity Review 2026', 'voraussichtlich April 2027'],
+    w_prim: () => { const r = S.wd.primaer.welt; return ['Daten bis ' + r[r.length - 1][0], 'automatisch, sobald neue Jahreswerte erscheinen (meist im Sommer)']; },
+    w_strom: () => { const r = S.wd.strom; return ['Daten bis ' + r[r.length - 1][0], 'automatisch, sobald neue Jahreswerte erscheinen (meist im Frühjahr)']; },
+    w_zubau: () => { const r = S.wd.zubau.solar.jahre; return ['Daten bis ' + r[r.length - 1], 'automatisch, sobald neue Jahreswerte erscheinen (meist im Sommer)']; },
+    w_co2: () => ['Daten bis ' + S.wd.co2.jahr, 'automatisch, sobald neue Jahreswerte erscheinen (meist im November)'],
+    w_kosten: () => ['IRENA 07/2026, Jahr ' + S.ab.kosten.jahr, 'voraussichtlich ' + S.ab.kosten.naechste],
+    w_speicher: () => [S.ab.speicher.stand, 'wenn neue Zahlen von Battery Charts vorliegen'],
+    w_rz: () => ['IEA 2026, Bitkom 11/2026', 'voraussichtlich Herbst 2027'],
+    w_woche: () => [S.wo.geprueft ? fD(S.wo.geprueft + 'T12:00:00Z') : '', 'täglich geprüft, neue Woche sobald vollständig'],
+    w_last: () => ['Jahr ' + S.ab.auslastung.jahr, 'voraussichtlich Frühjahr 2027 (Jahr 2026)'],
     recht: () => ['20.12.2026', 'bei neuen Beschlüssen'],
     wea: () => ['Herstellerunterlagen 2019–2024', 'bei neuen Anlagentypen'],
     fakt: () => [null, 'neue Jahreswerte voraussichtlich Frühjahr 2027'],
@@ -2654,8 +2666,6 @@
     'tile:ee_jahr': () => [null, 'endgültig voraussichtlich März 2027'],
     'tile:strom_hh': () => [null, 'voraussichtlich Frühjahr 2027 (2. Halbjahr 2026)'],
     'tile:gas_hh': () => [null, 'voraussichtlich Frühjahr 2027 (2. Halbjahr 2026)'],
-    'tile:welt_ee': () => [null, 'voraussichtlich April 2027'],
-    'tile:welt_solar': () => [null, 'voraussichtlich April 2027'],
   };
 
   /* Quellen: ein Register für alle Karten (Name, Link, Lizenz, Logo aus logos.js). Behördenlogos mit Bundesadler bewusst nicht, er ist als Hoheitszeichen geschützt. Jede Karte zeigt ihre Quellen verlinkt in der Stand-Zeile. */
@@ -2698,7 +2708,13 @@
     ember: ['Ember', 'https://ember-energy.org/', 'CC BY 4.0', 'ember'],
     nordex: ['Nordex, Genehmigungsunterlagen N163/5.X (Technische Beschreibung, Abmessungen, Fundament, Kennzeichnung)', 'https://www.uvp-verbund.de/documents-ige-ng/igc_st/9412BB32-65BE-451E-92C8-C6D6476DDE02/2.2_Technische_Beschreibung_N163.pdf', 'Herstellerangaben, öffentlich ausgelegt', 'nordex'],
     three: ['three.js (3D-Darstellung)', 'https://threejs.org/', 'MIT-Lizenz', 'three'],
-    bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'zitiert', 'rwth'],
+    bc: ['Battery Charts (RWTH Aachen)', 'https://battery-charts.de/', 'CC BY 4.0', 'rwth'],
+    owid: ['Our World in Data (Energie)', 'https://github.com/owid/energy-data', 'CC BY 4.0'],
+    owidc: ['Our World in Data (CO₂, Global Carbon Project)', 'https://github.com/owid/co2-data', 'CC BY 4.0'],
+    irena: ['IRENA', 'https://www.irena.org/Data', 'Nutzung mit Quellenangabe'],
+    bitkom: ['Bitkom', 'https://www.bitkom.org/Presse/Presseinformation/KI-Boom-treibt-Rechenzentren-in-Deutschland', 'zitiert'],
+    ise: ['Fraunhofer ISE (Jahreszahlen 2025)', 'https://www.ise.fraunhofer.de/', 'zitiert', 'fraunhofer'],
+    nea: ['Nationale Energiebehörde Chinas (über Jiemian)', 'https://en.jiemian.com/article/13951849.html', 'zitiert'],
     dpa: ['dpa', 'https://www.dpa.com/', 'zitiert', 'dpa'],
     bgbl: ['Bundesgesetzblatt', 'https://www.recht.bund.de/', 'amtliches Werk'],
     brat: ['Bundesrat', 'https://www.bundesrat.de/', 'zitiert'],
@@ -2723,7 +2739,7 @@
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew', 'bmwe'], gasimp: ['bnetza'],
     thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'], aktien: ['yahoo'],
     netz: ['osm', 'bnetza'], gasnetz: ['osm', 'fnbg', 'lkd', 'gascade', 'bnetza', 'enbw', 'regionetz', 'europipe'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
-    km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
+    km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], w_prim: ['owid'], w_strom: ['ember', 'owid'], w_zubau: ['irena', 'owid'], w_co2: ['owidc'], w_kosten: ['irena'], w_speicher: ['bc'], w_rz: ['iea', 'bitkom', 'bdew'], w_woche: ['smard'], w_last: ['bnetza', 'ise', 'nea'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };
   /* Karten mit gemeinsamem Schlüssel, aber anderer Quelle: nach Überschrift */
   const SRCH = [[/grenze/i, ['ec', 'entsoe']]];
@@ -2765,6 +2781,8 @@
       card.append(p); /* immer ans Ende, auch nach Neuzeichnen */
     });
   }
+  /* Karten zu Welt, Speichern, Rechenzentren und Vergleichswochen (assets/welt.js) */
+  const WELTK = window.WELTKARTEN && window.d3 ? window.WELTKARTEN({ S, $, el, sv, nf, fest, ET, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first }) : [];
   function drawAll() {
     readColors();
     drawText();
@@ -2779,7 +2797,7 @@
     drawKW().catch((e) => console.error('drawKW', e));
     drawWetter().catch((e) => console.error('drawWetter', e));
     try { drawNetz(); drawGasNetz(); drawH2Netz(); } catch (e) { console.error('drawNetz', e); }
-    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen, drawAktien].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
+    [drawStack, drawVgl, drawPreis, drawEE30, drawJahr, drawErz, drawEuropa, drawWelt, drawThg, drawFreq, drawIntraday, drawNrv, drawMW, drawSprit, drawEuSprit, drawSankey, drawMerit, drawGrenz, drawFStufen, drawAktien, ...WELTK].forEach((f) => { try { f(); } catch (e) { console.error(f.name, e); } });
     try { drawStamps(); drawQuellen(); drawLawSrc(); } catch (e) { console.error('drawStamps', e); }
     drawBand(); drawStart();
   }

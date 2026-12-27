@@ -17,10 +17,12 @@
 <link rel="stylesheet" href="assets/games.css">
 <link rel="stylesheet" href="assets/kraftwerk.css">
 <link rel="stylesheet" href="assets/dashboard.css">
+<link rel="stylesheet" href="assets/welt.css">
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="assets/d3.min.js"></script>
 <script defer src="assets/logos.js"></script>
 <script defer src="assets/dashboard.js"></script>
+<script defer src="assets/welt.js"></script>
 <script defer src="assets/app.js"></script>
 <script defer src="assets/spiele-inhalt.js"></script>
 <script defer src="assets/games.js"></script>
@@ -187,6 +189,14 @@
         <div class="mo-head sk-sum" id="sk-sum"></div>
         <div class="chart" id="c-sankey" role="img" aria-label="Sankey-Diagramm: Stromquellen fließen ins Netz und von dort zu den Verbrauchern"></div>
       </article>
+      <article class="c glass s12 rv wk" id="card-woche" data-upd="w_woche">
+        <div class="c-h"><h3>Eine Woche Strom, damals und heute</h3></div>
+        <p class="sub" id="wo-sub"></p>
+        <div class="c-ctl"><div class="seg" id="wo-seg" role="tablist" aria-label="Jahreszeit"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="sommer">Sommer</button><button type="button" role="tab" aria-selected="false" data-v="winter">Winter</button></div></div>
+        <div class="wk-woche" id="c-woche"></div>
+        <div class="legend" id="wo-legend"></div>
+        <p class="note">Ohne Solarstrom, den Haushalte und Betriebe direkt selbst verbrauchen. Liegt der Verbrauch über der Fläche, kam Strom aus dem Ausland. Liegt er darunter, ging Strom ins Ausland oder in Pumpspeicher.</p>
+      </article>
       <article class="c glass s12 rv" id="card-merit" data-upd="kw">
         <div class="c-h"><h3>Wer den Strompreis macht</h3><span class="tag" id="mo-tag"></span></div>
         <p class="sub">Merit-Order: Alle Kraftwerke stehen nach ihren Kosten je Megawattstunde in einer Reihe, das günstigste zuerst. Das teuerste Kraftwerk, das noch gebraucht wird, setzt den Preis für alle. Ziehe am Regler, um die Nachfrage zu ändern.</p>
@@ -263,12 +273,18 @@
       <article class="c glass s3 k rv" data-fakt="saldo" data-upd="fakt"></article>
       <article class="c glass s3 k rv" data-tile="strom_hh" data-upd="tile:strom_hh"></article>
       <article class="c glass s3 k rv" data-tile="gas_hh" data-upd="tile:gas_hh"></article>
-      <article class="c glass s3 k rv" data-fakt="speicher" data-upd="fakt"></article>
-      <article class="c glass s3 k rv" data-fakt="gasverbrauch" data-upd="fakt"></article>
-      <article class="c glass s3 k rv" data-fakt="lng" data-upd="fakt"></article>
-      <article class="c glass s3 k rv" data-fakt="thg" data-upd="fakt"></article>
+      <article class="c glass s4 k rv" data-fakt="gasverbrauch" data-upd="fakt"></article>
+      <article class="c glass s4 k rv" data-fakt="lng" data-upd="fakt"></article>
+      <article class="c glass s4 k rv" data-fakt="thg" data-upd="fakt"></article>
       <article class="c glass s6 rv" data-upd="bdew_ev"><div class="c-h"><h3>Wer den Strom verbraucht</h3></div><p class="sub" id="v-strom-sub"></p><div data-share="strom_sektoren" data-abs></div></article>
       <article class="c glass s6 rv" data-upd="ageb_eev"><div class="c-h"><h3>Gesamte Energie nach Sektoren</h3></div><p class="sub" id="v-eev-sub"></p><div data-share="endenergie_sektoren"></div></article>
+      <article class="c glass s12 rv wk" id="card-rz" data-upd="w_rz">
+        <div class="c-h"><h3>Stromhunger der Rechenzentren</h3></div>
+        <p class="sub" id="rz-sub"></p>
+        <div class="c-ctl"><div class="seg" id="rz-seg" role="tablist" aria-label="Region"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="welt">Welt</button><button type="button" role="tab" aria-selected="false" data-v="de">Deutschland</button></div></div>
+        <div class="wk-racks" id="c-rz"></div>
+        <div class="legend" id="rz-legend"></div>
+      </article>
       <article class="c glass s12 rv sek-card" id="card-sek" data-upd="ageb_anw">
         <div class="c-h">
           <div class="seg" id="sek-seg" role="tablist" aria-label="Sektor wählen"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-sek="industrie">Industrie</button><button type="button" role="tab" aria-selected="false" data-sek="haushalte">Haushalte</button><button type="button" role="tab" aria-selected="false" data-sek="ghd">Gewerbe</button><button type="button" role="tab" aria-selected="false" data-sek="verkehr">Verkehr</button></div>
@@ -447,12 +463,33 @@
         <p class="sub">Beim Strom ist mehr als die Hälfte geschafft, beim Heizen und im Verkehr erst ein Bruchteil</p>
         <div class="tanks ees" id="ee-sek"></div>
       </article>
+      <article class="c glass s12 rv wk" id="card-leistung" data-upd="w_last">
+        <div class="c-h"><h3>Leistung ist nicht Strommenge</h3><span class="tag" id="le-tag"></span></div>
+        <p class="sub">Leistung in Gigawatt sagt, was eine Anlage höchstens kann. Die Strommenge in Gigawattstunden sagt, was sie wirklich geliefert hat.</p>
+        <div class="wk-lei" id="c-leistung"></div>
+        <div class="legend" id="le-legend"></div>
+        <p class="note">Mittel über alle Anlagen. Neue Anlagen an guten Standorten schaffen mehr.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SPEICHER -->
+  <section class="sec" id="stromspeicher" data-temp="stromspeicher">
+    <header class="sec-h rv"><span class="no">02</span><h2>Stromspeicher</h2><p>Batterien heben Sonnenstrom für den Abend auf. Bisher stehen sie vor allem in Privathäusern, die großen kommen gerade erst.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv wk" id="card-speicher" data-upd="w_speicher">
+        <div class="c-h"><h3>Batteriespeicher in Deutschland</h3><span class="tag" id="sp-tag"></span></div>
+        <p class="sub">Alle Batterien im Land als eine einzige: voll, was schon steht, gestreift, was geplant ist.</p>
+        <div class="chart" id="c-speicher" role="img" aria-label="Batterie: installierte Speicher in Privathäusern, Gewerbe und Großspeichern sowie geplante Großspeicher"></div>
+        <div class="minis wk-sp" id="sp-minis"></div>
+        <p class="wk-min"><b><span id="sp-min">–</span>&nbsp;Minuten</b><span>So lange könnten die heute installierten <span id="sp-ist"></span> rechnerisch ganz Deutschland mit Strom versorgen, wenn alle Batterien voll sind.</span></p>
+      </article>
     </div>
   </section>
 
   <!-- WASSERSTOFF -->
   <section class="sec" id="wasserstoff" data-temp="wasserstoff">
-    <header class="sec-h rv"><span class="no">02</span><h2>Wasserstoff</h2><p>Der Hoffnungsträger für Stahl, Chemie und Schwerlast: wie weit der Hochlauf ist und was ein Kilo kostet.</p></header>
+    <header class="sec-h rv"><span class="no">03</span><h2>Wasserstoff</h2><p>Der Hoffnungsträger für Stahl, Chemie und Schwerlast: wie weit der Hochlauf ist und was ein Kilo kostet.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" id="card-h2" data-upd="h2">
         <div class="c-h"><h3>Elektrolyse: Ziel und Wirklichkeit</h3><span class="tag" id="h2-tag"></span></div>
@@ -492,6 +529,18 @@
         </div>
         <p class="note" id="h2cost-note"></p>
       </article>
+      <article class="c glass s12 rv wk" id="card-h2bei">
+        <div class="c-h"><h3>Wasserstoff ins Erdgas mischen</h3></div>
+        <p class="sub">Ein Kubikmeter Wasserstoff enthält nur knapp ein Drittel der Energie von Erdgas. Halb Wasserstoff heißt deshalb nicht halb so viel CO₂.</p>
+        <div class="wk-h2">
+          <div>
+            <div class="wk-tanks fest" id="h2b-tanks" style="--n:2"></div>
+            <div class="wx-time wk-reg"><span>Wasserstoff</span><input type="range" id="h2b-r" min="0" max="100" step="1" value="50" aria-label="Anteil Wasserstoff am Gas"><b id="h2b-v"></b></div>
+          </div>
+          <div class="chart" id="c-h2bei" role="img" aria-label="Kurve: gespartes CO₂ je nach Anteil Wasserstoff im Erdgas"></div>
+        </div>
+        <p class="note">Selbst gerechnet mit den Heizwerten von Methan und Wasserstoff, bei gleicher Leistung und gleichem Wirkungsgrad.</p>
+      </article>
       <article class="c glass s6 k rv" data-zfakt="h2_tank" data-upd="h2"></article>
       <article class="c glass s6 k rv" data-zfakt="h2_import" data-upd="h2"></article>
     </div>
@@ -499,7 +548,7 @@
 
   <!-- E-MOBILITÄT -->
   <section class="sec" id="emobil" data-temp="emobil">
-    <header class="sec-h rv"><span class="no">03</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
+    <header class="sec-h rv"><span class="no">04</span><h2>E-Mobilität</h2><p>Wie schnell Autos, Busse, Lkw und Bahn elektrisch werden, wie viel Ökostrom sie laden, was Fahren mit Strom kostet und wie dicht das Ladenetz ist.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" id="card-modi" data-upd="modi">
         <div class="c-h"><h3>Jenseits des Autos</h3><span class="tag">Straße, Schiene, Luft</span></div>
@@ -561,7 +610,7 @@
 
   <!-- EUROPA -->
   <section class="sec" id="europa" data-temp="europa">
-    <header class="sec-h rv"><span class="no">02</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Europa</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken.</p></header>
     <div class="grid">
       <article class="c glass s7 rv globe-c" data-upd="std">
         <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
@@ -574,19 +623,75 @@
         <p id="eu-text">Der Vergleich erscheint nach dem nächsten Update.</p>
         <div class="eu-tiles" id="c-europa"></div>
       </article>
-      <article class="c glass s3 k rv" data-tile="welt_ee" data-upd="tile:welt_ee"></article>
-      <article class="c glass s3 k rv" data-tile="welt_solar" data-upd="tile:welt_solar"></article>
-      <article class="c glass s6 rv" data-upd="ember">
+    </div>
+  </section>
+
+  <!-- ENERGIE DER WELT -->
+  <section class="sec" id="weltenergie" data-temp="weltenergie">
+    <header class="sec-h rv"><span class="no">03</span><h2>Energie der Welt</h2><p>Womit die Welt läuft, wer am meisten baut, was neuer Strom kostet und wer das CO₂ ausstößt.</p></header>
+    <div class="grid">
+      <article class="c glass s12 rv wk" id="card-prim" data-upd="w_prim">
+        <div class="c-h"><h3>Womit die Welt läuft</h3><button class="info" type="button" data-info="prim" aria-label="Erklärung: Womit die Welt läuft">i</button></div>
+        <p class="sub">Die gesamte eingesetzte Energie, also nicht nur Strom, sondern auch Heizen, Verkehr und Industrie.</p>
+        <div class="c-ctl"><div class="seg" id="pr-land" role="tablist" aria-label="Region"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="welt">Welt</button><button type="button" role="tab" aria-selected="false" data-v="europa">Europa</button><button type="button" role="tab" aria-selected="false" data-v="de">Deutschland</button></div><div class="seg" id="pr-art" role="tablist" aria-label="Einheit"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="ges">Gesamt</button><button type="button" role="tab" aria-selected="false" data-v="kopf">Pro Kopf</button></div></div>
+        <div class="minis" id="pr-minis"></div>
+        <div class="chart" id="c-prim" role="img" aria-label="Gestapelte Fläche: Energieverbrauch nach Energieträgern seit 1965"></div>
+        <div class="legend" id="pr-legend"></div>
+      </article>
+      <article class="c glass s12 rv wk" id="card-mix" data-upd="w_strom">
+        <div class="c-h"><h3>Strommix der Welt</h3></div>
+        <p class="sub">Woraus die Länder ihren Strom machen. Deutschland steht immer zum Vergleich daneben, die übrigen Länder kannst du wählen.</p>
+        <div class="wk-mix" id="c-mix"></div>
+        <div class="legend" id="mix-legend"></div>
+        <div class="kw-fl" id="mix-wahl" role="group" aria-label="Länder wählen"></div>
+      </article>
+      <article class="c glass s8 rv wk" id="card-kohle" data-upd="w_strom">
+        <div class="c-h"><h3>Kohle gegen Erneuerbare</h3></div>
+        <p class="sub">Weltweite Stromerzeugung: 2025 lagen die Erneuerbaren zum ersten Mal vorn.</p>
+        <div class="chart" id="c-kohle" role="img" aria-label="Linien: weltweiter Strom aus Kohle, Erneuerbaren, Gas und Kernenergie seit 2000"></div>
+        <div class="legend" id="kohle-legend"></div>
+      </article>
+      <article class="c glass s4 rv" data-upd="ember">
         <div class="c-h"><h3>Wer deckt den neuen Strombedarf?</h3></div>
         <p class="sub">Anteil am weltweiten Nachfragezuwachs 2025 von <b id="welt-zuwachs">–</b> TWh</p>
         <div id="c-welt"></div>
+        <p class="note" id="welt-solar"></p>
+      </article>
+      <article class="c glass s6 rv wk" id="card-zubau" data-upd="w_zubau">
+        <div class="c-h"><h3>Solar und Wind heben ab</h3></div>
+        <p class="sub">Neue Leistung weltweit pro Jahr. Die gestrichelte Linie ist alles, was in Deutschland je gebaut wurde und noch steht.</p>
+        <div class="c-ctl"><div class="seg" id="zu-seg" role="tablist" aria-label="Technik"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="solar">Solar</button><button type="button" role="tab" aria-selected="false" data-v="wind">Wind</button></div></div>
+        <div class="chart" id="c-zubau" role="img" aria-label="Säulen: neue Leistung pro Jahr nach Ländern"></div>
+        <div class="legend" id="zu-legend"></div>
+        <p class="note" id="zu-note"></p>
+      </article>
+      <article class="c glass s6 rv wk" id="card-china" data-upd="w_zubau">
+        <div class="c-h"><h3>China und der Rest der Welt</h3><span class="tag" id="cn-tag"></span></div>
+        <p class="sub">Neue Solar- und Windleistung in einem Jahr. Ein Kästchen sind 5&nbsp;Gigawatt.</p>
+        <div class="wk-china" id="c-china"></div>
+        <div class="legend" id="cn-legend"></div>
+      </article>
+      <article class="c glass s12 rv wk" id="card-kosten" data-upd="w_kosten">
+        <div class="c-h"><h3>Was neuer Strom kostet</h3><span class="tag" id="ko-tag"></span></div>
+        <p class="sub">Vollkosten neuer Anlagen im weltweiten Mittel, in US-Dollar je Megawattstunde. Bei „Wer den Strompreis macht“ geht es dagegen um die laufenden Kosten von Kraftwerken, die schon stehen.</p>
+        <div class="chart" id="c-kosten"></div>
+        <p class="wk-text" id="ko-text" aria-live="polite"></p>
+      </article>
+      <article class="c glass s12 rv wk" id="card-co2w" data-upd="w_co2">
+        <div class="c-h"><h3>CO₂-Ausstoß der Welt</h3><span class="tag" id="co-tag"></span></div>
+        <p class="sub">CO₂ aus Kohle, Öl, Gas und Zement. Wer die Rangliste anführt, hängt davon ab, wie man zählt.</p>
+        <div class="c-ctl"><div class="seg" id="co-seg" role="tablist" aria-label="Rangliste"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="heute">Heute</button><button type="button" role="tab" aria-selected="false" data-v="kopf">Pro Kopf</button><button type="button" role="tab" aria-selected="false" data-v="seit">Seit 1750</button></div></div>
+        <div class="wk-zwei">
+          <div class="chart" id="c-co2w" role="img" aria-label="Kurve: weltweiter CO₂-Ausstoß seit 1960, darunter die jährliche Veränderung"></div>
+          <div><h4 id="co-h"></h4><div id="co-rang"></div></div>
+        </div>
       </article>
     </div>
   </section>
 
   <!-- RECHT -->
   <section class="sec" id="recht" data-temp="recht">
-    <header class="sec-h rv"><span class="no">03</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
+    <header class="sec-h rv"><span class="no">04</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" data-upd="recht">
         <div class="c-h"><h3>Was wann gilt</h3><span class="tag" id="zl-tag">Zeitleiste</span></div>
@@ -670,7 +775,7 @@
 
   <!-- GLOSSAR -->
   <section class="sec" id="glossar" data-temp="glossar">
-    <header class="sec-h rv"><span class="no">04</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <header class="sec-h rv"><span class="no">05</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
     <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
     <div class="gl-grid">
       <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10&nbsp;mHz Abweichung greift automatisch Regelleistung, bei ±200&nbsp;mHz ist sie voll im Einsatz. Unter 49,0&nbsp;Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung und NRV-Saldo</summary><div class="body"><b>Regelleistung:</b> Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen. <b>NRV-Saldo:</b> Saldo des Netzregelverbunds, also die Summe aller Regelenergie, die die vier deutschen Übertragungsnetzbetreiber gemeinsam gerade abrufen. Positiv heißt: Im Netz fehlt Strom, Regelkraftwerke fahren hoch. Negativ heißt: Es ist zu viel Strom da, Erzeugung wird gedrosselt. Je größer der Ausschlag, desto weiter lagen Prognosen und Fahrpläne daneben. Der Saldo bestimmt auch den Preis für Ausgleichsenergie (reBAP).</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380&nbsp;kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Inselbetrieb und Schwarzstart</summary><div class="body"><b>Inselbetrieb:</b> Ein Netzteil oder ein einzelnes Kraftwerk läuft getrennt vom großen Verbundnetz weiter. Sinkt die Frequenz unter 47,5&nbsp;Hz, trennen sich Kraftwerke ab und versorgen nur noch ihren Eigenbedarf (Pumpen, Mühlen, Lüfter), um schnell wieder einsatzbereit zu sein. <b>Schwarzstart:</b> Wiederaufbau des Netzes nach einem großflächigen Stromausfall mit Kraftwerken, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke und inzwischen auch große Batteriespeicher.</div></details></div></article>
