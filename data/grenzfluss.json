@@ -1,5 +1,5 @@
 {
- "stand": "09:45",
+ "stand": "10:15",
  "datum": "2026-12-27",
  "art": "physikalische Flüsse",
  "quelle": "SMARD (Bundesnetzagentur), ENTSO-E",
@@ -7,68 +7,68 @@
   {
    "code": "AT",
    "land": "Österreich",
-   "gw": -2.107,
-   "tag_gw": -2.161
+   "gw": -2.287,
+   "tag_gw": -2.167
   },
   {
    "code": "BE",
    "land": "Belgien",
-   "gw": -0.421,
-   "tag_gw": -0.891
+   "gw": -0.536,
+   "tag_gw": -0.874
   },
   {
    "code": "CH",
    "land": "Schweiz",
-   "gw": -1.426,
-   "tag_gw": -2.55
+   "gw": -1.616,
+   "tag_gw": -2.504
   },
   {
    "code": "CZ",
    "land": "Tschechien",
-   "gw": -2.506,
-   "tag_gw": -2.206
+   "gw": -2.638,
+   "tag_gw": -2.225
   },
   {
    "code": "DK",
    "land": "Dänemark",
-   "gw": 0.653,
-   "tag_gw": -0.947
+   "gw": 0.455,
+   "tag_gw": -0.878
   },
   {
    "code": "FR",
    "land": "Frankreich",
-   "gw": 2.528,
-   "tag_gw": 0.609
+   "gw": 2.286,
+   "tag_gw": 0.687
   },
   {
    "code": "LU",
    "land": "Luxemburg",
-   "gw": -0.189,
-   "tag_gw": -0.187
+   "gw": -0.224,
+   "tag_gw": -0.189
   },
   {
    "code": "NL",
    "land": "Niederlande",
-   "gw": -1.426,
-   "tag_gw": -0.902
+   "gw": -1.387,
+   "tag_gw": -0.926
   },
   {
    "code": "NO",
    "land": "Norwegen",
-   "gw": -1.177,
-   "tag_gw": -1.228
+   "gw": -1.174,
+   "tag_gw": -1.227
   },
   {
    "code": "PL",
    "land": "Polen",
-   "gw": -1.652,
-   "tag_gw": -1.724
+   "gw": -1.751,
+   "tag_gw": -1.725
   },
   {
    "code": "SE",
    "land": "Schweden",
-   "gw": 0.414,
-   "tag_gw": 0.382
+   "gw": 0.412,
+   "tag_gw": 0.383
   }
  ]
 }
