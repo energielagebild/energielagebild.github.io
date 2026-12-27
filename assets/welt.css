@@ -73,6 +73,7 @@
 .wk-wh b{font-size:28px;font-weight:600;letter-spacing:-.045em}
 .wk-wh span{font-size:13.5px;color:var(--mute)}
 .wk-wh strong{margin-left:auto;font-size:14px;font-weight:600}
+.wk-wh em{font-style:normal;font-size:13px;font-weight:500}
 
 /* Leistung und Strommenge */
 .wk-lei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px 44px}
