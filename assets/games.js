@@ -119,7 +119,7 @@
   const dlg = el('div', 'gm');
   dlg.id = 'spiele'; dlg.hidden = true;
   dlg.setAttribute('role', 'region'); dlg.setAttribute('aria-label', 'Spiele');
-  dlg.innerHTML = `<button class="gm-home play-btn play-edge play-home" type="button" aria-label="Zurück zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg><span class="pb-t">Lagebild</span></button>
+  dlg.innerHTML = `<button class="gm-home play-btn play-edge play-home" type="button" aria-label="Zurück zum Lagebild" title="Zum Lagebild"><span class="pb-in"><i class="pb-sh"></i></span><svg class="pb-ar" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg>${DASH.lagebild}</button>
     <div class="gm-panel">
       <header class="gm-h">
         <button class="gm-ib gm-back" type="button" aria-label="Zurück zur Übersicht"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></svg></button>

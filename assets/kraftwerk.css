@@ -239,14 +239,16 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 @keyframes tk-in{from{opacity:0;transform:translateX(-40px)}}
 @keyframes tk-bob{40%{transform:translateY(-4px) rotate(-6deg)}}
 /* Randknopf links: Spiegelbild des Spiele-Knopfs */
-.play-btn.tk-edge.play-edge{position:fixed;left:0;right:auto;top:50%;transform:translateY(-50%);z-index:60;flex-direction:row}
+.play-btn.tk-edge.play-edge{position:fixed;left:0;right:auto;transform:translateY(-50%);z-index:60;flex-direction:row}
 .play-btn.tk-edge.play-edge:hover{transform:translateY(-50%)}
 .play-btn.tk-edge.play-edge:active{transform:translateY(-50%) scale(.97)}
 .play-btn.tk-edge .ph{color:#5ee6b0}
 .play-btn.tk-edge .pb-in{background:radial-gradient(80% 120% at 90% 50%,rgba(94,230,176,.16),transparent 60%),#0a0a0f}
-.play-btn.tk-edge.play-edge .ph{filter:drop-shadow(0 0 8px rgba(94,230,176,.7));animation:pa-hue 3.2s linear infinite,tk-turn 6s cubic-bezier(.22,1,.36,1) 1s infinite}
+.play-btn.tk-edge.play-edge .ph{filter:drop-shadow(0 0 8px rgba(94,230,176,.7));animation:pa-hue 3.2s linear infinite,none}
 .play-btn.tk-edge .pb-t{background:linear-gradient(90deg,#fff 0%,#bff5df 25%,#fff 50%,#bff5df 75%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
-@keyframes tk-turn{0%,70%,100%{rotate:0deg}85%{rotate:120deg}}
+/* der Rotor des Windrads dreht sich ruhig */
+.tk-edge .rotor{transform-origin:128px 104px;animation:tk-turn 9s linear infinite}
+@keyframes tk-turn{to{transform:rotate(360deg)}}
 .play-btn.tk-edge.pb-fab{left:14px;right:auto}
 .play-btn.tk-edge.pb-fab .pb-in{background:radial-gradient(70% 70% at 50% 40%,rgba(94,230,176,.25),transparent 70%),#0a0a0f}
 .play-btn.tk-edge.pb-fab .ph{filter:drop-shadow(0 0 8px rgba(94,230,176,.75))}
@@ -278,16 +280,16 @@ html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html
   .tk-home.play-btn.play-edge::before,.tk-home.play-btn.play-edge::after{border-radius:999px;padding:2.2px}
   .tk-home.play-btn.play-edge .pb-in{inset:2.2px;border-radius:999px}
   /* „Lagebild“ liegt auf keinem Text: in der Übersicht oben neben dem Titel, sonst rechts in der Bereichsleiste */
-  .tk-home.play-btn.play-edge,.tk-home.play-btn.play-edge:hover,.tk-home.play-btn.play-edge:active{height:40px;padding:0 13px;gap:6px}
-  .tk-home.play-btn.play-edge .pb-t{font-size:14px}
+  .tk-home.play-btn.play-edge,.tk-home.play-btn.play-edge:hover,.tk-home.play-btn.play-edge:active{height:40px;padding:0 10px 0 12px;gap:5px}
+  .tk-home.play-btn.play-edge .pb-ar{display:block}
   .tk-home.play-btn.play-edge::after{inset:-3px;filter:blur(7px);opacity:.4}
-  .tk:not(.tk-nav) .tk-home.play-btn.play-edge{top:calc(var(--oben,0px) + 12px + var(--st,env(safe-area-inset-top)));bottom:auto;right:12px}
-  .tk:not(.tk-nav) .tk-h{padding-right:122px}
+  .tk:not(.tk-nav) .tk-home.play-btn.play-edge{top:calc(12px + var(--st,env(safe-area-inset-top)));bottom:auto;right:12px}
+  .tk:not(.tk-nav) .tk-h{padding-right:88px}
   .tk-nav .tk-home.play-btn.play-edge{bottom:calc(9px + env(safe-area-inset-bottom));right:10px}
-  .tk-nav .tk-links{margin-right:96px}
+  .tk-nav .tk-links{margin-right:74px}
   .tk-nav .tk-body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
-@media(prefers-reduced-motion:reduce){.tk-tile,.tk-bar{animation:none}.tk-ind{transition:none}.play-btn.tk-edge .ph{animation:none}}
+@media(prefers-reduced-motion:reduce){.tk-tile,.tk-bar{animation:none}.tk-ind{transition:none}.play-btn.tk-edge :is(.ph,.rotor){animation:none}}
 
 /* Beschriftungen im Modell */
 .pp-tag{position:absolute;left:0;top:0;max-width:190px;padding:4px 9px 5px;border-radius:9px;background:rgba(10,10,15,.8);border:1px solid rgba(255,255,255,.16);color:var(--fg);font:400 11px/1.3 var(--sans);text-align:center;opacity:0;transition:opacity .25s ease-out;pointer-events:none}

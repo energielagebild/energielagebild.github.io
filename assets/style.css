@@ -62,11 +62,20 @@ p{text-wrap:pretty}
 @keyframes spin{to{transform:rotate(1turn)}}
 .hz{display:flex;align-items:baseline;gap:6px;font:500 13px var(--mono);padding:0 12px;height:40px;border-radius:99px;background:rgba(255,255,255,.05);white-space:nowrap;align-items:center}
 .hz small{color:var(--faint);font-size:11px}
+/* gleich breite Ziffern und fester Platz: die Glocke daneben bewegt sich nicht, wenn sich die Frequenz ändert */
+.hz b{min-width:6ch;text-align:right;font-variant-numeric:tabular-nums}
 .prog{position:absolute;left:22px;right:22px;bottom:-1px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none}
 .prog i{display:block;height:100%;background:var(--heat);transform-origin:left;transform:scaleX(var(--p,0));opacity:.9}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none;display:inline-block}
-.dot.on{background:var(--t6);box-shadow:0 0 0 0 rgba(255,122,26,.6);animation:ping 2.2s infinite}
-@keyframes ping{70%{box-shadow:0 0 0 7px rgba(255,122,26,0)}100%{box-shadow:0 0 0 0 rgba(255,122,26,0)}}
+/* Punkt zum Datenstand: grün = live, rot = nicht live, grau = noch nicht geprüft (Toms Wunsch, 27.12.2026).
+   Zwei Wellen laufen versetzt nach außen; nur transform und opacity, damit es auch auf dem Handy flüssig bleibt. */
+:is(.dot,.live){--pw:3.4;position:relative;display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--faint)}
+:is(.dot,.live).on{--pc:#3df07a;--ph:#c9ffd9}
+:is(.dot,.live).aus{--pc:#ff3b47;--ph:#ffc2c5}
+:is(.dot,.live):is(.on,.aus){background:radial-gradient(circle at 36% 32%,var(--ph),var(--pc) 62%);box-shadow:0 0 7px var(--pc)}
+:is(.dot,.live):is(.on,.aus)::before,:is(.dot,.live):is(.on,.aus)::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--pc);opacity:0;pointer-events:none;will-change:transform,opacity;animation:welle 2.8s cubic-bezier(.16,.6,.4,1) infinite}
+:is(.dot,.live):is(.on,.aus)::after{animation-delay:-1.4s}
+@keyframes welle{0%{transform:scale(1);opacity:0}8%{opacity:.6}100%{transform:scale(var(--pw));opacity:0}}
+@media(prefers-reduced-motion:reduce){:is(.dot,.live)::before,:is(.dot,.live)::after{animation:none!important}}
 @media(max-width:720px){
   html{scroll-padding-top:16px}
 }
@@ -110,9 +119,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 @keyframes heatshift{to{background-position:100% 0}}
 .bg-note{display:none!important;;align-items:center;gap:10px;margin:28px 0 0;font:500 12px var(--mono);color:var(--faint);max-width:44ch}
 .bg-note::before{content:"";width:34px;height:6px;border-radius:3px;background:var(--heat);flex:none}
-.live{width:6px;height:6px;border-radius:50%;background:var(--faint);display:inline-block}
-.live.on{background:var(--t6);animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{opacity:.35}}
 
 /* ---------- Abschnitte ---------- */
 .sec{padding:clamp(64px,9vw,120px) 0 0}
@@ -135,8 +141,9 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .sub{margin:4px 0 16px;color:var(--faint);font-size:13.5px}
 .tag{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .tag:empty{display:none}
-.tag.on{color:var(--fg);border-color:rgba(255,122,26,.45);background:var(--o-bg)}
-.tag.on::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--t6);margin-right:6px;vertical-align:1px;animation:blink 1s steps(2) infinite}
+.tag.on{color:var(--fg);border-color:rgba(61,240,122,.4);background:rgba(61,240,122,.1)}
+.tag.aus{color:var(--fg);border-color:rgba(255,59,71,.45);background:rgba(255,59,71,.1)}
+.tag .live{--pw:2.8;width:7px;height:7px;margin-right:7px;vertical-align:1px}
 .note{margin:12px 0 0;color:var(--faint);font-size:12px}
 .minis{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}
 .minis div{display:flex;flex-direction:column}
@@ -290,7 +297,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .srcs{list-style:none;margin:0;padding:0;font-size:13px}
 .srcs li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:6px 0;color:var(--mute)}
 .srcs .dot{width:6px;height:6px}
-.srcs .dot.on{animation:none;box-shadow:none;background:var(--t4)}
+.srcs .dot.on{box-shadow:none;background:var(--t4)}.srcs .dot::before,.srcs .dot::after{content:none!important}
 .srcs .dot.bad{background:var(--red)}
 .srcs .t{font:400 11.5px var(--mono);color:var(--faint)}
 .acc details{border-top:1px solid var(--line)}
@@ -392,8 +399,9 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 /* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
 .gl .grain{display:none}
 .tag:empty{display:none}
-.tag.on{color:var(--fg);border-color:rgba(255,122,26,.45);background:var(--o-bg)}
-.tag.on::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--t6);margin-right:6px;vertical-align:1px;animation:blink 1s steps(2) infinite}
+.tag.on{color:var(--fg);border-color:rgba(61,240,122,.4);background:rgba(61,240,122,.1)}
+.tag.aus{color:var(--fg);border-color:rgba(255,59,71,.45);background:rgba(255,59,71,.1)}
+.tag .live{--pw:2.8;width:7px;height:7px;margin-right:7px;vertical-align:1px}
 .note{margin:12px 0 0;color:var(--faint);font-size:12px}
 .minis{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}
 .minis div{display:flex;flex-direction:column}
@@ -546,7 +554,7 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .srcs{list-style:none;margin:0;padding:0;font-size:13px}
 .srcs li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:6px 0;color:var(--mute)}
 .srcs .dot{width:6px;height:6px}
-.srcs .dot.on{animation:none;box-shadow:none;background:var(--t4)}
+.srcs .dot.on{box-shadow:none;background:var(--t4)}.srcs .dot::before,.srcs .dot::after{content:none!important}
 .srcs .dot.bad{background:var(--red)}
 .srcs .t{font:400 11.5px var(--mono);color:var(--faint)}
 .acc details{border-top:1px solid var(--line)}
