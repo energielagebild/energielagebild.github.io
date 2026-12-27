@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-27T09:37:43Z",
+ "updated": "2026-12-27T09:40:16Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
    "error": "The read operation timed out",
-   "tried": "2026-12-27T09:37:43Z"
+   "tried": "2026-12-27T09:40:16Z"
   },
   "energy-charts/price": {
    "ok": false,
@@ -17,27 +17,27 @@
    "ok": false,
    "at": "2026-12-27T08:56:57Z",
    "error": "Daten enden schon am 2026-12-25",
-   "tried": "2026-12-27T09:37:43Z"
+   "tried": "2026-12-27T09:40:16Z"
   },
   "energy-charts/europa": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "agsi": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "energy-charts/heat_preis": {
    "ok": false,
@@ -46,12 +46,14 @@
    "tried": "2026-12-27T06:41:25Z"
   },
   "energy-charts/heat_ee": {
-   "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "ok": false,
+   "at": "2026-12-27T08:56:57Z",
+   "error": "The read operation timed out",
+   "tried": "2026-12-27T09:40:16Z"
   },
   "energy-charts/frequency": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "live-proxy": {
    "ok": true,
@@ -59,29 +61,27 @@
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "energy-charts/mixvergleich": {
-   "ok": false,
-   "at": "2026-12-23T20:03:18Z",
-   "error": "The read operation timed out",
-   "tried": "2026-12-27T09:37:43Z"
+   "ok": true,
+   "at": "2026-12-27T09:40:16Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "grenzfluss": {
    "ok": false,
@@ -102,28 +102,46 @@
    "at": "2026-12-27T08:56:57Z"
   },
   "yahoo/aktien": {
-   "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "ok": false,
+   "at": "2026-12-27T09:27:52Z",
+   "error": "RWE: Zeitbudget des Laufs aufgebraucht; E.ON: Zeitbudget des Laufs aufgebraucht; EnBW: Zeitbudget des Laufs aufgebraucht; Uniper: Zeitbudget des Laufs aufgebraucht; Siemens Energy: übersprungen; Norde",
+   "tried": "2026-12-27T09:40:16Z"
   },
   "smard/price": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "smard/mixvergleich": {
    "ok": true,
    "at": "2026-12-27T09:37:43Z"
   },
   "smard/grenzfluss": {
-   "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "ok": false,
+   "at": "2026-12-27T09:27:52Z",
+   "error": "Zeitbudget des Laufs aufgebraucht",
+   "tried": "2026-12-27T09:40:16Z"
   },
   "smard/ee30": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
   },
   "smard/wochen": {
    "ok": true,
-   "at": "2026-12-27T09:37:43Z"
+   "at": "2026-12-27T09:40:16Z"
+  },
+  "energy-charts/grenzfluss": {
+   "ok": false,
+   "error": "Zeitbudget des Laufs aufgebraucht",
+   "tried": "2026-12-27T09:40:16Z"
+  },
+  "startwetter": {
+   "ok": false,
+   "error": "Zeitbudget des Laufs aufgebraucht",
+   "tried": "2026-12-27T09:40:16Z"
+  },
+  "smard/wochen": {
+   "ok": true,
+   "at": "2026-12-27T09:40:16Z"
   }
  }
 }
