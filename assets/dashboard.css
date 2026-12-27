@@ -30,8 +30,8 @@
 @media(min-width:981px){.startseite,.band-an .startseite{padding-bottom:18px}.startseite{height:calc(100svh - var(--bandh,0px));min-height:540px;box-sizing:border-box;grid-template-rows:auto minmax(max(168px,27vh),330px) minmax(252px,460px);align-content:center}}
 .st-kopf{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;text-shadow:0 0 3px #000,0 0 10px #000,0 0 26px #000}
 .st-kopf .eyebrow{background:rgba(4,4,5,.72);box-shadow:0 0 12px 8px rgba(4,4,5,.72);border-radius:99px} /* Blitze laufen hinter der Zeile durch */
-.st-kopf .eyebrow b{color:var(--fg)}
-.st-kopf h1{font-size:clamp(38px,4.2vw,62px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
+.st-kopf .eyebrow b{color:var(--fg)}.st-kopf .auto.fl-btn{margin-left:0}
+.st-kopf h1{font-size:clamp(38px,3.9vw,53px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
 .stz-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:24px}
 .stz{display:grid;gap:5px;align-content:start;min-width:0;padding:12px 16px 11px;border-radius:17px;background:rgba(255,255,255,.045);color:var(--fg);text-decoration:none;transition:background .2s,transform .16s var(--ease)}
 /* Die acht Zahlen als Wärmebild: --glut setzt app.js (rot = ungünstig, grün = günstig) */
@@ -126,7 +126,7 @@
   .main{padding:calc(var(--oben,env(safe-area-inset-top)) + 54px) 0 calc(var(--tabs) + 88px)}
   .thema.an:not([data-thema=start]){padding-top:10px}
   .startseite{gap:10px;padding:0 0 8px}
-  .st-kopf{flex-direction:column;align-items:flex-start;gap:9px;padding:8px 0 2px}.st-kopf .auto{display:none}
+  .st-kopf{flex-direction:column;align-items:flex-start;gap:9px;padding:8px 0 2px}.st-kopf .auto:not(.fl-btn){display:none}
   .st-werte{column-gap:8px}.st-kz b{font-size:22px}
   .st-kopf h1{font-size:min(40px,calc((100vw - 28px)/12))}
   .stz-r{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px;border-radius:20px}.stz{padding:9px 12px 8px;gap:3px;border-radius:15px}.stz-v b{font-size:28px}
@@ -138,7 +138,7 @@
   .tabs .ph{display:block;width:25px;height:25px}
   @media(max-width:380px){.st-kz b{font-size:20px}.tabs{padding-inline:2px}.tabs a{font-size:10.5px;letter-spacing:-.02em}.ow{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}.ow-t{font-size:13px}.ow-t :is(td,th)+:is(td,th){padding-left:5px}.stz{padding-inline:10px}.stz-s{font-size:12.5px;letter-spacing:-.01em}}
   .tabs a.on{color:var(--fg);background:none}.tabs a.on .ph path[opacity]{opacity:.6}
-  .tabs a.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;border-radius:2px;background:var(--heat)}
+  .tabs a.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;border-radius:2px;background:#fff}
   .tabs a:active .ph{transform:scale(.9)}
   /* Technik und Spiele ruhen halb im Rand, so liegen sie auf keinem Text. Beim Lesen (nach unten scrollen) fahren sie ganz hinaus, nach oben kommen sie kurz zurück. */
   .play-btn.pb-fab{--zu:28px;bottom:calc(var(--tabs) + 14px);width:58px;height:58px;right:0;transform:translateX(var(--zu));transition:transform .32s var(--ease)}

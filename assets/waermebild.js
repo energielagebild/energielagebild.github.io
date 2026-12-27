@@ -76,6 +76,6 @@ void main(){
     } catch (e) { alle.set(key, null); raster.classList.remove('fliesst'); console.info('Wärmebild ohne WebGL.', e); }
   };
   /* nach dem Umschalten zwischen Ökostrom und Preis: das jetzt sichtbare Bild starten, das andere anhalten */
-  f.wechsel = () => alle.forEach((B) => { if (!B || B.weg) return; const an = !!B.cv.closest('.heat-view.on'); const r = B.cv.getBoundingClientRect(); B.sichtbar = an && r.bottom > 0 && r.top < innerHeight; if (B.sichtbar) { B.start = 0; B.lege(); B.los(); } });
+  f.wechsel = () => alle.forEach((B) => { if (!B || B.weg) return; const an = !!B.cv.closest('.heat-view.on') && !(window.FLUSS && !FLUSS.an); const r = B.cv.getBoundingClientRect(); B.sichtbar = an && r.bottom > 0 && r.top < innerHeight; if (B.sichtbar) { B.start = 0; B.lege(); B.los(); } });
   return f;
 })();

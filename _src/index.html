@@ -24,6 +24,7 @@
 <script defer src="assets/dashboard.js"></script>
 <script defer src="assets/welt.js"></script>
 <script defer src="assets/waermebild.js"></script>
+<script defer src="assets/waermefluss.js"></script>
 <script defer src="assets/app.js"></script>
 <script defer src="assets/spiele-inhalt.js"></script>
 <script defer src="assets/games.js"></script>
@@ -53,7 +54,7 @@
   <section class="startseite" id="start" data-temp="hero">
     <header class="st-kopf rv">
       <h1>Deutschlands Energie. Live.</h1>
-      <p class="eyebrow"><span class="dot" id="stand-dot" aria-hidden="true"></span><span id="stand">lädt …</span><button class="auto" id="auto-btn" type="button" role="switch" aria-checked="true" title="Live-Werte alle 15 Minuten, alles andere stündlich"><i aria-hidden="true"></i>Automatisch aktualisieren</button></p>
+      <p class="eyebrow"><span class="dot" id="stand-dot" aria-hidden="true"></span><span id="stand">lädt …</span><button class="auto" id="auto-btn" type="button" role="switch" aria-checked="true" title="Live-Werte alle 15 Minuten, alles andere stündlich"><i aria-hidden="true"></i>Automatisch aktualisieren</button><button class="auto fl-btn" id="fluss-btn" type="button" role="switch" aria-checked="true" title="Farben fließen wie in der Heatmap, gilt für alle Karten"><i aria-hidden="true"></i>Fließende Farben</button></p>
     </header>
     <div class="stz-r glass rv" id="st-zahlen">
       <a class="stz" href="#jetzt"><span class="stz-n">Ökostrom heute</span><span class="stz-v"><b id="st-ee">–</b><small id="st-ee-e">%</small></span><span class="stz-s" id="st-ee-s"></span></a>
@@ -802,6 +803,7 @@
     <h4>Anzeige</h4>
     <label class="sw"><input type="checkbox" id="pref-ct"><span class="tr"></span>Großhandelspreise in ct/kWh</label>
     <label class="sw"><input type="checkbox" id="pref-auto" checked><span class="tr"></span>Automatisch aktualisieren (Live-Werte alle 15 Minuten, alles andere stündlich)</label>
+    <label class="sw"><input type="checkbox" id="pref-fluss" checked><span class="tr"></span>Fließende Farben in Grafiken</label>
     <label class="sw"><input type="checkbox" id="pref-motion" checked><span class="tr"></span>Animationen</label>
   </div>
   <div class="qsl">
