@@ -227,7 +227,7 @@
 
   /* ---------- Konfetti in Wärmebildfarben ---------- */
   const fx = dlg.querySelector('.gm-fx');
-  const HEAT = ['#2d24a8', '#1f7cf0', '#1fd2d0', '#57e36b', '#f2ea32', '#ff7a1a', '#ef1f2f'];
+  const HEAT = ['#2b2f37', '#4a505b', '#747c89', '#a3aab6', '#c3cad4', '#e4e8ee', '#ffffff'];
   const confetti = (from) => {
     if (RM) return;
     const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
@@ -344,7 +344,7 @@
       const w = ['  W  ', '  A  ', 'STROM', '  T  ', '  T  '];
       return `<span class="a-kreuz">${w.flatMap((z) => [...z]).map((c, i) => (c === ' ' ? '<b></b>' : `<i style="--i:${(i % 5) + Math.floor(i / 5)}">${c}</i>`)).join('')}</span>`;
     }
-    return `<span class="a-schaetz"><svg viewBox="0 0 120 70"><defs><linearGradient id="gmg" x1="0" x2="1"><stop offset="0" stop-color="#1f7cf0"/><stop offset=".5" stop-color="#57e36b"/><stop offset=".78" stop-color="#f2ea32"/><stop offset="1" stop-color="#ef1f2f"/></linearGradient></defs>
+    return `<span class="a-schaetz"><svg viewBox="0 0 120 70"><defs><linearGradient id="gmg" x1="0" x2="1"><stop offset="0" stop-color="#ec2b3a"/><stop offset=".35" stop-color="#ff983c"/><stop offset=".6" stop-color="#f3c94a"/><stop offset="1" stop-color="#1fcf6b"/></linearGradient></defs>
       <path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="url(#gmg)" stroke-width="9" stroke-linecap="round"/>
       <g class="nd"><line x1="60" y1="62" x2="60" y2="22" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="62" r="5" fill="#f5f5f7"/></svg></span>`;
   }

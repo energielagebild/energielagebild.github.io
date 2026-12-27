@@ -8,7 +8,7 @@
 .ml-btn:focus-visible,.ml-p button:focus-visible,.ml-t button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 
 .ml-p{position:fixed;z-index:70;top:64px;right:clamp(12px,2vw,28px);width:min(390px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 88px));display:flex;flex-direction:column;overflow:hidden;
-  border-radius:22px;background:#0c0c12;border:1px solid var(--line2);box-shadow:0 30px 80px -10px rgba(0,0,0,.85);transform-origin:calc(100% - 130px) 0}
+  border-radius:22px;background:#0a0a0b;border:1px solid var(--line2);box-shadow:0 30px 80px -10px rgba(0,0,0,.85);transform-origin:calc(100% - 130px) 0}
 .ml-p[hidden],.ml-p [hidden]{display:none}
 html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 @keyframes ml-auf{from{opacity:0;transform:translateY(-6px) scale(.98)}}
