@@ -271,6 +271,15 @@ html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html
   .tk-home.play-btn.play-edge{position:fixed;top:auto;bottom:calc(58px + env(safe-area-inset-bottom) + 14px);right:14px;border-radius:999px;padding:0 16px;height:52px;transform:none}
   .tk-home.play-btn.play-edge::before,.tk-home.play-btn.play-edge::after{border-radius:999px;padding:2.2px}
   .tk-home.play-btn.play-edge .pb-in{inset:2.2px;border-radius:999px}
+  /* „Lagebild“ liegt auf keinem Text: in der Übersicht oben neben dem Titel, sonst rechts in der Bereichsleiste */
+  .tk-home.play-btn.play-edge,.tk-home.play-btn.play-edge:hover,.tk-home.play-btn.play-edge:active{height:40px;padding:0 13px;gap:6px}
+  .tk-home.play-btn.play-edge .pb-t{font-size:14px}
+  .tk-home.play-btn.play-edge::after{inset:-3px;filter:blur(7px);opacity:.4}
+  .tk:not(.tk-nav) .tk-home.play-btn.play-edge{top:calc(var(--oben,0px) + 12px + var(--st,env(safe-area-inset-top)));bottom:auto;right:12px}
+  .tk:not(.tk-nav) .tk-h{padding-right:122px}
+  .tk-nav .tk-home.play-btn.play-edge{bottom:calc(9px + env(safe-area-inset-bottom));right:10px}
+  .tk-nav .tk-links{margin-right:96px}
+  .tk-nav .tk-body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.tk-tile,.tk-bar{animation:none}.tk-ind{transition:none}.play-btn.tk-edge .ph{animation:none}}
 
