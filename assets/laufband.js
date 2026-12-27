@@ -95,7 +95,7 @@ export function start(o) {
   const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('laufband.css', import.meta.url).href; css.onload = () => { if (gruppen.length) baue(); }; document.head.append(css);
   box = el('aside', 'lb'); box.id = 'laufband'; box.hidden = true; box.setAttribute('aria-label', 'Laufband mit Live-Werten, Aktienkursen und Schlagzeilen');
   sicht = el('div', 'lb-s'); streifen = el('div', 'lb-b'); sicht.append(streifen);
-  const zu = el('button', 'lb-x'); zu.type = 'button'; zu.title = 'Laufband ausblenden. Wieder einschalten: Thema News, „Quellen & Anzeige“'; zu.setAttribute('aria-label', zu.title);
+  const zu = el('button', 'lb-x'); zu.type = 'button'; zu.title = 'Laufband ausblenden. Wieder einschalten: Thema Welt, „Quellen & Anzeige“'; zu.setAttribute('aria-label', zu.title);
   zu.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   zu.addEventListener('click', () => schalte(false));
   box.append(sicht, zu); document.body.append(box); o.merke(an);
