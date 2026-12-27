@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-27T06:41:25Z",
+ "stand": "2026-12-27T09:16:38Z",
  "rows": [
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T06:41:00+00:00",
+   "titel": "Missing Link: Smart Meter eingebaut, Daten gesperrt – Transparenz Fehlanzeige",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
+  },
   {
    "datum": "2026-12-27",
    "ts": "2026-12-27T00:00:00+00:00",
@@ -334,6 +343,16 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T12:30:00+00:00",
+   "titel": "Shell completes sale of Sprng Energy group",
+   "region": "Industrie",
+   "quelle": "Shell Global",
+   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
+   "teaser": "",
+   "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-22T12:08:32+00:00",
    "titel": "Unambitionierter Vorschlag für Wasserstoffhochlauf muss nachgebessert werden",
    "region": "Industrie",
@@ -341,16 +360,6 @@
    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWRhekJGajBoSGJtdi1KcDFRVTdnUWRtTEFPWDNLNGJoUUZSRHJ1RW1ZWHR6bEhoMjY1RFFQU2VFYlFjLVF4S3I1NUczSi00TWZtejFwbGpJaG9MVDAyVU1ydjBSNHRzS01lbkpOaTI0RkZWVVNyb0txelBpMGNiTGVPbExjTVU1VE9TVkVJaG1QTU5OemJYSzRreFpRaEJXUnBEVzZISTk?oc=5",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T11:57:14+00:00",
-   "titel": "Shell completes sale of Sprng Energy group",
-   "region": "Industrie",
-   "quelle": "Shell Global",
-   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
-   "teaser": "",
-   "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
   },
   {
    "datum": "2026-12-22",
@@ -446,6 +455,36 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
+  },
+  {
+   "datum": "2026-12-10",
+   "ts": "2026-12-10T09:33:10+00:00",
+   "titel": "Effizientere Wärmepumpen reduzieren den Stromnetzausbau",
+   "region": "Deutschland",
+   "quelle": "Fraunhofer ISE",
+   "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQNVg4Rl9oc1FobFc0dGRyNldtc2E1N190Qm5XblVYYklVTThMVGNJQVBPRVlVTUtWOUlsbjlPXzM2OEZ0dDRLcFVjVjhPS1E3cGl1NENXYzk1QlB4VC1MUklhNHNXVjZBTC03cmRaSHVmNWIxZlV2T1V4Q3RURi1aWmlBd2ZYUUtZZmZkNGI0dXlUaENYdlNPMlJfOVZsM2ZJSXF2TjdaTmpkR0FrNldDZmc4SENHaHlmTGx1WXlvQQ?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-09",
+   "ts": "2026-12-09T12:01:34+00:00",
+   "titel": "Verbesserung der kommunalen Wärmeplanung: Handlungsoptionen von Öko-Institut, Fraunhofer ISE und EWI Köln",
+   "region": "Deutschland",
+   "quelle": "Fraunhofer ISE",
+   "url": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPdzQyS1g1N1NxNXB0Q0tLMjlRTXhoXzBDWG9xYzVOc2g5bEh1MmlDTG15dURVWXBHOWJhMHBEbFd3bl9UQ213MkdRck1XdTBGeXpFcXdGZGpFcjBqYk5aNXlvdFZ6dlVmVVlYajlQcTBIWU5GR0xlZ29aMkVCTnRBSFRHNGVDY25Nd213VlFnMHpZWGdRZTRPbUxvOFg0VkZlU1M2cnpSd0JLc3BwdWRsREJVSTBlaTNCeGtsckpVWDFHY3dDNl9jWXk4R1hpZmItTFJpeEpLZldBakFuZzNKVjNoUXlwSEdtWmZ2aWtHaXppeWpKejVuUUs0QmdJdVVSMEE?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-08",
+   "ts": "2026-12-08T08:00:00+00:00",
+   "titel": "H2Giga: Fraunhofer ISE bringt PEM-Elektrolyseure in die Serienreife",
+   "region": "Deutschland",
+   "quelle": "Fraunhofer ISE",
+   "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPZ0l4bnl3c3M1TzlEQjFNdEZBejkyWmwwTHdSMGluWDlwdzJBcWN2S3FfRDhCVEhxZktGTG9RM1hDbVNxWmdTUjdoRlZudVhEaW94WHJMQmdMcThjYmN5Z2VUT3ZJS20tc1lpT2lIWGxIajQ3eGx2Q04yQVVTdUpFbGVvOXc4cFNLb2VZMm9LY2RsVVNLWTFoM2VrQm5kTE9SdVJfUmNkZDlzWURVaVVEMTN5RGtIQm9xYkZMZ3BmX3R2T01EVW9PYzJWZ0hYeXV2dHNYZmZLMkZaNndibXRzZQ?oc=5",
+   "teaser": "",
+   "art": "presse"
   }
  ]
 }
