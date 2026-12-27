@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-27T08:49:31Z",
- "zeitraum": "heute 00:00–08:45 Uhr · SMARD",
+ "stand": "2026-12-27T08:56:57Z",
+ "zeitraum": "heute 00:00–09:00 Uhr · SMARD",
  "rows": [
   {
    "quelle": "Braunkohle",
@@ -19,7 +19,7 @@
   },
   {
    "quelle": "Wind an Land",
-   "gw": 35.9,
+   "gw": 35.76,
    "gruppe": "Erneuerbar"
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "quelle": "Pumpspeicher",
-   "gw": 0.57,
+   "gw": 0.58,
    "gruppe": "Speicher"
   }
  ],
@@ -473,15 +473,29 @@
    "t": "07:30",
    "wind": 39.72,
    "solar": 0.0,
-   "bio": 4.3,
+   "bio": 5.79,
    "gas": 3.71,
    "kohle": 4.14,
-   "rest": 0.0,
+   "rest": 0.76,
    "bk": 2.52,
    "sk": 1.62,
    "oel": 0.0,
    "pump": 0.0,
    "last": 41.04
+  },
+  {
+   "t": "07:45",
+   "wind": 31.59,
+   "solar": 0.0,
+   "bio": 0.0,
+   "gas": 0.0,
+   "kohle": 0.0,
+   "rest": 0.0,
+   "bk": 0.0,
+   "sk": 0.0,
+   "oel": 0.0,
+   "pump": 0.0,
+   "last": 41.39
   }
  ],
  "quelle": "SMARD (Bundesnetzagentur)"

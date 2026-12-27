@@ -1,126 +1,122 @@
 {
- "stand": "2026-12-27T08:49:31Z",
- "quelle": "SMARD (Bundesnetzagentur)",
+ "stand": "2026-12-27T08:56:57Z",
+ "quelle": "Energy-Charts (Fraunhofer ISE)",
  "rows": [
   {
    "datum": "2026-11-27",
-   "anteil": 31.6
+   "anteil": 32.9
   },
   {
    "datum": "2026-11-28",
-   "anteil": 61.5
+   "anteil": 63.3
   },
   {
    "datum": "2026-11-29",
-   "anteil": 63.1
+   "anteil": 63.2
   },
   {
    "datum": "2026-11-30",
-   "anteil": 31.3
+   "anteil": 32.1
   },
   {
    "datum": "2026-12-01",
-   "anteil": 43.9
+   "anteil": 44.7
   },
   {
    "datum": "2026-12-02",
-   "anteil": 45.3
+   "anteil": 46.0
   },
   {
    "datum": "2026-12-03",
-   "anteil": 17.5
+   "anteil": 18.4
   },
   {
    "datum": "2026-12-04",
-   "anteil": 14.8
+   "anteil": 16.2
   },
   {
    "datum": "2026-12-05",
-   "anteil": 15.4
+   "anteil": 17.0
   },
   {
    "datum": "2026-12-06",
-   "anteil": 16.1
+   "anteil": 17.7
   },
   {
    "datum": "2026-12-07",
-   "anteil": 22.8
+   "anteil": 24.6
   },
   {
    "datum": "2026-12-08",
-   "anteil": 39.8
-  },
-  {
-   "datum": "2026-12-09",
-   "anteil": 53.6
-  },
-  {
-   "datum": "2026-12-10",
-   "anteil": 69.5
-  },
-  {
-   "datum": "2026-12-11",
-   "anteil": 69.0
-  },
-  {
-   "datum": "2026-12-12",
-   "anteil": 56.7
-  },
-  {
-   "datum": "2026-12-13",
-   "anteil": 70.0
-  },
-  {
-   "datum": "2026-12-14",
    "anteil": 40.4
   },
   {
+   "datum": "2026-12-09",
+   "anteil": 55.1
+  },
+  {
+   "datum": "2026-12-10",
+   "anteil": 69.9
+  },
+  {
+   "datum": "2026-12-11",
+   "anteil": 69.6
+  },
+  {
+   "datum": "2026-12-12",
+   "anteil": 58.6
+  },
+  {
+   "datum": "2026-12-13",
+   "anteil": 71.7
+  },
+  {
+   "datum": "2026-12-14",
+   "anteil": 40.8
+  },
+  {
    "datum": "2026-12-15",
-   "anteil": 64.0
+   "anteil": 64.5
   },
   {
    "datum": "2026-12-16",
-   "anteil": 69.0
+   "anteil": 69.8
   },
   {
    "datum": "2026-12-17",
-   "anteil": 53.6
+   "anteil": 53.0
   },
   {
    "datum": "2026-12-18",
-   "anteil": 53.3
+   "anteil": 54.5
   },
   {
    "datum": "2026-12-19",
-   "anteil": 72.0
+   "anteil": 73.8
   },
   {
    "datum": "2026-12-20",
-   "anteil": 33.5
+   "anteil": 33.9
   },
   {
    "datum": "2026-12-21",
-   "anteil": 23.9
+   "anteil": 25.5
   },
   {
    "datum": "2026-12-22",
-   "anteil": 25.4
+   "anteil": 26.4
   },
   {
    "datum": "2026-12-23",
-   "anteil": 59.7
+   "anteil": 62.7
   },
   {
    "datum": "2026-12-24",
-   "anteil": 97.4
+   "anteil": 98.4
   },
   {
    "datum": "2026-12-25",
-   "anteil": 52.1
-  },
-  {
-   "datum": "2026-12-26",
-   "anteil": 70.1
+   "anteil": 53.4
   }
  ]
 }
