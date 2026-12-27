@@ -1504,7 +1504,7 @@ try:
             h = p["hourly"]
             if len(h["time"]) < 48 or any(v is None for k, x in SW_VARS.items() if k != "nw" for v in h[x][:48]):
                 raise ValueError(f"Lücken in den Modelldaten für {n}")
-            orte.append({"n": n, "ll": [o, a], "auf": p["daily"]["sunrise"], "unter": p["daily"]["sunset"],
+            orte.append({"ort": n, "ll": [o, a], "auf": p["daily"]["sunrise"], "unter": p["daily"]["sunset"],
                          **{k: [None if v is None else round(v, 1) if k in ("t", "gef", "n", "w", "b", "p") else round(v) for v in h[x]] for k, x in SW_VARS.items()}})
         with open(os.path.join(DATA, "startwetter.json"), "w", encoding="utf-8") as f:
             json.dump({"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": js[0]["hourly"]["time"][0], "n": len(js[0]["hourly"]["time"]), "orte": orte}, f, ensure_ascii=False, separators=(",", ":"))
