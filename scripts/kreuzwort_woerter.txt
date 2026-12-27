@@ -1,0 +1,302 @@
+# Kreuzworträtsel: WORT|Hinweis. Umlaute als AE/OE/UE, 3 bis 11 Buchstaben. Danach scripts/build_kreuz.py laufen lassen.
+OHM|Einheit des elektrischen Widerstands
+VOLT|Einheit der elektrischen Spannung
+WATT|Einheit der Leistung
+JOULE|SI-Einheit der Energie
+AMPERE|Einheit der Stromstärke
+HERTZ|Einheit der Frequenz
+KELVIN|Temperaturskala ab dem absoluten Nullpunkt
+PASCAL|SI-Einheit des Drucks
+BAR|Druckeinheit, etwa der Luftdruck auf Meereshöhe
+FARAD|Einheit der elektrischen Kapazität
+HENRY|Einheit der Induktivität
+TESLA|Einheit der magnetischen Flussdichte und ein Autobauer
+NEWTON|Einheit der Kraft
+SIEMENS|Einheit des Leitwerts und ein Technikkonzern
+COULOMB|Einheit der elektrischen Ladung
+KALORIE|Alte Einheit für Wärme, beim Essen noch üblich
+BARREL|Fass mit 159 Litern Öl
+TONNE|1.000 Kilogramm, Maß im Emissionshandel
+KILO|Vorsilbe für tausend
+MEGA|Vorsilbe für eine Million
+GIGA|Vorsilbe für eine Milliarde
+TERA|Vorsilbe für eine Billion
+STROM|Bewegte elektrische Ladung
+SPANNUNG|Wird in Volt gemessen
+LEISTUNG|Energie pro Zeit
+FREQUENZ|Im europäischen Netz 50 Schwingungen pro Sekunde
+PHASE|Außenleiter im Drehstromnetz, davon gibt es drei
+WELLE|Sie verbindet Turbine und Generator
+TAKT|50 Hertz geben ihn im Stromnetz vor
+POL|Plus oder Minus an der Batterie
+LADUNG|Inhalt eines Akkus oder eines Tankers
+ELEKTRON|Negativ geladenes Teilchen
+PROTON|Positiv geladenes Teilchen im Atomkern
+NEUTRON|Ungeladenes Teilchen im Atomkern
+ATOM|Kleinster Baustein eines chemischen Elements
+ION|Elektrisch geladenes Atom
+ISOTOP|Uran-235 ist eines von Uran
+PLASMA|Vierter Aggregatzustand, Zustand der Sonne
+ANODE|Hier findet die Oxidation statt
+KATHODE|Gegenstück zur Anode
+DIODE|Lässt Strom nur in eine Richtung durch
+SPULE|Gewickelter Draht mit Magnetfeld
+MAGNET|Hat Nordpol und Südpol
+RELAIS|Schalter, der von einem Strom betätigt wird
+TRAFO|Ändert die Höhe der Wechselspannung (Kurzform)
+STATOR|Feststehender Teil des Generators
+ROTOR|Drehender Teil von Generator oder Windrad
+MOTOR|Macht aus Strom Bewegung
+DYNAMO|Stromquelle am alten Fahrrad
+GENERATOR|Macht aus Bewegung Strom
+TURBINE|Wird von Dampf, Gas oder Wasser gedreht
+PUMPE|Befördert Wasser ins Oberbecken
+VENTIL|Öffnet und schließt eine Rohrleitung
+KESSEL|Hier wird Wasser zu Dampf
+KOLBEN|Bewegt sich im Zylinder auf und ab
+DAMPF|Treibt die Turbine im Kohlekraftwerk
+KONDENSATOR|Macht hinter der Turbine aus Dampf wieder Wasser
+KUEHLTURM|Hier steigt am Kraftwerk die weiße Schwade auf
+SCHORNSTEIN|Lässt Abgase in die Höhe entweichen
+KAMIN|Offene Feuerstelle im Wohnzimmer
+OFEN|Heizgerät für Holz oder Kohle
+HERD|Küchengerät, das mit Strom oder Gas kocht
+BRENNER|Mischt Gas und Luft und hält die Flamme
+FLAMME|Leuchtendes Zeichen der Verbrennung
+FEUER|Älteste Energietechnik der Menschheit
+FUNKE|Entzündet das Gemisch im Benzinmotor
+ASCHE|Bleibt nach dem Verbrennen übrig
+RUSS|Schwarze Kohlenstoffteilchen im Abgas
+GIPS|Baustoff, der bei der Rauchgasentschwefelung anfällt
+FILTER|Hält Staub aus dem Abgas zurück
+ABGAS|Kommt aus dem Auspuff
+KOHLE|Fossiler Brennstoff, den Deutschland bis spätestens 2038 aufgeben will
+TORF|Vorstufe der Braunkohle aus dem Moor
+KOKS|Aus Steinkohle gewonnener Brennstoff für den Hochofen
+BRIKETT|In Form gepresste Braunkohle
+ZECHE|Steinkohlenbergwerk im Ruhrgebiet
+FLOEZ|Kohleführende Schicht im Gestein
+STOLLEN|Waagerechter Gang im Bergwerk und Weihnachtsgebäck
+SCHACHT|Senkrechter Zugang zum Bergwerk
+HALDE|Aufgeschütteter Hügel aus Abraum
+KUMPEL|Bergmann im Ruhrgebiet
+BAGGER|Riesige Maschine im Braunkohletagebau
+TAGEBAU|Kohleabbau unter freiem Himmel
+LAUSITZ|Braunkohlerevier in Brandenburg und Sachsen
+RUHR|Fluss, der einem Kohlerevier den Namen gab
+ERDGAS|Brennstoff, der vor allem aus Methan besteht
+METHAN|Einfachster Kohlenwasserstoff, CH₄
+ETHAN|Kohlenwasserstoff mit zwei Kohlenstoffatomen
+PROPAN|Flüssiggas in der Grillflasche
+BUTAN|Gas im Feuerzeug
+LNG|Tiefkaltes, verflüssigtes Erdgas (Abkürzung)
+TANKER|Schiff für Öl oder Flüssiggas
+TERMINAL|Anlegestelle für LNG-Schiffe
+PIPELINE|Fernleitung für Öl oder Gas
+KAVERNE|Hohlraum im Salz als Gasspeicher
+FRACKING|Gasförderung durch Aufbrechen des Gesteins
+BIOGAS|Entsteht aus Gülle und Mais
+GUELLE|Flüssiger Dünger und Rohstoff für Biogas
+MAIS|Häufigste Energiepflanze für Biogasanlagen
+RAPS|Gelb blühende Pflanze für Biodiesel
+HOLZ|Nachwachsender Brennstoff aus dem Wald
+PELLET|Kleiner Presskörper aus Sägespänen
+ERDOEL|Schwarzer Rohstoff für Benzin und Kunststoff
+BENZIN|Kraftstoff für den Ottomotor
+DIESEL|Kraftstoff und Erfinder mit Vornamen Rudolf
+KEROSIN|Treibstoff für Flugzeuge
+HEIZOEL|Lagert im Tank im Keller
+RAFFINERIE|Hier wird Rohöl zu Benzin und Diesel
+BOHRINSEL|Plattform zur Ölförderung im Meer
+BRENT|Nordsee-Ölsorte, deren Preis als Maßstab gilt
+OPEC|Zusammenschluss ölexportierender Länder (Abkürzung)
+WIEN|Stadt, in der die OPEC ihren Sitz hat
+SHELL|Ölkonzern mit der gelben Muschel
+NORWEGEN|Wichtigster Gaslieferant Deutschlands
+KATAR|Emirat am Golf und großer LNG-Exporteur
+URAN|Schwermetall, Brennstoff im Kernkraftwerk
+PLUTONIUM|Radioaktives Element, das im Reaktor aus Uran entsteht
+REAKTOR|Hier läuft die kontrollierte Kettenreaktion
+MEILER|Umgangssprachlich für Kernkraftwerk
+CASTOR|Behälter für hochradioaktiven Abfall
+ENDLAGER|Dauerhafter Ort für Atommüll, in Deutschland noch gesucht
+GORLEBEN|Ort im Wendland, lange als Endlager im Gespräch
+ISAR|Fluss und Name zweier Kernkraftwerke bei Landshut
+FUSION|Verschmelzung von Atomkernen
+ITER|Fusionsreaktor im Bau in Südfrankreich
+TOKAMAK|Ringförmiger Fusionsreaktor mit Magnetfeld
+TRITIUM|Überschwerer Wasserstoff für die Fusion
+HELIUM|Edelgas, das bei der Kernfusion entsteht
+CURIE|Nachname von Marie, der zweifachen Nobelpreisträgerin
+SONNE|Größter Energielieferant der Erde
+SOLAR|Vorsilbe für alles, was die Sonne nutzt
+MODUL|Glasplatte voller Solarzellen
+PANEL|Englisches Wort für das Solarmodul
+WAFER|Dünne Siliziumscheibe für Solarzellen
+ZELLE|Kleinste Einheit von Solarmodul und Akku
+SILIZIUM|Halbleiter in fast jeder Solarzelle
+DACH|Häufigster Platz für private Solaranlagen
+BALKON|Platz für ein Steckersolargerät
+SCHATTEN|Senkt den Ertrag eines Solarmoduls
+WOLKE|Schiebt sich vor die Sonne
+WIND|Treibt Rotoren an Land und auf See
+WINDPARK|Mehrere Rotoren an einem Standort
+OFFSHORE|Auf dem Meer errichtet (englisch)
+ONSHORE|An Land errichtet (englisch)
+NABE|Mitte des Rotors, an der die Blätter sitzen
+TURM|Trägt die Gondel des Windrads
+GONDEL|Maschinenhaus oben auf dem Windrad
+FLUEGEL|Rotorblatt, davon hat ein Windrad meist drei
+GETRIEBE|Übersetzt die langsame Drehung des Rotors in eine schnelle
+MUEHLE|Windgetriebener Vorläufer, der Korn mahlte
+BOE|Kurzer, kräftiger Windstoß
+STURM|Bei ihm schalten Windräder ab
+ORKAN|Windstärke 12
+FLAUTE|Wenn kein Wind weht
+NORDSEE|Meer mit den meisten deutschen Windparks auf See
+OSTSEE|Meer mit dem Windpark Baltic 1
+BORKUM|Nordseeinsel, vor der alpha ventus steht
+GROWIAN|Große Windkraftanlage der 1980er-Jahre (Kurzname)
+BETZ|Physiker mit dem Windkraft-Grenzwert von 59 Prozent
+WASSER|Es treibt die Turbinen am Staudamm an
+STAUSEE|Künstliches Gewässer hinter einer Mauer
+TALSPERRE|Mauer oder Damm, der ein Tal aufstaut
+WEHR|Staut einen Fluss auf
+KAPLAN|Erfinder der Wasserturbine mit verstellbaren Schaufeln
+PELTON|Turbine für große Fallhöhen
+GEZEITEN|Ebbe und Flut als Energiequelle
+EBBE|Fallendes Wasser im Rhythmus der Gezeiten
+RHEIN|Fluss, dessen Pegel über Kohletransporte entscheidet
+PEGEL|Wasserstand eines Flusses
+WALCHENSEE|Bayerischer See mit Kraftwerk von 1924
+GOLDISTHAL|Ort des größten deutschen Pumpspeichers
+GEOTHERMIE|Energie aus der Tiefe der Erde
+GEYSIR|Heiße Springquelle auf Island
+ISLAND|Insel mit viel Erdwärme und Wasserkraft
+VULKAN|Speit Lava und weist auf Erdwärme hin
+SONDE|Holt Erdwärme für die Wärmepumpe aus der Tiefe
+AKKU|Wiederaufladbare Batterie
+BATTERIE|Speichert Strom chemisch
+LITHIUM|Leichtestes Metall, steckt im Akku
+KOBALT|Batteriemetall, meist aus dem Kongo
+NICKEL|Metall in der Kathode vieler Akkus
+MANGAN|Das M in der Zellchemie NMC
+GRAPHIT|Kohlenstoff in der Anode und im Bleistift
+KUPFER|Rötliches Metall in Stromkabeln
+ALUMINIUM|Leichtmetall in Freileitungsseilen
+SILBER|Bester elektrischer Leiter unter den Metallen
+PLATIN|Edelmetall in der Brennstoffzelle
+IRIDIUM|Seltenes Metall für PEM-Elektrolyseure
+BLEI|Schweres Metall in der Starterbatterie
+NEODYM|Seltene Erde für starke Magnete
+VOLTA|Italienischer Erfinder der ersten Batterie
+SPEICHER|Nimmt Energie auf und gibt sie später ab
+WALLBOX|Ladestation in der Garage
+STECKER|Kommt in die Dose
+KABEL|Isolierte Leitung
+LADESAEULE|Tankstelle für Elektroautos
+REICHWEITE|So weit kommt ein E-Auto mit einer Ladung
+ELEKTROAUTO|Fahrzeug ohne Auspuff
+HYBRID|Auto mit Verbrenner und Elektromotor
+AUTO|Fährt mit Benzin, Diesel oder Strom
+BUS|Städtisches Fahrzeug, immer öfter elektrisch
+BAHN|Fährt in Deutschland mit 16,7 Hertz
+TRAM|Elektrische Straßenbahn
+LOK|Zieht den Zug
+NETZ|Verbindet Kraftwerke und Verbraucher
+MAST|Trägt die Freileitung
+SEIL|Hängt als Leiter zwischen zwei Masten
+ISOLATOR|Trennt Leiterseil und Mast elektrisch
+TRASSE|Weg einer Leitung durch die Landschaft
+ERDKABEL|Unterirdische Leitung
+FREILEITUNG|Stromleitung an Masten
+UMSPANNWERK|Hier wird Hochspannung zu Mittelspannung
+SUEDLINK|Gleichstromtrasse von Nord nach Süd
+SICHERUNG|Unterbricht den Stromkreis bei Überlast
+ZAEHLER|Misst den Stromverbrauch im Haus
+STECKDOSE|Liefert daheim 230 Volt
+SCHALTER|Macht das Licht an und aus
+ERDUNG|Leitet Fehlerströme sicher ab
+BLITZ|Natürliche Entladung bei Gewitter
+BLACKOUT|Großflächiger Stromausfall
+INSEL|Netzteil, das ohne Verbund weiterläuft
+TENNET|Netzbetreiber mit Sitz in Bayreuth
+AMPRION|Netzbetreiber mit Sitz in Dortmund
+STADTWERK|Kommunaler Energieversorger
+EON|Energiekonzern aus Essen mit großem Verteilnetz
+RWE|Stromerzeuger aus Essen (Abkürzung)
+ENBW|Energiekonzern aus Karlsruhe (Abkürzung)
+UNIPER|Gasimporteur, den der Bund 2022 rettete
+VATTENFALL|Schwedischer Energiekonzern
+EDF|Französischer Stromkonzern (Abkürzung)
+BOERSE|Handelsplatz für Strom und Aktien
+LEIPZIG|Sitz der Energiebörse EEX
+MARKT|Hier treffen Angebot und Nachfrage aufeinander
+PREIS|Entsteht an der Börse aus Angebot und Nachfrage
+TARIF|Legt fest, was die Kilowattstunde kostet
+RECHNUNG|Kommt einmal im Jahr vom Versorger
+STEUER|Abgabe an den Staat, auch auf Strom
+UMLAGE|Verteilt Kosten auf alle Stromkunden
+AUKTION|Versteigerung von Strom oder Zertifikaten
+EXPORT|Verkauf von Strom ins Ausland
+IMPORT|Einkauf von Strom im Ausland
+SPOTMARKT|Handel für heute und morgen
+ZERTIFIKAT|Berechtigt zum Ausstoß einer Tonne CO₂
+BONN|Sitz der Bundesnetzagentur
+BRUESSEL|Hier entsteht das EU-Energierecht
+KYOTO|Japanische Stadt mit Klimaprotokoll von 1997
+PARIS|Ort des Klimaabkommens von 2015
+EEG|Gesetz zur Förderung von Ökostrom (Abkürzung)
+GESETZ|Wird im Bundestag beschlossen
+KLIMA|Mittelwert des Wetters über 30 Jahre
+WETTER|Bestimmt den Ertrag von Wind und Sonne
+OZON|Gas, das hoch oben vor UV-Strahlung schützt
+KOHLENSTOFF|Element mit dem Zeichen C
+SAUERSTOFF|Fällt bei der Elektrolyse neben Wasserstoff an
+STICKSTOFF|Hauptbestandteil der Luft
+WASSERSTOFF|Leichtestes Element, Zeichen H
+AMMONIAK|Transportform für Wasserstoff, Formel NH₃
+METHANOL|Einfachster Alkohol, Treibstoff für Schiffe
+ETHANOL|Alkohol im Kraftstoff E10
+ELEKTROLYSE|Zerlegt Wasser mit Strom
+MEMBRAN|Dünne Trennschicht in der Brennstoffzelle
+STAHL|Soll mit Wasserstoff statt Koks hergestellt werden
+HOCHOFEN|Hier wird aus Erz Roheisen
+ZEMENT|Baustoff, dessen Herstellung viel CO₂ freisetzt
+GLAS|Wird bei rund 1.500 Grad geschmolzen
+HEIZUNG|Größter Energieverbraucher im Haushalt
+WAERMEPUMPE|Holt Wärme aus Luft oder Erde
+FERNWAERME|Kommt als heißes Wasser vom Heizkraftwerk
+ABWAERME|Ungenutzte Wärme aus Industrie und Rechenzentren
+DAEMMUNG|Hält die Wärme im Haus
+FENSTER|Früher oft einfach verglast, heute dreifach
+ALTBAU|Haus mit oft hohem Heizbedarf
+THERMOSTAT|Regelt die Temperatur am Heizkörper
+BOILER|Speichert warmes Wasser im Bad
+LED|Sparsame Lichtquelle (Abkürzung)
+LAMPE|Spendet Licht
+LICHT|Kommt von der Lampe und der Sonne
+EDISON|Er machte die Glühlampe marktreif
+FARADAY|Entdecker der Induktion und Namensgeber eines Käfigs
+CARNOT|Franzose mit dem idealen Wirkungsgrad
+EINSTEIN|Von ihm stammt E = mc²
+OTTO|Erfinder des Viertaktmotors
+BENZ|Carl, der 1886 den Motorwagen patentierte
+KAELTE|Fehlende Wärme
+EIS|Gefrorenes Wasser
+WINTER|Jahreszeit mit dem höchsten Verbrauch
+SOMMER|Jahreszeit mit dem meisten Solarstrom
+MITTAG|Tageszeit mit der meisten Solarleistung
+NACHT|Dann liefert Photovoltaik nichts
+BIOMASSE|Oberbegriff für Holz, Mais und Reststoffe
+ALGEN|Wasserpflanzen, aus denen sich Öl gewinnen lässt
+ENERGIE|Geht nie verloren, wird nur umgewandelt
+VERLUST|Teil der Energie, der als Wärme entweicht
+RESERVE|Kraftwerke für den Notfall
+ENGPASS|Zu volle Leitung im Netz
+REDISPATCH|Eingriff in Kraftwerksfahrpläne bei Netzengpässen
+GRUNDLAST|Verbrauch, der immer anfällt
+LAST|Fachwort für den momentanen Stromverbrauch
+AUSBAU|Zubau neuer Anlagen und Netze
+WENDE|Folgt auf Energie, Wärme und Verkehr
+RECYCLING|Gewinnt Rohstoffe aus alten Akkus zurück
