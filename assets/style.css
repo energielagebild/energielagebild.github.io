@@ -124,6 +124,7 @@ background:#000 url(blitz-quer.webp) center/cover;filter:brightness(.75)}
 .wf-host>svg,.co2-g>svg{position:relative;z-index:1}
 .wf-host>.emap{position:absolute}
 .wf{transition:fill-opacity .5s var(--ease),stroke-opacity .5s var(--ease),background-color .5s var(--ease)}
+.wf-weg{transition:opacity .5s var(--ease)}
 .wf-nur{display:none}
 :root:not(.fluss-aus) .wf-an .wf-nur{display:inline}
 :root:not(.fluss-aus) .wf-an:not(.wf-halt) .wf-cv{opacity:1;visibility:visible;transition:opacity .5s var(--ease)}
