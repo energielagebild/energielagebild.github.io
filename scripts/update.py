@@ -210,6 +210,16 @@ def ee_anteil(pp):
     return next((p["data"] for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
 
 
+def ec_mix(von, bis):
+    """Strommix für Deutschland aus Energy-Charts, von und bis einschließlich. Energy-Charts antwortet bei Störungen
+    auch mit Daten, die Tage zu früh enden: fehlen die letzten sechs Stunden, gilt das als Ausfall."""
+    pp = getjson(f"{EC}/public_power?country=de&start={von.isoformat()}&end={bis.isoformat()}")
+    soll = min(tag_unix(bis + timedelta(days=1)), NOW.timestamp()) - 6 * 3600
+    if last_load_t(pp) < soll:
+        raise ValueError(f"Daten enden schon {datetime.fromtimestamp(last_load_t(pp), BERLIN):%d.%m. %H:%M}")
+    return pp
+
+
 MIX_QUELLE = "Energy-Charts (Fraunhofer ISE)"
 
 
@@ -378,6 +388,8 @@ try:
             if TODAY - timedelta(days=30) <= dt < TODAY:
                 rows.append({"datum": dt.isoformat(), "anteil": round(v, 1)})
     rows = sorted({r["datum"]: r for r in rows}.values(), key=lambda r: r["datum"])
+    if rows and rows[-1]["datum"] < (TODAY - timedelta(days=1)).isoformat():
+        raise ValueError(f"Daten enden schon am {rows[-1]['datum']}")
     if len(rows) >= 7:
         save("ee30", {"stand": stamp(), "quelle": "Energy-Charts (Fraunhofer ISE)", "rows": rows})
         ok("energy-charts/ren_share_daily_avg")
@@ -794,7 +806,7 @@ def heat_ee(pp, quelle):
 
 
 try:
-    heat_ee(getjson(f"{EC}/public_power?country=de&start={start14.isoformat()}&end={TODAY.isoformat()}"), "Energy-Charts (Fraunhofer ISE)")
+    heat_ee(ec_mix(start14, TODAY), "Energy-Charts (Fraunhofer ISE)")
     ok("energy-charts/heat_ee")
 except Exception as e:
     fail("energy-charts/heat_ee", e)
@@ -896,7 +908,7 @@ def mix_anteile(start, end):
     a = start
     while a <= end:
         b = min(end, (a.replace(day=1) + timedelta(days=95)).replace(day=1) - timedelta(days=1))
-        mix_twh(getjson(f"{EC}/public_power?country=de&start={a.isoformat()}&end={b.isoformat()}"), twh)
+        mix_twh(ec_mix(a, b), twh)
         a = b + timedelta(days=1)
         time.sleep(2)
     return als_anteile(twh)
