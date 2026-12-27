@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T10:07:36Z",
+ "stand": "2026-12-27T10:47:43Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -483,6 +483,16 @@
    "region": "Deutschland",
    "quelle": "Fraunhofer ISE",
    "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPZ0l4bnl3c3M1TzlEQjFNdEZBejkyWmwwTHdSMGluWDlwdzJBcWN2S3FfRDhCVEhxZktGTG9RM1hDbVNxWmdTUjdoRlZudVhEaW94WHJMQmdMcThjYmN5Z2VUT3ZJS20tc1lpT2lIWGxIajQ3eGx2Q04yQVVTdUpFbGVvOXc4cFNLb2VZMm9LY2RsVVNLWTFoM2VrQm5kTE9SdVJfUmNkZDlzWURVaVVEMTN5RGtIQm9xYkZMZ3BmX3R2T01EVW9PYzJWZ0hYeXV2dHNYZmZLMkZaNndibXRzZQ?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-08",
+   "ts": "2026-12-08T08:00:00+00:00",
+   "titel": "Bewährte Technologien bleiben das Rückgrat der Klimaneutralität",
+   "region": "Deutschland",
+   "quelle": "Fraunhofer IEG",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQUUhFX0RfRGYzTjY0Q3Bxdl91VkRIaVlnbE5FZ3A4dGJzSUZuUWtROTZpQklUN0tMMGtqeEpHcE1HSzRPbXdSYng1b0dENDIxblJSNjBSN2JSeGQxYVV1MXQtOUlNM0dFM09aUzVDSXJJOC1oM0dROFBKNk1reEZWbTZwMHJ1SF9MTzdwNHA5bnBxa0ZjTzU2Q1NfeVVmNkwwMkRSN1RXSV9ON01Y?oc=5",
    "teaser": "",
    "art": "presse"
   }

@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T09:58:21Z",
+ "stand": "2026-12-27T10:47:43Z",
  "rows": [
   {
    "land": "Deutschland",
@@ -12,9 +12,19 @@
    "anteil": 84.8
   },
   {
-   "land": "Portugal",
-   "code": "PT",
-   "anteil": 76.3
+   "land": "Schweden",
+   "code": "SE",
+   "anteil": 81.2
+  },
+  {
+   "land": "Finnland",
+   "code": "FI",
+   "anteil": 76.9
+  },
+  {
+   "land": "Griechenland",
+   "code": "GR",
+   "anteil": 76.5
   },
   {
    "land": "Norwegen",
@@ -27,14 +37,19 @@
    "anteil": 60.1
   },
   {
-   "land": "Spanien",
-   "code": "ES",
-   "anteil": 56.8
+   "land": "Irland",
+   "code": "IE",
+   "anteil": 53.6
   },
   {
-   "land": "Belgien",
-   "code": "BE",
-   "anteil": 43.9
+   "land": "Kroatien",
+   "code": "HR",
+   "anteil": 52.7
+  },
+  {
+   "land": "Polen",
+   "code": "PL",
+   "anteil": 42.8
   },
   {
    "land": "Italien",
@@ -42,9 +57,34 @@
    "anteil": 37.0
   },
   {
+   "land": "Rumänien",
+   "code": "RO",
+   "anteil": 32.4
+  },
+  {
+   "land": "Frankreich",
+   "code": "FR",
+   "anteil": 31.1
+  },
+  {
+   "land": "Slowakei",
+   "code": "SK",
+   "anteil": 26.5
+  },
+  {
+   "land": "Schweiz",
+   "code": "CH",
+   "anteil": 20.0
+  },
+  {
    "land": "Tschechien",
    "code": "CZ",
    "anteil": 15.8
+  },
+  {
+   "land": "Ungarn",
+   "code": "HU",
+   "anteil": 5.3
   }
  ]
 }
