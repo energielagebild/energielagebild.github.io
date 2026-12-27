@@ -2371,15 +2371,19 @@
       const alt = pt.datum !== heute, vor = !alt && tage.find((r) => r.datum === gestern()), m = mittel(pt.h);
       setze('boerse', pr(m * f, d), alt ? 'vom ' + tagKurz(pt.datum) : vor ? pfeil((m - mittel(vor.h)) * f, d, 'zu gestern', -1) : 'Mittel des Tages', alt, u);
       $('#st-preis-t').textContent = alt ? `Strompreis am ${tagKurz(pt.datum)}` : 'Strompreis heute';
-      const da = pt.h.filter((v) => v != null), hi = Math.max(...da, 10), lo = Math.min(...da, 0), sp = hi - lo, pw = preisWert(), st = (i) => `${i} bis ${i + 1} Uhr`;
+      /* oben drei Kennzahlen, darunter die Säulen je Stunde mit Skala; vergangene Stunden sind blasser, denn „Günstigste“ und „Teuerste“ meinen die Stunden, die noch kommen */
+      const da = pt.h.filter((v) => v != null), y = d3.scaleLinear().domain([Math.min(...da, 0) * f, Math.max(...da, 10) * f]).nice(4), [y0, y1] = y.domain(), hoch = (v) => (v - y0) / (y1 - y0) * 100, uhr = (i) => `${i}–${i + 1} Uhr`;
+      const farbe = preisWert();
+      const werte = el('div', 'st-werte'), kz = (name, i) => { const z = el('div', 'st-kz'), n = el('span', 'st-kn', name), q = el('i'), w = el('b', null, pr(pt.h[i] * f, d)); q.style.background = farbe(pt.h[i]); n.prepend(q); w.append(el('small', null, u)); z.append(n, w, el('span', 'st-ku', uhr(i))); werte.append(z); };
+      const nach = pt.h.map((v, i) => [v, i]).filter(([v, i]) => v != null && !alt && i >= h).sort((a, b) => a[0] - b[0]);
+      if (!alt && pt.h[h] != null) kz('Jetzt', h);
+      if (nach.length > 1) { kz('Günstigste', nach[0][1]); kz('Teuerste', nach[nach.length - 1][1]); }
+      if (alt) werte.append(el('p', 'st-hin', 'Für heute sind noch keine Preise da.'));
       const reihe = el('div', 'st-bal' + (alt ? ' alt' : '')); reihe.setAttribute('role', 'img'); reihe.setAttribute('aria-label', `Börsenstrompreis je Stunde, von ${pr(Math.min(...da) * f, d)} bis ${pr(Math.max(...da) * f, d)} ${u}`);
-      pt.h.forEach((v, i) => { const c = el('span', !alt && i === h ? 'jetzt' : ''); if (v != null) { const b = el('i'); b.style.bottom = (Math.min(v, 0) - lo) / sp * 100 + '%'; b.style.height = Math.max(2, Math.abs(v) / sp * 100) + '%'; b.style.background = pw(v); c.title = `${st(i)}: ${pr(v * f, d)} ${u}`; c.append(b); } reihe.append(c); });
-      const achse = el('div', 'st-ax'); [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((x) => achse.append(el('span', x % 6 ? 'halb' : null, x)));
-      const kurz = (i) => `${i}–${i + 1} Uhr`, liste = el('div', 'st-l st-werte'), kommt = pt.h.map((v, i) => [v, i]).filter(([v, i]) => v != null && !alt && i >= h), nach = [...kommt].sort((a, b) => a[0] - b[0]);
-      if (!alt && pt.h[h] != null) liste.append(zeile('Jetzt', `${pr(pt.h[h] * f, d)} ${u}`));
-      if (nach.length > 1) { liste.append(zeile('Günstigste', `${pr(nach[0][0] * f, d)} ${u}`, kurz(nach[0][1])), zeile('Teuerste', `${pr(nach[nach.length - 1][0] * f, d)} ${u}`, kurz(nach[nach.length - 1][1]))); }
-      if (alt) liste.append(el('p', 'st-hin', 'Für heute sind noch keine Preise da.'));
-      box.append(reihe, achse, liste);
+      y.ticks(3).forEach((v) => { const l = el('u', v === 0 ? 'null' : null, pr(v, 0)); l.style.bottom = hoch(v) + '%'; reihe.append(l); });
+      pt.h.forEach((v, i) => { const c = el('span', alt || i > h ? null : i === h ? 'jetzt' : 'vorbei'); if (v != null) { const b = el('i'); b.style.bottom = hoch(Math.min(v, 0) * f) + '%'; b.style.height = Math.abs(v * f) / (y1 - y0) * 100 + '%'; b.style.background = farbe(v); if (v < 0) b.className = 'minus'; c.title = `${uhr(i)}: ${pr(v * f, d)} ${u}`; c.append(b); } reihe.append(c); });
+      const achse = el('div', 'st-ax'); [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((x) => { const t = el('span', null, x); t.style.left = x / 24 * 100 + '%'; achse.append(t); });
+      box.append(werte, reihe, achse);
     } else { setze('boerse'); box.append(el('p', 'st-hin', 'Derzeit sind keine Preise da.')); }
 
     /* Gas, Öl, Tanken: Zahl und Veränderung */
@@ -2413,9 +2417,9 @@
     /* Tabelle: eine Spalte je Ort */
     const O = ['Aachen', 'Kerken'].map((n) => D.orte.find((o) => o.ort === n)), kopf = el('tr'); kopf.append(el('td'), ...O.map((o) => { const h = el('th', null, o.ort); h.scope = 'col'; return h; }));
     const tagI = d3.range(D.n).filter((x) => berlinDay(new Date((D.t0 + x * 3600) * 1000)) === berlinDay()), spanne = (o) => { const t = tagI.map((x) => o.t[x]); return Math.min(...t) < 0 ? `${deg0(Math.min(...t))} bis ${deg0(Math.max(...t))}` : `${deg0(Math.min(...t))}–${deg0(Math.max(...t))}`; };
-    const pfeilW = (o) => { const a = el('span', 'ow-p'); a.style.transform = `rotate(${o.d[i]}deg)`; a.setAttribute('aria-hidden', 'true'); a.textContent = '↓'; return [a, nf(o.w[i], 0)]; };
+    const pfeilW = (o) => { const a = el('span', 'ow-p'); a.style.transform = `rotate(${o.d[i]}deg)`; a.setAttribute('aria-hidden', 'true'); a.textContent = '↓'; return [a, nf(o.w[i] / 3.6, 1)]; }; /* Daten in km/h, Anzeige wie auf der großen Wetterkarte in m/s (Toms Wunsch, 27.12.2026) */
     const reihen = [['Temperatur', '°C', (o) => nf(o.t[i], 1)], ['Gefühlt', '°C', (o) => nf(o.gef[i], 1)], ['Heute', '°C', spanne], [O.some((o) => /schnee/i.test(wmo(o.code[i])[1])) ? 'Niederschlag' : 'Regen', 'mm', (o) => nf(o.n[i + 1], 1)], ...(O.every((o) => o.nw && o.nw[i + 1] != null) ? [['Regenrisiko', '%', (o) => nf(o.nw[i + 1], 0)]] : []),
-      ['Wind', 'km/h', pfeilW], ['Sonne', 'W/m²', (o) => nf(o.r[i], 0)]];
+      ['Wind', 'm/s', pfeilW], ['Sonne', 'W/m²', (o) => nf(o.r[i], 0)]];
     const tb = el('tbody'); tb.append(kopf, ...reihen.map(([n, u, f]) => { const r = el('tr'), h = el('th', null, n); h.scope = 'row'; h.append(el('small', null, u)); r.append(h, ...O.map((o) => { const z = el('td'); z.append(...[f(o)].flat()); return z; })); return r; })); tab.append(tb);
     /* Karte: Ausschnitt so, dass beide Orte samt Schild Platz haben */
     const B = karte.clientWidth || 150, H = karte.clientHeight || 220, flach = H < 195, proj = d3.geoMercator().fitExtent([[B * .5 - 60, 46], [B * .5 + 60, H - (flach ? 46 : 68)]], { type: 'MultiPoint', coordinates: [[6.255, 51.45], [6.255, 50.78]] });
