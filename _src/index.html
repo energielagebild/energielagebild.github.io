@@ -45,28 +45,35 @@
 <main class="main" id="top">
 <div class="wrap">
 
-<!-- ===== Thema Strom ===== -->
-<div class="thema an" data-thema="strom">
-  <section class="hero" data-temp="hero">
-    <div class="hero-txt">
-      <p class="eyebrow rv"><span class="dot" aria-hidden="true"></span><span id="stand">lädt …</span><button class="auto" id="auto-btn" type="button" role="switch" aria-checked="true" title="Live-Werte alle 15 Minuten, alles andere stündlich"><i aria-hidden="true"></i>Automatisch aktualisieren</button></p>
-      <h1 class="rv">Deutschlands Energie.<br><span class="grad">Live.</span></h1>
-      <p class="lede rv" id="lede">Erneuerbare deckten 2026 rund <b data-k="ee_jahr">–</b> % des Stromverbrauchs. Heute liefern sie bisher <b data-k="ee_heute">–</b> % der Last, die Gasspeicher sind zu <b data-k="gas_de">–</b> % gefüllt.</p>
-          </div>
-    <div class="board glass rv">
-      <div class="kpis">
-        <button type="button" class="kpi" data-info="ee_heute"><span class="l">Ökostrom heute</span><span class="v"><span data-k="ee_heute" data-count>–</span><small>%</small></span><span class="s" id="kpi-ee-s">Anteil an der Last</span><span class="meter"><i id="m-ee-bar"></i></span></button>
-        <button type="button" class="kpi" data-info="frequenz"><span class="l">Netzfrequenz <i class="live" id="f-live"></i></span><span class="v"><span id="kpi-f">–</span><small>Hz</small></span><span class="s" id="kpi-f-s">wird geladen</span><span class="meter dev"><i id="m-f-mark"></i></span></button>
-        <button type="button" class="kpi" data-info="boerse"><span class="l">Börsenstrom heute</span><span class="v"><span data-k="boerse" data-count data-price>–</span><small data-punit>€/MWh</small></span><span class="s">Day-Ahead, Tagesmittel</span><span class="meter"><i id="m-p-bar"></i></span></button>
-        <button type="button" class="kpi" data-info="gas_de"><span class="l">Gasspeicher</span><span class="v"><span data-k="gas_de" data-count>–</span><small>%</small></span><span class="s" id="kpi-gas-s">Füllstand Deutschland</span><span class="meter"><i id="m-g-bar"></i></span></button>
-      </div>
-      <div class="strip">
-        <div class="strip-h"><span>Börsenpreis heute, Stunde für Stunde</span><span class="strip-l"><i></i>günstig<i class="hot"></i>teuer</span></div>
-        <div class="strip-cells" id="strip" aria-label="Börsenstrompreis heute je Stunde"></div>
-      </div>
+<!-- ===== Startseite ===== (alles, was sich ändert, auf einen Blick; app.js füllt sie in drawStart()) -->
+<div class="thema an" data-thema="start">
+  <section class="startseite" id="start" data-temp="hero">
+    <header class="st-kopf rv">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span id="stand">lädt …</span><button class="auto" id="auto-btn" type="button" role="switch" aria-checked="true" title="Live-Werte alle 15 Minuten, alles andere stündlich"><i aria-hidden="true"></i>Automatisch aktualisieren</button></p>
+      <h1 id="st-gruss">Guten Tag.</h1>
+      <p class="st-satz" id="st-satz"></p>
+    </header>
+    <div class="stz-r glass rv" id="st-zahlen">
+      <a class="stz" href="#jetzt"><span class="stz-n">Ökostrom heute</span><span class="stz-v"><b id="st-ee">–</b><small id="st-ee-e">%</small></span><span class="stz-s" id="st-ee-s"></span></a>
+      <a class="stz" href="#card-freq"><span class="stz-n">Netzfrequenz <i class="live" id="f-live"></i></span><span class="stz-v"><b id="kpi-f">–</b><small id="kpi-f-e">Hz</small></span><span class="stz-s" id="kpi-f-s"></span></a>
+      <a class="stz" href="#card-preis"><span class="stz-n">Börsenstrom heute</span><span class="stz-v"><b id="st-boerse">–</b><small id="st-boerse-e">€/MWh</small></span><span class="stz-s" id="st-boerse-s"></span></a>
+      <a class="stz" href="#co2"><span class="stz-n">CO₂ je kWh Strom</span><span class="stz-v"><b id="st-co2">–</b><small id="st-co2-e">g</small></span><span class="stz-s" id="st-co2-s"></span></a>
+      <a class="stz" href="#card-gas"><span class="stz-n">Gasspeicher</span><span class="stz-v"><b id="st-gas">–</b><small id="st-gas-e">%</small></span><span class="stz-s" id="st-gas-s"></span></a>
+      <a class="stz" href="#k-ttf"><span class="stz-n">Gaspreis</span><span class="stz-v"><b id="st-ttf">–</b><small id="st-ttf-e">€/MWh</small></span><span class="stz-s" id="st-ttf-s"></span></a>
+      <a class="stz" href="#k-brent"><span class="stz-n">Ölpreis</span><span class="stz-v"><b id="st-brent">–</b><small id="st-brent-e">$/bbl</small></span><span class="stz-s" id="st-brent-s"></span></a>
+      <a class="stz" href="#kraftstoff"><span class="stz-n">Super (Benzin)</span><span class="stz-v"><b id="st-super">–</b><small id="st-super-e">€/l</small></span><span class="stz-s" id="st-super-s"></span></a>
     </div>
-    <nav class="dash-kopf rv" id="dash-kopf" aria-label="Alle Themen"></nav>
+    <div class="st-k-r">
+      <article class="c glass st-k rv"><div class="c-h"><h3 id="st-preis-t">Strompreis heute</h3><a class="st-mehr" href="#card-preis">Verlauf</a></div><div class="st-pr" id="st-preis"></div></article>
+      <article class="c glass st-k rv"><div class="c-h"><h3>Nachrichten</h3><a class="st-mehr" href="#news">Alle</a></div><ol class="st-news" id="st-news"></ol></article>
+      <article class="c glass st-k rv"><div class="c-h"><h3>Aktien</h3><a class="st-mehr" href="#card-aktien">Alle</a></div><div class="st-l" id="st-aktien"></div></article>
+      <article class="c glass st-k rv"><div class="c-h"><h3>Wetter</h3><a class="st-mehr" href="#card-wx">Karte</a></div><div class="st-l" id="st-wetter"></div></article>
+    </div>
   </section>
+</div>
+
+<!-- ===== Thema Strom ===== -->
+<div class="thema" data-thema="strom">
   <nav class="teile" data-teile="strom" aria-label="Abschnitte: Strom"></nav>
 
   <!-- JETZT -->
@@ -74,7 +81,7 @@
     <header class="sec-h rv"><span class="no">01</span><h2>Strom heute</h2><p>Was gerade im deutschen Netz passiert.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" data-upd="live15">
-        <div class="c-h"><h3>Erzeugung heute</h3><span class="tag" id="live-mix"></span></div>
+        <div class="c-h"><h3>Erzeugung heute</h3><span class="tag" id="live-mix"></span><button class="info" type="button" data-info="ee_heute" aria-label="Erklärung: Erneuerbare an der Last">i</button></div>
         <p class="sub">Leistung nach Quelle und Verbrauch (Last) in Gigawatt (GW), <span id="mix-zeitraum">heute</span></p>
         <div class="minis">
           <div><span>Wind</span><b id="m-wind">–</b></div>
@@ -120,8 +127,8 @@
         <div class="legend" id="kw-legend"></div>
         <p class="note" id="kw-note"></p>
       </article>
-      <article class="c glass s12 rv freq" data-upd="freq">
-        <div class="c-h"><h3>Netzfrequenz</h3><span class="tag" id="f-tag">–</span></div>
+      <article class="c glass s12 rv freq" id="card-freq" data-upd="freq">
+        <div class="c-h"><h3>Netzfrequenz</h3><span class="tag" id="f-tag">–</span><button class="info" type="button" data-info="frequenz" aria-label="Erklärung: Netzfrequenz">i</button></div>
         <div class="f-wrap">
           <div class="f-side">
             <p class="sub">Sollwert 50&nbsp;Hz. Weicht sie ab, sind Erzeugung und Verbrauch kurz aus dem Gleichgewicht.</p>
@@ -156,8 +163,8 @@
         </div>
         <p class="note">Quellen: VDE FNN, Übertragungsnetzbetreiber (Bericht frequenzabhängiger Lastabwurf 2023), ENTSO-E</p>
       </article>
-      <article class="c glass s12 rv" data-upd="da">
-        <div class="c-h"><h3>Börsenstrompreis heute</h3><span class="tag" id="live-preis"></span></div>
+      <article class="c glass s12 rv" id="card-preis" data-upd="da">
+        <div class="c-h"><h3>Börsenstrompreis heute</h3><span class="tag" id="live-preis"></span><button class="info" type="button" data-info="boerse" aria-label="Erklärung: Börsenstrompreis">i</button></div>
         <p class="sub">Day-Ahead, Gebotszone DE-LU, je Viertelstunde</p>
         <div class="minis">
           <div><span>Mittel</span><b><span data-k="boerse" data-price>–</span> <em data-punit>€/MWh</em></b></div>
@@ -355,15 +362,15 @@
   <section class="sec" id="maerkte" data-temp="maerkte">
     <header class="sec-h rv"><span class="no">01</span><h2>Versorgung &amp; Märkte</h2><p>Gasspeicher als Winterpuffer, Großhandelspreise für Gas, Öl und CO₂ und der Stromhandel vom Vortag bis zur letzten Viertelstunde.</p></header>
     <div class="grid">
-      <article class="c glass s6 rv" data-upd="agsi">
-        <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas"></span></div>
+      <article class="c glass s6 rv" id="card-gas" data-upd="agsi">
+        <div class="c-h"><h3>Gasspeicher</h3><span class="tag" id="live-gas"></span><button class="info" type="button" data-info="gas_de" aria-label="Erklärung: Gasspeicher">i</button></div>
         <p class="sub">Füllstand in Prozent der Speicherkapazität</p>
         <div class="tanks" id="tanks"></div>
       </article>
       <div class="s6 sub2">
-        <article class="c glass k rv" data-tile="ttf" data-upd="tile:ttf"></article>
+        <article class="c glass k rv" id="k-ttf" data-tile="ttf" data-upd="tile:ttf"></article>
         <article class="c glass k rv" data-tile="co2" data-upd="tile:co2"></article>
-        <article class="c glass k rv" data-tile="brent" data-upd="tile:brent"></article>
+        <article class="c glass k rv" id="k-brent" data-tile="brent" data-upd="tile:brent"></article>
         <article class="c glass k rv" data-tile="boerse" data-upd="tile:boerse"></article>
       </div>
       <article class="c glass s12 rv" id="card-aktien" data-upd="aktien" hidden>
@@ -535,9 +542,26 @@
 <div class="thema" data-thema="welt">
   <nav class="teile" data-teile="welt" aria-label="Abschnitte: Welt"></nav>
 
+  <!-- NEWS -->
+  <section class="sec" id="news" data-temp="news">
+    <header class="sec-h rv"><span class="no">01</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
+    <div class="newsbar rv">
+      <div class="filter" role="group" aria-label="Region filtern">
+        <button type="button" data-region="" aria-pressed="true">Alle</button>
+        <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
+        <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
+        <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
+        <button type="button" data-region="Industrie" aria-pressed="false">Industrie</button>
+        <button type="button" data-region="Presse" aria-pressed="false">Presse</button>
+      </div>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Suchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
+    </div>
+    <ol class="news" id="news-liste"></ol>
+  </section>
+
   <!-- EUROPA -->
   <section class="sec" id="europa" data-temp="europa">
-    <header class="sec-h rv"><span class="no">01</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
+    <header class="sec-h rv"><span class="no">02</span><h2>Europa &amp; Welt</h2><p>Wie viel ihres Stromverbrauchs die Nachbarn heute aus Erneuerbaren decken, und wie sich der Strommix der Welt verschiebt: 2025 haben Erneuerbare erstmals mehr Strom erzeugt als Kohle.</p></header>
     <div class="grid">
       <article class="c glass s7 rv globe-c" data-upd="std">
         <div class="c-h"><h3>Ökostrom-Anteil an der Last heute</h3><span class="tag" id="europa-stand"></span></div>
@@ -562,7 +586,7 @@
 
   <!-- RECHT -->
   <section class="sec" id="recht" data-temp="recht">
-    <header class="sec-h rv"><span class="no">02</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
+    <header class="sec-h rv"><span class="no">03</span><h2>Recht &amp; Regeln</h2><p>Die wichtigsten Regeln von Bund, EU und Weltgemeinschaft, kurz und knapp: was drinsteht und was es bedeutet. Stand Dezember 2026.</p></header>
     <div class="grid">
       <article class="c glass s12 rv" data-upd="recht">
         <div class="c-h"><h3>Was wann gilt</h3><span class="tag" id="zl-tag">Zeitleiste</span></div>
@@ -643,32 +667,10 @@
     </div>
     <p class="note law-src">Quellen: Bundesregierung, Bundesrat, UNFCCC, Carbon Brief, ZDF, Euronews, Bundeswirtschaftsministerium, Europäisches Parlament, Rat der EU, ADAC, ZfK, energiezukunft, IHK. Keine Rechtsberatung.</p>
   </section>
-</div>
-
-<!-- ===== Thema News ===== -->
-<div class="thema" data-thema="news">
-  <nav class="teile" data-teile="news" aria-label="Abschnitte: News"></nav>
-
-  <!-- NEWS -->
-  <section class="sec" id="news" data-temp="news">
-    <header class="sec-h rv"><span class="no">01</span><h2>Nachrichten</h2><p>Stündlich gesammelt, jeweils mit kurzer Zusammenfassung.</p></header>
-    <div class="newsbar rv">
-      <div class="filter" role="group" aria-label="Region filtern">
-        <button type="button" data-region="" aria-pressed="true">Alle</button>
-        <button type="button" data-region="Deutschland" aria-pressed="false">Deutschland</button>
-        <button type="button" data-region="Europa" aria-pressed="false">Europa</button>
-        <button type="button" data-region="Welt" aria-pressed="false">Welt</button>
-        <button type="button" data-region="Industrie" aria-pressed="false">Industrie</button>
-        <button type="button" data-region="Presse" aria-pressed="false">Presse</button>
-      </div>
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="news-q" placeholder="Suchen" aria-label="Nachrichten durchsuchen" autocomplete="off"></label>
-    </div>
-    <ol class="news" id="news-liste"></ol>
-  </section>
 
   <!-- GLOSSAR -->
   <section class="sec" id="glossar" data-temp="glossar">
-    <header class="sec-h rv"><span class="no">02</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
+    <header class="sec-h rv"><span class="no">04</span><h2>Glossar</h2><p>54 Begriffe, die man in der Energieversorgung kennen sollte, auch wenn sie nicht alle oben vorkommen.</p></header>
     <div class="newsbar rv"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gl-q" placeholder="Begriff suchen" aria-label="Glossar durchsuchen" autocomplete="off"></label><span class="gl-n" id="gl-n"></span></div>
     <div class="gl-grid">
       <article class="c glass gl-cat rv"><div class="c-h"><h3>Netz &amp; Versorgung</h3></div><div class="acc"><details><summary>Netzfrequenz</summary><div class="body">Im europäischen Verbundnetz schwingt Wechselstrom 50-mal pro Sekunde. Wird mehr verbraucht als erzeugt, sinkt die Frequenz, bei Überschuss steigt sie. Ab 10&nbsp;mHz Abweichung greift automatisch Regelleistung, bei ±200&nbsp;mHz ist sie voll im Einsatz. Unter 49,0&nbsp;Hz werden stufenweise Verbraucher abgeschaltet.</div></details><details><summary>Regelleistung und NRV-Saldo</summary><div class="body"><b>Regelleistung:</b> Reserve, mit der die Übertragungsnetzbetreiber kurzfristige Ungleichgewichte ausgleichen. Primärregelleistung (FCR) ist nach 30 Sekunden voll da, Sekundärregelleistung (aFRR) nach 5 Minuten, Minutenreserve (mFRR) nach gut 12 Minuten. Bezahlt wird sie über Auktionen. <b>NRV-Saldo:</b> Saldo des Netzregelverbunds, also die Summe aller Regelenergie, die die vier deutschen Übertragungsnetzbetreiber gemeinsam gerade abrufen. Positiv heißt: Im Netz fehlt Strom, Regelkraftwerke fahren hoch. Negativ heißt: Es ist zu viel Strom da, Erzeugung wird gedrosselt. Je größer der Ausschlag, desto weiter lagen Prognosen und Fahrpläne daneben. Der Saldo bestimmt auch den Preis für Ausgleichsenergie (reBAP).</div></details><details><summary>Residuallast</summary><div class="body">Stromverbrauch minus das, was Wind und Sonne gerade liefern. Diese Lücke müssen steuerbare Kraftwerke, Speicher, Importe oder flexible Verbraucher füllen. Sie ist die wichtigste Größe, um Versorgungssicherheit zu planen.</div></details><details><summary>Dunkelflaute</summary><div class="body">Mehrere Tage mit wenig Wind und kaum Sonne, typisch im Winter. Dann tragen Gas- und Kohlekraftwerke, Biomasse, Wasserkraft, Speicher und Importe fast die ganze Last.</div></details><details><summary>Redispatch</summary><div class="body">Eingriff der Netzbetreiber in den Kraftwerkseinsatz: Vor einem Engpass wird Erzeugung heruntergefahren, dahinter hochgefahren. Weil Windstrom aus dem Norden oft nicht in den Süden kommt, kostet das in Deutschland jedes Jahr Milliarden Euro.</div></details><details><summary>Übertragungsnetzbetreiber (ÜNB)</summary><div class="body">Die vier Betreiber des Höchstspannungsnetzes (220 und 380&nbsp;kV): 50Hertz, Amprion, TenneT und TransnetBW. Sie halten die Frequenz, beschaffen Regelleistung und planen den Netzausbau.</div></details><details><summary>Verteilnetz</summary><div class="body">Hoch-, Mittel- und Niederspannungsnetze, die Strom bis in Häuser und Betriebe bringen. In Deutschland gibt es mehrere hundert Verteilnetzbetreiber, meist Stadtwerke. Hier hängen fast alle Solaranlagen, Wärmepumpen und Ladepunkte.</div></details><details><summary>HGÜ-Leitungen</summary><div class="body">Hochspannungs-Gleichstrom-Übertragung verliert auf langen Strecken weniger Energie als Wechselstrom. Projekte wie SuedLink und SuedOstLink sollen Windstrom aus dem Norden in den Süden bringen.</div></details><details><summary>Inselbetrieb und Schwarzstart</summary><div class="body"><b>Inselbetrieb:</b> Ein Netzteil oder ein einzelnes Kraftwerk läuft getrennt vom großen Verbundnetz weiter. Sinkt die Frequenz unter 47,5&nbsp;Hz, trennen sich Kraftwerke ab und versorgen nur noch ihren Eigenbedarf (Pumpen, Mühlen, Lüfter), um schnell wieder einsatzbereit zu sein. <b>Schwarzstart:</b> Wiederaufbau des Netzes nach einem großflächigen Stromausfall mit Kraftwerken, die ohne Strom von außen anlaufen können, etwa Wasser- oder Gasturbinenkraftwerke und inzwischen auch große Batteriespeicher.</div></details></div></article>
