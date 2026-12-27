@@ -4,7 +4,7 @@
 window.WELTKARTEN = (H) => {
   const { S, $, el, sv, nf, ET, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first } = H;
   Object.assign(S, { prLand: 'welt', prArt: 'ges', mixWahl: ['Indien', 'China', 'USA', 'EU', 'Frankreich'], zuArt: 'solar', coArt: 'heute', rzArt: 'welt', woArt: 'sommer', koWahl: 'windland', h2Vol: 50 });
-  const WEISS = '#f5f5f7', H2 = '#d3d8e0';
+  const WEISS = '#f5f5f7', H2 = '#8ff0c0';
   /* Veränderungen: Grün ist die günstige Richtung, Rot die ungünstige (Toms Wunsch, 27.12.2026) */
   const GUT = '#3ddc74', SCHLECHT = '#ff5a62';
   /* Symbole: Phosphor Icons (duotone, MIT-Lizenz) */
@@ -21,7 +21,7 @@ window.WELTKARTEN = (H) => {
   let lauf = 0; const nid = (p) => p + 'wk' + (++lauf);
   const summe = (a) => a.reduce((x, y) => x + (y || 0), 0);
   const schmal = (box) => box.clientWidth < 560;
-  const hell = (c) => { const n = parseInt(c.slice(1), 16); return .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255) > 140; };
+  const hell = (c) => { const [r, g, b] = c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).map(Number); return .299 * r + .587 * g + .114 * b > 140; };
   const T = (g, x, y, t, a = 'start', cls = null) => g.append('text').attr('x', x).attr('y', y).attr('text-anchor', a).attr('class', cls).text(H.fest(t));
   const minis = (id, rows) => { const b = $(id); if (!b) return; b.replaceChildren(...rows.map(([l, v, u, c, t]) => { const d = el('div'); const s = el('span', null, l); if (c) { const i = el('i', 'wk-pt'); i.style.background = c; s.prepend(i); } const w = el('b', t ? 't-' + t : null, v); if (u) w.append(el('em', null, '\u00a0' + u)); d.append(s, w); return d; })); };
   /* gestreift = Prognose oder Plan, voll = gemessen */
@@ -50,7 +50,7 @@ window.WELTKARTEN = (H) => {
     });
     sv('rect', { x: 9, width: 8, height: h, fill: 'rgba(255,255,255,.2)' }, sv('g', { 'clip-path': `url(#${cid})` }, svg));
     sv('rect', { width: w, height: h, rx: 18, fill: 'none', stroke: hi ? WEISS : 'rgba(255,255,255,.35)', 'stroke-width': hi ? 2.4 : 1.2 }, svg);
-    txt.forEach(([t, y, c]) => { sv('text', { x: w / 2 + 4, y: y + 4.5, 'text-anchor': 'middle', class: 'wk-in', fill: c[0] === '#' && hell(c) ? '#08080c' : WEISS }, svg).textContent = t; });
+    txt.forEach(([t, y, c]) => { sv('text', { x: w / 2 + 4, y: y + 4.5, 'text-anchor': 'middle', class: 'wk-in', fill: /^(#|rgb\()/.test(c) && hell(c) ? '#08080c' : WEISS }, svg).textContent = t; });
     return svg;
   };
 
@@ -194,22 +194,22 @@ window.WELTKARTEN = (H) => {
     [[2009, 'Finanzkrise'], [2020, 'Corona']].forEach(([j, t]) => { const d = D.find((q) => q.y === j); if (d) T(svg, mx(d) - 7, Math.min(Hh - 6, Math.max(z(0) + 24, z(d.d))), t, 'end', 'wk-h'); });
     lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: Hh, n: D.length, px: (i) => mx(D[i]), zeilen: (i) => [[String(D[i].y), `· ${nf(D[i].v, 1)} Mrd. t`], ['Zum Vorjahr', `${D[i].d < 0 ? '−' : '+'}${nf(Math.abs(D[i].d) * 1000, 0)} Mio. t`, D[i].d < 0 ? GUT : SCHLECHT]] });
     const i = { heute: 0, kopf: 1, seit: 2 }[S.coArt], kopf = i === 1; $('#co-h').textContent = [`Anteil am weltweiten Ausstoß ${c.jahr}`, `Tonnen pro Person ${c.jahr}`, 'Anteil an allem CO₂ seit 1750'][i];
-    const R = Object.entries(c.laender).map(([n, v]) => ({ label: n, v: v[i], col: n === 'Deutschland' ? WEISS : '#ec2b3a' })); if (kopf) R.push({ label: 'Weltmittel', v: c.welt_kopf, col: '#8a8a94' });
+    const R = Object.entries(c.laender).map(([n, v]) => ({ label: n, v: v[i], n })); if (kopf) R.push({ label: 'Weltmittel', v: c.welt_kopf }); const gr = Math.max(...R.map((r) => r.v)); R.forEach((r) => { r.col = kopf ? H.wert(1 - r.v / 15) : H.hitze(r.v / gr); });
     hrows($('#co-rang'), R.sort((a, b) => b.v - a.v), { fmt: (v) => (kopf ? nf(v, 1) + ' t' : nf(v, 1) + ' %'), hi: 'Deutschland' });
   }
 
   /* 7 Batteriespeicher in Deutschland */
   function drawSpeicher() {
     const box = $('#c-speicher'), d = S.ab && S.ab.speicher; if (!box || !d) return; $('#sp-tag').textContent = d.stand;
-    const T3 = [['Privathäuser', d.haus, '#a3aab6'], ['Gewerbe', d.gewerbe, '#5d6470'], ['Großspeicher', d.gross, ET.batt]]; const ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
-    const s = schmal(box), Hh = s ? 110 : 170; const [sel, W] = svgIn(box, Hh); const svg = sel.node(), B = W - 14; const x = (v) => v / alles * B; const st = streifen(svg, ET.batt), cid = nid('ba');
+    const T3 = [['Privathäuser', d.haus, '#1fc163'], ['Gewerbe', d.gewerbe, '#eaf08c'], ['Großspeicher', d.gross, '#ffa53c']]; const ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
+    const s = schmal(box), Hh = s ? 110 : 170; const [sel, W] = svgIn(box, Hh); const svg = sel.node(), B = W - 14; const x = (v) => v / alles * B; const plan = '#ffa53c', st = streifen(svg, plan), cid = nid('ba');
     sv('rect', { x: 1, y: 1, width: B - 2, height: Hh - 2, rx: 24 }, sv('clipPath', { id: cid }, sv('defs', {}, svg)));
     sv('rect', { x: 1, y: 1, width: B - 2, height: Hh - 2, rx: 24, fill: 'rgba(255,255,255,.05)' }, svg); const g = sv('g', { 'clip-path': `url(#${cid})` }, svg), f = sv('g', { class: 'wk-lade' }, g); let a = 0;
     [...T3, ['geplant', d.geplant, st]].forEach(([n, v, c]) => { sv('rect', { x: x(a), y: 0, width: x(v), height: Hh, fill: c }, n === 'geplant' ? g : f); a += v; });
     const zahl = (m, v, plan) => { const gr = s ? 20 : 34; if (plan) sv('rect', { x: m - gr * 1.45, y: Hh / 2 - gr * .8, width: gr * 2.9, height: gr * 1.6, rx: 12, fill: '#0c0c12' }, svg); const t = sv('text', { x: m, y: Hh / 2 + gr * .35, 'text-anchor': 'middle', class: 'wk-gr', style: `font-size:${gr}px;fill:${plan ? WEISS : '#08080c'}` }, svg); t.textContent = nf(v, 1); };
     zahl(x(d.haus / 2), d.haus); if (x(d.gross) > 60) zahl(x(ist - d.gross / 2), d.gross); zahl(x(ist + d.geplant / 2), d.geplant, true);
     sv('rect', { x: 1, y: 1, width: B - 2, height: Hh - 2, rx: 24, fill: 'none', stroke: 'rgba(255,255,255,.5)', 'stroke-width': 1.6 }, svg); sv('rect', { x: B + 2, y: Hh * .32, width: 11, height: Hh * .36, rx: 5, fill: 'rgba(255,255,255,.5)' }, svg);
-    minis('#sp-minis', [...T3.map(([n, v, c]) => [n, nf(v, 1), 'GWh', c]), ['Großspeicher geplant', nf(d.geplant, 1), 'GWh', `repeating-linear-gradient(135deg, ${ET.batt} 0 2px, transparent 2px 4px)`]]);
+    minis('#sp-minis', [...T3.map(([n, v, c]) => [n, nf(v, 1), 'GWh', c]), ['Großspeicher geplant', nf(d.geplant, 1), 'GWh', `repeating-linear-gradient(135deg, ${plan} 0 2px, transparent 2px 4px)`]]);
     const br = S.vb && (S.vb.fakten || []).find((q) => q.id === 'brutto'); const min = br && ist / (br.wert * 1000 / 8760) * 60; $('#sp-min').textContent = min ? nf(min, 0) : '–'; $('#sp-ist').textContent = H.fest(`${nf(ist, 1)} GWh`);
   }
 
@@ -218,17 +218,17 @@ window.WELTKARTEN = (H) => {
     const box = $('#c-rz'), d = S.ab && S.ab.rechenzentren; if (!box || !d) return; segInit('#rz-seg', 'rzArt', drawRZ);
     const welt = S.rzArt === 'welt', r = d[S.rzArt], je = welt ? 10 : 1, br = ((S.vb && S.vb.fakten) || []).find((q) => q.id === 'brutto'); const bv = br ? br.wert : 517;
     $('#rz-sub').textContent = H.fest(welt ? 'Strom aller Rechenzentren der Welt im Vergleich zum ganzen deutschen Stromverbrauch. Ein Kästchen sind 10 TWh im Jahr.' : `Strom der Rechenzentren in Deutschland. Ein Kästchen ist 1 TWh im Jahr, so viel verbrauchen etwa 300.000 Haushalte.`);
-    const o = '#a3aab6', bis = r.dann_bis ? `${r.dann} bis ${r.dann_bis}` : `${r.dann}`; const ant = (v) => `${nf(v / bv * 100, 0)} %`;
-    const P = [[`Rechenzentren ${r.heute_jahr}`, `${r.heute}`, r.heute, 0, o], [`Rechenzentren ${r.dann_jahr}`, bis, r.heute, (r.dann_bis || r.dann) - r.heute, o]]; if (welt) P.push(['Ganz Deutschland 2025', nf(bv, 0), bv, 0, WEISS]);
+    const o = '#ffb03c', neu_ = '#ff4638', bis = r.dann_bis ? `${r.dann} bis ${r.dann_bis}` : `${r.dann}`; const ant = (v) => `${nf(v / bv * 100, 0)} %`;
+    const P = [[`Rechenzentren ${r.heute_jahr}`, `${r.heute}`, r.heute, 0, o], [`Rechenzentren ${r.dann_jahr}`, bis, r.heute, (r.dann_bis || r.dann) - r.heute, o]]; if (welt) P.push(['Ganz Deutschland 2025', nf(bv, 0), bv, 0, GUT]);
     box.replaceChildren(); box.style.setProperty('--n', P.length);
     P.forEach(([n, v, hell_, neu, c], pi) => {
       const N = welt ? 100 : 40, sp = 10, ze = N / sp, f = el('figure', 'wk-rack'), svg = sv('svg', { viewBox: `0 0 214 ${ze * 20 + 18}`, role: 'img', 'aria-label': `${n}: ${v} Terawattstunden` }); f.append(svg);
-      const st = streifen(svg, c); sv('rect', { x: 1, y: 1, width: 212, height: ze * 20 + 16, rx: 12, fill: 'rgba(255,255,255,.04)', stroke: 'rgba(255,255,255,.2)' }, svg);
+      const st = streifen(svg, neu_); sv('rect', { x: 1, y: 1, width: 212, height: ze * 20 + 16, rx: 12, fill: 'rgba(255,255,255,.04)', stroke: 'rgba(255,255,255,.2)' }, svg);
       const an = Math.round(hell_ / je), zu = Math.round((hell_ + neu) / je);
       for (let i = 0; i < N; i++) { const X = 9 + i % sp * 19.8, Y = (ze - 1 - Math.floor(i / sp)) * 20 + 11; const q = sv('rect', { x: X, y: Y, width: 17, height: 15, rx: 3.5, fill: i < an ? c : i < zu ? st : 'rgba(255,255,255,.07)', class: i < zu ? 'wk-led' : null }, svg); if (i < zu) q.style.setProperty('--d', pi * 200 + i * 9 + 'ms'); }
       const b = el('b', null, v); b.append(el('em', null, '\u00a0TWh')); f.append(el('figcaption', null, n), b); if (!welt) f.append(el('small', null, pi ? `rund ${ant((r.dann + r.dann_bis) / 2)} des heutigen Stromverbrauchs` : `${ant(r.heute)} des Stromverbrauchs`)); box.append(f);
     });
-    legendSet('#rz-legend', [[o, 'heute'], [`repeating-linear-gradient(135deg, ${o} 0 2px, transparent 2px 4px)`, welt ? 'Zuwachs bis 2030 (Prognose der IEA)' : 'Zuwachs bis 2030 (Prognose von Bitkom)']]);
+    legendSet('#rz-legend', [[o, 'heute'], [`repeating-linear-gradient(135deg, ${neu_} 0 2px, transparent 2px 4px)`, welt ? 'Zuwachs bis 2030 (Prognose der IEA)' : 'Zuwachs bis 2030 (Prognose von Bitkom)']]);
   }
 
   /* 9 Eine Woche Strom, damals und heute */
@@ -278,7 +278,7 @@ window.WELTKARTEN = (H) => {
     const zeig = () => {
       const p = S.h2Vol, e = spart(p); r.style.setProperty('--p', p + '%'); r.setAttribute('aria-valuetext', `${p} Prozent Wasserstoff, ${nf(e, 0)} Prozent weniger CO₂`); $('#h2b-v').textContent = p + '\u00a0%';
       const t = (sch, a, n, v) => { const f = el('figure', 'wk-t'); f.append(glas(sch, a), el('b', null, v), el('figcaption', null, n)); return f; };
-      $('#h2b-tanks').replaceChildren(t([[100 - p, ET.gas, p < 85 ? 'Erdgas' : null], [p, H2, p > 14 ? 'H₂' : null]], `Im Rohr ${p} Prozent Wasserstoff`, 'Wasserstoff im Rohr', p + ' %'), t([[100 - e, '#8b8b96']], `CO₂ im Abgas: noch ${nf(100 - e, 0)} Prozent`, 'CO₂ im Abgas', nf(100 - e, 0) + ' %'));
+      $('#h2b-tanks').replaceChildren(t([[100 - p, ET.gas, p < 85 ? 'Erdgas' : null], [p, H2, p > 14 ? 'H₂' : null]], `Im Rohr ${p} Prozent Wasserstoff`, 'Wasserstoff im Rohr', p + ' %'), t([[100 - e, H.wert(e / 100)]], `CO₂ im Abgas: noch ${nf(100 - e, 0)} Prozent`, 'CO₂ im Abgas', nf(100 - e, 0) + ' %'));
       lot.attr('x1', x(p)).attr('x2', x(p)).attr('y1', y(0)).attr('y2', y(e)); pt.attr('cx', x(p)).attr('cy', y(e)); const li = p > 78; tx.attr('x', x(p) + (li ? -16 : 14)).attr('y', y(e) + (li ? 2 : 22)).attr('text-anchor', li ? 'end' : 'start').text(nf(e, 0) + '\u00a0%');
     };
     zeig();

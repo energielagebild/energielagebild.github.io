@@ -319,7 +319,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-pts{margin-top:8px;animation-delay:.1s;flex-wrap:wrap}
 .s-pts span{flex:1 1 100%;color:var(--mute);font:500 13px/1 var(--sans)}
 .s-pts .pb{flex:1;height:8px;border-radius:5px;background:#1c1c28;overflow:hidden}
-.s-pts .pb i{display:block;height:100%;width:100%;border-radius:5px;background:linear-gradient(90deg,#4a505b,#d3d8e0,#fff);clip-path:inset(0 calc(100% - var(--w)) 0 0 round 5px);animation:gm-bar2 .9s var(--ease) both}
+.s-pts .pb i{display:block;height:100%;width:100%;border-radius:5px;background:var(--wert);clip-path:inset(0 calc(100% - var(--w)) 0 0 round 5px);animation:gm-bar2 .9s var(--ease) both}
 @keyframes gm-bar2{from{clip-path:inset(0 100% 0 0 round 5px)}}
 .s-pts b{font:700 16px/1 var(--sans);font-variant-numeric:tabular-nums;min-width:82px;text-align:right}
 .s-ctl{display:flex;justify-content:center;margin-top:22px}
@@ -500,7 +500,7 @@ html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play
    zehnmal so schnell, breiter und heller; games.js führt Winkel --pr und Stärke --hv fließend nach (kein Sprung). */
 @property --pr{syntax:'<angle>';inherits:true;initial-value:0deg}
 .play-btn{--hv:0;--rw:calc(2.2px + 3.3px*var(--hv));--gl:calc(10px + 14px*var(--hv));
-  --rgb:conic-gradient(from var(--pr),#fff,#6b727e,#1a1c20,#aab1bd,#fff,#4a505b,#15171b,#d3d8e0,#fff)}
+  --rgb:conic-gradient(from var(--pr),#ec2b3a,#ff983c,#f3c94a,#62db68,#1fcf6b,#b9dc50,#ff983c,#ff5f3c,#ec2b3a)}
 .play-btn::before{background:var(--rgb)!important;animation:none!important}
 .play-btn::after{background:var(--rgb)!important;animation:pe-glow 3.2s ease-in-out infinite!important}
 @keyframes pe-glow{0%,100%{opacity:calc(.45 + .55*var(--hv))}50%{opacity:calc(.85 + .15*var(--hv))}}
