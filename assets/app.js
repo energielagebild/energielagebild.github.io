@@ -1094,7 +1094,9 @@
       { name: 'Gesamt', v: 23.8, vj: 22.5, txt: 'Anteil an der gesamten Energie, die Deutschland verbraucht.' },
     ],
   };
-  function tankFig(v, aria, ix) {
+  /* Glastank. Ohne Schichten färbt der Füllstand (rot bis grün); sch = [[Anteil in %, Farbe, Beschriftung], …] von unten nach oben */
+  function tankFig(v, aria, ix, sch) {
+    sch = sch && sch.filter((r) => r[0] > 0); const farbe = sch && sch.length ? sch[sch.length - 1][1] : wert(v / 100), voll = sch && sch.length > 1;
     const W = 160, X0 = 22, X1 = 138, RX = (X1 - X0) / 2, RY = 10, TOP = 26, BOT = 222, H = BOT - TOP;
     const lvl = BOT - H * v / 100;
     const svg = sv('svg', { viewBox: `0 0 ${W} 250`, role: 'img', 'aria-label': aria });
@@ -1102,15 +1104,17 @@
     const body = `M${X0},${TOP} a${RX},${RY} 0 0 1 ${2 * RX},0 V${BOT} a${RX},${RY} 0 0 1 ${-2 * RX},0 Z`;
     sv('path', { d: body }, sv('clipPath', { id: cid }, defs));
     const lg = sv('linearGradient', { id: gid, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: BOT, y2: BOT + Math.max(20, BOT - lvl) }, defs);
-    sv('stop', { offset: 0, 'stop-color': wert(v / 100) }, lg); sv('stop', { offset: 1, 'stop-color': d3.color(wert(v / 100)).darker(2.6), 'stop-opacity': .9 }, lg);
+    sv('stop', { offset: 0, 'stop-color': farbe }, lg); sv('stop', { offset: 1, 'stop-color': d3.color(farbe).darker(2.6), 'stop-opacity': .9 }, lg);
     const sg = sv('linearGradient', { id: sid, x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
     [[0, .0], [.12, .16], [.3, .03], [.8, 0], [1, .1]].forEach(([o, a]) => sv('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a }, sg));
     sv('path', { d: body, fill: 'rgba(255,255,255,.035)', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
     const cl = sv('g', { 'clip-path': `url(#${cid})` }, svg);
     const lv = sv('g', { class: 'lv', style: `--lv:${lvl - BOT}px` }, cl);
     const wave = (amp, len, y0) => { let d = `M${X0 - len * 2},${BOT + y0}`; for (let x = X0 - len * 2; x < X1 + len * 2; x += len) d += ` q${len / 4},${-amp} ${len / 2},0 t${len / 2},0`; return d + ` V${BOT + 260} H${X0 - len * 2} Z`; };
-    sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: wert(v / 100), opacity: .35 }, sv('g', {}, lv));
-    sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: `url(#${gid})` }, sv('g', {}, lv));
+    sv('path', { class: 'wv w2', d: wave(3, 46, -1), style: '--wl:-46px', fill: farbe, opacity: .35 }, sv('g', {}, lv));
+    sv('path', { class: 'wv', d: wave(2.4, 58, 1), style: '--wl:-58px', fill: voll ? farbe : `url(#${gid})` }, sv('g', {}, lv));
+    if (voll) { let y = BOT; sch.slice().reverse().forEach(([a, c, n], i, all) => { const h = H * a / 100; if (i) { sv('rect', { x: X0 - 4, y, width: X1 - X0 + 8, height: i === all.length - 1 ? h + 260 : h, fill: c }, lv); sv('rect', { x: X0 - 4, y: y - .6, width: X1 - X0 + 8, height: 1.2, fill: 'rgba(0,0,0,.25)' }, lv); } if (n && h > 22) sv('text', { x: W / 2, y: y + h / 2 + 5, class: 'lval' }, lv).textContent = n; y += h; }); }
+    if (v <= 0) lv.remove();
     sv('rect', { x: X0, y: TOP - RY, width: X1 - X0, height: H + 2 * RY, fill: `url(#${sid})` }, cl);
     [25, 50, 75].forEach((p) => { const y = BOT - H * p / 100; sv('path', { d: `M${X0},${y} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.12)', 'stroke-dasharray': '2 4' }, svg); const tx = sv('text', { x: X1 + 6, y: y + 3, class: 'tk' }, svg); tx.textContent = p; });
     sv('path', { d: `M${X0},${TOP} a${RX},${RY} 0 0 0 ${2 * RX},0`, fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, svg);
@@ -2935,7 +2939,7 @@
     });
   }
   /* Karten zu Welt, Speichern, Rechenzentren und Vergleichswochen (assets/welt.js) */
-  const WELTK = window.WELTKARTEN && window.d3 ? window.WELTKARTEN({ S, $, el, sv, nf, fest, ET, wert, hitze, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first }) : [];
+  const WELTK = window.WELTKARTEN && window.d3 ? window.WELTKARTEN({ S, C, $, el, sv, nf, fest, ET, wert, hitze, tankFig, nid, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first }) : [];
   function drawAll() {
     readColors();
     drawText();
