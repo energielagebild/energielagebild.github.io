@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-27T06:41:25Z",
+ "stand": "2026-12-27T09:06:39Z",
  "rows": [
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T06:41:00+00:00",
+   "titel": "Missing Link: Smart Meter eingebaut, Daten gesperrt – Transparenz Fehlanzeige",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
+  },
   {
    "datum": "2026-12-27",
    "ts": "2026-12-27T00:00:00+00:00",
@@ -22,16 +31,6 @@
    "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy.",
    "titel_de": "Die versteckten Kosten der weltweiten Wiederbelebung der Atomkraft",
    "teaser_de": "Weltweit findet eine Renaissance der Kernenergie statt, da Regierungen versuchen, ihren Energiemix zu diversifizieren und die Abhängigkeit von fossilen Brennstoffen zu verringern, um die Energiesicherheit zu erhöhen. Kernenergie kann mehrere Jahrzehnte lang reichlich sauberen Strom liefern, und das mit größerer Zuverlässigkeit als erneuerbare Energien."
-  },
-  {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T19:20:00+00:00",
-   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
-   "teaser": "",
-   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
    "datum": "2026-12-26",
@@ -163,24 +162,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T17:41:54+00:00",
-   "titel": "Omterra-Aktie (ex Siemens Energy): 2-Milliarden-Rückkauf beendet, nächste Milliarde ab Januar",
-   "region": "Industrie",
-   "quelle": "AktienCheck.de",
-   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOT0h6SVlNS1RiTnFLXzRZNnNzSXY2UDhDajBBcVNCelYyeXlHSGVCOXZmdmxleE9RRUs2dWlEVmFZOURGdlRkYzBQOXAtTF9lUUNEdGlRT2ZWdGtvOE15SFBQdGlhYVZ4MkxXMWpGYjVrYXFyU1B1dzFIeGNXWmQzYm4ta24wSmxjWlpGclJVQ3hrLWprYmNMaDNTOHV0VkVKWFBFZQ?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T13:54:00+00:00",
-   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie - RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
-   "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T13:00:29+00:00",
    "titel": "Niedrigere Ölpreise - mit Folgen an der Tankstelle",
    "region": "Deutschland",
@@ -218,45 +199,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T09:00:45+00:00",
-   "titel": "DAX 40-Papier Siemens Energy-Aktie: So viel hätte eine Investition in Siemens Energy von vor 5 Jahren abgeworfen",
-   "region": "Industrie",
-   "quelle": "Finanzen.net",
-   "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOblh6dUtLWWx4Q1dqX3Z1U2dBa0I2czVEcktHQ2tuWkpSWU1RQ3cyYVlwWjJCRG5Qam5fX3RlMnoxSEVBRVNGZThZVDBETFBLbzJ5U2w3M0M2NGlJTnZobjBqd3pUSzVlZHVFbEROejdIdkI2Wjh2SDRLWjhwRzdfd1djX0piYkVqeVR5ZTZNWC1qcFQwRGZMR2c2QzdCbW5JV2NrSWVjdDFWTmtoNWstYlJDdGpLaGpOckp6Z2NXeDJUZUJ1VG4wUjRtdV9OejY2NHgybkk2cm9XVnlXbG5Wbm9iejQ4T2lJV2RHeXd0OHRKc2k5LUE?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T08:50:00+00:00",
-   "titel": "Netzentgeltreform veröffentlicht: Über 3 Millionen Solaranlagen-Betreiber betroffen – Branche erwartet Klagen",
-   "region": "Industrie",
-   "quelle": "BSW-Solar",
-   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOakFPX2Z5QXJOWFRWM0JEWFJ0MDlkaGZINTN0X2l4anFHbkJwalE3Vkk2XzFTT2tyZDhQTU12YXdGYWlqcUpuanJQbU1RaEREVGNrdUk2cmNfTWdrOWk3SDZNUnZFU2pyWVlSMXB5U1hjRk5ieTl1eE5WR3dXNWRSR3hJa0p6WHJKT2Q1SE9LZmJESUpSVFJnUFZMbjNPbzZscXVJRVRjbDI0cHJlZUl5d1p3RXpMX1pzNFNmN3NZQXVBdVRYUWt2Rkdjbk9kdWt4TDJkbXViOFFycU5KQW9HTE9yQm9ndw?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T03:41:23+00:00",
-   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
-   "region": "Industrie",
-   "quelle": "The Maritime Executive",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": "",
-   "titel_de": "BP nutzt unerwartete Gewinne aus hohen Energiepreisen zur Finanzierung der Zahlungen für Deepwater Horizon"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T00:33:27+00:00",
-   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
-   "region": "Industrie",
-   "quelle": "NewsBreak: Local News & Alerts",
-   "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOLXcxM2RtblNyeFpRcWZUQUZPQVVidkVHekxxemxSZWtQTkJBVUQ0N1haU1VncTZyNzhYbDNQNkdPcGtOTTZWa2E2eEVhMG84QmxMTm50RlIzMDJIS01JcEYtSTFkQm5VNklDUWNNbFM5NFg0Mk1lWGl3VFNXbkVNd0IyWUtqdHlOVjhPYnNtRnF6UTZfbWZFS2h2QkRaUVltb1drclJuMFJfVGxPbTh1dEdVS0F2c1BqVFhwdWIxUmZxRzl0Q2trTWl3?oc=5",
-   "teaser": "",
-   "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -264,55 +206,6 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T19:30:12+00:00",
-   "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
-   "region": "Industrie",
-   "quelle": "OnVista",
-   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T17:30:00+00:00",
-   "titel": "Shell Ditches More Renewable Energy Assets",
-   "region": "Industrie",
-   "quelle": "Crude Oil Prices Today | OilPrice.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPQkQtZjVpRXNBQnY3YXY4MU9tcm1NanJoTm5hSV85N01vbTlFQUU2andrS3pydE5sV0FJWDNpT2lCclM4ZENoc2pSVVBrd2dnWmVkUUthbzktSHFkOVhGYzB1VElGSzJwU09kVHBOdDU0Vzl5RllYMjJUSk5oSGVGamVYUkJGakVpTlJnZEtXOHVuWUNqZTJQUE9fbF9za2vSAaQBQVVfeXFMUHBZR3JxRUhPTFBCQVVRMndEcEpSZDJ2aGRyRWpIMk9jcGtPWUxNRGxtOERHZUNYOFFsVnA5dXlOVEhoY3IydFV1OE9Dd1NWaDU1Nk9TdmRzOTVVQ1ZNSUhBVHlKYVJ4al9JTEFEWHdqRkNUaTN1a0QyZ3RIR2JqNjZGeUJ4QmJMdkFZRXEyWmFuamc0WTNMWDA5VGFvMWhjOFI4eUk?oc=5",
-   "teaser": "",
-   "titel_de": "Shell veräußert weitere Anlagen für erneuerbare Energien"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T16:02:58+00:00",
-   "titel": "RWE erwirbt weitere Anteile an Amprion und hält insgesamt nun rund 59%",
-   "region": "Industrie",
-   "quelle": "RWE",
-   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPMm1iMzhmM1hSUXo1c1Iwei1QN3pVZWh6Z0kxY2x5ZlY3Z09rWmdtWTJmWkNHOEwyX20wSTI0ejJram16NDNYNmlJZ1J3U3c4cDg2QzV5dW9KNHJKbnBPMzZNZEFGU2d4REx6Y3NmZzQtS3M1VEtHZTc4VUgxM1Etdm0tYXVIRW9vRnR0S2V6N2RhNFdWbTRmRDUzd0FjYUItRzEybXpmVDF3OWxNOW1KbUtSaXd3ZXFGRUdud1A5Y3UzZw?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T15:57:33+00:00",
-   "titel": "RWE erfolgreich in italienischer Auktion für Erneuerbare Energien (englische Version)",
-   "region": "Industrie",
-   "quelle": "RWE",
-   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T14:34:00+00:00",
-   "titel": "High Oil Prices Persist: Will BP's Energy Business Gain?",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZV9CUjgxZzJpUy1WOHhXUjd0OVhXMUhwc05FVUtDUTRRZkdVbEt1TGFTOVl3cnhnM2RISDBva1Q4VExVNkh2QTBtMXRFQWxhRjlybUQtT1kyTVJLeGl4QXdIdGliWVJVMUZHQUVZNm5tWEhNblI4Q3dDMkR5NVNPbkJLaEZSLUc1WnZhVg?oc=5",
-   "teaser": "",
-   "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
   },
   {
    "datum": "2026-12-22",
@@ -325,61 +218,11 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T13:06:25+00:00",
-   "titel": "Bekanntmachung der TenneT TSO GmbH Abschnitt 1 + 2",
-   "region": "Industrie",
-   "quelle": "Stadt Burghausen",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQRXRvZjhNXzZLczVGbzQyQUQwY0FzSzMyeFBySWJzTXZKamFYUnFXMFR4WDJ1TWtuNVJhVlN3SkVXTFl0cHpYYTVMdF9SMFFxc3NINF9YS0NpSHA2bWhzcjhQUENzWFBjSmJuU3lTUjg1WXRWU1FncVptTWU4LWtGYTFyOG9ua1NfYjIyamhkMFBuRkF4bnkwc3FNSEN3NWRqaVJN?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T12:08:32+00:00",
-   "titel": "Unambitionierter Vorschlag für Wasserstoffhochlauf muss nachgebessert werden",
-   "region": "Industrie",
-   "quelle": "BDEW",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWRhekJGajBoSGJtdi1KcDFRVTdnUWRtTEFPWDNLNGJoUUZSRHJ1RW1ZWHR6bEhoMjY1RFFQU2VFYlFjLVF4S3I1NUczSi00TWZtejFwbGpJaG9MVDAyVU1ydjBSNHRzS01lbkpOaTI0RkZWVVNyb0txelBpMGNiTGVPbExjTVU1VE9TVkVJaG1QTU5OemJYSzRreFpRaEJXUnBEVzZISTk?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T11:57:14+00:00",
-   "titel": "Shell completes sale of Sprng Energy group",
-   "region": "Industrie",
-   "quelle": "Shell Global",
-   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORHEwNndRQ2ROaEZyd0ItZXFWSGxhSkhJblEzTFV5eGRnNjJBallUZWJfb3ZLMGh4dkRXZ1FkU0pzZTlULW1GbEVzMDZLTHVyODlINjc0Ykd5QWhaZGlKZnBYNVZvNUJrSGxpN256TGMtc2QwMk5uS3VVRG9MN05uTXVpdUFsRm5GSUtuSmZob3R2MEExZzdLTW95NkRGTzJ3eEMzMTF0RzJqV3lMTV9VZjhod2NDa1dIUHNwVXBzSWpaclU?oc=5",
-   "teaser": "",
-   "titel_de": "Shell schließt Verkauf der Sprng Energy Group ab"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T09:40:00+00:00",
-   "titel": "Solarpark-Auktion erzielt niedrigsten durchschnittlichen Zuschlagswert seit fast acht Jahren",
-   "region": "Industrie",
-   "quelle": "BSW-Solar",
-   "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNdHhPdnNrZnFPeUQxX3JtNFJrekxfQTFhTkhYQ1ZCdTViaTZ4VDFQYXFCemhKSXRuSldsUnpocHNMcTh6d19qT2tRdTk4UkVFTVRabDdDRjRnNGpEWWZKVVZxOXZOTHIzODl5cFM4MVk4T3VkNnZKQWNPdy1DSzVIRUtBblRFblNWejdWalNIM3dxc2x4b3ZKTjlSTVRvMUZ4TkdxT3ZMM3pQTDRUUTVyRGZkNnNmUUtxVWxXa1ZRTWIzMTA4c1lkdG5lR2FKYjRL?oc=5",
-   "teaser": "",
-   "art": "presse",
-   "titel_de": "Solarpark-Auktion erzielt seit fast acht Jahren den günstigsten durchschnittlichen Zuschlagswert"
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-21T23:00:00+00:00",
    "titel": "Hohes Wettbewerbsniveau bei der Ausschreibung für PV-Freiflächenanlagen zum Gebotstermin 1. Dezember 2026",
    "region": "Deutschland",
    "quelle": "Bundesnetzagentur",
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261222_Solar.html",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T15:00:00+00:00",
-   "titel": "Uniper schließt Verkauf seiner 20-prozentigen Beteiligung an der Gaspipeline OPAL an Hy24 erfolgreich ab",
-   "region": "Industrie",
-   "quelle": "Uniper",
-   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNUUpaSzFSazlKZS16cDliQ280a2NQanczVTNidUVpd2otUWRkb0lTSkFOZm5rWjdIVkNfbXhMNEoxX2k0LVdJaEozR01KNnl3cTc2ZVhSMGlvQ0RMbzNPY3JWcndNMXVWUVI1dHZtdTBTOGY0X2hsMHA1VUM3eW5hYTZIX1pRMDhJNHpFNjVkN3lHcHFVT1JFR3hSYnd0dW1tS0VIUzZFRFhYaHlqZ1hZeEZxazU1OHlTQU5uMTR4X2tueXdjR1h2bmQ5R0I4ZEh6ODZHR1Z3?oc=5",
    "teaser": "",
    "art": "presse"
   },
@@ -405,6 +248,16 @@
   },
   {
    "datum": "2026-12-18",
+   "ts": "2026-12-18T11:22:24+00:00",
+   "titel": "Spritpreisdeckel: schwarzer Tag für Versorgungssicherheit / en2x kritisiert Entscheidung des Bundesrats",
+   "region": "Industrie",
+   "quelle": "en2x",
+   "url": "https://www.presseportal.de/pm/159634/6413147",
+   "teaser": "en2x - Wirtschaftsverband Fuels und Energie e.V.: Berlin (ots) - Der Bundesrat hat heute dem von der Bundesregierung beschlossenen Preisdeckel für Kraftstoffe zugestimmt. Der en2x - Wirtschaftsverband Fuels und Energie befürchtet massive Folgen für die flächendeckende Versorgung mit ...",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-18",
    "ts": "2026-12-18T10:26:32+00:00",
    "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
    "region": "Europa",
@@ -416,6 +269,16 @@
   },
   {
    "datum": "2026-12-18",
+   "ts": "2026-12-18T09:52:39+00:00",
+   "titel": "EEG und Netzanschlusspaket im Bundesrat verabschiedet - Meilenstein für die nächste Phase der Energiewende",
+   "region": "Industrie",
+   "quelle": "BEE",
+   "url": "https://www.presseportal.de/pm/51135/6413000",
+   "teaser": "EEG und Netzanschlusspaket (NAP) haben heute den Bundesrat passiert. BEE-Präsidentin Ursula Heinen-Esser ...",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-18",
    "ts": "2026-12-18T07:00:00+00:00",
    "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
    "region": "Welt",
@@ -424,6 +287,18 @@
    "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
    "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
+  },
+  {
+   "datum": "2026-12-18",
+   "ts": "2026-12-17T23:00:00+00:00",
+   "titel": "Draft TYNDP 2026: Electricity grid investment creates value far beyond infrastructure",
+   "region": "Europa",
+   "quelle": "ENTSO-E",
+   "url": "https://www.entsoe.eu/news/2026/12/18/draft-tyndp-2026-electricity-grid-investment-creates-value-far-beyond-infrastructure/",
+   "teaser": "Europe’s electricity system is undergoing a fundamental transformation. We are producing more renewable electricity, electrifying our industries and transport, and increasingly relying on electricity exchanges between countries.",
+   "art": "presse",
+   "titel_de": "Entwurf des TYNDP 2026: Investitionen in das Stromnetz schaffen einen Wert, der weit über die Infrastruktur hinausgeht",
+   "teaser_de": "Das europäische Elektrizitätssystem befindet sich in einem grundlegenden Wandel. Wir produzieren mehr erneuerbaren Strom, elektrifizieren unsere Industrie und unseren Verkehr und verlassen uns zunehmend auf den Stromaustausch zwischen Ländern."
   },
   {
    "datum": "2026-12-17",
