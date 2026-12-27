@@ -114,7 +114,7 @@ window.WELTKARTEN = (H) => {
     const P = [['China', v('china', 'solar'), v('china', 'wind'), 0, 0], ['Alle anderen Länder', welt('solar'), welt('wind'), v('de', 'solar'), v('de', 'wind')]], max = Math.max(...P.map((p) => Math.round(p[1] / GW) + Math.round(p[2] / GW)));
     P.forEach(([n, so, wi, ds, dw]) => {
       const a = Math.round(so / GW), b = Math.round(wi / GW), de = [Math.round(ds / GW), Math.round(dw / GW)], f = el('figure'), k = el('div', 'minis'); minis(k, [[n, nf(so + wi, 0), 'GW']]);
-      f.append(k, felder(Math.ceil(max / 9) * 9, 9, (q) => (q < a ? [ET.solar, 0, q < de[0]] : q < a + b ? [ET.wind, 0, q - a < de[1]] : null), `${n}: ${nf(so, 0)} Gigawatt Solar und ${nf(wi, 0)} Gigawatt Wind neu`)); box.append(f);
+      f.append(k, felder(Math.ceil(max / 8) * 8, 8, (q) => (q < a ? [ET.solar, 0, q < de[0]] : q < a + b ? [ET.wind, 0, q - a < de[1]] : null), `${n}: ${nf(so, 0)} Gigawatt Solar und ${nf(wi, 0)} Gigawatt Wind neu`)); box.append(f);
     });
     legendSet('#cn-legend', [[ET.solar, 'Solar'], [ET.wind, 'Wind']]); const s = el('span'); s.append(el('i', 'wk-rand'), H.fest(`Deutschland, ${nf(v('de', 'solar') + v('de', 'wind'), 0)} GW`)); $('#cn-legend').append(s);
   }
