@@ -1526,23 +1526,125 @@ for src, hole in (("smard/grenzfluss", grenz_smard), ("energy-charts/grenzfluss"
     except Exception as e:
         fail(src, e)
 
-# 18) Aktienkurse der wichtigsten Energieunternehmen (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
-#     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: ein Jahr täglich, zehn Jahre wöchentlich.
-#     aktien_alle.json: Monatsschlüsse, so weit die Aufzeichnung der jeweiligen Börse zurückreicht.
-#     Zeiten stehen platzsparend als Abstände: t0 = erster Zeitpunkt, dt = Schritte (Minuten bzw. Tage). Dieselbe Liste steht in worker/live-proxy.js.
+# 18) Aktienkurse der Energiebranche (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
+#     aktien_liste.json: je Firma Kurs, Vortag und die Vergleichskurse aller Zeiträume, für Liste, Startseite und Laufband.
+#     kurse/<Kürzel>.json: Verläufe einer Firma, lädt die Seite erst bei Auswahl. kurz = fünf Handelstage (heute in 5-, davor in 15-Minuten-Schritten),
+#     tag = ein Jahr täglich, woche = zehn Jahre wöchentlich, alle = Monatsschlüsse, so weit die Aufzeichnung der jeweiligen Börse zurückreicht.
+#     Zeiten stehen platzsparend als Abstände: t0 = erster Zeitpunkt, dt = Schritte (Minuten bzw. Tage).
+#     Dieselben Kürzel stehen in worker/live-proxy.js. Spalten: Kürzel, Name, Gruppe, Land, Bereich, wichtig (Laufband und kurze Liste am Handy)
 AKTIEN = [
-    ("RWE.DE", "RWE", "de"), ("EOAN.DE", "E.ON", "de"), ("EBK.DE", "EnBW", "de"), ("UN0.DE", "Uniper", "de"),
-    ("ENR.DE", "Siemens Energy", "de"), ("NDX1.DE", "Nordex", "de"), ("S92.DE", "SMA Solar", "de"),
-    ("ENEL.MI", "Enel", "eu"), ("IBE.MC", "Iberdrola", "eu"), ("ENGI.PA", "Engie", "eu"), ("ORSTED.CO", "Ørsted", "eu"),
-    ("VWS.CO", "Vestas", "eu"), ("SHELL.AS", "Shell", "eu"), ("TTE.PA", "TotalEnergies", "eu"),
+    # Deutschland
+    ("RWE.DE", "RWE", "de", "Deutschland", "Versorger", True),
+    ("EOAN.DE", "E.ON", "de", "Deutschland", "Netze und Vertrieb", True),
+    ("EBK.DE", "EnBW", "de", "Deutschland", "Versorger", True),
+    ("UN0.DE", "Uniper", "de", "Deutschland", "Versorger", True),
+    ("MVV1.DE", "MVV Energie", "de", "Deutschland", "Versorger", False),
+    ("ENR.DE", "Siemens Energy", "de", "Deutschland", "Energietechnik", True),
+    ("SIE.DE", "Siemens", "de", "Deutschland", "Energietechnik", True),
+    ("NDX1.DE", "Nordex", "de", "Deutschland", "Windkraft", True),
+    ("S92.DE", "SMA Solar", "de", "Deutschland", "Solartechnik", True),
+    ("NCH2.DE", "thyssenkrupp nucera", "de", "Deutschland", "Wasserstoff", False),
+    ("F3C.DE", "SFC Energy", "de", "Deutschland", "Wasserstoff", False),
+    ("2GB.DE", "2G Energy", "de", "Deutschland", "Energietechnik", False),
+    ("VH2.DE", "Friedrich Vorwerk", "de", "Deutschland", "Netzbau", False),
+    ("VBK.DE", "Verbio", "de", "Deutschland", "Biokraftstoffe", False),
+    ("ETG.DE", "EnviTec Biogas", "de", "Deutschland", "Biogas", False),
+    ("EKT.DE", "Energiekontor", "de", "Deutschland", "Wind und Solar", False),
+    ("PNE3.DE", "PNE", "de", "Deutschland", "Wind und Solar", False),
+    ("HRPK.DE", "7C Solarparken", "de", "Deutschland", "Wind und Solar", False),
+    # Europa
+    ("ENEL.MI", "Enel", "eu", "Italien", "Versorger", True),
+    ("IBE.MC", "Iberdrola", "eu", "Spanien", "Versorger", True),
+    ("ENGI.PA", "Engie", "eu", "Frankreich", "Versorger", True),
+    ("ORSTED.CO", "Ørsted", "eu", "Dänemark", "Wind und Solar", True),
+    ("VWS.CO", "Vestas", "eu", "Dänemark", "Windkraft", True),
+    ("SHELL.AS", "Shell", "eu", "Großbritannien", "Öl und Gas", True),
+    ("TTE.PA", "TotalEnergies", "eu", "Frankreich", "Öl und Gas", True),
+    ("BP.L", "BP", "eu", "Großbritannien", "Öl und Gas", True),
+    ("EQNR.OL", "Equinor", "eu", "Norwegen", "Öl und Gas", True),
+    ("ENI.MI", "Eni", "eu", "Italien", "Öl und Gas", False),
+    ("REP.MC", "Repsol", "eu", "Spanien", "Öl und Gas", False),
+    ("OMV.VI", "OMV", "eu", "Österreich", "Öl und Gas", False),
+    ("GALP.LS", "Galp", "eu", "Portugal", "Öl und Gas", False),
+    ("PKN.WA", "Orlen", "eu", "Polen", "Öl und Gas", False),
+    ("SSE.L", "SSE", "eu", "Großbritannien", "Versorger", False),
+    ("CNA.L", "Centrica", "eu", "Großbritannien", "Versorger", False),
+    ("DRX.L", "Drax", "eu", "Großbritannien", "Versorger", False),
+    ("NG.L", "National Grid", "eu", "Großbritannien", "Netze", False),
+    ("ELE.MC", "Endesa", "eu", "Spanien", "Versorger", False),
+    ("NTGY.MC", "Naturgy", "eu", "Spanien", "Versorger", False),
+    ("RED.MC", "Redeia", "eu", "Spanien", "Netze", False),
+    ("ENG.MC", "Enagás", "eu", "Spanien", "Netze", False),
+    ("ANE.MC", "Acciona Energía", "eu", "Spanien", "Wind und Solar", False),
+    ("SLR.MC", "Solaria", "eu", "Spanien", "Wind und Solar", False),
+    ("EDP.LS", "EDP", "eu", "Portugal", "Versorger", False),
+    ("EDPR.LS", "EDP Renováveis", "eu", "Portugal", "Wind und Solar", False),
+    ("A2A.MI", "A2A", "eu", "Italien", "Versorger", False),
+    ("TRN.MI", "Terna", "eu", "Italien", "Netze", False),
+    ("SRG.MI", "Snam", "eu", "Italien", "Netze", False),
+    ("VER.VI", "Verbund", "eu", "Österreich", "Versorger", False),
+    ("EVN.VI", "EVN", "eu", "Österreich", "Versorger", False),
+    ("BKW.SW", "BKW", "eu", "Schweiz", "Versorger", False),
+    ("CEZ.PR", "ČEZ", "eu", "Tschechien", "Versorger", False),
+    ("PGE.WA", "PGE", "eu", "Polen", "Versorger", False),
+    ("FORTUM.HE", "Fortum", "eu", "Finnland", "Versorger", False),
+    ("ELI.BR", "Elia", "eu", "Belgien", "Netze", False),
+    ("VIE.PA", "Veolia", "eu", "Frankreich", "Versorger", False),
+    ("SU.PA", "Schneider Electric", "eu", "Frankreich", "Energietechnik", False),
+    ("ABBN.SW", "ABB", "eu", "Schweiz", "Energietechnik", False),
+    ("LAND.SW", "Landis+Gyr", "eu", "Schweiz", "Energietechnik", False),
+    ("PRY.MI", "Prysmian", "eu", "Italien", "Stromkabel", False),
+    ("NEX.PA", "Nexans", "eu", "Frankreich", "Stromkabel", False),
+    ("NKT.CO", "NKT", "eu", "Dänemark", "Stromkabel", False),
+    ("AI.PA", "Air Liquide", "eu", "Frankreich", "Wasserstoff", False),
+    ("NEL.OL", "Nel", "eu", "Norwegen", "Wasserstoff", False),
+    ("ITM.L", "ITM Power", "eu", "Großbritannien", "Wasserstoff", False),
+    ("ALFEN.AS", "Alfen", "eu", "Niederlande", "Ladetechnik", False),
+    # Welt
+    ("NEE", "NextEra Energy", "welt", "USA", "Versorger", True),
+    ("CEG", "Constellation Energy", "welt", "USA", "Kernkraft", False),
+    ("DUK", "Duke Energy", "welt", "USA", "Versorger", False),
+    ("SO", "Southern Company", "welt", "USA", "Versorger", False),
+    ("VST", "Vistra", "welt", "USA", "Versorger", False),
+    ("XOM", "ExxonMobil", "welt", "USA", "Öl und Gas", True),
+    ("CVX", "Chevron", "welt", "USA", "Öl und Gas", False),
+    ("COP", "ConocoPhillips", "welt", "USA", "Öl und Gas", False),
+    ("LNG", "Cheniere Energy", "welt", "USA", "Öl und Gas", False),
+    ("ENB.TO", "Enbridge", "welt", "Kanada", "Öl und Gas", False),
+    ("2222.SR", "Saudi Aramco", "welt", "Saudi-Arabien", "Öl und Gas", False),
+    ("0857.HK", "PetroChina", "welt", "China", "Öl und Gas", False),
+    ("GEV", "GE Vernova", "welt", "USA", "Energietechnik", True),
+    ("7011.T", "Mitsubishi Heavy", "welt", "Japan", "Energietechnik", False),
+    ("6501.T", "Hitachi", "welt", "Japan", "Energietechnik", False),
+    ("BE", "Bloom Energy", "welt", "USA", "Wasserstoff", False),
+    ("PLUG", "Plug Power", "welt", "USA", "Wasserstoff", False),
+    ("FSLR", "First Solar", "welt", "USA", "Solartechnik", False),
+    ("ENPH", "Enphase Energy", "welt", "USA", "Solartechnik", False),
+    ("601012.SS", "Longi", "welt", "China", "Solartechnik", False),
+    ("300274.SZ", "Sungrow", "welt", "China", "Solartechnik", False),
+    ("2208.HK", "Goldwind", "welt", "China", "Windkraft", False),
+    ("CCJ", "Cameco", "welt", "Kanada", "Kernkraft", False),
+    ("OKLO", "Oklo", "welt", "USA", "Kernkraft", False),
+    ("TSLA", "Tesla", "welt", "USA", "Batterien, E-Autos", True),
+    ("1211.HK", "BYD", "welt", "China", "Batterien, E-Autos", False),
+    ("300750.SZ", "CATL", "welt", "China", "Batterien, E-Autos", False),
 ]
 
 
-def aktie(sym, spanne, schritt):
-    j = getjson(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={spanne}&interval={schritt}")
-    r = j["chart"]["result"][0]
+def reihe(r):
     k = r["indicators"]["quote"][0].get("close") or []
-    return r["meta"], [(t, v) for t, v in zip(r.get("timestamp") or [], k) if v]
+    f = .01 if r["meta"]["currency"] == "GBp" else 1  # London notiert in Pence
+    return [(t, v * f) for t, v in zip(r.get("timestamp") or [], k) if v]
+
+
+def aktien_holen(syms, spanne, schritt):
+    """Sammelabfrage, höchstens 20 Firmen je Aufruf: {Kürzel: Antwort}"""
+    aus = {}
+    for i in range(0, len(syms), 20):
+        j = getjson(f"https://query1.finance.yahoo.com/v7/finance/spark?symbols={','.join(syms[i:i + 20])}&range={spanne}&interval={schritt}")
+        aus.update({x["symbol"]: x["response"][0] for x in j["spark"]["result"] if x.get("response")})
+        time.sleep(.5)
+    return aus
 
 
 def kurs_rund(v):
@@ -1555,6 +1657,8 @@ KORREKTUR = {
     "SHELL.AS": [("1900-01-01", "1997-07-01", 1 / 4), ("1900-01-01", "2005-07-18", 1 / 2)],
     # Dezember 2010 steht ohne die Teilung 5:1 von 2021 in den Monatskursen
     "VWS.CO": [("2010-12-01", "2011-01-01", 1 / 5)],
+    # Vier Aktien statt einer, Umstellung am 7.11.2001 (Geschäftsbericht 2001)
+    "EKT.DE": [("1900-01-01", "2001-11-07", 1 / 4)],
     # Vor der Zusammenlegung 2:1 vom 9.7.2001 zieht Yahoo die Kapitalerhöhung von 2009 doppelt ab. Faktor aus den Geschäftsberichten 2000 und 2001
     # (Kurs Ende März 2001 rund 3,60 Euro, Ende März 2002 rund 6,40 Euro)
     "ENEL.MI": [("1900-01-01", "2001-07-09", 1.145)],
@@ -1563,9 +1667,20 @@ KORREKTUR = {
     "ORSTED.CO": [("1900-01-01", "2025-09-08", .5558)],
 }
 
+# Erst ab diesem Tag gehören die Kurse zum heutigen Unternehmen. Davor stand unter demselben Kürzel eine andere Firma oder es gab noch keinen regulären Handel.
+BEGINN = {
+    "F3C.DE": "2007-05-24",  # Börsengang
+    "HRPK.DE": "2014-12-01",  # vorher Colexon Energy
+    "NEL.OL": "2014-11-01",  # vorher das Biotechunternehmen DiaGenic
+    "OKLO": "2024-05-10",  # vorher die Mantelgesellschaft AltC
+    "LNG": "1996-07-01",  # vorher das Filmunternehmen Bexy Communications
+}
+
 
 def bereinigt(sym, punkte, spanne):
     """punkte = [(Zeit, Kurs)], spanne = Tage vom Zeitstempel bis zum Schlusskurs. Umgerechnet wird nur, solange der Sprung noch in den Daten steht."""
+    ab = BEGINN.get(sym, "")
+    punkte = [(t, v) for t, v in punkte if (datetime.fromtimestamp(t, timezone.utc) + timedelta(days=spanne)).strftime("%Y-%m-%d") >= ab]
     roh, neu = [v for _, v in punkte], [v for _, v in punkte]
     tage = [(datetime.fromtimestamp(t, timezone.utc) + timedelta(days=spanne)).strftime("%Y-%m-%d") for t, _ in punkte]
     for von, bis, faktor in KORREKTUR.get(sym, []):
@@ -1589,29 +1704,49 @@ def vor_jahren(d, n):
     return d.replace(year=d.year - n, day=28) if (d.month, d.day) == (2, 29) else d.replace(year=d.year - n)
 
 
+def ab_kurse(tage, tag):
+    """Schlusskurs vom oder vor dem Stichtag und die der nächsten Tage, damit die Seite auch mit neueren Live-Kursen den richtigen Vergleich findet: [[Tag, Kurs], ...]"""
+    n = tag.toordinal() - 719163
+    d = [[int((t + 7200) // 86400), kurs_rund(v)] for t, v in tage]
+    vor = [x for x in d if x[0] <= n]
+    return vor[-1:] + [x for x in d if n < x[0] <= n + 7]
+
+
+KURSE = os.path.join(DATA, "kurse")
+os.makedirs(KURSE, exist_ok=True)
 try:
-    alt_k = {f["sym"]: f for f in load("aktien")["firmen"]}
+    alt_k = {f["sym"]: f for f in load("aktien_liste")["firmen"]}
 except Exception:
     alt_k = {}
-try:
-    alt_l = load("aktien_lang")["firmen"]
-except Exception:
-    alt_l = {}
-try:
-    alle = load("aktien_alle")["firmen"]
-except Exception:
-    alle = {}
-kurz, lang, fehler, neu = [], {}, [], 0
-# Yahoo drosselt manchmal: nach vier Fehlschlägen endet der Abschnitt, der nächste Lauf beginnt mit den ältesten Kursen
-for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("geholt", 0)):
+alt_v = {}
+for a in AKTIEN:
     try:
-        if len(fehler) >= 4:
-            raise TimeoutError("übersprungen")
-        m, p5 = aktie(sym, "5d", "5m")
-        _, tage = aktie(sym, "2y", "1d")
+        alt_v[a[0]] = load("kurse/" + a[0])
+    except Exception:
+        pass
+liste, fehler, neu = [], [], 0
+try:
+    alle_sym = [a[0] for a in AKTIEN]
+    letzter = lambda q: q["t0"] + sum(q["dt"])
+    vormonat = (NOW.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    monat_utc = lambda t: datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m")
+    r5, rt = aktien_holen(alle_sym, "5d", "5m"), aktien_holen(alle_sym, "2y", "1d")
+    # Wochen- und Monatskurse nur neu holen, wenn eine Woche bzw. ein Monat dazugekommen ist
+    rw = aktien_holen([s for s in alle_sym if s not in alt_v or NOW.timestamp() // 86400 - letzter(alt_v[s]["woche"]) > 13], "10y", "1wk")
+    rm = aktien_holen([s for s in alle_sym if s not in alt_v or monat_utc(letzter(alt_v[s]["alle"]) * 86400) != vormonat], "max", "1mo")
+except Exception as e:
+    fehler.append(str(e))
+    r5 = {}
+for sym, name, gruppe, land, art, haupt in AKTIEN:
+    kopf = {"sym": sym, "name": name, "gruppe": gruppe, "land": land, "art": art, **({"haupt": 1} if haupt else {})}
+    try:
+        if not r5:
+            raise ValueError("keine Antwort")
+        m, p5, tage = r5[sym]["meta"], reihe(r5[sym]), reihe(rt[sym])
         ort = ZoneInfo(m.get("exchangeTimezoneName") or "Europe/Berlin")
         tag_von = lambda t: datetime.fromtimestamp(t, ort).date()
-        kurs, zeit = m["regularMarketPrice"], m["regularMarketTime"]
+        pence = m["currency"] == "GBp"
+        kurs, zeit = m["regularMarketPrice"] * (.01 if pence else 1), m["regularMarketTime"]
         heute = tag_von(zeit)
         # Der laufende Tag gehört noch nicht zu den Tagesschlusskursen
         tage = [(t, v) for t, v in tage if tag_von(t) < heute and tag_von(t) >= vor_jahren(heute, 1) - timedelta(days=10)]
@@ -1620,39 +1755,47 @@ for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("g
         p5 = [(t, v) for i, (t, v) in enumerate(p5) if tag_von(t) == heute or t % 900 == 0 or i == 0 or tag_von(p5[i - 1][0]) != tag_von(t)]
         if zeit > p5[-1][0]:
             p5.append((zeit, kurs))
-        f = {"sym": sym, "name": name, "gruppe": gruppe, "waehrung": m["currency"], "kurs": kurs_rund(kurs), "zeit": zeit, "geholt": int(NOW.timestamp()), "vortag": kurs_rund(tage[-1][1]), **kurven(p5, 60)}
-        # Wochenkurse nur einmal je Woche neu holen
-        w = alt_l.get(sym, {}).get("woche")
-        if not w or (NOW.timestamp() // 86400 - w["t0"] - sum(w["dt"])) > 13:
-            _, wo = aktie(sym, "10y", "1wk")
-            wo = [(t, v) for t, v in wo if tag_von(t) <= heute - timedelta(days=7)]
+        v = {"kurz": kurven(p5, 60), "tag": kurven([(t + 7200, k) for t, k in tage], 86400)}
+        if sym in rw:
+            wo = [(t, k) for t, k in reihe(rw[sym]) if tag_von(t) <= heute - timedelta(days=7)]
             # Mittag statt Mitternacht, damit der Kalendertag in jeder Zeitzone derselbe bleibt
-            w = kurven([(t + 43200, v) for t, v in wo], 86400)
-        z = w["t0"]
-        w = kurven(bereinigt(sym, [((z := z + d) * 86400, k) for d, k in zip(w["dt"], w["k"])], 6), 86400)
-        # Der ganze Verlauf in Monatsschlüssen, neu geholt einmal im Monat. Der laufende Monat fehlt, dort steht der aktuelle Kurs.
-        monat = lambda t: tag_von(t).strftime("%Y-%m")
-        a = alle.get(sym)
-        if not a or monat((a["t0"] + sum(a["dt"])) * 86400) != (heute.replace(day=1) - timedelta(days=1)).strftime("%Y-%m"):
-            _, mo = aktie(sym, "max", "1mo")
-            schluss = {monat(t + 7200): v for t, v in mo if monat(t + 7200) < monat(zeit)}  # je Monat der letzte Kurs, junge Aktien kommen wochenweise
-            a = [(datetime.strptime(k, "%Y-%m").replace(hour=12, tzinfo=timezone.utc).timestamp(), v) for k, v in sorted(schluss.items())]
-            alle[sym] = kurven(bereinigt(sym, a, 27), 86400)
+            v["woche"] = kurven(bereinigt(sym, [(t + 43200, k) for t, k in wo], 6), 86400)
+        else:
+            v["woche"] = alt_v[sym]["woche"]
+        # Der ganze Verlauf in Monatsschlüssen. Der laufende Monat fehlt, dort steht der aktuelle Kurs.
+        if sym in rm:
+            r = rm[sym]
+            if r["meta"].get("dataGranularity") == "3mo":  # sehr lange Reihen kommen in der Sammelabfrage nur vierteljährlich
+                r = getjson(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1=-1000000000&period2={int(NOW.timestamp())}&interval=1mo")["chart"]["result"][0]
+                time.sleep(.5)
+            monat = lambda t: tag_von(t).strftime("%Y-%m")
+            schluss = {monat(t + 7200): k for t, k in reihe(r) if monat(t + 7200) < monat(zeit)}  # je Monat der letzte Kurs, junge Aktien kommen wochenweise
+            v["alle"] = kurven(bereinigt(sym, [(datetime.strptime(k, "%Y-%m").replace(hour=12, tzinfo=timezone.utc).timestamp(), x) for k, x in sorted(schluss.items())], 27), 86400)
+        else:
+            v["alle"] = alt_v[sym]["alle"]
+        # Vergleichskurse je Zeitraum, gleiche Regeln wie akReihe() in app.js
+        std = [k for t, k in p5 if t <= zeit - 3600]
+        ultimo = heute.replace(day=1) - timedelta(days=1)
+        vor_monat = ultimo.replace(day=min(heute.day, ultimo.day))
+        b = {"std": kurs_rund(std[-1]) if std else None, "woche": ab_kurse(tage, heute - timedelta(days=7)), "monat": ab_kurse(tage, vor_monat),
+             "jahr": ab_kurse(tage, vor_jahren(heute, 1)), "zehn": v["woche"]["k"][0], "alle": v["alle"]["k"][0]}
+        liste.append({**kopf, "waehrung": "GBP" if pence else m["currency"], "kurs": kurs_rund(kurs), "zeit": zeit, "vortag": kurs_rund(tage[-1][1]), "b": b})
         neu += 1
-        kurz.append(f)
-        lang[sym] = {"tag": kurven([(t + 7200, v) for t, v in tage], 86400), "woche": w}
+        if v != alt_v.get(sym):
+            with open(os.path.join(KURSE, sym + ".json"), "w", encoding="utf-8") as f:
+                json.dump(v, f, separators=(",", ":"))
     except Exception as e:
         fehler.append(f"{name}: {e}")
-        if sym in alt_k and sym in alt_l:  # letzter Stand bleibt stehen
-            kurz.append(alt_k[sym])
-            lang[sym] = alt_l[sym]
+        if sym in alt_k and sym in alt_v:  # letzter Stand bleibt stehen
+            liste.append({**alt_k[sym], **kopf})
 if neu:
-    kurz.sort(key=lambda f: [a[0] for a in AKTIEN].index(f["sym"]))
-    for n, obj in (("aktien", {"stand": stamp(), "firmen": kurz}), ("aktien_lang", {"firmen": lang}), ("aktien_alle", {"firmen": alle})):
-        with open(os.path.join(DATA, n + ".json"), "w", encoding="utf-8") as f:
-            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    for datei in os.listdir(KURSE):  # Firmen, die nicht mehr auf der Liste stehen
+        if datei[:-5] not in alle_sym:
+            os.remove(os.path.join(KURSE, datei))
+    with open(os.path.join(DATA, "aktien_liste.json"), "w", encoding="utf-8") as f:
+        json.dump({"stand": stamp(), "firmen": liste}, f, ensure_ascii=False, separators=(",", ":"))
 if fehler:
-    fail("yahoo/aktien", "; ".join(fehler))
+    fail("yahoo/aktien", "; ".join(fehler[:5]))
 else:
     ok("yahoo/aktien")
 

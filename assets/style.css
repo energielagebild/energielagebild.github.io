@@ -1341,22 +1341,33 @@ html{overflow-anchor:none}
 .ak-p strong{font-size:18px;font-weight:600}
 .ak-p span{font-size:13px;color:var(--mute)}
 .ak .auf{color:var(--green)}.ak .ab{color:var(--rot)}.ak .null{color:var(--mute)}
+.ak h4 span{margin-left:10px;font-weight:400;font-size:13px;color:var(--faint)}
 #c-aktie{min-height:430px}#ak-minis{margin:16px 0 0}#ak-minis b{font-size:16px}
-.ak-l{display:grid;gap:18px}
+.ak-r{display:grid;gap:14px}
+.ak-s{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:rgba(14,14,22,.6);cursor:text}
+.ak-s:hover{border-color:var(--mute)}.ak-s:focus-within{border-color:var(--fg)}
+.ak-s svg{flex:none;width:15px;height:15px;stroke:var(--mute)}
+.ak-s input{all:unset;flex:1;min-width:0;font-size:14px}.ak-s input::placeholder{color:var(--mute)}
+.ak-s input::-webkit-search-cancel-button{filter:grayscale(1) brightness(2.2);cursor:pointer}
+/* Am PC rollt die Liste neben dem Verlauf, unten läuft sie weich aus. Am Handy stehen erst die wichtigsten da. */
+.ak-l{display:grid;gap:18px;align-content:start}
+@media(min-width:1001px){.ak-l{height:566px;overflow-y:auto;margin-right:-12px;padding:0 12px 28px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.ak-mehr{display:none}}
+.ak-leer{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.ak-mehr{min-height:44px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--fg);font:500 13.5px var(--sans);cursor:pointer}.ak-mehr[hidden]{display:none}
 .ak-gr h4{padding-bottom:7px;font-size:13px;border-bottom:1px solid var(--line2)}
-.ak-gr button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:10px;align-items:center;width:100%;min-height:36px;padding:0 10px;margin-top:2px;border-radius:9px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;transition:background .2s}
-.ak-gr .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ak-gr button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:10px;align-items:center;width:100%;min-height:46px;padding:0 10px;margin-top:2px;border-radius:9px;font:500 14px var(--sans);font-variant-numeric:tabular-nums;transition:background .2s}
+.ak-gr .n,.ak-gr small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ak-gr small{display:block;margin-top:2px;font-weight:400;font-size:11.5px;color:var(--faint)}
 .ak-gr .k{font-weight:400;font-size:13px;color:var(--mute)}
 .ak-gr .v{text-align:right;font-size:13px}
 @media(hover:hover){.ak-gr button:hover{background:rgba(255,255,255,.06)}}
 .ak-gr button[aria-pressed=true]{background:rgba(255,255,255,.12)}
 .ak-gr button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
-@media(max-width:1000px){#c-aktie{min-height:330px}.ak{grid-template-columns:minmax(0,1fr)}.ak-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}}
+@media(max-width:1000px){#c-aktie{min-height:330px}.ak{grid-template-columns:minmax(0,1fr)}.ak-gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.ak-gr h4{grid-column:1/-1}.knapp .neben:not([aria-pressed=true]){display:none}}
 @media(max-width:720px){
   #c-aktie{min-height:230px}
   #card-aktien .seg{display:flex}#card-aktien .seg button{flex:1 0 auto;padding:9px 6px;font-size:12px;text-align:center}
   #ak-seg .ak-1{display:none}#card-aktien #ak-seg button{padding-inline:clamp(2px,calc((100vw - 340px) / 9),6px)}
-  .ak-l{gap:18px 10px}.ak-gr button{grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;min-height:50px;padding:6px 8px}
+  .ak-gr{column-gap:10px}.ak-gr button{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;min-height:50px;padding:7px 8px}.ak h4 span{font-size:12.5px}.ak-s input{font-size:16px}
   .ak-gr .n{grid-column:1/-1}.ak-gr .v{font-size:12.5px}.ak-gr .k{font-size:12.5px}
 }
 /* Schlagzeile, zu der das Laufband gesprungen ist */

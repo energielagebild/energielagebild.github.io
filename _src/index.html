@@ -389,7 +389,7 @@
       </div>
       <article class="c glass s12 rv" id="card-aktien" data-upd="aktien" hidden>
         <div class="c-h"><h3>Aktienkurse der Energiebranche</h3></div>
-        <p class="sub">Wie die Börse die großen Versorger, Öl- und Gaskonzerne und Hersteller von Energietechnik bewertet. Ein Tipp auf eine Firma zeigt ihren Verlauf.</p>
+        <p class="sub">Wie die Börse Versorger, Netzbetreiber, Öl- und Gaskonzerne und Hersteller von Energietechnik bewertet. Ein Tipp auf eine Firma zeigt ihren Verlauf.</p>
         <div class="c-ctl"><div class="seg" id="ak-seg" role="tablist" aria-label="Zeitraum"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="false" data-v="std"><span class="ak-1">1 </span>Std.</button><button type="button" role="tab" aria-selected="true" data-v="tag"><span class="ak-1">1 </span>Tag</button><button type="button" role="tab" aria-selected="false" data-v="woche"><span class="ak-1">1 </span>Woche</button><button type="button" role="tab" aria-selected="false" data-v="monat"><span class="ak-1">1 </span>Monat</button><button type="button" role="tab" aria-selected="false" data-v="jahr"><span class="ak-1">1 </span>Jahr</button><button type="button" role="tab" aria-selected="false" data-v="zehn">10 Jahre</button><button type="button" role="tab" aria-selected="false" data-v="alle">Gesamt</button></div></div>
         <div class="ak">
           <div class="ak-v">
@@ -398,7 +398,11 @@
             <div class="chart" id="c-aktie" role="img" aria-label="Linie: Kursverlauf der gewählten Aktie im gewählten Zeitraum"></div>
             <div class="minis" id="ak-minis"></div>
           </div>
-          <div class="ak-l" id="ak-liste"></div>
+          <div class="ak-r">
+            <label class="ak-s"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="ak-q" placeholder="Unternehmen suchen" aria-label="Unternehmen nach Name, Land oder Bereich suchen" autocomplete="off" enterkeyhint="search"></label>
+            <div class="ak-l knapp" id="ak-liste"></div>
+            <button type="button" class="ak-mehr" id="ak-mehr" aria-controls="ak-liste"></button>
+          </div>
         </div>
       </article>
       <article class="c glass s12 rv" id="card-id" data-upd="ntp">
