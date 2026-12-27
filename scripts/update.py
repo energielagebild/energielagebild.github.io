@@ -43,13 +43,14 @@ def lies(r, frist):
 
 
 STUMM = {}  # Host -> Fehlschläge in Folge ohne Antwort; ab dreien gilt er für diesen Lauf als ausgefallen
+LAHM = {}   # Host -> Zeitüberschreitungen im ganzen Lauf; ab fünf ebenso, sonst frisst eine Quelle, die nur manchmal antwortet, das Zeitbudget
 
 
 def get(url, headers=None, timeout=40, mit_kopf=False):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     host = urllib.parse.urlsplit(url).netloc
     for attempt in range(3):
-        if STUMM.get(host, 0) >= 3:
+        if STUMM.get(host, 0) >= 3 or LAHM.get(host, 0) >= 5:
             raise TimeoutError(f"{host} antwortet nicht, in diesem Lauf übersprungen")
         if time.monotonic() - START > BUDGET:
             raise TimeoutError("Zeitbudget des Laufs aufgebraucht")
@@ -65,6 +66,7 @@ def get(url, headers=None, timeout=40, mit_kopf=False):
             time.sleep(8 * (attempt + 1))  # Energy-Charts drosselt bei vielen Abfragen
         except OSError:  # Zeitüberschreitung, keine Verbindung
             STUMM[host] = STUMM.get(host, 0) + 1
+            LAHM[host] = LAHM.get(host, 0) + 1
             raise
 
 
@@ -103,6 +105,118 @@ def fail(src, e):
     meta["sources"][src] = {**prev, "ok": False, "error": str(e)[:200], "tried": stamp()}
     log.append(f"FAIL {src}: {e}")
 
+
+# Das Wetter (Abschnitte 16 bis 17b) steht vorn: Es hängt von nichts ab und braucht nur Sekunden. Am Ende fiel es aus, wenn Energy-Charts
+# langsam antwortete und das Zeitbudget schon verbraucht war.
+
+# 16) Wetter für Wind und Sonne: Rasterkarte und Orte aus dem ICON-Modell des Deutschen Wetterdienstes (über Open-Meteo, ohne Schlüssel).
+#     Gespeichert werden 30 Stunden, damit der Browser immer den Wert für „jetzt“ findet, auch wenn ein Lauf ausfällt.
+#     Das Modell rechnet alle 3 Stunden neu, daher höchstens so oft laden (jeder Punkt zählt bei Open-Meteo als Abruf, 10.000 am Tag frei).
+WX_GRID = {"lon0": 5.25, "dlon": .7, "nx": 16, "lat0": 46.9, "dlat": .5, "ny": 18}
+WX_ORTE = [("Nordsee", 54.05, 6.6), ("Ostsee", 54.8, 14.0), ("Kiel", 54.32, 10.13), ("Rostock", 54.09, 12.1), ("Hamburg", 53.55, 10.0),
+           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Kerken", 51.45, 6.43), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
+           ("Aachen", 50.78, 6.08), ("Frankfurt", 50.11, 8.68), ("Nürnberg", 49.45, 11.08), ("Stuttgart", 48.78, 9.18), ("München", 48.14, 11.58),
+           ("Freiburg", 48.0, 7.85)]
+WX_VARS = {"t": "temperature_2m", "w10": "wind_speed_10m", "w": "wind_speed_120m", "d": "wind_direction_120m",
+           "r": "shortwave_radiation_instant", "s": "direct_normal_irradiance_instant"}
+
+
+def wx_fetch(points):
+    out = []
+    for i in range(0, len(points), 80):
+        part = points[i:i + 80]
+        q = {"latitude": ",".join(f"{a:.2f}" for a, _ in part), "longitude": ",".join(f"{o:.2f}" for _, o in part),
+             "hourly": ",".join(WX_VARS.values()), "models": "icon_seamless", "wind_speed_unit": "ms", "timeformat": "unixtime",
+             "past_hours": 1, "forecast_hours": 30}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        out += [p["hourly"] for p in (js if isinstance(js, list) else [js])]
+    if len(out) != len(points):
+        raise ValueError(f"{len(out)} von {len(points)} Punkten")
+    return out
+
+
+try:
+    try:
+        alt = load("wetter")
+        # Kommt ein Ort neu dazu, wird sofort geladen
+        frisch = [o["n"] for o in alt["orte"]] == [n for n, _, _ in WX_ORTE] and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
+    except Exception:
+        frisch = False
+    if not frisch:
+        g = WX_GRID
+        pts = [(g["lat0"] + y * g["dlat"], g["lon0"] + x * g["dlon"]) for y in range(g["ny"]) for x in range(g["nx"])]
+        res = wx_fetch(pts + [(a, o) for _, a, o in WX_ORTE])
+        zeit = res[0]["time"]; N = len(zeit); raster, orte = res[:len(pts)], res[len(pts):]
+        if any(v is None for h in res for k in WX_VARS.values() for v in h[k]):
+            raise ValueError("Lücken in den Modelldaten")
+        # Wind in 0,1 m/s, Richtung in Grad, Strahlung in W/m², Temperatur in 0,1 °C; je Stunde eine Liste über alle Rasterpunkte
+        fak = {"w": 10, "d": 1, "r": 1, "t": 10}
+        wx = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": zeit[0], "n": N, "raster": g,
+              **{k: [[round(h[WX_VARS[k]][i] * f) for h in raster] for i in range(N)] for k, f in fak.items()},
+              "orte": [{"n": n, "ll": [o, a], **{k: [round(h[WX_VARS[k]][i], 1 if k in ("t", "w", "w10") else 0) for i in range(N)] for k in WX_VARS}}
+                       for (n, a, o), h in zip(WX_ORTE, orte)]}
+        with open(os.path.join(DATA, "wetter.json"), "w", encoding="utf-8") as f:
+            json.dump(wx, f, ensure_ascii=False, separators=(",", ":"))
+        ok("wetter")
+except Exception as e:
+    fail("wetter", e)
+
+# 17) Wetter in Aachen für die 3D-Modelle Solarpark und Windenergieanlage: ein Punkt, ab heute 0 Uhr (Ortszeit) drei Tage, höchstens stündlich.
+#     gti = Einstrahlung auf 20° nach Süden geneigte Module, dni = direkte Sonnenstrahlung senkrecht zur Sonne, w10/w120/w180 = Wind in 10, 120 und 180 m über Grund, p = Luftdruck am Boden.
+AC_VARS = {"t": "temperature_2m", "g": "shortwave_radiation_instant", "gti": "global_tilted_irradiance_instant", "dni": "direct_normal_irradiance_instant", "p": "surface_pressure",
+           "w10": "wind_speed_10m", "w120": "wind_speed_120m", "w180": "wind_speed_180m", "d": "wind_direction_120m"}
+try:
+    try:
+        alt = load("aachen")
+        frisch = all(k in alt for k in AC_VARS) and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
+    except Exception:
+        frisch = False
+    if not frisch:
+        q = {"latitude": 50.78, "longitude": 6.08, "hourly": ",".join(AC_VARS.values()), "models": "icon_seamless", "tilt": 20, "azimuth": 0,
+             "wind_speed_unit": "ms", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        h = js["hourly"]; N = len(h["time"])
+        if N < 48 or any(v is None for k in AC_VARS.values() for v in h[k]):
+            raise ValueError("Lücken in den Modelldaten")
+        ac = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "ort": "Aachen", "ll": [6.08, 50.78], "t0": h["time"][0], "n": N,
+              **{k: [round(v, 1 if k in ("t", "p", "w10", "w120", "w180") else None) for v in h[n]] for k, n in AC_VARS.items()}}
+        with open(os.path.join(DATA, "aachen.json"), "w", encoding="utf-8") as f:
+            json.dump(ac, f, ensure_ascii=False, separators=(",", ":"))
+        ok("aachen")
+except Exception as e:
+    fail("aachen", e)
+
+# 17b) Mini-Wetterkarte der Startseite: alle Wetterwerte für Aachen und Kerken (Toms Wunsch, 27.12.2026), ab heute 0 Uhr drei Tage, höchstens stündlich.
+#      gef = gefühlte Temperatur, code = Wetterzustand (WMO), tag = 1 bei Tageslicht, h = Luftfeuchte, wo = Bewölkung, n = Niederschlag der letzten Stunde,
+#      nw = Niederschlagswahrscheinlichkeit (fehlt in manchen Läufen), w/b/d = Wind, Böen, Richtung in 10 m, r = Globalstrahlung, p = Luftdruck auf Meereshöhe.
+SW_ORTE = [("Kerken", 51.45, 6.43), ("Aachen", 50.78, 6.08)]
+SW_VARS = {"t": "temperature_2m", "gef": "apparent_temperature", "code": "weather_code", "tag": "is_day", "h": "relative_humidity_2m", "wo": "cloud_cover",
+           "n": "precipitation", "nw": "precipitation_probability", "w": "wind_speed_10m", "b": "wind_gusts_10m", "d": "wind_direction_10m",
+           "r": "shortwave_radiation_instant", "p": "pressure_msl"}
+try:
+    try:
+        alt = load("startwetter")
+        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
+    except Exception:
+        frisch = False
+    if not frisch:
+        q = {"latitude": ",".join(str(a) for _, a, _ in SW_ORTE), "longitude": ",".join(str(o) for _, _, o in SW_ORTE), "hourly": ",".join(SW_VARS.values()),
+             "daily": "sunrise,sunset", "models": "icon_seamless", "wind_speed_unit": "kmh", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
+        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
+        if len(js) != len(SW_ORTE):
+            raise ValueError(f"{len(js)} von {len(SW_ORTE)} Orten")
+        orte = []
+        for (n, a, o), p in zip(SW_ORTE, js):
+            h = p["hourly"]
+            if len(h["time"]) < 48 or any(v is None for k, x in SW_VARS.items() if k != "nw" for v in h[x][:48]):
+                raise ValueError(f"Lücken in den Modelldaten für {n}")
+            orte.append({"ort": n, "ll": [o, a], "auf": p["daily"]["sunrise"], "unter": p["daily"]["sunset"],
+                         **{k: [None if v is None else round(v, 1) if k in ("t", "gef", "n", "w", "b", "p") else round(v) for v in h[x]] for k, x in SW_VARS.items()}})
+        with open(os.path.join(DATA, "startwetter.json"), "w", encoding="utf-8") as f:
+            json.dump({"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": js[0]["hourly"]["time"][0], "n": len(js[0]["hourly"]["time"]), "orte": orte}, f, ensure_ascii=False, separators=(",", ":"))
+        ok("startwetter")
+except Exception as e:
+    fail("startwetter", e)
 
 kenn = load("kennzahlen")
 
@@ -1411,115 +1525,6 @@ for src, hole in (("smard/grenzfluss", grenz_smard), ("energy-charts/grenzfluss"
         break
     except Exception as e:
         fail(src, e)
-
-# 16) Wetter für Wind und Sonne: Rasterkarte und Orte aus dem ICON-Modell des Deutschen Wetterdienstes (über Open-Meteo, ohne Schlüssel).
-#     Gespeichert werden 30 Stunden, damit der Browser immer den Wert für „jetzt“ findet, auch wenn ein Lauf ausfällt.
-#     Das Modell rechnet alle 3 Stunden neu, daher höchstens so oft laden (jeder Punkt zählt bei Open-Meteo als Abruf, 10.000 am Tag frei).
-WX_GRID = {"lon0": 5.25, "dlon": .7, "nx": 16, "lat0": 46.9, "dlat": .5, "ny": 18}
-WX_ORTE = [("Nordsee", 54.05, 6.6), ("Ostsee", 54.8, 14.0), ("Kiel", 54.32, 10.13), ("Rostock", 54.09, 12.1), ("Hamburg", 53.55, 10.0),
-           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Kerken", 51.45, 6.43), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
-           ("Aachen", 50.78, 6.08), ("Frankfurt", 50.11, 8.68), ("Nürnberg", 49.45, 11.08), ("Stuttgart", 48.78, 9.18), ("München", 48.14, 11.58),
-           ("Freiburg", 48.0, 7.85)]
-WX_VARS = {"t": "temperature_2m", "w10": "wind_speed_10m", "w": "wind_speed_120m", "d": "wind_direction_120m",
-           "r": "shortwave_radiation_instant", "s": "direct_normal_irradiance_instant"}
-
-
-def wx_fetch(points):
-    out = []
-    for i in range(0, len(points), 80):
-        part = points[i:i + 80]
-        q = {"latitude": ",".join(f"{a:.2f}" for a, _ in part), "longitude": ",".join(f"{o:.2f}" for _, o in part),
-             "hourly": ",".join(WX_VARS.values()), "models": "icon_seamless", "wind_speed_unit": "ms", "timeformat": "unixtime",
-             "past_hours": 1, "forecast_hours": 30}
-        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
-        out += [p["hourly"] for p in (js if isinstance(js, list) else [js])]
-    if len(out) != len(points):
-        raise ValueError(f"{len(out)} von {len(points)} Punkten")
-    return out
-
-
-try:
-    try:
-        alt = load("wetter")
-        # Kommt ein Ort neu dazu, wird sofort geladen
-        frisch = [o["n"] for o in alt["orte"]] == [n for n, _, _ in WX_ORTE] and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
-    except Exception:
-        frisch = False
-    if not frisch:
-        g = WX_GRID
-        pts = [(g["lat0"] + y * g["dlat"], g["lon0"] + x * g["dlon"]) for y in range(g["ny"]) for x in range(g["nx"])]
-        res = wx_fetch(pts + [(a, o) for _, a, o in WX_ORTE])
-        zeit = res[0]["time"]; N = len(zeit); raster, orte = res[:len(pts)], res[len(pts):]
-        if any(v is None for h in res for k in WX_VARS.values() for v in h[k]):
-            raise ValueError("Lücken in den Modelldaten")
-        # Wind in 0,1 m/s, Richtung in Grad, Strahlung in W/m², Temperatur in 0,1 °C; je Stunde eine Liste über alle Rasterpunkte
-        fak = {"w": 10, "d": 1, "r": 1, "t": 10}
-        wx = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": zeit[0], "n": N, "raster": g,
-              **{k: [[round(h[WX_VARS[k]][i] * f) for h in raster] for i in range(N)] for k, f in fak.items()},
-              "orte": [{"n": n, "ll": [o, a], **{k: [round(h[WX_VARS[k]][i], 1 if k in ("t", "w", "w10") else 0) for i in range(N)] for k in WX_VARS}}
-                       for (n, a, o), h in zip(WX_ORTE, orte)]}
-        with open(os.path.join(DATA, "wetter.json"), "w", encoding="utf-8") as f:
-            json.dump(wx, f, ensure_ascii=False, separators=(",", ":"))
-        ok("wetter")
-except Exception as e:
-    fail("wetter", e)
-
-# 17) Wetter in Aachen für die 3D-Modelle Solarpark und Windenergieanlage: ein Punkt, ab heute 0 Uhr (Ortszeit) drei Tage, höchstens stündlich.
-#     gti = Einstrahlung auf 20° nach Süden geneigte Module, dni = direkte Sonnenstrahlung senkrecht zur Sonne, w10/w120/w180 = Wind in 10, 120 und 180 m über Grund, p = Luftdruck am Boden.
-AC_VARS = {"t": "temperature_2m", "g": "shortwave_radiation_instant", "gti": "global_tilted_irradiance_instant", "dni": "direct_normal_irradiance_instant", "p": "surface_pressure",
-           "w10": "wind_speed_10m", "w120": "wind_speed_120m", "w180": "wind_speed_180m", "d": "wind_direction_120m"}
-try:
-    try:
-        alt = load("aachen")
-        frisch = all(k in alt for k in AC_VARS) and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
-    except Exception:
-        frisch = False
-    if not frisch:
-        q = {"latitude": 50.78, "longitude": 6.08, "hourly": ",".join(AC_VARS.values()), "models": "icon_seamless", "tilt": 20, "azimuth": 0,
-             "wind_speed_unit": "ms", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
-        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
-        h = js["hourly"]; N = len(h["time"])
-        if N < 48 or any(v is None for k in AC_VARS.values() for v in h[k]):
-            raise ValueError("Lücken in den Modelldaten")
-        ac = {"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "ort": "Aachen", "ll": [6.08, 50.78], "t0": h["time"][0], "n": N,
-              **{k: [round(v, 1 if k in ("t", "p", "w10", "w120", "w180") else None) for v in h[n]] for k, n in AC_VARS.items()}}
-        with open(os.path.join(DATA, "aachen.json"), "w", encoding="utf-8") as f:
-            json.dump(ac, f, ensure_ascii=False, separators=(",", ":"))
-        ok("aachen")
-except Exception as e:
-    fail("aachen", e)
-
-# 17b) Mini-Wetterkarte der Startseite: alle Wetterwerte für Aachen und Kerken (Toms Wunsch, 27.12.2026), ab heute 0 Uhr drei Tage, höchstens stündlich.
-#      gef = gefühlte Temperatur, code = Wetterzustand (WMO), tag = 1 bei Tageslicht, h = Luftfeuchte, wo = Bewölkung, n = Niederschlag der letzten Stunde,
-#      nw = Niederschlagswahrscheinlichkeit (fehlt in manchen Läufen), w/b/d = Wind, Böen, Richtung in 10 m, r = Globalstrahlung, p = Luftdruck auf Meereshöhe.
-SW_ORTE = [("Kerken", 51.45, 6.43), ("Aachen", 50.78, 6.08)]
-SW_VARS = {"t": "temperature_2m", "gef": "apparent_temperature", "code": "weather_code", "tag": "is_day", "h": "relative_humidity_2m", "wo": "cloud_cover",
-           "n": "precipitation", "nw": "precipitation_probability", "w": "wind_speed_10m", "b": "wind_gusts_10m", "d": "wind_direction_10m",
-           "r": "shortwave_radiation_instant", "p": "pressure_msl"}
-try:
-    try:
-        alt = load("startwetter")
-        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 50 * 60
-    except Exception:
-        frisch = False
-    if not frisch:
-        q = {"latitude": ",".join(str(a) for _, a, _ in SW_ORTE), "longitude": ",".join(str(o) for _, _, o in SW_ORTE), "hourly": ",".join(SW_VARS.values()),
-             "daily": "sunrise,sunset", "models": "icon_seamless", "wind_speed_unit": "kmh", "timeformat": "unixtime", "timezone": "Europe/Berlin", "forecast_days": 3}
-        js = getjson("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(q, safe=","))
-        if len(js) != len(SW_ORTE):
-            raise ValueError(f"{len(js)} von {len(SW_ORTE)} Orten")
-        orte = []
-        for (n, a, o), p in zip(SW_ORTE, js):
-            h = p["hourly"]
-            if len(h["time"]) < 48 or any(v is None for k, x in SW_VARS.items() if k != "nw" for v in h[x][:48]):
-                raise ValueError(f"Lücken in den Modelldaten für {n}")
-            orte.append({"ort": n, "ll": [o, a], "auf": p["daily"]["sunrise"], "unter": p["daily"]["sunset"],
-                         **{k: [None if v is None else round(v, 1) if k in ("t", "gef", "n", "w", "b", "p") else round(v) for v in h[x]] for k, x in SW_VARS.items()}})
-        with open(os.path.join(DATA, "startwetter.json"), "w", encoding="utf-8") as f:
-            json.dump({"stand": stamp(), "quelle": "DWD ICON über Open-Meteo", "t0": js[0]["hourly"]["time"][0], "n": len(js[0]["hourly"]["time"]), "orte": orte}, f, ensure_ascii=False, separators=(",", ":"))
-        ok("startwetter")
-except Exception as e:
-    fail("startwetter", e)
 
 # 18) Aktienkurse der wichtigsten Energieunternehmen (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
 #     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: ein Jahr täglich, zehn Jahre wöchentlich.
