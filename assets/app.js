@@ -1721,7 +1721,7 @@
       }
       const best = (k2) => D.orte.reduce((a, o) => (val(o, k2) > val(a, k2) ? o : a)), lo = Math.min(...D.orte.map((o) => val(o, 't'))), hi = Math.max(...D.orte.map((o) => val(o, 't')));
       const bw = best('w'), br = best('r'), n = D.orte.filter((o) => wxSun(val(o, 'r'), val(o, 's'))[0] === 'sonne').length, dark = val(br, 'r') < 5;
-      const M = (id, v, e) => { const b = $(id); if (b) { b.textContent = v + ' '; if (e) b.append(el('em', null, e)); } };
+      const M = (id, v, e) => { const b = $(id); if (b) b.replaceChildren(v, el('em', null, e || '\u00a0')); }; /* zweite Zeile bleibt immer stehen, sonst springt die Karte beim Abspielen */
       M('#wx-m-w', nf(val(bw, 'w'), 0) + ' m/s', bw.n); M('#wx-m-r', dark ? 'Nacht' : nf(val(br, 'r'), 0) + ' W/m²', dark ? '' : br.n);
       M('#wx-m-s', dark ? '–' : `${n} von ${D.orte.length}`, dark ? '' : 'Orten'); M('#wx-m-t', `${deg0(lo)} bis ${deg0(hi)} °C`);
       const ts = D.t0 + f * 3600, cl = $('#wx-zeit'); if (cl) cl.textContent = S.wxOff < .01 ? `Jetzt, ${hhmm(ts)} Uhr` : `${berlinDay(new Date(ts * 1000)) === berlinDay() ? 'Heute' : 'Morgen'}, ${hhmm(ts)} Uhr`;
@@ -1733,9 +1733,12 @@
     };
     /* Zeit: 0 = jetzt, sonst Stunden voraus */
     const maxOff = () => Math.max(1, Math.min(24, Math.floor(D.n - 1 - (Date.now() / 1000 - D.t0) / 3600)));
+    let shown = -1; /* Zeitschritt der zuletzt geschriebenen Zahlen */
     const time = (off) => {
       S.wxOff = Math.max(0, Math.min(maxOff(), off)); f = Math.max(0, Math.min(D.n - 1, (Date.now() / 1000 - D.t0) / 3600 + S.wxOff));
-      F = { w: rast('w', f, 10), r: rast('r', f, 1), t: rast('t', f, 10) }; [U, V] = wind(f); paint(); texts();
+      F = { w: rast('w', f, 10), r: rast('r', f, 1), t: rast('t', f, 10) }; [U, V] = wind(f); paint();
+      /* beim Abspielen Zahlen nur je Viertelstunde neu schreiben, die Farben laufen weiter fließend */
+      const q = Math.floor(S.wxOff * 4); if (!play || q !== shown) { shown = q; texts(); }
       const s = $('#wx-t'); if (s) { s.max = maxOff(); s.value = S.wxOff; s.setAttribute('aria-valuetext', $('#wx-zeit').textContent); s.style.setProperty('--p', S.wxOff / maxOff() * 100 + '%'); }
     };
     /* Teilchen ziehen mit dem Wind und hinterlassen kurze Spuren */

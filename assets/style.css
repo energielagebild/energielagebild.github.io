@@ -1357,6 +1357,17 @@ html{overflow-anchor:none}
 .modal .close:hover{background:rgba(255,255,255,.16)}
 .modal .crumbs{padding-right:44px}
 
+/* Wetterkarte: feste Plätze für alle wechselnden Zahlen, damit beim Abspielen nichts springt */
+#card-wx .minis{display:grid;grid-template-columns:repeat(4,minmax(0,190px));gap:14px 20px}
+#card-wx .minis b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#card-wx .minis em{display:block;line-height:1.4;letter-spacing:0}
+.wx-tab{table-layout:fixed}
+.wx-tab th:first-child{width:34%}
+@media(max-width:720px){
+  #card-wx .minis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #card-wx .c-h{flex-direction:column;align-items:flex-start}
+}
+
 /* ---------- Handy: nichts übereinander, nichts zu klein (Toms Wunsch, 25.12.2026) ---------- */
 .law-st .st:not([class*=" "]){background:rgba(255,255,255,.08);color:var(--mute)}
 .ees-lg li b{white-space:nowrap}
