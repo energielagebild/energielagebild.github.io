@@ -4,7 +4,7 @@
 Läuft stündlich in GitHub Actions. Jede Quelle wird einzeln abgefragt; schlägt
 eine fehl, bleiben ihre letzten Daten stehen. Nur Standardbibliothek.
 """
-import json, os, re, sys, html, time
+import json, math, os, re, sys, html, time
 import urllib.request, urllib.error, urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -1325,7 +1325,8 @@ except Exception as e:
     fail("aachen", e)
 
 # 18) Aktienkurse der wichtigsten Energieunternehmen (Yahoo Finance, Heimatbörse, etwa 15 Minuten verzögert).
-#     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: zwei Jahre täglich, zehn Jahre wöchentlich.
+#     aktien.json: letzte fünf Handelstage, heute in 5-, davor in 15-Minuten-Schritten. aktien_lang.json: ein Jahr täglich, zehn Jahre wöchentlich.
+#     aktien_alle.json: Monatsschlüsse, so weit die Aufzeichnung der jeweiligen Börse zurückreicht.
 #     Zeiten stehen platzsparend als Abstände: t0 = erster Zeitpunkt, dt = Schritte (Minuten bzw. Tage). Dieselbe Liste steht in worker/live-proxy.js.
 AKTIEN = [
     ("RWE.DE", "RWE", "de"), ("EOAN.DE", "E.ON", "de"), ("EBK.DE", "EnBW", "de"), ("UN0.DE", "Uniper", "de"),
@@ -1346,6 +1347,36 @@ def kurs_rund(v):
     return round(v, 3 if v < 10 else 2)
 
 
+# Kapitalmaßnahmen, die Yahoo in alten Kursen nicht umrechnet: (von, bis vor, Faktor)
+KORREKTUR = {
+    # Royal Dutch: Teilung 4:1 am 30.6.1997; im Juli 2005 zwei Aktien von Royal Dutch Shell je Aktie
+    "SHELL.AS": [("1900-01-01", "1997-07-01", 1 / 4), ("1900-01-01", "2005-07-18", 1 / 2)],
+    # Dezember 2010 steht ohne die Teilung 5:1 von 2021 in den Monatskursen
+    "VWS.CO": [("2010-12-01", "2011-01-01", 1 / 5)],
+    # Vor der Zusammenlegung 2:1 vom 9.7.2001 zieht Yahoo die Kapitalerhöhung von 2009 doppelt ab. Faktor aus den Geschäftsberichten 2000 und 2001
+    # (Kurs Ende März 2001 rund 3,60 Euro, Ende März 2002 rund 6,40 Euro)
+    "ENEL.MI": [("1900-01-01", "2001-07-09", 1.145)],
+    # Kapitalerhöhung September 2025, 15 neue Aktien zu 66,60 DKK auf 7 alte. Yahoo rechnet erst ab dem 8.9. um.
+    # Kurs ohne Bezugsrecht 106,21 = (7 x 191,10 + 15 x 66,60) / 22, Faktor 106,21 / 191,10
+    "ORSTED.CO": [("1900-01-01", "2025-09-08", .5558)],
+}
+
+
+def bereinigt(sym, punkte, spanne):
+    """punkte = [(Zeit, Kurs)], spanne = Tage vom Zeitstempel bis zum Schlusskurs. Umgerechnet wird nur, solange der Sprung noch in den Daten steht."""
+    roh, neu = [v for _, v in punkte], [v for _, v in punkte]
+    tage = [(datetime.fromtimestamp(t, timezone.utc) + timedelta(days=spanne)).strftime("%Y-%m-%d") for t, _ in punkte]
+    for von, bis, faktor in KORREKTUR.get(sym, []):
+        drin = [i for i, d in enumerate(tage) if von <= d < bis]
+        if not drin or drin[-1] + 1 >= len(roh):
+            continue
+        sprung = roh[drin[-1] + 1] / roh[drin[-1]]
+        if abs(math.log(sprung / faktor)) < abs(math.log(sprung)):
+            for i in drin:
+                neu[i] *= faktor
+    return [(t, v) for (t, _), v in zip(punkte, neu)]
+
+
 def kurven(punkte, teiler):
     """[(Zeit, Kurs)] -> t0, dt, k; teiler 60 = Minuten, 86400 = Tage"""
     z = [int(t // teiler) for t, _ in punkte]
@@ -1364,6 +1395,10 @@ try:
     alt_l = load("aktien_lang")["firmen"]
 except Exception:
     alt_l = {}
+try:
+    alle = load("aktien_alle")["firmen"]
+except Exception:
+    alle = {}
 kurz, lang, fehler, neu = [], {}, [], 0
 # Yahoo drosselt manchmal: nach vier Fehlschlägen endet der Abschnitt, der nächste Lauf beginnt mit den ältesten Kursen
 for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("geholt", 0)):
@@ -1391,6 +1426,16 @@ for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("g
             wo = [(t, v) for t, v in wo if tag_von(t) <= heute - timedelta(days=7)]
             # Mittag statt Mitternacht, damit der Kalendertag in jeder Zeitzone derselbe bleibt
             w = kurven([(t + 43200, v) for t, v in wo], 86400)
+        z = w["t0"]
+        w = kurven(bereinigt(sym, [((z := z + d) * 86400, k) for d, k in zip(w["dt"], w["k"])], 6), 86400)
+        # Der ganze Verlauf in Monatsschlüssen, neu geholt einmal im Monat. Der laufende Monat fehlt, dort steht der aktuelle Kurs.
+        monat = lambda t: tag_von(t).strftime("%Y-%m")
+        a = alle.get(sym)
+        if not a or monat((a["t0"] + sum(a["dt"])) * 86400) != (heute.replace(day=1) - timedelta(days=1)).strftime("%Y-%m"):
+            _, mo = aktie(sym, "max", "1mo")
+            schluss = {monat(t + 7200): v for t, v in mo if monat(t + 7200) < monat(zeit)}  # je Monat der letzte Kurs, junge Aktien kommen wochenweise
+            a = [(datetime.strptime(k, "%Y-%m").replace(hour=12, tzinfo=timezone.utc).timestamp(), v) for k, v in sorted(schluss.items())]
+            alle[sym] = kurven(bereinigt(sym, a, 27), 86400)
         neu += 1
         kurz.append(f)
         lang[sym] = {"tag": kurven([(t + 7200, v) for t, v in tage], 86400), "woche": w}
@@ -1401,7 +1446,7 @@ for sym, name, gruppe in sorted(AKTIEN, key=lambda a: alt_k.get(a[0], {}).get("g
             lang[sym] = alt_l[sym]
 if neu:
     kurz.sort(key=lambda f: [a[0] for a in AKTIEN].index(f["sym"]))
-    for n, obj in (("aktien", {"stand": stamp(), "firmen": kurz}), ("aktien_lang", {"firmen": lang})):
+    for n, obj in (("aktien", {"stand": stamp(), "firmen": kurz}), ("aktien_lang", {"firmen": lang}), ("aktien_alle", {"firmen": alle})):
         with open(os.path.join(DATA, n + ".json"), "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
 if fehler:

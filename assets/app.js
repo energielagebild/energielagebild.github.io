@@ -2189,8 +2189,9 @@
 
   /* ---------------- Aktienkurse ----------------
      Kurse aus data/aktien.json (fünf Handelstage) und data/aktien_lang.json (Tages- und Wochenschlüsse, erst nahe der Karte geladen).
+     data/aktien_alle.json (Monatsschlüsse seit Beginn der Aufzeichnung) lädt erst, wenn dieser Zeitraum gewählt wird.
      Der Live-Proxy liefert den laufenden Handelstag nach; ohne ihn bleibt der Stand des letzten Datenlaufs. */
-  Object.assign(S, { ak: null, akL: null, akStd: {}, akLang: null, akMode: 'tag', akWer: 'RWE.DE' });
+  Object.assign(S, { ak: null, akL: null, akStd: {}, akLang: null, akAlle: null, akMode: 'tag', akWer: 'RWE.DE' });
   const TAGMS = 864e5;
   const akPunkte = (q, ms) => { let z = q.t0; return q.dt.map((d, i) => ({ t: (z += d) * ms, k: q.k[i] })); };
   /* Den Tag aus dem Live-Abruf an die gespeicherten Vortage hängen */
@@ -2215,6 +2216,7 @@
     const vor = (a, t) => { const x = a.filter((p) => p.t <= t); return x.length ? x[x.length - 1].k : null; };
     if (mode === 'tag') return { p: mit(kurz.filter((p) => berlinDay(new Date(p.t)) === tag)), basis: f.vortag };
     if (mode === 'std') { const m = S.akStd[f.sym]; const q = m && m.zeit >= f.zeit ? heute(m) : kurz; const p = q.filter((x) => x.t >= T - 36e5); return { p: mit(p), basis: vor(q, T - 36e5) ?? vor(kurz, T - 36e5) ?? f.vortag }; }
+    if (mode === 'alle') { const a = S.akAlle && S.akAlle[f.sym]; if (!a) return null; const p = akPunkte(a, TAGMS); return { p: mit(p), basis: p[0].k, seit: p[0].t }; }
     if (!l) return null;
     const tage = akPunkte(l.tag, TAGMS), ab = new Date(T);
     if (mode === 'woche') { const t0 = T - 7 * TAGMS, d0 = Date.parse(berlinDay(new Date(t0)) + 'T23:59:59Z'); return { p: mit(kurz.filter((p) => Date.parse(berlinDay(new Date(p.t)) + 'T12:00:00Z') > d0)), basis: vor(tage, d0) ?? kurz[0].k }; }
@@ -2235,12 +2237,14 @@
     monat: ['in einem Monat', akDT({ weekday: 'short', day: 'numeric', month: 'short' }), [(t) => Math.floor((t / TAGMS + 3) / 7), akDT({ day: 'numeric', month: 'short' })]],
     jahr: ['in einem Jahr', akDT({ day: 'numeric', month: 'short', year: 'numeric' }), [(t) => berlinDay(new Date(t)).slice(0, 7), akDT({ month: 'short' })]],
     zehn: ['in zehn Jahren', akDT({ day: 'numeric', month: 'short', year: 'numeric' }), [(t) => berlinDay(new Date(t)).slice(0, 4), akDT({ year: 'numeric' })]],
+    alle: ['', akDT({ month: 'long', year: 'numeric' }), [(t) => berlinDay(new Date(t)).slice(0, 4), akDT({ year: 'numeric' })]],
   };
   function waehleAktie(sym) { S.akWer = sym; drawAktien(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
   function drawAktien() {
     const card = $('#card-aktien'); if (!card) return; card.hidden = !(S.ak && S.ak.firmen.length); if (card.hidden) return;
     segInit('#ak-seg', 'akMode', () => { drawAktien(); if (S.akMode === 'std') ladeStunde().then(drawAktien); });
     if (!S.akLang) nzNear(card, () => { if (S.akLang || card._lade) return; card._lade = true; j('data/aktien_lang.json').then((r) => { S.akLang = r.firmen; drawAktien(); }).catch((e) => console.info('Lange Kursreihen nicht erreichbar.', e)).finally(() => { card._lade = false; }); });
+    if (S.akMode === 'alle' && !S.akAlle && !card._alle) { card._alle = true; j('data/aktien_alle.json').then((r) => { S.akAlle = r.firmen; drawAktien(); }).catch((e) => console.info('Gesamter Kursverlauf nicht erreichbar.', e)).finally(() => { card._alle = false; }); }
     const mode = S.akMode, [satz, wann, [gruppe, text]] = AK[mode];
     const F = S.ak.firmen, f = F.find((x) => x.sym === S.akWer) || F[0];
     /* Liste */
@@ -2252,7 +2256,7 @@
     const r = akReihe(f, mode), box = $('#c-aktie'); $('#ak-name').textContent = f.name; $('#ak-kurs').textContent = akGeld(f.kurs, f);
     const pz = $('#ak-proz'), mi = $('#ak-minis'); if (!r) { pz.textContent = ''; $('#ak-satz').textContent = 'Der Verlauf lädt noch.'; mi.replaceChildren(); svgIn(box, 300); return; }
     const v = akProz(f.kurs, r.basis), P = r.p, cls = akCls(v); pz.textContent = `${cls === 'auf' ? '▲ ' : cls === 'ab' ? '▼ ' : ''}${akPz(v)}`; pz.className = cls;
-    const jung = r.seit && Date.now() - r.seit < 9.8 * 365.25 * TAGMS;
+    const jung = mode === 'alle' || r.seit && Date.now() - r.seit < 9.8 * 365.25 * TAGMS;
     $('#ak-satz').textContent = jung ? `seit ${akDT({ month: 'long', year: 'numeric' })(r.seit)}, weiter reichen die Kurse nicht zurück` : satz;
     const lo = d3.min(P, (p) => p.k), hi = d3.max(P, (p) => p.k);
     mi.replaceChildren(...[['Höchster', akGeld(hi, f)], ['Tiefster', akGeld(lo, f)], ['Letzter Kurs', fmtDT.format(new Date(f.zeit * 1000)) + ' Uhr']].map(([a, b]) => { const d = el('div'); d.append(el('span', null, a), el('b', null, b)); return d; }));
@@ -2260,7 +2264,7 @@
     const H = innerWidth > 1000 ? 430 : box.clientWidth < 500 ? 230 : 330, m = { t: 14, r: 10, b: 26, l: 48 }, [svg, W] = svgIn(box, H);
     if (P.length < 2) { svg.append('text').attr('class', 'ann').attr('x', W / 2).attr('y', H / 2).attr('text-anchor', 'middle').text('In diesem Zeitraum gab es keinen Handel.'); return; }
     const uhr = mode === 'std' || mode === 'tag', xs = d3.scaleLinear().domain(uhr ? [P[0].t, P[P.length - 1].t] : [0, P.length - 1]).range([m.l, W - m.r]), x = (i) => xs(uhr ? P[i].t : i);
-    const zeigB = mode !== 'zehn', a0 = Math.min(lo, zeigB ? r.basis : lo), a1 = Math.max(hi, zeigB ? r.basis : hi), luft = (a1 - a0 || a1 * .01) * .08;
+    const zeigB = !r.seit, a0 = Math.min(lo, zeigB ? r.basis : lo), a1 = Math.max(hi, zeigB ? r.basis : hi), luft = (a1 - a0 || a1 * .01) * .08;
     const y = d3.scaleLinear().domain([Math.max(0, a0 - luft), a1 + luft]).range([H - m.b, m.t]);
     const stufe = d3.tickStep(...y.domain(), 5); yGrid(svg, y, m, W, (q) => nf(q, stufe < .1 ? 2 : stufe < 1 ? 1 : 0), 5);
     /* Achse: volle Stunden, Tage, Monate, Jahre, ausgedünnt nach Platz */
@@ -2871,7 +2875,7 @@
   let melder = null;
   const melde = (f, x) => { if (melder) try { melder[f](x); } catch (e) { console.error('Meldungen', e); } };
   const melderDa = import('./melder.js').then((m) => { melder = m; melde('start'); drawBand(); }).catch((e) => console.info('Meldungen nicht verfügbar.', e));
-  import('./laufband.js').then((m) => { const p = $('#pref-band'); m.start({ still: !MOTION, an: store.get('lagebild-band') !== 'off', merke: (on) => { store.set('lagebild-band', on ? 'on' : 'off'); if (p) p.checked = on; } }); if (p) p.addEventListener('change', () => m.schalte(p.checked)); band = m; drawBand(); }).catch((e) => console.info('Laufband nicht verfügbar.', e));
+  import('./laufband.js').then((m) => { m.start({ still: !MOTION }); band = m; drawBand(); }).catch((e) => console.info('Laufband nicht verfügbar.', e));
   /* Aktienkurse während der Handelszeit (werktags 9 bis 18 Uhr) alle zwei Minuten nachladen */
   setInterval(async () => { const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' })); if (document.hidden || !S.auto || !S.akL || !(b.getDay() % 6) || b.getHours() < 9 || b.getHours() >= 18) return; await ladeAktien(); drawAktien(); drawStamps(); drawBand(); }, 2 * 60 * 1000);
   async function refresh() { await loadLocal(); drawAll(); await loadLive(); drawAll(); await melderDa; melde('daten', S); }
