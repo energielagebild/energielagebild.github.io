@@ -8,7 +8,7 @@ Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieverso
 |---|---|---|
 | Strommix, Ökostrom-Anteil, Börsenstrompreis | Energy-Charts (Fraunhofer ISE) | live im Browser, alle 15 Min. |
 | Europa-Vergleich, Gasspeicher, Brent, TTF, News | Energy-Charts, GIE AGSI+, Yahoo Finance, RSS-Feeds | stündlich per GitHub Action (`.github/workflows/update.yml`) |
-| Pressemeldungen (Bundesnetzagentur, Ministerium, Netzbetreiber, Energieunternehmen, Verbände) | RSS-Feeds der Herausgeber, sonst Google-News-Suche auf deren Website; Listen `PRESSE` und `PRESSEBEREICH` in `scripts/update.py`, Auswahl nach Wichtigkeit in `presse_wert()` | mit den News |
+| Pressemeldungen (Bundesnetzagentur, Ministerium, Netzbetreiber, Energieunternehmen, Verbände, Fraunhofer ISE und IEG) | RSS-Feeds der Herausgeber, sonst Google-News-Suche auf deren Website; Listen `PRESSE`, `PRESSEBEREICH` und `FORSCHUNG` in `scripts/update.py`, Auswahl nach Wichtigkeit in `presse_wert()` | mit den News |
 | Aktienkurse (14 Energieunternehmen, Liste `AKTIEN` in `scripts/update.py` und `worker/live-proxy.js`) | Yahoo Finance, etwa 15 Minuten verzögert | mit jedem Datenlauf; mit dem Live-Proxy alle 2 Minuten, solange die Seite offen ist |
 | Wetterkarte (Wind in 120 m, Sonne, Temperatur) | Modell ICON des Deutschen Wetterdienstes über Open-Meteo | alle 3 Stunden, je 30 Stunden im Voraus (`data/wetter.json`) |
 | Jahreswerte, Haushaltspreise, CO₂-Preis, Weltstrom | BDEW/ZSW, UBA, Destatis, Ember, ICE | von Hand in `data/*.json` |
