@@ -6,7 +6,7 @@ Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieverso
 
 | Was | Woher | Wie oft |
 |---|---|---|
-| Strommix, Ökostrom-Anteil, Börsenstrompreis | Energy-Charts (Fraunhofer ISE) | live im Browser, alle 15 Min. |
+| Strommix, Ökostrom-Anteil, Börsenstrompreis, Grenzflüsse | SMARD (Bundesnetzagentur) und Energy-Charts (Fraunhofer ISE); fällt eine Quelle aus, springt die andere ein | live im Browser, alle 15 Min. |
 | Europa-Vergleich, Gasspeicher, Brent, TTF, News | Energy-Charts, GIE AGSI+, Yahoo Finance, RSS-Feeds | stündlich per GitHub Action (`.github/workflows/update.yml`) |
 | Pressemeldungen (Bundesnetzagentur, Ministerium, Netzbetreiber, Energieunternehmen, Verbände, Fraunhofer ISE und IEG) | RSS-Feeds der Herausgeber, sonst Google-News-Suche auf deren Website; Listen `PRESSE`, `PRESSEBEREICH` und `FORSCHUNG` in `scripts/update.py`, Auswahl nach Wichtigkeit in `presse_wert()` | mit den News |
 | Aktienkurse (14 Energieunternehmen, Liste `AKTIEN` in `scripts/update.py` und `worker/live-proxy.js`) | Yahoo Finance, etwa 15 Minuten verzögert | mit jedem Datenlauf; mit dem Live-Proxy alle 2 Minuten, solange die Seite offen ist |
