@@ -162,6 +162,8 @@ export function istWichtig(r) {
   if (FERN.test(titel) && !HIER.test(titel)) return false;
   return LAGE.test(titel) || (ANLAGE.test(titel) && VORFALL.test(titel));
 }
+/* Titel und Text einer Meldung, Veränderungen grün oder rot: beim Gasspeicher ist mehr günstig, bei Preisen weniger */
+const zeilen = (m, text) => { const gut = { gas: 1, zahlen: -1 }[m.art], f = (tag, s) => { const n = el(tag); n.append(gut ? DASH.abw(s, gut) : s); return n; }; return [f('b', m.titel), f('span', text)]; };
 const kenn = (r) => (r.titel || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '').slice(0, 70);
 function nachrichten(rows, leise) {
   if (!rows || !rows.length) return;
@@ -254,7 +256,7 @@ export const imHintergrund = () => gestartet && will('frequenz');
 let glocke, zahl, tafel, liste, stapel, zumVerlauf;
 function zeigeHinweis(m) {
   const a = ARTEN[m.art], n = el('div', 'ml-t'); n.style.setProperty('--c', a.c); n.setAttribute('role', a.rang > 2 ? 'alert' : 'status');
-  const b = knopf('ml-go'), tx = el('span', 'ml-x'); tx.append(el('b', null, m.titel), el('span', null, m.text)); b.append(icon(a.ic), tx);
+  const b = knopf('ml-go'), tx = el('span', 'ml-x'); tx.append(...zeilen(m, m.text)); b.append(icon(a.ic), tx);
   const zu = knopf('ml-zu'); zu.setAttribute('aria-label', 'Meldung schließen'); zu.append(icon('zu'));
   n.append(b, zu); stapel.prepend(n);
   if (!document.documentElement.classList.contains('still')) n.animate([{ opacity: 0, transform: 'translateY(-10px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
@@ -283,7 +285,7 @@ function zeichne() {
   if (!offen) return;
   liste.replaceChildren();
   if (!verlauf.l.length) { liste.append(el('p', 'ml-leer', opt.an ? 'Noch keine Meldungen. Sobald etwas passiert, steht es hier.' : 'Benachrichtigungen sind ausgeschaltet.')); return; }
-  verlauf.l.forEach((m) => { const a = ARTEN[m.art], b = knopf('ml-go'), t = el('span', 'ml-x'); b.style.setProperty('--c', a.c); t.append(el('b', null, m.titel), el('span', null, `${wann(m.at)} · ${m.text}`)); b.append(icon(a.ic), t); b.addEventListener('click', () => { gehe(m); if (!m.url) oeffne(false); }); liste.append(b); });
+  verlauf.l.forEach((m) => { const a = ARTEN[m.art], b = knopf('ml-go'), t = el('span', 'ml-x'); b.style.setProperty('--c', a.c); t.append(...zeilen(m, `${wann(m.at)} · ${m.text}`)); b.append(icon(a.ic), t); b.addEventListener('click', () => { gehe(m); if (!m.url) oeffne(false); }); liste.append(b); });
 }
 function einstellungen(box) {
   const sichern = () => { merke('opt', opt); zeichne(); };

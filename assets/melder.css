@@ -30,7 +30,7 @@ html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 .ml-l .ml-go:hover{background:var(--raise)}
 .ml-x{display:block;min-width:0;flex:1}
 .ml-x b{display:block;font:500 14px/1.35 var(--sans);color:var(--fg);overflow-wrap:anywhere}
-.ml-x span{display:block;margin-top:2px;font:400 12.5px/1.45 var(--sans);color:var(--mute);overflow-wrap:anywhere}
+.ml-x>span{display:block;margin-top:2px;font:400 12.5px/1.45 var(--sans);color:var(--mute);overflow-wrap:anywhere}
 
 .ml-e{padding:8px 20px 18px}
 .ml-sw{padding:9px 0}
@@ -53,7 +53,7 @@ html:not(.still) .ml-p{animation:ml-auf .28s var(--ease)}
 .ml-s{position:fixed;inset:68px clamp(12px,2vw,28px) auto auto;z-index:300;width:min(380px,calc(100vw - 24px));margin:0;padding:0;border:0;background:none;color:var(--fg);overflow:visible;pointer-events:none}
 .ml-t{pointer-events:auto;position:relative;display:flex;gap:6px;align-items:flex-start;margin-bottom:10px;padding:14px 10px 14px 16px;border-radius:18px;background:rgba(12,12,18,.98);border:1px solid var(--line2);box-shadow:0 18px 50px -12px rgba(0,0,0,.85);transition:opacity .2s var(--ease-in),transform .2s var(--ease-in)}
 .ml-t.aus{opacity:0;transform:translateY(-6px) scale(.98)}
-.ml-t .ml-x span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.ml-t .ml-x>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .ml-zu{all:unset;cursor:pointer;flex:none;width:40px;height:40px;margin:-9px -4px -9px 0;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
 .ml-zu svg{width:17px;height:17px}
 .ml-zu:hover{color:var(--fg);background:var(--raise)}

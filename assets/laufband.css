@@ -15,7 +15,7 @@
 .lb-e b{font-weight:600;font-variant-numeric:tabular-nums}
 .lb-n{color:var(--mute)}
 .lb-e small{font-size:11.5px;color:var(--faint)}
-.lb-e i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}.lb-e i.auf{color:var(--green)}.lb-e i.ab{color:#ff6b70}
+.lb-e i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}.lb-e i.auf{color:var(--green)}.lb-e i.ab{color:var(--rot)}
 @media(hover:hover){.lb-e:hover{background:rgba(255,255,255,.09)}}
 .lb-e:focus-visible{outline:2px solid var(--fg);outline-offset:-3px;border-radius:6px}
 /* Ohne Animationen: von Hand durchblättern */

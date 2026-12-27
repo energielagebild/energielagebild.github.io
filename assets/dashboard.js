@@ -44,5 +44,17 @@ window.DASH = (() => {
     if (rand || y < yWende - 16) { k.remove('fab-weg'); clearTimeout(fabUhr); if (!rand) fabUhr = setTimeout(() => k.add('fab-weg'), 3000); } else if (y > yWende + 16) k.add('fab-weg');
   }, { passive: true });
 
-  return { zeige };
+  /* Veränderungen sind überall grün oder rot (Toms Wunsch, 27.12.2026): Grün ist die günstige Richtung, also mehr Ökostrom oder Gasvorrat, aber
+     sinkende Preise, weniger Verbrauch und weniger CO₂. gut = 1: mehr ist günstig, gut = -1: weniger ist günstig. */
+  const klasse = (v, gut) => (!v || !gut ? 't-neutral' : v * gut > 0 ? 't-gut' : 't-schlecht');
+  /* Text mit eingefärbten Zahlen, die ein Vorzeichen tragen, etwa „+2,2 % zum Vorjahr, 60 % Industrie“ */
+  const abw = (text, gut) => {
+    const f = document.createDocumentFragment(); let z = 0;
+    for (const m of (text || '').matchAll(/(^|[\s(])([+−-])(\d[\d.,]*\d|\d)([\s\u00a0](?:%|Pp\.?|TWh|Mt|ct))?/g)) {
+      const a = m.index + m[1].length, b = document.createElement('span'), v = parseFloat(m[3].replace(/\./g, '').replace(',', '.')) * (m[2] === '+' ? 1 : -1);
+      b.className = klasse(v, gut); b.textContent = (v < 0 ? '−' : '+') + m[3] + (m[4] ? '\u00a0' + m[4].trim() : ''); f.append(text.slice(z, a), b); z = m.index + m[0].length;
+    }
+    f.append((text || '').slice(z)); return f;
+  };
+  return { zeige, klasse, abw };
 })();
