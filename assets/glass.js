@@ -1,21 +1,19 @@
 /* Energie-Lagebild – Glas.
    Jede Glasfläche ist eine echte Linse (WebGL): Die Mitte ist klar, am Rand ist die Scheibe rund geschliffen.
-   Dort wird das Wärmebild dahinter weit nach innen gebrochen, sodass es sich staucht und spiegelt, und die
-   Farben spalten sich auf (Rot, Grün und Blau brechen verschieden stark).
+   Dort werden die Blitze dahinter weit nach innen gebrochen, sodass sie sich stauchen und spiegeln, und die
+   Farben spalten sich kaum merklich auf.
 
    Damit beim Scrollen nichts springt, liegt die Glas-Leinwand nicht fest im Fenster, sondern in der Seite:
    Der Browser schiebt sie zusammen mit den Karten, und in jedem Frame rückt sie dem Fenster nach.
-   Dahinter steckt dieselbe Szene wie in bg.js, klein gerendert, deshalb ist das Glas günstiger als ein
+   Dahinter steckt dieselbe Szene wie in bg.js, einmal je Frame gerendert, deshalb ist das Glas günstiger als ein
    backdrop-filter und läuft auch in Safari und auf dem iPhone. */
 const root = document.documentElement;
 const SC = window.bgScene;
 
 const VS = 'attribute vec2 p;uniform vec4 uQ;uniform vec2 uC;varying vec2 vP;void main(){vP=mix(uQ.xy,uQ.xy+uQ.zw,p);gl_Position=vec4(vP.x/uC.x*2.-1.,1.-vP.y/uC.y*2.,0.,1.);}';
-/* Kleine Fassung des Wärmebilds für den Bereich der Glas-Leinwand */
+/* Fassung des Hintergrunds für den Bereich der Glas-Leinwand */
 const SCENE_MAIN = `uniform vec2 uO;
-void main(){vec2 fc=gl_FragCoord.xy+uO;vec2 uv=fc/uR;
-  float vg=smoothstep(1.25,.25,length((uv-.5)*vec2(1.1,1.3)));
-  gl_FragColor=vec4(scene(fc)*(.35+.65*vg),1.);}`;
+void main(){gl_FragColor=vec4(scene(gl_FragCoord.xy+uO),1.);}`;
 const LENS = `precision highp float;
 varying vec2 vP;
 uniform sampler2D uTex;
@@ -32,16 +30,16 @@ void main(){
   /* Schliff: für die Brechung mindestens so rund wie der Rand breit ist, sonst entstehen Knicke in den Ecken */
   float R=min(max(uRad,uW*1.12),min(b.x,b.y));
   float d=max(0.,-box(p,b,R)),u=1.-clamp(d/uW,0.,1.);
-  vec3 ink=vec3(.03,.03,.055),col=ink;
-  /* Zur Mitte hin geht die Linse in reine Tönung über, dort scheint das Wärmebild selbst durch */
+  vec3 ink=vec3(.028,.028,.032),col=ink;
+  /* Zur Mitte hin geht die Linse in reine Tönung über, dort scheint der Hintergrund selbst durch */
   float w=smoothstep(0.,.3,u);
   if(u>0.){
     vec2 n=dir(p,b,R);
     float s=uW*4.6*pow(u,2.3);
-    col=vec3(tex(vP-n*s*.80).r,tex(vP-n*s).g,tex(vP-n*s*1.26).b);
+    col=vec3(tex(vP-n*s*.985).r,tex(vP-n*s).g,tex(vP-n*s*1.015).b);
     float edge=max(0.,-box(p,b,uRad));
     /* Tönung nur unter dem Inhalt, der geschliffene Rand bleibt klar */
-    float k=pow(u,1.35);
+    float k=pow(u,2.1);
     col=mix(col,ink,uTint*(1.-.92*k));
     col*=1.+.35*k;
     /* Licht von oben links, Gegenlicht unten rechts, dazu der Zeiger als Lichtquelle */
@@ -69,14 +67,16 @@ function layer(cv, opt) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'Glas-Shader');
     const u = {}; names.forEach((k) => { u[k] = gl.getUniformLocation(pr, k); }); return { pr, u };
   };
-  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uS', 'uX', 'uP', 'uO']);
+  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ']);
   const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG']);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  /* das Hintergrundbild aus bg.js, neu geladen, wenn sich dort die Größe ändert */
+  const img = gl.createTexture(); let imgV = -1;
   const tex = gl.createTexture(), fb = gl.createFramebuffer();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  [img, tex].forEach((t) => { gl.bindTexture(gl.TEXTURE_2D, t);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   let w = 0, h = 0, dpr = 1, tw = 0, th = 0, lost = false, blank = true, slow = false, lastY = 0;
@@ -86,7 +86,7 @@ function layer(cv, opt) {
     if (SC.q <= .5) slow = true;
     const D = Math.min(slow ? 1.25 : 2, devicePixelRatio || 1); if (W === w && H === h && D === dpr) return;
     w = W; h = H; dpr = D; cv.width = Math.round(w * D); cv.height = Math.round(h * D); cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    const q = Math.min(1, 170 / Math.min(innerWidth, innerHeight)); /* das Wärmebild ist weich, eine kleine Fassung genügt */
+    const q = Math.min(1, (slow ? 500 : 900) / Math.min(innerWidth, innerHeight)); /* feine Blitze brauchen fast die volle Auflösung */
     tw = Math.max(2, Math.round(w * q)); th = Math.max(2, Math.round(h * q));
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw, th, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
@@ -94,7 +94,7 @@ function layer(cv, opt) {
   return {
     get lost() { return lost; },
     draw(els, ptr) {
-      if (lost) return;
+      if (lost || !SC.v) return;
       opt.place(size);
       const o = cv.getBoundingClientRect(), list = [];
       for (const e of els) {
@@ -108,15 +108,17 @@ function layer(cv, opt) {
       const over = Math.min(h, 80 + 5 * Math.abs(scrollY - lastY)); lastY = scrollY;
       const vis0 = Math.max(0, -o.top - over), vis1 = Math.min(h, innerHeight - o.top + over);
       if (list.length) {
-        /* 1. Wärmebild klein in die Textur */
+        /* 1. Hintergrund in die Textur */
         const q = th / h, U = scene.u;
+        gl.bindTexture(gl.TEXTURE_2D, img);
+        if (imgV !== SC.v) { imgV = SC.v; gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, SC.img); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); gl.useProgram(scene.pr);
-        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform1f(U.uS, SC.s); gl.uniform1f(U.uX, SC.x);
+        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform2f(U.uZ, SC.z[0], SC.z[1]); gl.uniform1f(U.uX, SC.x);
         gl.uniform3fv(U.uP, SC.P); gl.uniform2f(U.uO, o.left * q, (innerHeight - o.bottom) * q);
         /* Reserve von 270 px: weiter greift die Brechung am Rand nicht nach innen */
         const s0 = Math.max(0, Math.floor((h - vis1 - 270) * q)), s1 = Math.min(th, Math.ceil((h - vis0 + 270) * q));
         gl.enable(gl.SCISSOR_TEST); gl.scissor(0, s0, tw, Math.max(1, s1 - s0));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SCISSOR_TEST);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SCISSOR_TEST); gl.bindTexture(gl.TEXTURE_2D, tex);
       }
       /* 2. Linsen */
       const L = lens.u;
@@ -134,7 +136,7 @@ function layer(cv, opt) {
           if (qr <= qx || qb <= qy) continue; gl.uniform4f(L.uQ, qx, qy, qr - qx, qb - qy); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
         if (x1 > x0 && y1 > y0) {
-          const k = e.tint * a; gl.enable(gl.SCISSOR_TEST); gl.clearColor(.03 * k, .03 * k, .055 * k, k);
+          const k = e.tint * a; gl.enable(gl.SCISSOR_TEST); gl.clearColor(.028 * k, .028 * k, .032 * k, k);
           gl.scissor(Math.round(x0 * dpr), cv.height - Math.round(y1 * dpr), Math.round((x1 - x0) * dpr), Math.round((y1 - y0) * dpr)); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
         }
       }
@@ -172,7 +174,7 @@ if (SC) {
     const fade = new Map(), near = new Map(), known = new WeakSet();
     new ResizeObserver(() => { docH = main.offsetHeight; top = main.offsetTop; }).observe(main);
     const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) near.set(e.target, { el: e.target, r: radius(e.target), tint: e.target.matches('.filter,.search') ? .5 : .56 }); else near.delete(e.target);
+      if (e.isIntersecting) near.set(e.target, { el: e.target, r: radius(e.target), tint: .9 }); else near.delete(e.target);
     }), { rootMargin: '30% 0px' });
     const scan = () => document.querySelectorAll('main :is(.glass,.news,.filter,.search),.foot').forEach((el) => {
       if (known.has(el)) return; known.add(el); const f = el.closest('.rv'); if (f) fade.set(el, f); io.observe(el);
@@ -187,7 +189,7 @@ if (SC) {
       let s = side.get(host);
       if (!s) {
         const c = document.createElement('canvas'); c.className = 'glas'; c.setAttribute('aria-hidden', 'true'); host.prepend(c);
-        s = { L: layer(c, { place: (size) => size(host.clientWidth, host.clientHeight) }), e: { el: panel, r: 0, tint: .9 } }; side.set(host, s);
+        s = { L: layer(c, { place: (size) => size(host.clientWidth, host.clientHeight) }), e: { el: panel, r: 0, tint: .93 } }; side.set(host, s);
       }
       /* auf dem Handy füllt die Seite den ganzen Bildschirm: kein Rand, also auch keine Linse */
       s.e.r = radius(panel); const on = !!s.L && !s.L.lost && s.e.r > 0;
@@ -203,7 +205,7 @@ if (SC) {
         const c = root.classList, away = c.contains('gm-prep') && !c.contains('gm-mv'); /* Hauptseite ist gerade nicht zu sehen */
         if (!away) page.draw(near.values(), ptr);
         sideDraw();
-        if (first && !page.lost) { first = false; c.add('glw'); }
+        if (first && !page.lost && SC.v) { first = false; c.add('glw'); }
       };
       if (SC.reduce) { /* ruhiges Standbild: nur neu zeichnen, wenn sich etwas verschiebt */
         const again = () => requestAnimationFrame(() => SC.draw());
@@ -214,7 +216,7 @@ if (SC) {
 }
 
 /* ---- Info-Fenster ----
-   Es liegt über Text statt über dem Wärmebild. Chromium kann dort die Seite selbst brechen (SVG-Filter als
+   Es liegt über Text statt über dem Hintergrund. Chromium kann dort die Seite selbst brechen (SVG-Filter als
    backdrop-filter, Verschiebungskarte mit demselben Schliff); andere Browser behalten das Milchglas. */
 const modal = document.getElementById('modal');
 const chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
@@ -242,7 +244,7 @@ if (modal && chromium && CSS.supports('backdrop-filter', 'url(#a)')) {
     host.innerHTML = `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feImage href="${mapURL(w, h, parseFloat(getComputedStyle(modal).borderTopLeftRadius) || 0)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
       <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
-      ${ch(.8, 'r', '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')}${ch(1, 'g', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0')}${ch(1.26, 'bl', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0')}
+      ${ch(.985, 'r', '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')}${ch(1, 'g', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0')}${ch(1.015, 'bl', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0')}
       <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bl" mode="screen"/></filter>`;
     modal.style.backdropFilter = `url(#${id}) saturate(1.2)`; modal.classList.add('lens');
   };
