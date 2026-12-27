@@ -282,6 +282,7 @@ function mountPlant(A, host, zurueckZu) {
     view.setFull(card.classList.contains('pp-max'));
     if (view.hasXray) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="xr" aria-label="Innenleben zeigen" aria-pressed="false">${svg('xr')}</button>`);
     if (view.hasNight) tools.querySelector('[data-a="max"]').insertAdjacentHTML('beforebegin', `<button type="button" data-a="night" aria-label="Nachtansicht" aria-pressed="false">${svg('moon')}</button>`);
+    if (!sel) view.anflug();
     if (istNacht) nachts(true); // die Wetterdaten waren schneller da als das Modell
     load.classList.add('off');
   }).catch((e) => { console.error('kraftwerk', e); load.textContent = '3D-Modell konnte nicht geladen werden.'; });
@@ -498,8 +499,9 @@ function build(T, { card, stage, dots, onPick, A }) {
   if (mdl.shadowMax) { shMax = mdl.shadowMax; shD = 900; }
   if (mdl.near) { camera.near = mdl.near; camera.updateProjectionMatrix(); }
   camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
+  const MAXD = controls.maxDistance;
   let fly = null;
-  function flyTo(t, p, ms = 1100) { fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
+  function flyTo(t, p, ms = 1100) { landen(); fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const tmpBox = new T.Box3(), tmpV = new T.Vector3(), tmpS = new T.Sphere();
   function partBox(id) {
@@ -517,6 +519,22 @@ function build(T, { card, stage, dots, onPick, A }) {
     flyTo(c, c.clone().addScaledVector(dir, d));
   }
   function home() { flyTo(HOME.t.clone(), HOME.p.clone()); }
+  /* Anflug beim ersten Öffnen (mdl.anflug = { von: [x, y, z], ms }): die Kamera fliegt im Bogen um das Werk zur Gesamtansicht.
+     Winkel, Abstand und Höhe laufen getrennt, damit sie nicht quer durch die Gebäude fliegt. Jeder Druck aufs Bild oder „Überspringen“ kürzt ab. */
+  let an = null;
+  function anflug() {
+    const F = mdl.anflug; if (!F || !MOTION) return;
+    const um = (p) => { const d = p.clone().sub(HOME.t); return { r: Math.hypot(d.x, d.z), w: Math.atan2(d.z, d.x), h: p.y }; }, a = um(V3(...F.von)), b = um(HOME.p);
+    b.w = a.w + Math.atan2(Math.sin(b.w - a.w), Math.cos(b.w - a.w)); // kürzerer Weg herum
+    const weiter = Object.assign(document.createElement('button'), { type: 'button', className: 'pp-weiter', textContent: 'Überspringen' });
+    weiter.addEventListener('click', () => { card.focus({ preventScroll: true }); home(); }); stage.append(weiter);
+    an = { a, b, ms: F.ms, s: 0, n: 0, weiter }; stage.classList.add('pp-an'); controls.enabled = false; schwebe(0); kick();
+  }
+  function schwebe(k) {
+    const { a, b } = an, e = k * k * (3 - 2 * k), w = a.w + (b.w - a.w) * e, r = a.r * (b.r / a.r) ** e; // Abstand schrumpft je Bild um denselben Anteil, das wirkt gleichmäßig
+    controls.target.copy(HOME.t); camera.position.set(HOME.t.x + Math.cos(w) * r, a.h * (b.h / a.h) ** e, HOME.t.z + Math.sin(w) * r);
+  }
+  function landen() { if (!an) return; an.weiter.remove(); an = null; stage.classList.remove('pp-an'); controls.enabled = full || !coarse; }
 
   /* ---------- Punkte ---------- */
   const anchor = {};
@@ -566,6 +584,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   }
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointerup', (e) => {
+    if (an) { down = null; home(); return; }
     if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
     if (moved > 6) return; const id = pick(e); onPick(id);
   });
@@ -580,8 +599,8 @@ function build(T, { card, stage, dots, onPick, A }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   let full = false;
   function setFull(on) {
-    full = on; controls.enableZoom = on || !coarse; controls.enabled = on || !coarse;
-    canvas.style.touchAction = controls.enabled ? 'none' : 'pan-y';
+    full = on; controls.enableZoom = on || !coarse; controls.enabled = !an && (on || !coarse);
+    canvas.style.touchAction = on || !coarse ? 'none' : 'pan-y';
     needs = true;
   }
   canvas.addEventListener('wheel', (e) => { if (!full && !e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
@@ -620,6 +639,9 @@ function build(T, { card, stage, dots, onPick, A }) {
       controls.target.lerpVectors(fly.a.t, fly.b.t, e); camera.position.lerpVectors(fly.a.p, fly.b.p, e);
       if (k >= 1) fly = null;
     }
+    // Zeit aus den Bildern statt von der Uhr: Ruckler beim ersten Zeichnen verlängern den Anflug, statt ihn springen zu lassen
+    if (an && ++an.n > 3) { an.s += dt * 1000; const k = Math.min(1, an.s / an.ms); schwebe(k); if (k >= 1) landen(); }
+    controls.maxDistance = an || fly ? Infinity : Math.max(MAXD, Math.min(controls.maxDistance, camera.position.distanceTo(controls.target))); // nach einem abgebrochenen Anflug ohne Sprung zurück an die Grenze
     controls.update();
     if (env && camera.position.y < (mdl.minY || 1.6)) camera.position.y = mdl.minY || 1.6; // nicht unter die Landschaft
     shadowFit(controls.target, camera.position.distanceTo(controls.target));
@@ -662,8 +684,8 @@ function build(T, { card, stage, dots, onPick, A }) {
 
   return {
     highlight(id) { selId = id; paintSel(); },
-    focus, home,
-    dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(controls.maxDistance, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
+    focus, home, anflug,
+    dolly(f) { const d = camera.position.clone().sub(controls.target); const n = Math.min(MAXD, Math.max(controls.minDistance, d.length() * f)); flyTo(controls.target.clone(), controls.target.clone().add(d.setLength(n)), 500); kick(); },
     set(b) { mdl.set(b); kick(); }, setFull,
     hasNight: !!mdl.night, setNight(on) { nightT = on ? 1 : 0; kick(); },
     hasXray: shells.length > 0, setXray(on) {
@@ -1655,6 +1677,7 @@ function modelGas(c) {
   return {
     keepColors: true, // Auswahl hellt nur auf, damit Gas, Dampf und die echten Farben sichtbar bleiben
     HOME: { t: V3(-4, 19, 2), p: V3(196, 62, 208) }, maxDist: 650,
+    anflug: { von: [330, 200, -900], ms: 6000 }, // vom Rhein im Norden über die Ostseite mit dem Stadtfenster
     // Lage an der Lausward: der Rhein im Nordwesten, Hafenbecken im Süden, die Stadt mit dem Rheinturm im Osten
     umgebung: { schranken: [{ x: 107.75, z: -74.7, b: 7.5, d: 3.6, quer: true }], feld: [-155, -120, 145, 120], seed: 41, mond: [-0.8, 0.085, -0.6], fluss: { n: [-0.6, -0.8], ab: 270, breit: 330 },
       becken: [[190, 250, 1150, 325], [60, 480, 1150, 555]], platten: [platte],
