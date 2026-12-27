@@ -1342,6 +1342,7 @@ html{overflow-anchor:none}
 @media(max-width:720px){
   #c-aktie{min-height:230px}
   #card-aktien .seg{display:flex}#card-aktien .seg button{flex:1 0 auto;padding:9px 6px;font-size:12px;text-align:center}
+  #ak-seg .ak-1{display:none}#card-aktien #ak-seg button{padding-inline:clamp(2px,calc((100vw - 340px) / 9),6px)}
   .ak-l{gap:18px 10px}.ak-gr button{grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;min-height:50px;padding:6px 8px}
   .ak-gr .n{grid-column:1/-1}.ak-gr .v{font-size:12.5px}.ak-gr .k{font-size:12.5px}
 }
