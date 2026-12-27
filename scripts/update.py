@@ -625,9 +625,9 @@ PRESSEBEREICH = {
 PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:10d") + "&hl=de&gl=DE&ceid=DE:de", n, "Industrie") for n, q in PRESSEBEREICH.items()]
 # Forschungsinstitute melden sich seltener und selten mit Ereignissen wie Bau oder Auktion. Darum gelten bei ihnen 30 statt 10 Tage,
 # jede Meldung zu Energie zählt (forschung_passt), und sie haben eigene Plätze neben PRESSE_GESAMT.
-# Google lässt bei when:30d Treffer aus, deshalb wird weiter zurück gesucht und das Alter erst hier geprüft.
+# Mit Zeitangabe lässt Google immer wieder Treffer aus, ohne sie endet die Liste bei 100 Treffern. Darum beide Suchen, das Alter wird erst hier geprüft.
 FORSCHUNG = {"Fraunhofer ISE": "site:ise.fraunhofer.de/de/presse-und-medien", "Fraunhofer IEG": "site:ieg.fraunhofer.de/de/presse"}
-PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:90d") + "&hl=de&gl=DE&ceid=DE:de", n, "Deutschland") for n, q in FORSCHUNG.items()]
+PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + zeit) + "&hl=de&gl=DE&ceid=DE:de", n, "Deutschland") for n, q in FORSCHUNG.items() for zeit in (" when:90d", "")]
 # Websites der Unternehmen selbst: Treffer der Industrie-Suche von dort müssen ebenfalls wichtig sein
 HAEUSER = {
     "rwe.com": "RWE", "enbw.com": "EnBW", "eon.com": "E.ON", "uniper.energy": "Uniper", "vattenfall.com": "Vattenfall", "vattenfall.de": "Vattenfall", "sefe.eu": "SEFE",
