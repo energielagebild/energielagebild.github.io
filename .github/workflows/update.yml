@@ -11,7 +11,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: data-update
+  # je Branch eine eigene Warteschlange, damit ein Testlauf keinen wartenden Lauf auf main verdrängt
+  group: data-update-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

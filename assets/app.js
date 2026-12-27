@@ -2414,10 +2414,10 @@
     const dir = d3.mean(O, (o) => Math.sin(o.d[i] * Math.PI / 180)), dic = d3.mean(O, (o) => Math.cos(o.d[i] * Math.PI / 180)), R = Math.hypot(B, H), wg = sv('g', { class: 'ow-w', transform: `rotate(${Math.atan2(dir, dic) * 180 / Math.PI} ${B / 2} ${H / 2})` }, svg);
     wg.style.setProperty('--ow-s', Math.max(2.4, 60 / Math.max(3, d3.mean(O, (o) => o.w[i]))).toFixed(1) + 's');
     d3.range(-R / 2, R / 2, 19).forEach((x, n) => sv('path', { d: `M${B / 2 + x},${H / 2 - R / 2}V${H / 2 + R / 2}`, style: `animation-delay:-${(n * 1.7 % 5).toFixed(1)}s` }, wg));
-    [['NL', 5.93, 51.27], ['BE', 5.98, 50.62], ['DE', 6.5, 51.1]].forEach(([n, lo, la]) => { const [x, y] = proj([lo, la]); if (x > 8 && x < B - 8) sv('text', { x, y, class: 'ow-l' }, svg).textContent = n; });
+    [['NL', 5.93, 51.27], ['DE', 6.5, 51.1]].forEach(([n, lo, la]) => { const [x, y] = proj([lo, la]); if (x > 8 && x < B - 8) sv('text', { x, y, class: 'ow-l' }, svg).textContent = n; });
     O.forEach((o) => { const [x, y] = proj(o.ll), [k, txt] = wmo(o.code[i], o.tag[i]), m = el('div', 'ow-o'), z = el('span', 'ow-oz'); m.style.left = x + 'px'; m.style.top = y + 'px'; m.style.setProperty('--dx', Math.round(Math.max(46 - x, Math.min(0, B - 46 - x))) + 'px'); /* Schilder bleiben im Bild */ z.append(wxIcon(k), el('b', null, deg0(o.t[i]) + '°')); m.append(z, el('span', 'ow-on', o.ort), flach ? '' : el('small', null, txt)); karte.append(m); });
     const au = (x) => hhmm(x), tg = Math.max(0, O[0].auf.findIndex((x) => berlinDay(new Date(x * 1000)) === berlinDay()));
-    karte.append(el('p', 'ow-au', `Sonne ${au(O[0].auf[tg])} bis ${au(O[0].unter[tg])}`));
+    karte.append(el('p', 'ow-au', `Sonne ${au(O[0].auf[tg])}–${au(O[0].unter[tg])}`));
     karte.setAttribute('role', 'img'); karte.setAttribute('aria-label', O.map((o) => `${o.ort}: ${wmo(o.code[i], o.tag[i])[1]}, ${deg0(o.t[i])} Grad`).join('; '));
   }
 
