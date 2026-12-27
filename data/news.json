@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-26T21:07:11Z",
+ "stand": "2026-12-27T00:46:57Z",
  "rows": [
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T00:00:00+00:00",
+   "titel": "Inside The U.S. Oil Play Unlocking Iraq’s 12 Million Bpd Megafield Reset",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Inside-The-US-Oil-Play-Unlocking-Iraqs-12-Million-Bpd-Megafield-Reset.html",
+   "teaser": "As Iraq pushes OPEC+ to raise its quota to 5.9 million barrels per day (bpd) while pursuing a long-term domestic capacity target of 10 million bpd by 2030–2032, Baghdad last week signed deals with U.S. majors ExxonMobil and Chevron to respectively develop the supergiant Majnoon and West Qurna 2 oilfields.",
+   "titel_de": "Inside The U.S. Oil Play, das den 12-Millionen-Bpd-Megafield-Reset des Irak freischaltet",
+   "teaser_de": "Während der Irak die OPEC+ dazu drängt, seine Quote auf 5,9 Millionen Barrel pro Tag (bpd) zu erhöhen und gleichzeitig ein langfristiges inländisches Kapazitätsziel von 10 Millionen bpd bis 2030–2032 verfolgt, unterzeichnete Bagdad letzte Woche Verträge mit den US-Großkonzernen ExxonMobil und Chevron zur Erschließung der riesigen Ölfelder Majnoon und West Qurna 2."
+  },
   {
    "datum": "2026-12-26",
    "ts": "2026-12-26T20:00:00+00:00",
@@ -8,16 +19,19 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-Hidden-Cost-of-the-Worlds-Nuclear-Revival.html",
-   "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy."
+   "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy.",
+   "titel_de": "Die versteckten Kosten der weltweiten Wiederbelebung der Atomkraft",
+   "teaser_de": "Weltweit findet eine Renaissance der Kernenergie statt, da Regierungen versuchen, ihren Energiemix zu diversifizieren und die Abhängigkeit von fossilen Brennstoffen zu verringern, um die Energiesicherheit zu erhöhen. Kernenergie kann mehrere Jahrzehnte lang reichlich sauberen Strom liefern, und das mit größerer Zuverlässigkeit als erneuerbare Energien."
   },
   {
    "datum": "2026-12-26",
-   "ts": "2026-12-26T19:00:02+00:00",
+   "ts": "2026-12-26T19:20:00+00:00",
    "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
    "region": "Industrie",
-   "quelle": "The Motley Fool",
-   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOS1JFM21CeHVrZzY0VTd6OE82and1Y1hzWDJZcHdhLU9EVlUycE1VUktlV2hQekJydnNfdzYtNHBNQWdTNWttd1I5QUxOeFdDSkJrTHdubWRDUFFrbnZvTm1mZGs2T3RQTUo0aDNhcHJIUlNabTFXZlpwOHZwb3ZjYmExeFpQNzk1cDNpLUNnS192T2JGalhmbUVfcmdicHNCVGZLcHJHNk05S19XYmtGTHUzVW1iVVU?oc=5",
-   "teaser": ""
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
+   "teaser": "",
+   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
    "datum": "2026-12-26",
@@ -125,17 +139,6 @@
    "teaser": "Japan has ambitious plans for nuclear energy expansion after more than a decade spent shifting away from it. Its nuclear energy goals support the government’s plans for broader decarbonisation. However, several challenges could prevent Japan from reaching its green transition targets unless it doubles down on its efforts to accelerate the shift.",
    "titel_de": "Japans nukleares Comeback hat nicht mehr viel Zeit",
    "teaser_de": "Japan hat ehrgeizige Pläne für den Ausbau der Kernenergie, nachdem es mehr als ein Jahrzehnt damit verbracht hat, sich von ihr abzuwenden. Seine Ziele im Bereich der Kernenergie unterstützen die Pläne der Regierung für eine umfassendere Dekarbonisierung. Allerdings könnten mehrere Herausforderungen Japan daran hindern, seine Ziele für die grüne Transformation zu erreichen, wenn es seine Bemühungen zur Beschleunigung des Wandels nicht verdoppelt."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T16:00:00+00:00",
-   "titel": "Syria’s Energy Comeback Threatens Russia’s Middle Eastern Ambitions",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Middle-East/Syrias-Energy-Comeback-Threatens-Russias-Middle-Eastern-Ambitions.html",
-   "teaser": "The contracts signed last week by four Saudi Arabian companies with Hunt International Middle East in Damascus mark the onset of the next key phase in the rebuilding of Syria’s oil, gas, and power infrastructure following the removal of Bashar al-Assad in December 2025 that was catalysed by the West.",
-   "titel_de": "Syriens Energie-Comeback bedroht Russlands Ambitionen im Nahen Osten",
-   "teaser_de": "Die Verträge, die letzte Woche von vier saudischen Unternehmen mit Hunt International Middle East in Damaskus unterzeichnet wurden, markieren den Beginn der nächsten wichtigen Phase beim Wiederaufbau der syrischen Öl-, Gas- und Energieinfrastruktur nach dem vom Westen vorangetriebenen Sturz von Baschar al-Assad im Dezember 2025."
   },
   {
    "datum": "2026-12-24",
@@ -371,6 +374,16 @@
    "art": "presse"
   },
   {
+   "datum": "2026-12-21",
+   "ts": "2026-12-21T15:00:00+00:00",
+   "titel": "Uniper schließt Verkauf seiner 20-prozentigen Beteiligung an der Gaspipeline OPAL an Hy24 erfolgreich ab",
+   "region": "Industrie",
+   "quelle": "Uniper",
+   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNUUpaSzFSazlKZS16cDliQ280a2NQanczVTNidUVpd2otUWRkb0lTSkFOZm5rWjdIVkNfbXhMNEoxX2k0LVdJaEozR01KNnl3cTc2ZVhSMGlvQ0RMbzNPY3JWcndNMXVWUVI1dHZtdTBTOGY0X2hsMHA1VUM3eW5hYTZIX1pRMDhJNHpFNjVkN3lHcHFVT1JFR3hSYnd0dW1tS0VIUzZFRFhYaHlqZ1hZeEZxazU1OHlTQU5uMTR4X2tueXdjR1h2bmQ5R0I4ZEh6ODZHR1Z3?oc=5",
+   "teaser": "",
+   "art": "presse"
+  },
+  {
    "datum": "2026-12-19",
    "ts": "2026-12-19T19:27:47+00:00",
    "titel": "Wasserstoff statt Diesel im Bus - rechnet sich das?",
@@ -433,27 +446,6 @@
    "teaser": "Preview 2027 - Special Dispatch from the EU, France, Poland, Italy, Croatia and Germany s.amelang Thu, 17 Dec 2026 - 13:36",
    "titel_de": "Vorschau 2027 – Sondersendung aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland",
    "teaser_de": "Vorschau 2027 – Sonderbotschaft aus der EU, Frankreich, Polen, Italien, Kroatien und Deutschland am Donnerstag, 17. Dezember 2026 – 13:36 Uhr"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-16T23:01:00+00:00",
-   "titel": "Climate change will drive ‘catastrophic’ mass coral bleaching over next six months",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/climate-change-will-drive-catastrophic-mass-coral-bleaching-over-next-six-months",
-   "teaser": "The world’s coral reefs will face a mass bleaching event over the next six months, resulting in “catastrophic” damage, including…",
-   "titel_de": "Der Klimawandel wird in den nächsten sechs Monaten zu einer „katastrophalen“ Massenbleiche von Korallen führen",
-   "teaser_de": "Die Korallenriffe der Welt werden in den nächsten sechs Monaten einer Massenbleiche ausgesetzt sein, die zu „katastrophalen“ Schäden führen wird, darunter…"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-16T23:00:00+00:00",
-   "titel": "Fortschritt beim Netzausbau: Bundesnetzagentur genehmigt weiteren Kabeltunnel unter der Elbe",
-   "region": "Deutschland",
-   "quelle": "Bundesnetzagentur",
-   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261217_V48.html",
-   "teaser": "",
-   "art": "presse"
   }
  ]
 }
