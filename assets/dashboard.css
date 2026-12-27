@@ -133,6 +133,11 @@
   .st-k-r{grid-template-columns:minmax(0,1fr);gap:10px}.ow{min-height:290px;gap:12px}.st-k{padding:16px 14px 12px}.st-z{min-height:42px;font-size:15.5px}
   .teile{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*clamp(14px,3.4vw,44px));padding:0 clamp(14px,3.4vw,44px)}.teile::-webkit-scrollbar{display:none}
   .teile a{flex:none;min-height:42px;padding:0 14px}
+  /* Sprungmarken bleiben unter dem Laufband stehen, der Abschnitt im Bild ist hell. Ziele halten den Platz der Leiste frei (zielY() in app.js). */
+  .teile{position:sticky;top:var(--oben,env(safe-area-inset-top));z-index:40;padding-block:8px}
+  .teile.fest{background:#060607;box-shadow:0 1px rgba(255,255,255,.1)}
+  .teile a.on{background:var(--fg);border-color:var(--fg);color:#060607}
+  .teile~*,.teile~* [id]{scroll-margin-top:50px}
   .tabs{top:auto;bottom:0;left:0;right:0;transform:none;gap:0;height:var(--tabs);padding:0 4px env(safe-area-inset-bottom);box-sizing:border-box;align-items:stretch;background:#060607;border-top:1px solid rgba(255,255,255,.1)}
   .tabs a{position:relative;flex:1 1 0;min-width:0;height:auto;flex-direction:column;justify-content:center;gap:3px;padding:0;border-radius:0;font-size:11px;letter-spacing:0;color:#a3a3b0}
   .tabs .ph{display:block;width:25px;height:25px}

@@ -329,8 +329,11 @@ def ec_mix(von, bis):
     auch mit Daten, die Tage zu früh enden: fehlen die letzten sechs Stunden, gilt das als Ausfall."""
     pp = getjson(f"{EC}/public_power?country=de&start={von.isoformat()}&end={bis.isoformat()}")
     soll = min(tag_unix(bis + timedelta(days=1)), NOW.timestamp()) - 6 * 3600
-    if last_load_t(pp) < soll:
-        raise ValueError(f"Daten enden schon {datetime.fromtimestamp(last_load_t(pp), BERLIN):%d.%m. %H:%M}")
+    # Der Ökostrom-Anteil kann Tage vor der Last enden (27.12.2026), darum zählt der ältere von beiden
+    anteil = [t for t, v in zip(pp["unix_seconds"], ee_anteil(pp) or []) if v is not None]
+    ende = min(last_load_t(pp), anteil[-1] if anteil else 0)
+    if ende < soll:
+        raise ValueError(f"Daten enden schon {datetime.fromtimestamp(ende, BERLIN):%d.%m. %H:%M}")
     return pp
 
 
@@ -540,7 +543,7 @@ try:
             pp = power_today(code)
             sh = next((mean(p["data"]) for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
             if sh is not None:
-                out.append({"land": name, "code": code.upper(), "anteil": round(min(sh, 100), 1)})
+                out.append({"land": name, "code": code.upper(), "anteil": round(sh, 1)})
         except Exception as e:
             log.append(f"  europa {code}: {e}")
     if len(out) >= 5:

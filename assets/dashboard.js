@@ -33,7 +33,7 @@ window.DASH = (() => {
   /* zeigt ein Thema an; true, wenn es vorher nicht zu sehen war */
   const zeige = (id) => {
     if ($('.thema.an').dataset.thema === id) return false;
-    $$('.thema').forEach((x) => x.classList.toggle('an', x.dataset.thema === id)); markiere(id); return true;
+    $$('.thema').forEach((x) => x.classList.toggle('an', x.dataset.thema === id)); markiere(id); teilBald(); return true;
   };
   const markiere = (id) => $$('#tabs a').forEach((a) => { const on = a.dataset.thema === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   markiere($('.thema.an').dataset.thema);
@@ -45,6 +45,32 @@ window.DASH = (() => {
     const rand = y < 40 || y + innerHeight > document.documentElement.scrollHeight - 60;
     if (rand || y < yWende - 16) { k.remove('fab-weg'); clearTimeout(fabUhr); if (!rand) fabUhr = setTimeout(() => k.add('fab-weg'), 3000); } else if (y > yWende + 16) k.add('fab-weg');
   }, { passive: true });
+
+  /* Handy: Die Sprungmarken bleiben beim Lesen oben stehen und zeigen, welcher Abschnitt gerade zu sehen ist (Toms Wunsch, 27.12.2026; dashboard.css).
+     Am PC scrollen sie mit, dort ist keine markiert. */
+  const schmal = matchMedia('(max-width:720px)');
+  let teilBild = 0;
+  const teil = (id) => {
+    const n = $('.thema.an .teile'); if (!n) return;
+    n.querySelectorAll('a').forEach((a) => {
+      const on = a.hash === '#' + id; if (on === a.classList.contains('on')) return;
+      a.classList.toggle('on', on); if (!on) { a.removeAttribute('aria-current'); return; }
+      a.setAttribute('aria-current', 'true'); n.scrollTo({ left: a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    });
+  };
+  const teilPruefen = () => {
+    teilBild = 0; const n = $('.thema.an .teile'); if (!n) return;
+    if (!schmal.matches) { n.classList.remove('fest'); teil(''); return; }
+    const b = n.getBoundingClientRect(), oben = parseFloat(getComputedStyle(n).top) || 0;
+    n.classList.toggle('fest', scrollY > 0 && b.top <= oben + 1);
+    if (document.documentElement.classList.contains('fahrt')) return; /* unterwegs nicht jeden Abschnitt aufleuchten lassen */
+    const ids = [...n.querySelectorAll('a')].map((a) => a.hash.slice(1));
+    const ende = scrollY > 0 && scrollY + innerHeight > document.documentElement.scrollHeight - 4;
+    teil(ende ? ids[ids.length - 1] : ids.filter((id) => document.getElementById(id).getBoundingClientRect().top <= b.bottom + innerHeight * .25).pop() || ids[0]);
+  };
+  const teilBald = () => { teilBild = teilBild || requestAnimationFrame(teilPruefen); };
+  addEventListener('scroll', teilBald, { passive: true }); ['resize', 'fahrt-ende'].forEach((e) => addEventListener(e, teilBald));
+  $$('.teile').forEach((n) => n.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && schmal.matches) teil(a.hash.slice(1)); }));
 
   /* Veränderungen sind überall grün oder rot (Toms Wunsch, 27.12.2026): Grün ist die günstige Richtung, also mehr Ökostrom oder Gasvorrat, aber
      sinkende Preise, weniger Verbrauch und weniger CO₂. gut = 1: mehr ist günstig, gut = -1: weniger ist günstig. */

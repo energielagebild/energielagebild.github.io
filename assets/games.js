@@ -511,7 +511,8 @@
 
   /* ---------- Vier Leitungen ---------- */
   const LV = ['Leicht', 'Mittel', 'Knifflig', 'Schwer'];
-  const raetselOrder = S.raetsel ? shuffle(S.raetsel.map((_, i) => i), rng(hash('raetsel-v1'))) : [];
+  /* Die ersten elf Rätsel in der Reihenfolge vom Start, spätere der Reihe nach dahinter: So ändert ein neues Rätsel nie das von heute. */
+  const raetselOrder = S.raetsel ? [...shuffle(S.raetsel.slice(0, 11).map((_, i) => i), rng(hash('raetsel-v1'))), ...S.raetsel.slice(11).map((_, i) => i + 11)] : [];
   const pickGroups = (day) => {
     if (S.raetsel && S.raetsel.length) return S.raetsel[raetselOrder[mod(DAYNO - 1, raetselOrder.length)]].slice().sort((a, b) => a.l - b.l);
     const r = rng(hash('leitungen-v1-' + day));
