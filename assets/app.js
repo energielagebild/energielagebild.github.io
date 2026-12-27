@@ -2144,8 +2144,14 @@
     const ic = ICONS[id]; if (!ic) return; const s = sv('svg', { viewBox: '0 0 24 24', class: 'ico ico-' + id, 'aria-hidden': 'true' }); const f = ICOL[ic[0]] ? ICOL[ic[0]]() : '#ffffff'; s.style.setProperty('--ic', f); if (!RICHT[id] || id === 'thg') card.style.setProperty('--glut', ICOL[ic[0]] ? f : NEUTRAL); s.innerHTML = ic[1]; card.prepend(s); card.classList.add('has-ico');
   }
 
+  /* Deutschland trägt im Vergleich genau die Zahl der Startseite, solange beide von heute sind */
+  const euRows = () => {
+    if (!S.europa) return [];
+    const tag = (o) => (o && o.stand ? berlinDay(new Date(o.stand)) : null), ee = kRow('ee_heute'), gleich = ee && tag(S.europa) === tag(S.mix);
+    return rows(S.europa).map((r) => (gleich && r.code === 'DE' ? { ...r, anteil: +ee.wert } : r));
+  };
   function drawEuropa() {
-    const box = $('#c-europa'); const rs = S.europa ? rows(S.europa) : [];
+    const box = $('#c-europa'); const rs = euRows();
     if (!rs.length) { box.replaceChildren(el('p', 'err', 'Der Europa-Vergleich erscheint nach dem nächsten Update.')); return; }
     const d = rs.map((r) => ({ label: r.land, code: r.code, v: +r.anteil })).sort((a, b) => b.v - a.v);
     box.replaceChildren(...d.map((r) => { const t = el('div', 't wf' + (r.label === 'Deutschland' ? ' de' : '') + (lum(r.v / 100) ? "" : " dark")); t.style.background = wert(r.v / 100); const pc = el('div', 'pc', nf(r.v, 0)); pc.append(el('small', null, '%')); t.append(el('div', 'code', r.code || ''), pc, el('div', 'nm', r.label)); t.title = `${r.label}: ${nf(r.v, 1)} % Ökostrom an der Last`; t.dataset.code = r.code || ''; t.tabIndex = 0;
@@ -2178,8 +2184,8 @@
     try { G.geo = await loadGeo(); } catch (e) { G.started = false; return; }
     const feats = G.geo.countries; const de = feats.find((f) => f.id === 'DE'); const deC = de ? d3.geoCentroid(de) : [10, 51];
     feats.forEach((f) => { f.c = d3.geoCentroid(f); f.dist = d3.geoDistance(f.c, deC); });
-    const data = () => { const m = new Map(); (S.europa ? rows(S.europa) : []).forEach((r) => m.set(r.code, r)); return m; };
-    const rankOf = () => { const rs = (S.europa ? rows(S.europa) : []).slice().sort((x, y) => y.anteil - x.anteil); return new Map(rs.map((r, i) => [r.code, [i + 1, rs.length]])); };
+    const data = () => { const m = new Map(); euRows().forEach((r) => m.set(r.code, r)); return m; };
+    const rankOf = () => { const rs = euRows().sort((x, y) => y.anteil - x.anteil); return new Map(rs.map((r, i) => [r.code, [i + 1, rs.length]])); };
     /* Ausschnitt nur aus den Ländern der Rangliste, ohne ferne Inseln und Überseegebiete (Svalbard, Kanaren, Französisch-Guayana …) */
     const inEu = (p) => { const c = d3.geoCentroid({ type: 'Polygon', coordinates: p }); return c[0] > -25 && c[0] < 45 && c[1] > 34 && c[1] < 72 && !(c[0] < -5 && c[1] > 65); };
     feats.forEach((f) => { const gm = f.geometry; const ps0 = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : []; f.eu = { type: 'Feature', id: f.id, properties: f.properties, geometry: { type: 'MultiPolygon', coordinates: ps0.filter(inEu) } }; });
