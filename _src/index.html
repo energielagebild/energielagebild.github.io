@@ -471,7 +471,6 @@
         <div class="c-h"><h3>Leistung ist nicht Strommenge</h3><span class="tag" id="le-tag"></span></div>
         <p class="sub">Leistung in Gigawatt sagt, was eine Anlage höchstens kann. Die Strommenge in Gigawattstunden sagt, was sie wirklich geliefert hat.</p>
         <div class="wk-lei" id="c-leistung"></div>
-        <div class="legend" id="le-legend"></div>
         <p class="note">Mittel über alle Anlagen. Neue Anlagen an guten Standorten schaffen mehr.</p>
       </article>
     </div>
@@ -538,8 +537,8 @@
         <p class="sub">Ein Kubikmeter Wasserstoff enthält nur knapp ein Drittel der Energie von Erdgas. Halb Wasserstoff heißt deshalb nicht halb so viel CO₂.</p>
         <div class="wk-h2">
           <div>
-            <div class="wk-tanks fest" id="h2b-tanks" style="--n:2"></div>
-            <div class="wx-time wk-reg"><span>Wasserstoff</span><input type="range" id="h2b-r" min="0" max="100" step="1" value="50" aria-label="Anteil Wasserstoff am Gas"><b id="h2b-v"></b></div>
+            <div class="tanks" id="h2b-tanks"></div>
+            <div class="mo-ctrl"><span>Wasserstoff</span><input type="range" id="h2b-r" min="0" max="100" step="1" value="50" aria-label="Anteil Wasserstoff am Gas"><b id="h2b-v"></b></div>
           </div>
           <div class="chart" id="c-h2bei" role="img" aria-label="Kurve: gespartes CO₂ je nach Anteil Wasserstoff im Erdgas"></div>
         </div>
@@ -647,15 +646,15 @@
       <article class="c glass s12 rv wk" id="card-mix" data-upd="w_strom">
         <div class="c-h"><h3>Strommix der Welt</h3></div>
         <p class="sub">Woraus die Länder ihren Strom machen. Deutschland steht immer zum Vergleich daneben, die übrigen Länder kannst du wählen.</p>
-        <div class="wk-mix" id="c-mix"></div>
+        <div class="chart" id="c-mix"></div>
         <div class="legend" id="mix-legend"></div>
         <div class="kw-fl" id="mix-wahl" role="group" aria-label="Länder wählen"></div>
       </article>
       <article class="c glass s8 rv wk" id="card-kohle" data-upd="w_strom">
         <div class="c-h"><h3>Kohle gegen Erneuerbare</h3></div>
         <p class="sub">Weltweite Stromerzeugung: 2025 lagen die Erneuerbaren zum ersten Mal vorn.</p>
+        <div class="minis" id="kohle-minis"></div>
         <div class="chart" id="c-kohle" role="img" aria-label="Linien: weltweiter Strom aus Kohle, Erneuerbaren, Gas und Kernenergie seit 2000"></div>
-        <div class="legend" id="kohle-legend"></div>
       </article>
       <article class="c glass s4 rv" data-upd="ember">
         <div class="c-h"><h3>Wer deckt den neuen Strombedarf?</h3></div>
@@ -673,20 +672,20 @@
       </article>
       <article class="c glass s6 rv wk" id="card-china" data-upd="w_zubau">
         <div class="c-h"><h3>China und der Rest der Welt</h3><span class="tag" id="cn-tag"></span></div>
-        <p class="sub">Neue Solar- und Windleistung in einem Jahr. Ein Kästchen sind 5&nbsp;Gigawatt.</p>
+        <p class="sub">Neue Solar- und Windleistung in einem Jahr. Ein Feld sind 5&nbsp;Gigawatt.</p>
         <div class="wk-china" id="c-china"></div>
         <div class="legend" id="cn-legend"></div>
       </article>
       <article class="c glass s12 rv wk" id="card-kosten" data-upd="w_kosten">
         <div class="c-h"><h3>Was neuer Strom kostet</h3><span class="tag" id="ko-tag"></span></div>
         <p class="sub">Vollkosten neuer Anlagen im weltweiten Mittel, in US-Dollar je Megawattstunde. Bei „Wer den Strompreis macht“ geht es dagegen um die laufenden Kosten von Kraftwerken, die schon stehen.</p>
-        <div class="chart" id="c-kosten"></div>
-        <p class="wk-text" id="ko-text" aria-live="polite"></p>
+        <div class="km100" id="c-kosten"></div>
       </article>
       <article class="c glass s12 rv wk" id="card-co2w" data-upd="w_co2">
         <div class="c-h"><h3>CO₂-Ausstoß der Welt</h3><span class="tag" id="co-tag"></span></div>
         <p class="sub">CO₂ aus Kohle, Öl, Gas und Zement. Wer die Rangliste anführt, hängt davon ab, wie man zählt.</p>
         <div class="c-ctl"><div class="seg" id="co-seg" role="tablist" aria-label="Rangliste"><span class="seg-ind" aria-hidden="true"></span><button type="button" role="tab" aria-selected="true" data-v="heute">Heute</button><button type="button" role="tab" aria-selected="false" data-v="kopf">Pro Kopf</button><button type="button" role="tab" aria-selected="false" data-v="seit">Seit 1750</button></div></div>
+        <div class="minis" id="co-minis"></div>
         <div class="wk-zwei">
           <div class="chart" id="c-co2w" role="img" aria-label="Kurve: weltweiter CO₂-Ausstoß seit 1960, darunter die jährliche Veränderung"></div>
           <div><h4 id="co-h"></h4><div id="co-rang"></div></div>
