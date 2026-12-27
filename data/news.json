@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T16:10:20Z",
+ "stand": "2026-12-27T18:51:08Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -50,6 +50,16 @@
    "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy.",
    "titel_de": "Die versteckten Kosten der weltweiten Wiederbelebung der Atomkraft",
    "teaser_de": "Weltweit findet eine Renaissance der Kernenergie statt, da Regierungen versuchen, ihren Energiemix zu diversifizieren und die Abhängigkeit von fossilen Brennstoffen zu verringern, um die Energiesicherheit zu erhöhen. Kernenergie kann mehrere Jahrzehnte lang reichlich sauberen Strom liefern, und das mit größerer Zuverlässigkeit als erneuerbare Energien."
+  },
+  {
+   "datum": "2026-12-26",
+   "ts": "2026-12-26T19:20:00+00:00",
+   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
+   "teaser": "",
+   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
    "datum": "2026-12-26",
@@ -269,7 +279,8 @@
    "region": "Industrie",
    "quelle": "The Maritime Executive",
    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "BP nutzt den Gewinn aus hohen Energiepreisen, um die Auszahlung von Deepwater Horizon zu finanzieren"
   },
   {
    "datum": "2026-12-23",
@@ -332,16 +343,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T13:40:00+00:00",
-   "titel": "Is BP (BP) Stock Outpacing Its Oils-Energy Peers This Year?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNbTIyMUhEQ0RFRnRMQWRPZEVaZVJZeGV3bFI1M25nWWRpNVI2cHg1bDRXSEctZi1MTnE2dFg3YjdFYkRWNy04S2Myb0cxTzhDUWc1bTd1ZGFVc0t2eE85YzNkX2diTG5FZ1gwSGxiVEFXWUEyby1IR2o2ZGNRQTZmUktzbTZSTVJrMEE?oc=5",
-   "teaser": "",
-   "titel_de": "Übertrifft die BP-Aktie (BP) in diesem Jahr ihre Konkurrenten im Öl- und Energiesektor?"
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-22T13:09:21+00:00",
    "titel": "Bekanntmachung TenneT TSO GmbH Kartierungsarbeiten",
    "region": "Industrie",
@@ -392,16 +393,6 @@
    "art": "presse"
   },
   {
-   "datum": "2026-12-21",
-   "ts": "2026-12-21T15:00:00+00:00",
-   "titel": "Uniper schließt Verkauf seiner 20-prozentigen Beteiligung an der Gaspipeline OPAL an Hy24 erfolgreich ab",
-   "region": "Industrie",
-   "quelle": "Uniper",
-   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNUUpaSzFSazlKZS16cDliQ280a2NQanczVTNidUVpd2otUWRkb0lTSkFOZm5rWjdIVkNfbXhMNEoxX2k0LVdJaEozR01KNnl3cTc2ZVhSMGlvQ0RMbzNPY3JWcndNMXVWUVI1dHZtdTBTOGY0X2hsMHA1VUM3eW5hYTZIX1pRMDhJNHpFNjVkN3lHcHFVT1JFR3hSYnd0dW1tS0VIUzZFRFhYaHlqZ1hZeEZxazU1OHlTQU5uMTR4X2tueXdjR1h2bmQ5R0I4ZEh6ODZHR1Z3?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
    "datum": "2026-12-19",
    "ts": "2026-12-19T19:27:47+00:00",
    "titel": "Wasserstoff statt Diesel im Bus - rechnet sich das?",
@@ -409,6 +400,16 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/wirtschaft/energie/oepnv-wasserstoff-100.html",
    "teaser": "Die hohen Spritpreise treiben auch die Kosten im Nahverkehr in die Höhe. Ein Brandenburger Landkreis hofft auf neue, klimafreundliche Wasserstoff-Busse. Doch lohnt sich der Umstieg wirklich? Von Tom Garus und Phillip Manske."
+  },
+  {
+   "datum": "2026-12-19",
+   "ts": "2026-12-19T09:00:00+00:00",
+   "titel": "Deutschland knackt Marke von drei Millionen Batteriespeichern",
+   "region": "Industrie",
+   "quelle": "BSW-Solar",
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONVMzUGMxY2x2bVUtcERKSjNkazdoWjVKVzBGZGN4eUowdDI1RmxERzFvUGJEVVJuMDlNa3BzcDV0bFBuekdkd3gtekNoMUItbGtzdzNYeFBvQkFoT1EtVkxGSGdXVzlGaG1FSlg3TWtEWVhhODY2aS01UmVuMDBMZWMwcHlwTTVpejlJRlRXNUJZbGlYNTRSZENWendQa2pVR0dVeTFIcw?oc=5",
+   "teaser": "",
+   "art": "presse"
   },
   {
    "datum": "2026-12-18",
@@ -442,17 +443,6 @@
    "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
    "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
    "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
-  },
-  {
-   "datum": "2026-12-17",
-   "ts": "2026-12-17T17:56:27+00:00",
-   "titel": "Q&A: What Andy Burnham’s UK ‘10-year plan’ means for climate, energy and nature",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/qa-what-andy-burnhams-uk-10-year-plan-means-for-climate-energy-and-nature",
-   "teaser": "UK prime minister Andy Burnham’s new 10-year plan says the country will “not turn away from tackling” the “national security”…",
-   "titel_de": "Fragen und Antworten: Was Andy Burnhams britischer „10-Jahres-Plan“ für Klima, Energie und Natur bedeutet",
-   "teaser_de": "Der neue 10-Jahres-Plan des britischen Premierministers Andy Burnham besagt, dass das Land „sich nicht von der Bewältigung“ der „nationalen Sicherheit“ abwenden wird …"
   },
   {
    "datum": "2026-12-10",
