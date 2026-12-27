@@ -4,9 +4,9 @@
 window.WELTKARTEN = (H) => {
   const { S, $, el, sv, nf, ET, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first } = H;
   Object.assign(S, { prLand: 'welt', prArt: 'ges', mixWahl: ['Indien', 'China', 'USA', 'EU', 'Frankreich'], zuArt: 'solar', coArt: 'heute', rzArt: 'welt', woArt: 'sommer', koWahl: 'windland', h2Vol: 50 });
-  const WEISS = '#f5f5f7', H2 = '#7fe9ff';
+  const WEISS = '#f5f5f7', H2 = '#d3d8e0';
   /* Veränderungen: Grün ist die günstige Richtung, Rot die ungünstige (Toms Wunsch, 27.12.2026) */
-  const GUT = '#57e36b', SCHLECHT = '#ff6b70';
+  const GUT = '#3ddc74', SCHLECHT = '#ff5a62';
   /* Symbole: Phosphor Icons (duotone, MIT-Lizenz) */
   const IC = {
     windland: '<path d="M176,232H80l10.27-71.89,17.63-30,58.46,34.41Z" opacity="0.2"/><path d="M224,224H182.94l-6.3-44.12,3.24,1.91a16,16,0,0,0,21.91-5.67l12-20.34a16,16,0,0,0-5.67-21.91l-35-20.61,40.69-69.13a16,16,0,0,0-5.67-21.91l-20.34-12a16,16,0,0,0-21.91,5.67l-20.61,35L76.12,10.22a16,16,0,0,0-21.91,5.67l-12,20.33a16,16,0,0,0,5.67,21.92l35,20.61L42.21,147.88a16,16,0,0,0,5.67,21.91l20.34,12a15.57,15.57,0,0,0,10.58,2L73.06,224H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16Zm-24-76.34L188,168l-69.13-40.69,12-20.35ZM179.66,24,200,36l-40.69,69.14L139,93.17ZM56,44.35,68,24,137.14,64.7l-12,20.35ZM76.34,168,56,156,96.69,86.86l20.36,12Zm12.88,56L98,162.8l12.77-21.7L159,169.5l7.79,54.5Z"/>',
@@ -17,7 +17,7 @@ window.WELTKARTEN = (H) => {
     erdw: '<path d="M152,138V48a32,32,0,0,0-64,0v90a56,56,0,1,0,64,0Zm-32,70a24,24,0,1,1,24-24A24,24,0,0,1,120,208Z" opacity="0.2"/><path d="M128,153V48a8,8,0,0,0-16,0V153a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232ZM177.3,80.77a8,8,0,0,1,2.33-11.07c15-9.79,26.87-4.75,35.51-1.06C223,72,227.76,74,235.63,68.89a8,8,0,0,1,8.74,13.41C237.88,86.53,232,88,226.69,88c-7,0-12.92-2.54-17.83-4.63C201,80,196.24,78,188.37,83.11A8,8,0,0,1,177.3,80.77Zm69.4,22.46a8,8,0,0,1-2.33,11.07C237.88,118.53,232,120,226.69,120c-7,0-12.92-2.54-17.83-4.63-7.87-3.36-12.62-5.38-20.49-.25a8,8,0,0,1-8.74-13.41c15-9.79,26.87-4.75,35.51-1.06,7.87,3.36,12.62,5.39,20.49.25A8,8,0,0,1,246.7,103.23Z"/>',
     sth: '<path d="M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z" opacity="0.2"/><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/>'
   };
-  const KOF = { windland: ET.wind, solar: ET.solar, wasser: ET.wasser, windsee: ET.wind, bio: ET.bio, erdw: '#ff6f91', sth: ET.gas };
+  const KOF = { windland: ET.wind, solar: ET.solar, wasser: ET.wasser, windsee: ET.wind, bio: ET.bio, erdw: '#d9b07a', sth: ET.gas };
   let lauf = 0; const nid = (p) => p + 'wk' + (++lauf);
   const summe = (a) => a.reduce((x, y) => x + (y || 0), 0);
   const schmal = (box) => box.clientWidth < 560;
@@ -100,7 +100,7 @@ window.WELTKARTEN = (H) => {
   }
 
   /* 3 Kohle gegen Erneuerbare */
-  const KG = [['Kohle', '#b08a72', 1], ['Erneuerbare', ET.ee, 2], ['Gas', ET.gas, 3], ['Kernenergie', ET.kern, 4]];
+  const KG = [['Kohle', ET.kohle, 1], ['Erneuerbare', ET.ee, 2], ['Gas', ET.gas, 3], ['Kernenergie', ET.kern, 4]];
   function drawKohle() {
     const box = $('#c-kohle'), D = S.wd && S.wd.strom; if (!box || !D) return;
     const s = schmal(box), Hh = s ? 270 : 330, m = { t: 26, r: s ? 10 : 138, b: 26, l: 48 }; const [svg, W] = svgIn(box, Hh); const e = D[D.length - 1];
@@ -155,7 +155,7 @@ window.WELTKARTEN = (H) => {
   function drawKosten() {
     const box = $('#c-kosten'), R = S.ab && S.ab.kosten && S.ab.kosten.rows; if (!box || !R) return; $('#ko-tag').textContent = S.ab.kosten.jahr;
     const s = box.clientWidth < 720, Hh = s ? 440 : 250; const [svg, W] = svgIn(box, Hh); const dom = [20, 125];
-    const gid = nid('kg'), gr = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('y1', 0).attr('x2', s ? 0 : 1).attr('y2', s ? 1 : 0); ['#1fd2d0', '#57e36b', '#f2ea32', '#ff7a1a', '#ef1f2f'].forEach((c, i) => gr.append('stop').attr('offset', i / 4).attr('stop-color', c));
+    const gid = nid('kg'), gr = svg.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('y1', 0).attr('x2', s ? 0 : 1).attr('y2', s ? 1 : 0); ['#1fcf6b', '#b9dc50', '#f3c94a', '#ff7d3c', '#ec2b3a'].forEach((c, i) => gr.append('stop').attr('offset', i / 4).attr('stop-color', c));
     const p = d3.scaleLinear(dom, s ? [18, Hh - 18] : [24, W - 24]);
     svg.append('rect').attr('fill', `url(#${gid})`).attr('rx', 6).attr('x', s ? 4 : 24).attr('y', s ? 18 : 119).attr('width', s ? 12 : W - 48).attr('height', s ? Hh - 36 : 12);
     const O = R.map((r, i) => ({ r, i, y: p(r.wert) })); if (s) ordnen(O, 46, 24, Hh - 24);
@@ -187,21 +187,21 @@ window.WELTKARTEN = (H) => {
     const D = c.welt.slice(1).map((r, i) => ({ y: r[0], v: r[1], d: r[1] - c.welt[i][1] })), e = D[D.length - 1]; const s = schmal(box), Hh = 370, m = { t: 26, r: 8, b: 20, l: 34 }, K = 236; const [svg, W] = svgIn(box, Hh);
     const x = d3.scaleBand(D.map((d) => d.y), [m.l, W - m.r]).padding(.3), mx = (d) => x(d.y) + x.bandwidth() / 2, y = d3.scaleLinear([0, d3.max(D, (d) => d.v)], [K, m.t]).nice(), l = d3.max(D, (d) => Math.abs(d.d)), z = d3.scaleLinear([-l, l], [Hh - 4, K + 44]);
     yGrid(svg, y, { ...m }, W, (v) => nf(v, 0), 4); T(svg, 0, 12, 'Milliarden Tonnen pro Jahr'); [1960, 1980, 2000, e.y].forEach((j, i) => T(svg, mx({ y: j }), K + 18, j, i === 3 ? 'end' : 'middle').attr('dx', i === 3 ? 8 : 0));
-    svg.append('path').attr('d', d3.area().x(mx).y0(K).y1((d) => y(d.v))(D)).attr('fill', 'rgba(255,122,26,.2)'); svg.append('path').attr('d', d3.line().x(mx).y((d) => y(d.v))(D)).attr('fill', 'none').attr('stroke', '#ff7a1a').attr('stroke-width', 3);
+    svg.append('path').attr('d', d3.area().x(mx).y0(K).y1((d) => y(d.v))(D)).attr('fill', 'rgba(236,43,58,.2)'); svg.append('path').attr('d', d3.line().x(mx).y((d) => y(d.v))(D)).attr('fill', 'none').attr('stroke', '#ff4a4f').attr('stroke-width', 3);
     T(svg, W - m.r, y(e.v) - 9, `${nf(e.v, 1)}`, 'end', 'v wk-z');
     T(svg, 0, K + 38, 'Veränderung zum Vorjahr');
     D.forEach((d) => svg.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', Math.min(z(0), z(d.d))).attr('height', Math.max(1, Math.abs(z(d.d) - z(0)))).attr('rx', 1).attr('fill', d.d < 0 ? GUT : SCHLECHT));
     [[2009, 'Finanzkrise'], [2020, 'Corona']].forEach(([j, t]) => { const d = D.find((q) => q.y === j); if (d) T(svg, mx(d) - 7, Math.min(Hh - 6, Math.max(z(0) + 24, z(d.d))), t, 'end', 'wk-h'); });
     lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: Hh, n: D.length, px: (i) => mx(D[i]), zeilen: (i) => [[String(D[i].y), `· ${nf(D[i].v, 1)} Mrd. t`], ['Zum Vorjahr', `${D[i].d < 0 ? '−' : '+'}${nf(Math.abs(D[i].d) * 1000, 0)} Mio. t`, D[i].d < 0 ? GUT : SCHLECHT]] });
     const i = { heute: 0, kopf: 1, seit: 2 }[S.coArt], kopf = i === 1; $('#co-h').textContent = [`Anteil am weltweiten Ausstoß ${c.jahr}`, `Tonnen pro Person ${c.jahr}`, 'Anteil an allem CO₂ seit 1750'][i];
-    const R = Object.entries(c.laender).map(([n, v]) => ({ label: n, v: v[i], col: n === 'Deutschland' ? WEISS : '#ff7a1a' })); if (kopf) R.push({ label: 'Weltmittel', v: c.welt_kopf, col: '#8a8a94' });
+    const R = Object.entries(c.laender).map(([n, v]) => ({ label: n, v: v[i], col: n === 'Deutschland' ? WEISS : '#ec2b3a' })); if (kopf) R.push({ label: 'Weltmittel', v: c.welt_kopf, col: '#8a8a94' });
     hrows($('#co-rang'), R.sort((a, b) => b.v - a.v), { fmt: (v) => (kopf ? nf(v, 1) + ' t' : nf(v, 1) + ' %'), hi: 'Deutschland' });
   }
 
   /* 7 Batteriespeicher in Deutschland */
   function drawSpeicher() {
     const box = $('#c-speicher'), d = S.ab && S.ab.speicher; if (!box || !d) return; $('#sp-tag').textContent = d.stand;
-    const T3 = [['Privathäuser', d.haus, '#6c9dff'], ['Gewerbe', d.gewerbe, '#2fd6b4'], ['Großspeicher', d.gross, ET.batt]]; const ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
+    const T3 = [['Privathäuser', d.haus, '#a3aab6'], ['Gewerbe', d.gewerbe, '#5d6470'], ['Großspeicher', d.gross, ET.batt]]; const ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
     const s = schmal(box), Hh = s ? 110 : 170; const [sel, W] = svgIn(box, Hh); const svg = sel.node(), B = W - 14; const x = (v) => v / alles * B; const st = streifen(svg, ET.batt), cid = nid('ba');
     sv('rect', { x: 1, y: 1, width: B - 2, height: Hh - 2, rx: 24 }, sv('clipPath', { id: cid }, sv('defs', {}, svg)));
     sv('rect', { x: 1, y: 1, width: B - 2, height: Hh - 2, rx: 24, fill: 'rgba(255,255,255,.05)' }, svg); const g = sv('g', { 'clip-path': `url(#${cid})` }, svg), f = sv('g', { class: 'wk-lade' }, g); let a = 0;
@@ -218,7 +218,7 @@ window.WELTKARTEN = (H) => {
     const box = $('#c-rz'), d = S.ab && S.ab.rechenzentren; if (!box || !d) return; segInit('#rz-seg', 'rzArt', drawRZ);
     const welt = S.rzArt === 'welt', r = d[S.rzArt], je = welt ? 10 : 1, br = ((S.vb && S.vb.fakten) || []).find((q) => q.id === 'brutto'); const bv = br ? br.wert : 517;
     $('#rz-sub').textContent = H.fest(welt ? 'Strom aller Rechenzentren der Welt im Vergleich zum ganzen deutschen Stromverbrauch. Ein Kästchen sind 10 TWh im Jahr.' : `Strom der Rechenzentren in Deutschland. Ein Kästchen ist 1 TWh im Jahr, so viel verbrauchen etwa 300.000 Haushalte.`);
-    const o = ET.gas, bis = r.dann_bis ? `${r.dann} bis ${r.dann_bis}` : `${r.dann}`; const ant = (v) => `${nf(v / bv * 100, 0)} %`;
+    const o = '#a3aab6', bis = r.dann_bis ? `${r.dann} bis ${r.dann_bis}` : `${r.dann}`; const ant = (v) => `${nf(v / bv * 100, 0)} %`;
     const P = [[`Rechenzentren ${r.heute_jahr}`, `${r.heute}`, r.heute, 0, o], [`Rechenzentren ${r.dann_jahr}`, bis, r.heute, (r.dann_bis || r.dann) - r.heute, o]]; if (welt) P.push(['Ganz Deutschland 2025', nf(bv, 0), bv, 0, WEISS]);
     box.replaceChildren(); box.style.setProperty('--n', P.length);
     P.forEach(([n, v, hell_, neu, c], pi) => {

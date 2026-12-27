@@ -10,7 +10,7 @@
 .pp-dots button i{font-style:normal}
 .pp-dots button span{color:var(--fg);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 12px var(--sans);padding:4px 9px;border-radius:99px;background:rgba(10,10,15,.82);border:1px solid var(--line2);opacity:0;pointer-events:none;transition:opacity .15s}
 .pp-dots button:hover span,.pp-dots button:focus-visible span,.pp-dots button.on span,.pp-dots button.hov span{opacity:1}
-.pp-dots button:hover{background:rgba(255,122,26,.35)}
+.pp-dots button:hover{background:rgba(255,255,255,.35)}
 .pp-dots button.on{background:var(--t6);border-color:#fff;color:#000;z-index:2}
 .pp-dots button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .pp-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
@@ -51,7 +51,7 @@
 .pp-dl dd{color:var(--fg);font-size:13px}
 .pp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .pp-chips button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 6px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font:500 12.5px var(--sans);color:var(--mute);transition:color .2s,border-color .2s,background-color .2s}
-.pp-chips button:hover{color:var(--fg);border-color:rgba(255,122,26,.5);background:var(--o-bg,rgba(255,122,26,.12))}
+.pp-chips button:hover{color:var(--fg);border-color:rgba(255,255,255,.5);background:var(--o-bg,rgba(255,255,255,.12))}
 .pp-chips button:active{transform:scale(.97)}
 .pp-chips button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .pp-chips i{font:600 10px var(--mono);font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--fg)}
@@ -137,8 +137,8 @@ html.pp-lock,html.pp-lock body{overflow:hidden}
   .pp.pp-max .pp-info{max-height:none;margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){.pp-load span{animation:none}}
-.pp-ws input.pp-bi::-webkit-slider-runnable-track{background:linear-gradient(90deg,#1f7cf0,rgba(31,124,240,.15) 46%,rgba(255,255,255,.18) 50%,rgba(255,122,26,.15) 54%,#ff7a1a)}
-.pp-ws input.pp-bi::-moz-range-track{background:linear-gradient(90deg,#1f7cf0,rgba(255,255,255,.18) 50%,#ff7a1a)}
+.pp-ws input.pp-bi::-webkit-slider-runnable-track{background:linear-gradient(90deg,#5d6470,rgba(141,149,163,.15) 46%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.15) 54%,#ffffff)}
+.pp-ws input.pp-bi::-moz-range-track{background:linear-gradient(90deg,#5d6470,rgba(255,255,255,.18) 50%,#ffffff)}
 .pp-ws input.pp-bi::-moz-range-progress{background:transparent}
 
 /* ===== Technik-Seite: links neben dem Lagebild (Spiegelbild der Spiele-Seite) ===== */
@@ -150,7 +150,7 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
   box-shadow:0 40px 120px -20px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4)}
 .tk-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--heat);opacity:.9;z-index:3}
 .tk-panel::after{content:"";position:absolute;left:-20%;right:-20%;top:-180px;height:320px;pointer-events:none;
-  background:radial-gradient(50% 50% at 70% 50%,rgba(31,124,240,.15),transparent 70%),radial-gradient(40% 50% at 25% 40%,rgba(255,122,26,.13),transparent 70%)}
+  background:radial-gradient(50% 50% at 70% 50%,rgba(141,149,163,.15),transparent 70%),radial-gradient(40% 50% at 25% 40%,rgba(255,255,255,.13),transparent 70%)}
 .tk-h{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:16px clamp(14px,3vw,28px) 10px}
 .tk-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .tk-t b{font:650 clamp(19px,2.4vw,24px)/1.1 var(--sans);letter-spacing:-.02em}
@@ -167,7 +167,7 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .tk .pp .pp-grid{margin-top:4px}
 /* Leiste wie im Lagebild: PC oben, Handy unten */
 .tk-bar{position:absolute;left:0;right:0;top:0;z-index:4;height:56px;display:flex;align-items:center;gap:clamp(6px,1.2vw,18px);padding:0 clamp(12px,2vw,28px);
-  background:#0a0a0f;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 8px 24px -16px rgba(0,0,0,.9);animation:tk-bar .4s var(--ease)}
+  background:#070708;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 8px 24px -16px rgba(0,0,0,.9);animation:tk-bar .4s var(--ease)}
 .tk-bar[hidden],.tk-sw[hidden]{display:none}
 @keyframes tk-bar{from{transform:translateY(-100%)}}
 @keyframes tk-bar-u{from{transform:translateY(100%)}}
@@ -243,14 +243,14 @@ html.gm-prep body>:not(#bg):not(.tk){will-change:translate}
 .play-btn.tk-edge.play-edge:hover{transform:translateY(-50%)}
 .play-btn.tk-edge.play-edge:active{transform:translateY(-50%) scale(.97)}
 .play-btn.tk-edge .ph{color:#5ee6b0}
-.play-btn.tk-edge .pb-in{background:radial-gradient(80% 120% at 90% 50%,rgba(94,230,176,.16),transparent 60%),#0a0a0f}
+.play-btn.tk-edge .pb-in{background:radial-gradient(80% 120% at 90% 50%,rgba(94,230,176,.16),transparent 60%),#070708}
 .play-btn.tk-edge.play-edge .ph{filter:drop-shadow(0 0 8px rgba(94,230,176,.7));animation:pa-hue 3.2s linear infinite,none}
 .play-btn.tk-edge .pb-t{background:linear-gradient(90deg,#fff 0%,#bff5df 25%,#fff 50%,#bff5df 75%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
 /* der Rotor des Windrads dreht sich ruhig */
 .tk-edge .rotor{transform-origin:128px 104px;animation:tk-turn 9s linear infinite}
 @keyframes tk-turn{to{transform:rotate(360deg)}}
 .play-btn.tk-edge.pb-fab{left:14px;right:auto}
-.play-btn.tk-edge.pb-fab .pb-in{background:radial-gradient(70% 70% at 50% 40%,rgba(94,230,176,.25),transparent 70%),#0a0a0f}
+.play-btn.tk-edge.pb-fab .pb-in{background:radial-gradient(70% 70% at 50% 40%,rgba(94,230,176,.25),transparent 70%),#070708}
 .play-btn.tk-edge.pb-fab .ph{filter:drop-shadow(0 0 8px rgba(94,230,176,.75))}
 /* „Lagebild“ auf der Technik-Seite am rechten Rand, Gegenstück zum Randknopf */
 .tk-home.play-btn.play-edge{position:absolute;right:0;left:auto;animation:none}
