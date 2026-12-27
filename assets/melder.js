@@ -8,8 +8,8 @@ const merke = (k, v) => { try { localStorage.setItem(`${K}-${k}`, JSON.stringify
 
 const ARTEN = {
   frequenz: { t: 'Netzfrequenz', d: 'Unter 49,90 oder über 50,10 Hz', ton: 'tief', c: '#ff5a54', ic: 'welle', ziel: '#jetzt', rang: 4 },
-  wichtig: { t: 'Wichtige Nachrichten', d: 'Zur Energieversorgung in Deutschland', ton: 'wichtig', c: 'var(--t6)', ic: 'achtung', ziel: '#news', rang: 3 },
-  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'kurz', c: 'var(--t2)', ic: 'zeitung', ziel: '#news', rang: 1 },
+  wichtig: { t: 'Wichtige Nachrichten', d: 'Zur Energieversorgung in Deutschland', ton: 'wichtig', c: 'var(--t7)', ic: 'achtung', ziel: '#news', rang: 3 },
+  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'kurz', c: 'var(--t4)', ic: 'zeitung', ziel: '#news', rang: 1 },
   preis: { t: 'Börsenstrompreis', d: 'Negativ oder ab 250 €/MWh', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
   oeko: { t: 'Ökostrom', d: 'Unter 20 % oder ab 80 % der Last', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
   gas: { t: 'Gasspeicher', d: 'Alle 5 Prozentpunkte', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },

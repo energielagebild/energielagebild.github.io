@@ -23,6 +23,7 @@
 <script defer src="assets/logos.js"></script>
 <script defer src="assets/dashboard.js"></script>
 <script defer src="assets/welt.js"></script>
+<script defer src="assets/waermebild.js"></script>
 <script defer src="assets/app.js"></script>
 <script defer src="assets/spiele-inhalt.js"></script>
 <script defer src="assets/games.js"></script>
@@ -211,12 +212,12 @@
         <div class="wx">
           <div class="wx-l"><div class="chart" id="c-netz" role="img" aria-label="Karte: Hoch- und Höchstspannungsleitungen in Deutschland"></div></div>
           <ol class="nz-st" id="nz-stufen">
-            <li data-b="1" style="--c:#d79bff"><b>Gleichstrom</b><span class="km">HGÜ</span><p>Seekabel ins Ausland, Anschlüsse der Windparks in der Nordsee und lange Strecken mit wenig Verlust. SuedLink, SuedOstLink und A-Nord sind noch im Bau und fehlen deshalb. Ultranet nutzt Masten von 380-kV-Leitungen mit.</p></li>
-            <li data-b="2" style="--c:#ff5436"><b>380&nbsp;kV</b><span class="km">Höchstspannung</span><p>Die Autobahnen des Netzes. Hier speisen große Kraftwerke ein, und hier hängen die Nachbarländer dran.</p></li>
-            <li data-b="4" style="--c:#ffc53d"><b>220&nbsp;kV</b><span class="km">Höchstspannung</span><p>Das ältere Übertragungsnetz, das nach und nach auf 380&nbsp;kV umgebaut wird. Beide Ebenen zusammen haben rund 38.900&nbsp;km Stromkreise.</p></li>
-            <li data-b="8" style="--c:#4fa3ff"><b>110&nbsp;kV</b><span class="km">Hochspannung, rund 95.000&nbsp;km</span><p>Die Landstraßen: Sie versorgen Städte und große Fabriken und sammeln Strom aus Wind- und Solarparks ein.</p></li>
-            <li class="mute" style="--c:#8a8a94"><b>10 bis 30&nbsp;kV</b><span class="km">Mittelspannung, rund 535.000&nbsp;km</span><p>Meist als Kabel unter der Straße, deshalb nicht auf der Karte.</p></li>
-            <li class="mute" style="--c:#5c5c66"><b>400&nbsp;V</b><span class="km">Niederspannung, rund 1,3&nbsp;Mio. km</span><p>Von der Ortsnetzstation bis zur Steckdose.</p></li>
+            <li data-b="1" style="--c:#ffffff"><b>Gleichstrom</b><span class="km">HGÜ</span><p>Seekabel ins Ausland, Anschlüsse der Windparks in der Nordsee und lange Strecken mit wenig Verlust. SuedLink, SuedOstLink und A-Nord sind noch im Bau und fehlen deshalb. Ultranet nutzt Masten von 380-kV-Leitungen mit.</p></li>
+            <li data-b="2" style="--c:#e4e8ee"><b>380&nbsp;kV</b><span class="km">Höchstspannung</span><p>Die Autobahnen des Netzes. Hier speisen große Kraftwerke ein, und hier hängen die Nachbarländer dran.</p></li>
+            <li data-b="4" style="--c:#a3aab6"><b>220&nbsp;kV</b><span class="km">Höchstspannung</span><p>Das ältere Übertragungsnetz, das nach und nach auf 380&nbsp;kV umgebaut wird. Beide Ebenen zusammen haben rund 38.900&nbsp;km Stromkreise.</p></li>
+            <li data-b="8" style="--c:#6a7280"><b>110&nbsp;kV</b><span class="km">Hochspannung, rund 95.000&nbsp;km</span><p>Die Landstraßen: Sie versorgen Städte und große Fabriken und sammeln Strom aus Wind- und Solarparks ein.</p></li>
+            <li class="mute" style="--c:#4a505b"><b>10 bis 30&nbsp;kV</b><span class="km">Mittelspannung, rund 535.000&nbsp;km</span><p>Meist als Kabel unter der Straße, deshalb nicht auf der Karte.</p></li>
+            <li class="mute" style="--c:#343942"><b>400&nbsp;V</b><span class="km">Niederspannung, rund 1,3&nbsp;Mio. km</span><p>Von der Ortsnetzstation bis zur Steckdose.</p></li>
           </ol>
           <ul class="nz-st nz-bt" id="nz-betreiber" hidden>
             <li data-op="Amprion"><button type="button" aria-pressed="false"><b>Amprion</b><span class="km"></span></button><p>Nordrhein-Westfalen, Rheinland-Pfalz und Saarland, dazu Leitungen im Emsland, in Hessen, Baden-Württemberg und Bayerisch-Schwaben.</p></li>
@@ -252,8 +253,8 @@
         <span class="tag" id="he-tag">14 Tage</span>
       </div>
       <div class="heat-views">
-        <div class="heat-view on" data-view="ee"><p class="sub">Anteil von Wind, Sonne, Biomasse und Wasser am Verbrauch, in Prozent. Je heißer die Farbe, desto mehr Ökostrom.</p><div class="heat" id="heat-ee" data-kind="ee"></div></div>
-        <div class="heat-view" data-view="preis"><p class="sub">Day-Ahead DE-LU, Stundenmittel in <span data-punit>€/MWh</span>. Kalt heißt günstig, heiß heißt teuer. <span id="hp-tag"></span></p><div class="heat" id="heat-preis" data-kind="preis"></div></div>
+        <div class="heat-view on" data-view="ee"><p class="sub">Anteil von Wind, Sonne, Biomasse und Wasser am Verbrauch, in Prozent. Grün ist viel Ökostrom, Rot ist wenig.</p><div class="heat" id="heat-ee" data-kind="ee"></div></div>
+        <div class="heat-view" data-view="preis"><p class="sub">Day-Ahead DE-LU, Stundenmittel in <span data-punit>€/MWh</span>. Grün ist günstig, Rot ist teuer. <span id="hp-tag"></span></p><div class="heat" id="heat-preis" data-kind="preis"></div></div>
       </div>
     </article>
   </section>
@@ -303,10 +304,10 @@
         <div class="wx">
           <div class="wx-l"><div class="chart" id="c-gasnetz" role="img" aria-label="Karte: Ferngasleitungen in Deutschland nach Gasart, Betreiber und Druck"></div></div>
           <ol class="nz-st" id="gz-stufen">
-            <li data-b="1" style="--c:#ff8a1f"><b>H-Gas</b><span class="km">hoher Brennwert</span><p>Der größte Teil des Netzes. Das Gas kommt aus Norwegen, über Belgien und die Niederlande und als Flüssiggas. Rund 400&nbsp;km von Lubmin bis Bitterfeld führen seit Ende 2025 Wasserstoff und stehen deshalb in der Wasserstoffkarte.</p></li>
-            <li data-b="2" style="--c:#ffe04a"><b>L-Gas</b><span class="km">niedriger Brennwert</span><p>Aus deutscher Förderung und den Niederlanden, nur im Nordwesten. Bis 2029 werden alle Gebiete auf H-Gas umgestellt.</p></li>
-            <li data-b="4" style="--c:#5aa9ff"><b>Nordsee-Pipelines</b><span class="km">Norpipe, Europipe I und II</span><p>Sie bringen Gas aus Norwegen nach Emden und Dornum.</p></li>
-            <li data-b="0" style="--c:#6ff0ff"><b>LNG-Terminals</b><span class="km">vier Häfen</span><p>In Wilhelmshaven, Brunsbüttel, Stade und Mukran wird Flüssiggas vom Schiff ins Netz gespeist.</p></li>
+            <li data-b="1" style="--c:#f4f6fa"><b>H-Gas</b><span class="km">hoher Brennwert</span><p>Der größte Teil des Netzes. Das Gas kommt aus Norwegen, über Belgien und die Niederlande und als Flüssiggas. Rund 400&nbsp;km von Lubmin bis Bitterfeld führen seit Ende 2025 Wasserstoff und stehen deshalb in der Wasserstoffkarte.</p></li>
+            <li data-b="2" style="--c:#98a0ad"><b>L-Gas</b><span class="km">niedriger Brennwert</span><p>Aus deutscher Förderung und den Niederlanden, nur im Nordwesten. Bis 2029 werden alle Gebiete auf H-Gas umgestellt.</p></li>
+            <li data-b="4" style="--c:#747c89"><b>Nordsee-Pipelines</b><span class="km">Norpipe, Europipe I und II</span><p>Sie bringen Gas aus Norwegen nach Emden und Dornum.</p></li>
+            <li data-b="0" style="--c:#ffffff"><b>LNG-Terminals</b><span class="km">vier Häfen</span><p>In Wilhelmshaven, Brunsbüttel, Stade und Mukran wird Flüssiggas vom Schiff ins Netz gespeist.</p></li>
             <li data-b="0" style="--c:#fff"><b>Gasspeicher</b><span class="km">am Ferngasnetz</span><p>Salzkavernen und alte Lagerstätten. Sie füllen sich im Sommer und helfen im Winter.</p></li>
             <li class="mute" style="--c:#5c5c66"><b>Verteilnetz</b><span class="km">rund 561.000&nbsp;km</span><p>Die Leitungen in Städten und Dörfern bis zum Hausanschluss, betrieben von mehr als 600 Unternehmen. Zu fein für diese Karte.</p></li>
           </ol>
@@ -327,11 +328,11 @@
           </ul>
           <ul class="nz-st nz-bt gz-bt" id="gz-druck" hidden>
             <li data-p="6" style="--c:#ffffff"><button type="button" aria-pressed="false"><b>um 160 bar</b><span class="km">Nordsee</span></button><p>So kommt das Gas aus der Europipe in Dornum an. Dort wird es auf etwa 80 bar entspannt.</p></li>
-            <li data-p="5" style="--c:#ff3d3d"><button type="button" aria-pressed="false"><b>90 bis 100 bar</b></button><p>Die großen Fernleitungen, etwa EUGAL, MIDAL und ZEELINK.</p></li>
-            <li data-p="4" style="--c:#ff962e"><button type="button" aria-pressed="false"><b>76 bis 89 bar</b></button><p>Zum Beispiel MEGAL Nord und DEUDAN.</p></li>
-            <li data-p="3" style="--c:#ffe04a"><button type="button" aria-pressed="false"><b>65 bis 75 bar</b></button><p>Sehr verbreitet im Westen, Norden und Süden, etwa bei der TENP.</p></li>
-            <li data-p="2" style="--c:#27d3a2"><button type="button" aria-pressed="false"><b>51 bis 64 bar</b></button><p>Vor allem im Osten und in Baden-Württemberg.</p></li>
-            <li data-p="1" style="--c:#4d8dff"><button type="button" aria-pressed="false"><b>bis 50 bar</b></button><p>Vor allem im Nordosten, dazu einzelne Leitungen im Westen.</p></li>
+            <li data-p="5" style="--c:#dde1e8"><button type="button" aria-pressed="false"><b>90 bis 100 bar</b></button><p>Die großen Fernleitungen, etwa EUGAL, MIDAL und ZEELINK.</p></li>
+            <li data-p="4" style="--c:#b4bbc6"><button type="button" aria-pressed="false"><b>76 bis 89 bar</b></button><p>Zum Beispiel MEGAL Nord und DEUDAN.</p></li>
+            <li data-p="3" style="--c:#8d95a3"><button type="button" aria-pressed="false"><b>65 bis 75 bar</b></button><p>Sehr verbreitet im Westen, Norden und Süden, etwa bei der TENP.</p></li>
+            <li data-p="2" style="--c:#666d79"><button type="button" aria-pressed="false"><b>51 bis 64 bar</b></button><p>Vor allem im Osten und in Baden-Württemberg.</p></li>
+            <li data-p="1" style="--c:#454b56"><button type="button" aria-pressed="false"><b>bis 50 bar</b></button><p>Vor allem im Nordosten, dazu einzelne Leitungen im Westen.</p></li>
             <li class="mute" style="--c:#5c5c66"><b>Hochdruck</b><span class="km">über 1 bar</span><p>Regionale Leitungen, sie versorgen Städte und Fabriken.</p></li>
             <li class="mute" style="--c:#5c5c66"><b>Mitteldruck</b><span class="km">0,1 bis 1 bar</span><p>Leitungen im Ort.</p></li>
             <li class="mute" style="--c:#5c5c66"><b>Niederdruck</b><span class="km">bis 100 Millibar</span><p>Leitungen in der Straße bis zum Haus.</p></li>
