@@ -2323,19 +2323,7 @@
   function waehleAktie(sym) { S.akWer = sym; drawAktien(); akInSicht(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
   /* Die gewählte Firma im rollbaren Teil der Liste zeigen */
   function akInSicht() { const l = $('#ak-liste'), b = l && l.querySelector('[aria-pressed=true]'); if (!b || l.scrollHeight <= l.clientHeight) return; const o = b.getBoundingClientRect().top - l.getBoundingClientRect().top; if (o < 0 || o > l.clientHeight - 60) l.scrollTop += o - l.clientHeight / 3; }
-  /* Kurssprung als Farbe: 0 % gelb, der größte übliche Sprung des Zeitraums ganz grün oder rot */
-  const AKMAX = { std: 1.5, tag: 4, woche: 8, monat: 15, jahr: 50, zehn: 200, alle: 200 };
-  const akFarbe = (v, mode) => wert(.5 + v / AKMAX[mode] / 2);
-  function akWaerme() {
-    const box = $('#ak-waerme'); if (!box) return; const mode = S.akMode;
-    const F = S.ak.firmen.filter((f) => innerWidth > 720 || f.haupt).map((f) => { const bas = akBasis(f, mode); return { f, v: bas ? akProz(f.kurs, bas) : null }; }).filter((x) => x.v != null).sort((a, b) => b.v - a.v), auf = F.filter((x) => akCls(x.v) === 'auf').length;
-    box.replaceChildren(...F.map(({ f, v }) => { const b = el('button', f.sym === S.akWer ? 'an' : null); b.type = 'button'; b.style.background = akFarbe(v, mode); b.title = `${f.name}: ${akPz(v)}`; b.setAttribute('aria-label', b.title);
-      b.append(el('span', null, f.name), el('b', null, akPz(v, Math.abs(v) >= 10 ? 0 : 1))); b.onclick = () => waehleAktie(f.sym); return b; }));
-    $('#ak-waerme-t').textContent = `${auf} von ${F.length} Kursen im Plus, ${F.filter((x) => akCls(x.v) === 'ab').length} im Minus`;
-    $('#ak-waerme-s').replaceChildren(el('span', null, `−${AKMAX[mode]} %`), el('i'), el('span', null, `+${AKMAX[mode]} %`));
-  }
   function akListe() {
-    akWaerme();
     const F = S.ak.firmen, q = S.akQ.trim(), such = !!akGlatt(q), treffer = such ? akSuche(q) : F, mode = S.akMode, liste = $('#ak-liste'), hatte = liste.contains(document.activeElement);
     const zeile = (x) => {
       const an = x.sym === S.akWer, r = an && akReihe(x, mode), bas = r ? r.basis : akBasis(x, mode), v = bas ? akProz(x.kurs, bas) : null, b = el('button', x.haupt || such ? '' : 'neben'); b.type = 'button'; b.setAttribute('aria-pressed', String(an));
@@ -2649,7 +2637,7 @@
       });
       const bl = $('#nz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
       rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', NZB[n] || NZX); if (!NZB[n]) return; r.querySelector('.km').textContent = `${nf(Math.round(D.uenb[n] / 100) * 100)} km Trassen`;
-        const b = r.querySelector('b'); if (!b.dataset.logo && LOGOS.finde(n).length) { b.dataset.logo = n; const im = el('img', 'nz-logo'); im.src = `assets/logos/${n.toLowerCase()}-farbe.webp`; im.alt = n; im.decoding = 'async'; im.onload = () => b.replaceChildren(im); }
+        const b = r.querySelector('b'); if (!b.dataset.logo && LOGOS.finde(n).length) { b.dataset.logo = n; const id = LOGOS.finde(n)[0], im = new Image(); im.onload = () => b.replaceChildren(LOGOS.el(id)); im.src = LOGOS.src(id); }
         r.querySelector('button').onclick = () => { S.nzOp = S.nzOp === n ? null : n; K.mode(); }; });
       K.mode = () => { K.clear(); K.redraw(); const m = on(); bl.hidden = !byOp(); $('#nz-stufen').hidden = byOp();
         rows.forEach((r) => { r.classList.toggle('off', !opOn(r.dataset.op)); const b = r.querySelector('button'); if (b) b.setAttribute('aria-pressed', S.nzOp === r.dataset.op); });
@@ -2707,7 +2695,7 @@
       });
       const bl = $('#gz-betreiber'), rows = [...bl.querySelectorAll('[data-op]')];
       rows.forEach((r) => { const n = r.dataset.op; r.style.setProperty('--c', GZB[n] || GZX); const b = r.querySelector('button'); if (!b) return; b.onclick = () => { S.gzOp = S.gzOp === n ? null : n; K.mode(); };
-        /* Logo in der Farbe der Leitungen statt des Namens; Bildzeichen mit zu kleiner Schrift behalten den Namen daneben */
+        /* Logo statt des Namens, die Farbe der Leitungen zeigt der Strich am Rand; Bildzeichen mit zu kleiner Schrift behalten den Namen daneben */
         const [id] = firmenlogo(n) || [], t = b.querySelector('b'); if (!id || t.querySelector('.lg')) return;
         const im = new Image(); im.onload = () => { const z = LOGOS.zeichen(id), lg = LOGOS.el(id, z); if (!z) lg.setAttribute('aria-label', n); t.replaceChildren(lg, ...(z ? [n] : [])); }; im.src = LOGOS.src(id); });
       const dl = $('#gz-druck'), dr = [...dl.querySelectorAll('[data-p]')];

@@ -308,4 +308,4 @@ html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html
 .pp-fi b.nur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pp-fi li>span:last-child{font:400 11.5px/1.35 var(--sans);color:var(--faint)}
 .pp-dl .lgs{--lh:13px;margin:1px 0 6px}
-.tk-txt .lgs{--lh:15px;margin-top:10px;color:var(--mute)}
+.tk-txt .lgs{--lh:15px;margin-top:10px}
