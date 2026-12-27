@@ -1,74 +1,74 @@
 {
- "stand": "18:45",
- "datum": "2026-12-23",
+ "stand": "08:45",
+ "datum": "2026-12-27",
  "art": "physikalische Flüsse",
- "quelle": "Energy-Charts (Fraunhofer ISE), ENTSO-E",
+ "quelle": "SMARD (Bundesnetzagentur), ENTSO-E",
  "laender": [
   {
    "code": "AT",
    "land": "Österreich",
-   "gw": -0.732,
-   "tag_gw": -1.451
+   "gw": -2.075,
+   "tag_gw": -2.164
   },
   {
    "code": "BE",
    "land": "Belgien",
-   "gw": -0.996,
-   "tag_gw": -0.182
-  },
-  {
-   "code": "CZ",
-   "land": "Tschechien",
-   "gw": -1.031,
-   "tag_gw": -0.468
-  },
-  {
-   "code": "DK",
-   "land": "Dänemark",
-   "gw": 0,
-   "tag_gw": -0.271
-  },
-  {
-   "code": "FR",
-   "land": "Frankreich",
-   "gw": -1.015,
-   "tag_gw": 2.382
-  },
-  {
-   "code": "LU",
-   "land": "Luxemburg",
-   "gw": -0.491,
-   "tag_gw": -0.342
-  },
-  {
-   "code": "NL",
-   "land": "Niederlande",
-   "gw": -1.252,
-   "tag_gw": 1.208
-  },
-  {
-   "code": "NO",
-   "land": "Norwegen",
-   "gw": -0.475,
-   "tag_gw": 0.178
-  },
-  {
-   "code": "PL",
-   "land": "Polen",
-   "gw": 0,
-   "tag_gw": -1.455
-  },
-  {
-   "code": "SE",
-   "land": "Schweden",
-   "gw": 0,
-   "tag_gw": -0.003
+   "gw": -0.85,
+   "tag_gw": -0.942
   },
   {
    "code": "CH",
    "land": "Schweiz",
-   "gw": -1.247,
-   "tag_gw": -2.046
+   "gw": -1.863,
+   "tag_gw": -2.65
+  },
+  {
+   "code": "CZ",
+   "land": "Tschechien",
+   "gw": -2.362,
+   "tag_gw": -2.185
+  },
+  {
+   "code": "DK",
+   "land": "Dänemark",
+   "gw": 0.421,
+   "tag_gw": -1.119
+  },
+  {
+   "code": "FR",
+   "land": "Frankreich",
+   "gw": 1.943,
+   "tag_gw": 0.439
+  },
+  {
+   "code": "LU",
+   "land": "Luxemburg",
+   "gw": -0.199,
+   "tag_gw": -0.185
+  },
+  {
+   "code": "NL",
+   "land": "Niederlande",
+   "gw": -1.319,
+   "tag_gw": -0.856
+  },
+  {
+   "code": "NO",
+   "land": "Norwegen",
+   "gw": -1.262,
+   "tag_gw": -1.231
+  },
+  {
+   "code": "PL",
+   "land": "Polen",
+   "gw": -1.484,
+   "tag_gw": -1.737
+  },
+  {
+   "code": "SE",
+   "land": "Schweden",
+   "gw": 0.411,
+   "tag_gw": 0.378
   }
  ]
 }

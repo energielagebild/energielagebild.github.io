@@ -1,32 +1,32 @@
 {
- "stand": "2026-12-23T20:03:18Z",
- "quelle": "Energy-Charts (Fraunhofer ISE), öffentliche Nettostromerzeugung",
+ "stand": "2026-12-27T08:49:31Z",
+ "quelle": "SMARD (Bundesnetzagentur), Nettostromerzeugung; Jahre: Energy-Charts (Fraunhofer ISE)",
  "tage7": {
-  "twh": 9.2,
+  "twh": 8.0,
   "anteile": {
-   "Braunkohle": 15.2,
-   "Steinkohle": 9.3,
-   "Erdgas": 20.6,
+   "Braunkohle": 14.7,
+   "Steinkohle": 8.8,
+   "Erdgas": 18.3,
    "Kernkraft": 0.0,
-   "Wind": 34.8,
-   "Solar": 3.6,
-   "Biomasse": 8.1,
-   "Wasser": 2.6,
-   "Sonstige": 5.8
+   "Wind": 39.0,
+   "Solar": 2.5,
+   "Biomasse": 9.2,
+   "Wasser": 2.7,
+   "Sonstige": 4.8
   }
  },
  "tage30": {
-  "twh": 42.7,
+  "twh": 41.0,
   "anteile": {
-   "Braunkohle": 16.6,
-   "Steinkohle": 9.4,
-   "Erdgas": 23.0,
+   "Braunkohle": 16.0,
+   "Steinkohle": 9.1,
+   "Erdgas": 21.6,
    "Kernkraft": 0.0,
-   "Wind": 31.8,
-   "Solar": 3.3,
-   "Biomasse": 7.6,
-   "Wasser": 2.6,
-   "Sonstige": 5.8
+   "Wind": 35.7,
+   "Solar": 2.7,
+   "Biomasse": 7.9,
+   "Wasser": 2.3,
+   "Sonstige": 4.8
   }
  },
  "jahre": {

@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 124.0,
+  "wert": 121.9,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 06:30 Uhr · zuletzt 106 %",
+  "kontext": "Tagesmittel bis 08:45 Uhr · zuletzt 107 %",
   "bewertung": "gut",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -22,12 +22,12 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 146.82,
+  "wert": 35.04,
   "einheit": "€/MWh",
-  "kontext": "Spanne 40–194 €/MWh",
+  "kontext": "Spanne 2–88 €/MWh",
   "bewertung": "neutral",
-  "quelle": "Energy-Charts / BNetzA SMARD, DE-LU, 23.12.2026",
-  "link": "https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=de&c=DE"
+  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 27.12.2026",
+  "link": "https://www.smard.de/home/marktdaten"
  },
  {
   "id": "gas_de",

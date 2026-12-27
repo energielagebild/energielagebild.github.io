@@ -1,390 +1,392 @@
 {
- "stand": "2026-12-23T20:03:18Z",
- "datum": "2026-12-23",
+ "stand": "2026-12-27T08:49:31Z",
+ "datum": "2026-12-27",
+ "quelle": "SMARD (Bundesnetzagentur)",
  "rows": [
   {
    "zeit": "00:00",
-   "preis": 194.0
+   "preis": 7.23
   },
   {
    "zeit": "00:15",
-   "preis": 186.9
+   "preis": 6.54
   },
   {
    "zeit": "00:30",
-   "preis": 179.9
+   "preis": 5.06
   },
   {
    "zeit": "00:45",
-   "preis": 174.0
+   "preis": 5.2
   },
   {
    "zeit": "01:00",
-   "preis": 176.29
+   "preis": 7.46
   },
   {
    "zeit": "01:15",
-   "preis": 171.98
+   "preis": 5.35
   },
   {
    "zeit": "01:30",
-   "preis": 172.11
+   "preis": 5.4
   },
   {
    "zeit": "01:45",
-   "preis": 168.6
+   "preis": 5.81
   },
   {
    "zeit": "02:00",
-   "preis": 169.38
+   "preis": 6.26
   },
   {
    "zeit": "02:15",
-   "preis": 167.4
+   "preis": 4.73
   },
   {
    "zeit": "02:30",
-   "preis": 166.03
+   "preis": 3.82
   },
   {
    "zeit": "02:45",
-   "preis": 160.33
+   "preis": 4.4
   },
   {
    "zeit": "03:00",
-   "preis": 157.94
+   "preis": 2.13
   },
   {
    "zeit": "03:15",
-   "preis": 152.63
+   "preis": 2.3
   },
   {
    "zeit": "03:30",
-   "preis": 150.61
+   "preis": 2.66
   },
   {
    "zeit": "03:45",
-   "preis": 152.04
+   "preis": 3.36
   },
   {
    "zeit": "04:00",
-   "preis": 147.81
+   "preis": 2.23
   },
   {
    "zeit": "04:15",
-   "preis": 148.51
+   "preis": 2.08
   },
   {
    "zeit": "04:30",
-   "preis": 149.45
+   "preis": 2.32
   },
   {
    "zeit": "04:45",
-   "preis": 149.49
+   "preis": 2.37
   },
   {
    "zeit": "05:00",
-   "preis": 151.03
+   "preis": 2.6
   },
   {
    "zeit": "05:15",
-   "preis": 147.49
+   "preis": 2.19
   },
   {
    "zeit": "05:30",
-   "preis": 149.19
+   "preis": 3.65
   },
   {
    "zeit": "05:45",
-   "preis": 153.52
+   "preis": 3.85
   },
   {
    "zeit": "06:00",
-   "preis": 157.31
+   "preis": 1.76
   },
   {
    "zeit": "06:15",
-   "preis": 166.01
+   "preis": 1.97
   },
   {
    "zeit": "06:30",
-   "preis": 175.85
+   "preis": 4.48
   },
   {
    "zeit": "06:45",
-   "preis": 180.0
+   "preis": 4.7
   },
   {
    "zeit": "07:00",
-   "preis": 179.06
+   "preis": 4.2
   },
   {
    "zeit": "07:15",
-   "preis": 182.9
+   "preis": 6.03
   },
   {
    "zeit": "07:30",
-   "preis": 183.65
+   "preis": 7.05
   },
   {
    "zeit": "07:45",
-   "preis": 183.57
+   "preis": 9.8
   },
   {
    "zeit": "08:00",
-   "preis": 180.42
+   "preis": 11.26
   },
   {
    "zeit": "08:15",
-   "preis": 182.27
+   "preis": 19.19
   },
   {
    "zeit": "08:30",
-   "preis": 182.94
+   "preis": 28.21
   },
   {
    "zeit": "08:45",
-   "preis": 182.99
+   "preis": 28.27
   },
   {
    "zeit": "09:00",
-   "preis": 184.06
+   "preis": 35.73
   },
   {
    "zeit": "09:15",
-   "preis": 182.99
+   "preis": 40.72
   },
   {
    "zeit": "09:30",
-   "preis": 182.1
+   "preis": 33.05
   },
   {
    "zeit": "09:45",
-   "preis": 179.2
+   "preis": 32.38
   },
   {
    "zeit": "10:00",
-   "preis": 185.78
+   "preis": 38.63
   },
   {
    "zeit": "10:15",
-   "preis": 177.61
+   "preis": 35.73
   },
   {
    "zeit": "10:30",
-   "preis": 171.7
+   "preis": 29.22
   },
   {
    "zeit": "10:45",
-   "preis": 159.85
+   "preis": 29.73
   },
   {
    "zeit": "11:00",
-   "preis": 167.15
+   "preis": 36.19
   },
   {
    "zeit": "11:15",
-   "preis": 164.02
+   "preis": 33.85
   },
   {
    "zeit": "11:30",
-   "preis": 158.89
+   "preis": 34.66
   },
   {
    "zeit": "11:45",
-   "preis": 154.11
+   "preis": 33.04
   },
   {
    "zeit": "12:00",
-   "preis": 157.38
+   "preis": 32.43
   },
   {
    "zeit": "12:15",
-   "preis": 153.52
+   "preis": 37.75
   },
   {
    "zeit": "12:30",
-   "preis": 149.08
+   "preis": 41.21
   },
   {
    "zeit": "12:45",
-   "preis": 142.74
+   "preis": 40.48
   },
   {
    "zeit": "13:00",
-   "preis": 147.0
+   "preis": 37.59
   },
   {
    "zeit": "13:15",
-   "preis": 141.32
+   "preis": 33.86
   },
   {
    "zeit": "13:30",
-   "preis": 136.9
+   "preis": 48.85
   },
   {
    "zeit": "13:45",
-   "preis": 131.56
+   "preis": 44.67
   },
   {
    "zeit": "14:00",
-   "preis": 138.75
+   "preis": 45.99
   },
   {
    "zeit": "14:15",
-   "preis": 138.23
+   "preis": 59.72
   },
   {
    "zeit": "14:30",
-   "preis": 138.39
+   "preis": 76.7
   },
   {
    "zeit": "14:45",
-   "preis": 137.4
+   "preis": 83.1
   },
   {
    "zeit": "15:00",
-   "preis": 141.2
+   "preis": 83.29
   },
   {
    "zeit": "15:15",
-   "preis": 142.1
+   "preis": 84.92
   },
   {
    "zeit": "15:30",
-   "preis": 139.87
+   "preis": 87.99
   },
   {
    "zeit": "15:45",
-   "preis": 140.1
+   "preis": 87.99
   },
   {
    "zeit": "16:00",
-   "preis": 139.28
+   "preis": 87.99
   },
   {
    "zeit": "16:15",
-   "preis": 145.73
+   "preis": 87.37
   },
   {
    "zeit": "16:30",
-   "preis": 150.4
+   "preis": 87.99
   },
   {
    "zeit": "16:45",
-   "preis": 158.75
+   "preis": 87.37
   },
   {
    "zeit": "17:00",
-   "preis": 145.86
+   "preis": 87.2
   },
   {
    "zeit": "17:15",
-   "preis": 153.35
+   "preis": 84.92
   },
   {
    "zeit": "17:30",
-   "preis": 159.16
+   "preis": 84.59
   },
   {
    "zeit": "17:45",
-   "preis": 159.94
+   "preis": 86.31
   },
   {
    "zeit": "18:00",
-   "preis": 158.81
+   "preis": 84.92
   },
   {
    "zeit": "18:15",
-   "preis": 156.59
+   "preis": 80.77
   },
   {
    "zeit": "18:30",
-   "preis": 154.38
+   "preis": 81.42
   },
   {
    "zeit": "18:45",
-   "preis": 149.69
+   "preis": 76.37
   },
   {
    "zeit": "19:00",
-   "preis": 150.23
+   "preis": 81.44
   },
   {
    "zeit": "19:15",
-   "preis": 140.68
+   "preis": 80.93
   },
   {
    "zeit": "19:30",
-   "preis": 134.68
+   "preis": 74.29
   },
   {
    "zeit": "19:45",
-   "preis": 121.13
+   "preis": 68.61
   },
   {
    "zeit": "20:00",
-   "preis": 134.83
+   "preis": 60.0
   },
   {
    "zeit": "20:15",
-   "preis": 116.2
+   "preis": 47.06
   },
   {
    "zeit": "20:30",
-   "preis": 98.45
+   "preis": 49.99
   },
   {
    "zeit": "20:45",
-   "preis": 93.32
+   "preis": 34.95
   },
   {
    "zeit": "21:00",
-   "preis": 102.39
+   "preis": 49.99
   },
   {
    "zeit": "21:15",
-   "preis": 96.62
+   "preis": 35.09
   },
   {
    "zeit": "21:30",
-   "preis": 90.1
+   "preis": 29.16
   },
   {
    "zeit": "21:45",
-   "preis": 79.94
+   "preis": 12.6
   },
   {
    "zeit": "22:00",
-   "preis": 91.08
+   "preis": 41.97
   },
   {
    "zeit": "22:15",
-   "preis": 85.1
+   "preis": 33.75
   },
   {
    "zeit": "22:30",
-   "preis": 80.76
+   "preis": 28.19
   },
   {
    "zeit": "22:45",
-   "preis": 70.24
+   "preis": 12.91
   },
   {
    "zeit": "23:00",
-   "preis": 61.69
+   "preis": 15.92
   },
   {
    "zeit": "23:15",
-   "preis": 50.33
+   "preis": 9.63
   },
   {
    "zeit": "23:30",
-   "preis": 48.24
+   "preis": 9.45
   },
   {
    "zeit": "23:45",
-   "preis": 39.74
+   "preis": 5.3
   }
- ]
+ ],
+ "morgen": null
 }
