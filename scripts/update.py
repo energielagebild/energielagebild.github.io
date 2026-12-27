@@ -433,6 +433,11 @@ PRESSEBEREICH = {
     "Uniper": "site:www.uniper.energy intitle:Uniper", "BDEW": "site:bdew.de/presse", "VKU": "site:vku.de/presse", "BSW-Solar": f"site:solarwirtschaft.de/{TODAY.year}",
 }
 PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:10d") + "&hl=de&gl=DE&ceid=DE:de", n, "Industrie") for n, q in PRESSEBEREICH.items()]
+# Forschungsinstitute melden sich seltener und selten mit Ereignissen wie Bau oder Auktion. Darum gelten bei ihnen 30 statt 10 Tage,
+# jede Meldung zu Energie zählt (forschung_passt), und sie haben eigene Plätze neben PRESSE_GESAMT.
+# Google lässt bei when:30d Treffer aus, deshalb wird weiter zurück gesucht und das Alter erst hier geprüft.
+FORSCHUNG = {"Fraunhofer ISE": "site:ise.fraunhofer.de/de/presse-und-medien", "Fraunhofer IEG": "site:ieg.fraunhofer.de/de/presse"}
+PRESSE += [("https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:90d") + "&hl=de&gl=DE&ceid=DE:de", n, "Deutschland") for n, q in FORSCHUNG.items()]
 # Websites der Unternehmen selbst: Treffer der Industrie-Suche von dort müssen ebenfalls wichtig sein
 HAEUSER = {
     "rwe.com": "RWE", "enbw.com": "EnBW", "eon.com": "E.ON", "uniper.energy": "Uniper", "vattenfall.com": "Vattenfall", "vattenfall.de": "Vattenfall", "sefe.eu": "SEFE",
@@ -475,6 +480,14 @@ def presse_wert(titel, teaser="", behoerde=False):
     if PRESSE_NIE.search(titel) or (behoerde and not (KEYWORDS.search(titel + " " + teaser[:200]) or PRESSE_THEMA.search(titel))):
         return 0
     return 2 * bool(PRESSE_EREIGNIS.search(titel)) + 2 * bool(PRESSE_THEMA.search(titel)) + bool(PRESSE_MENGE.search(titel)) + bool(PRESSE_MENGE.search(teaser))
+
+
+FORSCHUNG_THEMA = re.compile(r"geotherm|thermie|wärme|grubenwasser|elektrolys|\bh2|biomethan|biogas|klimaneutral|bidirektional|wechselrichter|ladeinfra|speicher|brennstoffzell|perowskit|\bnetz", re.I)
+
+
+def forschung_passt(titel):
+    """Meldung eines Instituts: Energiethema und ein ganzer Titel (kurze Titel sind Projekt- und Übersichtsseiten)"""
+    return len(titel.split()) >= 5 and not PRESSE_NIE.search(titel) and bool(KEYWORDS.search(titel) or PRESSE_THEMA.search(titel) or FORSCHUNG_THEMA.search(titel))
 
 
 def haus(adresse):
@@ -591,7 +604,7 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
             teaser = clean_text(desc)
             if needs_filter and not KEYWORDS.search(title + " " + teaser[:200]):
                 continue
-            if NOW - date > timedelta(days=10):
+            if NOW - date > timedelta(days=30 if name in FORSCHUNG else 10):
                 continue
             quelle, titel = name, re.sub("[\u00ad\u200b]", "", html.unescape(re.sub(r"<[^>]+>", "", title)))
             src = (it.findtext("source") or "").strip()
@@ -613,8 +626,10 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
                 continue  # Treffer stammt nicht von der gesuchten Website
             row = {"datum": date.astimezone(BERLIN).date().isoformat(), "ts": date.isoformat(),
                    "titel": titel, "region": region, "quelle": eigen or quelle, "url": re.sub(r"^http://", "https://", link) if ist_presse else link, "teaser": teaser}
+            if ist_presse and re.match(r"[-–]\s", titel):
+                continue  # Google kennt nur den Namen der Website, keinen Titel
             if ist_presse or eigen:
-                wert = presse_wert(titel, teaser, region == "Deutschland")
+                wert = 2 * forschung_passt(titel) if name in FORSCHUNG else presse_wert(titel, teaser, region == "Deutschland")
                 if wert < 2:
                     continue
                 if ist_presse:
@@ -629,12 +644,16 @@ for url, name, region, needs_filter in FEEDS + [(u, n, r, None) for u, n, r in P
         log.append(f"  feed {name}: {n}")
     except Exception as e:
         log.append(f"  feed {name}: {e}")
+# Google findet die Meldungen der Institute nicht bei jeder Abfrage: bereits gezeigte bleiben, bis sie 30 Tage alt sind
+presse += [(2, r) for r in old if isinstance(r, dict) and r.get("quelle") in FORSCHUNG and r.get("art") == "presse"
+           and NOW - (parse_date(r["ts"]) or NOW) <= timedelta(days=30) and forschung_passt(r["titel"])]
 # Je Herausgeber die wichtigsten Pressemeldungen, insgesamt gedeckelt; dieselbe Meldung nur einmal
-auswahl, je_haus, kerne = [], {}, set()
+auswahl, je_haus, kerne, uebrige = [], {}, set(), 0
 for w, it in sorted(presse, key=lambda x: (x[0], x[1]["ts"]), reverse=True):
     kern = titel_kern(it["titel"])
-    if kern in kerne or je_haus.get(it["quelle"], 0) >= PRESSE_JE_HAUS or len(auswahl) >= PRESSE_GESAMT:
+    if kern in kerne or je_haus.get(it["quelle"], 0) >= PRESSE_JE_HAUS or (it["quelle"] not in FORSCHUNG and uebrige >= PRESSE_GESAMT):
         continue
+    uebrige += it["quelle"] not in FORSCHUNG
     kerne.add(kern)
     je_haus[it["quelle"]] = je_haus.get(it["quelle"], 0) + 1
     auswahl.append(it)
@@ -652,9 +671,11 @@ if feeds_ok and items:
             if prev.get(f):
                 it[f] = prev[f]
         rows.append(it)
+    # Höchstens 60 Meldungen, ausgewählte Pressemeldungen fallen dabei nicht heraus
+    rows = [r for i, r in enumerate(rows) if i < 60 or r.get("art") == "presse"]
     # Englische Meldungen ins Deutsche übersetzen (bereits übersetzte werden aus dem alten Stand übernommen)
     n_tr, fehler = 0, 0
-    for it in rows[:60]:
+    for it in rows:
         if it.get("region") == "Deutschland" or (it.get("titel_de") and (it.get("teaser_de") or not it.get("teaser"))):
             continue
         if not looks_english(it["titel"] + " " + (it.get("teaser") or "")):
@@ -672,7 +693,7 @@ if feeds_ok and items:
             if fehler >= 3:
                 break
     log.append(f"  übersetzt: {n_tr}")
-    save("news", {"stand": stamp(), "rows": rows[:60]})
+    save("news", {"stand": stamp(), "rows": rows})
     ok("news")
 else:
     fail("news", "keine Feeds erreichbar")
