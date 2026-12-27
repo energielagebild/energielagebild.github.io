@@ -62,7 +62,7 @@
   /* unvollständige Viertelstunden am Ende abschneiden (dort fehlt noch alles außer Wind und Last) */
   const vollstaendig = (a) => { let n = (a || []).length; while (n && !(a[n - 1].bio > 0)) n--; return n ? a.slice(0, n) : a || null; };
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'startwetter', 'aktien', 'weltdaten', 'wochen', 'ausblick'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'startwetter', 'aktien_liste', 'weltdaten', 'wochen', 'ausblick'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -78,7 +78,7 @@
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
     S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter; S.sw = v.startwetter; S.wd = v.weltdaten; S.wo = v.wochen; S.ab = v.ausblick;
-    if (v.aktien) { S.ak = v.aktien; akLive(); }
+    if (v.aktien_liste) { S.ak = v.aktien_liste; akLive(); }
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.ee30) { S.ee30Q = v.ee30.quelle; S.ee30S = v.ee30.stand; }
     /* Nach Mitternacht: Live-Preise von gestern verwerfen und den am Vortag gespeicherten Satz "morgen" nehmen, bis der erste Datenlauf des Tages durch ist */
@@ -2231,10 +2231,10 @@
   }
 
   /* ---------------- Aktienkurse ----------------
-     Kurse aus data/aktien.json (fünf Handelstage) und data/aktien_lang.json (Tages- und Wochenschlüsse, erst nahe der Karte geladen).
-     data/aktien_alle.json (Monatsschlüsse seit Beginn der Aufzeichnung) lädt erst, wenn dieser Zeitraum gewählt wird.
+     data/aktien_liste.json: Kurs und Vergleichskurse aller Firmen, damit Liste, Suche, Startseite und Laufband sofort da sind.
+     data/kurse/<Kürzel>.json: Verläufe einer Firma, lädt erst nahe der Karte und nur für die gewählte Firma.
      Der Live-Proxy liefert den laufenden Handelstag nach; ohne ihn bleibt der Stand des letzten Datenlaufs. */
-  Object.assign(S, { ak: null, akL: null, akStd: {}, akLang: null, akAlle: null, akMode: 'tag', akWer: 'RWE.DE' });
+  Object.assign(S, { ak: null, akL: null, akStd: {}, akV: {}, akMode: 'tag', akWer: 'RWE.DE', akQ: '', akAuf: false });
   const TAGMS = 864e5;
   const akPunkte = (q, ms) => { let z = q.t0; return q.dt.map((d, i) => ({ t: (z += d) * ms, k: q.k[i] })); };
   /* Den Tag aus dem Live-Abruf an die gespeicherten Vortage hängen */
@@ -2250,17 +2250,34 @@
     if (!LIVE || !S.akL || S.akMode !== 'std') return; const s = S.akWer;
     try { const f = (await j(`${LIVE}/aktien?s=${encodeURIComponent(s)}`)).firmen[0]; if (f) S.akStd[s] = f; } catch (e) { /* dann in 5-Minuten-Schritten */ }
   }
+  /* Verläufe der gewählten Firma holen, nach jedem Datenlauf neu. Bis dahin gilt der vorige Stand. */
+  async function ladeVerlauf(sym) {
+    const da = S.akV[sym], stand = S.ak.stand; if (da && (da.stand === stand || da.laedt)) return;
+    S.akV[sym] = { ...da, laedt: true };
+    try { S.akV[sym] = { ...await j(`data/kurse/${encodeURIComponent(sym)}.json?v=${Date.parse(stand)}`), stand }; }
+    catch (e) { S.akV[sym] = { ...da, stand, fehlt: !(da && da.kurz) }; console.info('Kursverlauf nicht erreichbar.', sym, e); }
+    if (S.akWer === sym) drawAktien();
+  }
+  /* Vergleichskurs für die Liste, ohne den ganzen Verlauf. Regeln wie in akReihe(). */
+  function akBasis(f, mode) {
+    const T = f.zeit * 1000, b = f.b, ab = new Date(T), bis = (a, t) => { const x = a.filter((p) => p[0] * TAGMS <= t); return (x[x.length - 1] || a[0] || [])[1]; };
+    if (mode === 'tag') return f.vortag;
+    if (mode === 'std') { if (!f.live) return b.std ?? f.vortag; const x = akPunkte(f.live, 6e4).filter((p) => p.t <= T - 36e5); return x.length ? x[x.length - 1].k : f.vortag; }
+    if (mode === 'zehn' || mode === 'alle') return b[mode];
+    if (mode === 'woche') return bis(b.woche, Date.parse(berlinDay(new Date(T - 7 * TAGMS)) + 'T23:59:59Z'));
+    if (mode === 'monat') ab.setMonth(ab.getMonth() - 1); else ab.setFullYear(ab.getFullYear() - 1);
+    return bis(b[mode], +ab);
+  }
   /* Verlauf und Vergleichskurs (Schlusskurs vor Beginn des Zeitraums) */
   function akReihe(f, mode) {
-    const T = f.zeit * 1000, l = S.akLang && S.akLang[f.sym], tag = berlinDay(new Date(T));
+    const T = f.zeit * 1000, l = S.akV[f.sym], tag = berlinDay(new Date(T)); if (!l || !l.kurz) return null;
     const heute = (q) => akPunkte(q, 6e4).filter((p) => p.t <= T + 6e4);
-    let kurz = heute(f); if (f.live) { const h = heute(f.live); kurz = [...kurz.filter((p) => p.t < h[0].t), ...h]; }
+    let kurz = heute(l.kurz); if (f.live) { const h = heute(f.live); kurz = [...kurz.filter((p) => p.t < h[0].t), ...h]; }
     const schluss = { t: T, k: f.kurs }, mit = (a) => (a.length && T - a[a.length - 1].t < 6e4 ? [...a.slice(0, -1), schluss] : [...a, schluss]);
     const vor = (a, t) => { const x = a.filter((p) => p.t <= t); return x.length ? x[x.length - 1].k : null; };
     if (mode === 'tag') return { p: mit(kurz.filter((p) => berlinDay(new Date(p.t)) === tag)), basis: f.vortag };
     if (mode === 'std') { const m = S.akStd[f.sym]; const q = m && m.zeit >= f.zeit ? heute(m) : kurz; const p = q.filter((x) => x.t >= T - 36e5); return { p: mit(p), basis: vor(q, T - 36e5) ?? vor(kurz, T - 36e5) ?? f.vortag }; }
-    if (mode === 'alle') { const a = S.akAlle && S.akAlle[f.sym]; if (!a) return null; const p = akPunkte(a, TAGMS); return { p: mit(p), basis: p[0].k, seit: p[0].t }; }
-    if (!l) return null;
+    if (mode === 'alle') { const p = akPunkte(l.alle, TAGMS); return { p: mit(p), basis: p[0].k, seit: p[0].t }; }
     const tage = akPunkte(l.tag, TAGMS), ab = new Date(T);
     if (mode === 'woche') { const t0 = T - 7 * TAGMS, d0 = Date.parse(berlinDay(new Date(t0)) + 'T23:59:59Z'); return { p: mit(kurz.filter((p) => Date.parse(berlinDay(new Date(p.t)) + 'T12:00:00Z') > d0)), basis: vor(tage, d0) ?? kurz[0].k }; }
     if (mode === 'zehn') { const p = akPunkte(l.woche, TAGMS); return { p: mit(p), basis: p[0].k, seit: p[0].t }; }
@@ -2270,7 +2287,7 @@
   const akProz = (a, b) => (a / b - 1) * 100;
   const akCls = (v) => (Math.abs(v) < .005 ? 'null' : v > 0 ? 'auf' : 'ab');
   const akPz = (v, d = 2) => (akCls(v) === 'null' ? '' : v > 0 ? '+' : '−') + nf(Math.abs(v), d) + ' %';
-  const akGeld = (v, f) => nf(v, 2) + (f.waehrung === 'EUR' ? ' €' : ' ' + f.waehrung);
+  const akGeld = (v, f) => nf(v, f.waehrung === 'JPY' ? 0 : 2) + ' ' + ({ EUR: '€', USD: '$', GBP: '£' }[f.waehrung] || f.waehrung);
   const akDT = (o) => { const f = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', ...o }); return (t) => f.format(new Date(t)); };
   /* je Zeitraum: Satzteil, Beschriftung im Info-Fenster, Achse [Gruppe, Text]: beschriftet wird der erste Punkt jeder neuen Gruppe */
   const AK = {
@@ -2282,22 +2299,50 @@
     zehn: ['in zehn Jahren', akDT({ day: 'numeric', month: 'short', year: 'numeric' }), [(t) => berlinDay(new Date(t)).slice(0, 4), akDT({ year: 'numeric' })]],
     alle: ['', akDT({ month: 'long', year: 'numeric' }), [(t) => berlinDay(new Date(t)).slice(0, 4), akDT({ year: 'numeric' })]],
   };
-  function waehleAktie(sym) { S.akWer = sym; drawAktien(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
+  /* Suche: jedes Wort muss am Anfang eines Wortes stehen, ab drei Buchstaben auch mittendrin. Treffer im Namen zuerst. */
+  const AKG = [['de', 'Deutschland'], ['eu', 'Europa'], ['welt', 'Welt']];
+  const AKWORT = { 'Öl und Gas': 'Erdöl Erdgas Mineralöl LNG', 'Kernkraft': 'Atomkraft Atomenergie Kernenergie Uran', 'Solartechnik': 'Photovoltaik PV Sonne', 'Wind und Solar': 'Windkraft Windenergie Photovoltaik Erneuerbare', 'Windkraft': 'Windenergie Turbinen Erneuerbare',
+    'Netze': 'Stromnetz Gasnetz Netzbetreiber', 'Netze und Vertrieb': 'Stromnetz Netzbetreiber Versorger', 'Versorger': 'Energieversorger Strom', 'Wasserstoff': 'H2 Elektrolyse Brennstoffzelle', 'Batterien, E-Autos': 'Akku Elektroauto Speicher', 'Großbritannien': 'England UK', 'USA': 'Amerika' };
+  const akGlatt = (s) => s.toLowerCase().replace(/ø/g, 'o').replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.'’+]/g, '');
+  const akHat = (text, w) => (' ' + akGlatt(text).replace(/[-/]/g, ' ')).includes((w.length < 3 ? ' ' : '') + w);
+  function akSuche(q) {
+    const w = akGlatt(q).split(/[\s\-/]+/).filter(Boolean), alles = (f) => [f.name, f.sym, f.land, f.art, AKG.find(([g]) => g === f.gruppe)[1], AKWORT[f.art], AKWORT[f.land]].join(' ');
+    const rang = (f) => (akGlatt(f.name).startsWith(w[0]) ? 0 : w.every((x) => akHat(f.name, x)) ? 1 : 2);
+    return S.ak.firmen.filter((f) => w.every((x) => akHat(alles(f), x))).sort((a, b) => rang(a) - rang(b));
+  }
+  function waehleAktie(sym) { S.akWer = sym; drawAktien(); akInSicht(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
+  /* Die gewählte Firma im rollbaren Teil der Liste zeigen */
+  function akInSicht() { const l = $('#ak-liste'), b = l && l.querySelector('[aria-pressed=true]'); if (!b || l.scrollHeight <= l.clientHeight) return; const o = b.getBoundingClientRect().top - l.getBoundingClientRect().top; if (o < 0 || o > l.clientHeight - 60) l.scrollTop += o - l.clientHeight / 3; }
+  function akListe() {
+    const F = S.ak.firmen, q = S.akQ.trim(), such = !!akGlatt(q), treffer = such ? akSuche(q) : F, mode = S.akMode, liste = $('#ak-liste'), hatte = liste.contains(document.activeElement);
+    const zeile = (x) => {
+      const an = x.sym === S.akWer, r = an && akReihe(x, mode), bas = r ? r.basis : akBasis(x, mode), v = bas ? akProz(x.kurs, bas) : null, b = el('button', x.haupt || such ? '' : 'neben'); b.type = 'button'; b.setAttribute('aria-pressed', String(an));
+      const n = el('span', 'n', x.name); n.append(el('small', null, x.gruppe === 'de' ? x.art : `${x.land} · ${x.art}`));
+      b.append(n, el('span', 'k', akGeld(x.kurs, x)), el('span', 'v ' + (v == null ? 'null' : akCls(v)), v == null ? '–' : akPz(v, Math.abs(v) >= 100 ? 0 : 2)));
+      b.onclick = () => { waehleAktie(x.sym); const k = $('.ak-v').getBoundingClientRect(); if (k.bottom < innerHeight * .4 || k.top < -k.height * .4) window.fahreZu($('#card-aktien')); };
+      if (an && hatte) requestAnimationFrame(() => b.focus({ preventScroll: true })); return b;
+    };
+    const teil = (titel, a) => { const u = el('div', 'ak-gr'); u.append(el('h4', null, titel), ...a.map(zeile)); return u; };
+    liste.replaceChildren(...(such ? [treffer.length ? teil(`${treffer.length} Treffer`, treffer) : el('p', 'ak-leer', `Zu „${q}“ ist kein Unternehmen dabei. Suchen lässt sich nach Name, Land oder Bereich, zum Beispiel Solar oder Spanien.`)] : AKG.map(([g, n]) => teil(n, F.filter((x) => x.gruppe === g))).filter((u) => u.children.length > 1)));
+    liste.classList.toggle('knapp', !such && !S.akAuf);
+    const m = $('#ak-mehr'); m.hidden = such; m.textContent = S.akAuf ? 'Weniger zeigen' : `Alle ${F.length} Unternehmen zeigen`; m.setAttribute('aria-expanded', String(S.akAuf));
+  }
   function drawAktien() {
     const card = $('#card-aktien'); if (!card) return; card.hidden = !(S.ak && S.ak.firmen.length); if (card.hidden) return;
     segInit('#ak-seg', 'akMode', () => { drawAktien(); if (S.akMode === 'std') ladeStunde().then(drawAktien); });
-    if (!S.akLang) nzNear(card, () => { if (S.akLang || card._lade) return; card._lade = true; j('data/aktien_lang.json').then((r) => { S.akLang = r.firmen; drawAktien(); }).catch((e) => console.info('Lange Kursreihen nicht erreichbar.', e)).finally(() => { card._lade = false; }); });
-    if (S.akMode === 'alle' && !S.akAlle && !card._alle) { card._alle = true; j('data/aktien_alle.json').then((r) => { S.akAlle = r.firmen; drawAktien(); }).catch((e) => console.info('Gesamter Kursverlauf nicht erreichbar.', e)).finally(() => { card._alle = false; }); }
+    const F = S.ak.firmen, f = F.find((x) => x.sym === S.akWer) || F[0], qi = $('#ak-q'); S.akWer = f.sym;
+    if (!card._init) {
+      card._init = true; qi.placeholder = `${F.length} Unternehmen durchsuchen`;
+      qi.addEventListener('input', () => { S.akQ = qi.value; $('#ak-liste').scrollTop = 0; akListe(); });
+      qi.addEventListener('keydown', (e) => { if (e.key === 'Enter' && S.akQ.trim()) { const b = $('#ak-liste button'); if (b) { qi.blur(); b.click(); } } else if (e.key === 'Escape' && qi.value) { e.preventDefault(); qi.value = S.akQ = ''; akListe(); } });
+      $('#ak-mehr').onclick = () => { S.akAuf = !S.akAuf; akListe(); };
+      nzNear(card, () => { card._nah = true; ladeVerlauf(S.akWer); });
+    } else if (card._nah) ladeVerlauf(f.sym);
     const mode = S.akMode, [satz, wann, [gruppe, text]] = AK[mode];
-    const F = S.ak.firmen, f = F.find((x) => x.sym === S.akWer) || F[0];
-    /* Liste */
-    const liste = $('#ak-liste'), hatte = document.activeElement && liste.contains(document.activeElement);
-    liste.replaceChildren(...[['de', 'Deutschland'], ['eu', 'Europa']].map(([g, n]) => { const u = el('div', 'ak-gr'); u.append(el('h4', null, n)); F.filter((x) => x.gruppe === g).forEach((x) => {
-      const r = akReihe(x, mode), v = r && akProz(x.kurs, r.basis); const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(x === f));
-      b.append(el('span', 'n', x.name), el('span', 'k', akGeld(x.kurs, x)), el('span', 'v ' + (r ? akCls(v) : 'null'), r ? akPz(v, Math.abs(v) >= 100 ? 0 : 2) : '–')); b.onclick = () => waehleAktie(x.sym); u.append(b); if (x === f && hatte) requestAnimationFrame(() => b.focus({ preventScroll: true })); }); return u; }));
+    akListe();
     /* Kopf */
-    const r = akReihe(f, mode), box = $('#c-aktie'); $('#ak-name').textContent = f.name; $('#ak-kurs').textContent = akGeld(f.kurs, f);
-    const pz = $('#ak-proz'), mi = $('#ak-minis'); if (!r) { pz.textContent = ''; $('#ak-satz').textContent = 'Der Verlauf lädt noch.'; mi.replaceChildren(); svgIn(box, 300); return; }
+    const r = akReihe(f, mode), box = $('#c-aktie'); $('#ak-name').replaceChildren(f.name, el('span', null, `${f.art}, ${f.land}`)); $('#ak-kurs').textContent = akGeld(f.kurs, f);
+    const pz = $('#ak-proz'), mi = $('#ak-minis'); if (!r) { pz.textContent = ''; $('#ak-satz').textContent = (S.akV[f.sym] || {}).fehlt ? 'Der Verlauf ist gerade nicht erreichbar.' : 'Der Verlauf lädt noch.'; mi.replaceChildren(); svgIn(box, 300); return; }
     const v = akProz(f.kurs, r.basis), P = r.p, cls = akCls(v); pz.textContent = `${cls === 'auf' ? '▲ ' : cls === 'ab' ? '▼ ' : ''}${akPz(v)}`; pz.className = cls;
     const jung = mode === 'alle' || r.seit && Date.now() - r.seit < 9.8 * 365.25 * TAGMS;
     $('#ak-satz').textContent = jung ? `seit ${akDT({ month: 'long', year: 'numeric' })(r.seit)}, weiter reichen die Kurse nicht zurück` : satz;
@@ -2395,8 +2440,8 @@
     }
     const kr = (S.ks && S.ks.reihe) || [], k1 = kr[kr.length - 1], k0 = kr[kr.length - 2]; setze('super', k1 && nf(k1.super, 2), k1 && k0 && pfeil((k1.super - k0.super) * 100, 1, 'ct zur Vorwoche', -1));
 
-    /* Aktien: die größten Gewinner und Verlierer des letzten Handelstags */
-    const fi = S.ak ? S.ak.firmen.map((x) => [x, akProz(x.kurs, x.vortag)]).sort((a, b) => b[1] - a[1]) : [], wahl = fi.length > 6 ? [...fi.slice(0, 3), ...fi.slice(-3)] : fi;
+    /* Aktien: die größten Gewinner und Verlierer des letzten Handelstags unter den wichtigsten Firmen in Deutschland und Europa (gleiche Handelszeiten) */
+    const akTag = (x) => berlinDay(new Date(x.zeit * 1000)), nah = S.ak ? S.ak.firmen.filter((x) => x.haupt && x.gruppe !== 'welt') : [], neu = nah.map(akTag).sort().pop(), fi = nah.filter((x) => akTag(x) === neu).map((x) => [x, akProz(x.kurs, x.vortag)]).sort((a, b) => b[1] - a[1]), wahl = fi.length > 6 ? [...fi.slice(0, 3), ...fi.slice(-3)] : fi;
     $('#st-aktien').replaceChildren(...wahl.map(([x, v]) => { const z = zeile(x.name, akPz(v, 1), akGeld(x.kurs, x), DASH.klasse(akCls(v) === 'null' ? 0 : v, 1), () => { history.pushState(null, '', '#card-aktien'); waehleAktie(x.sym); window.fahreZu($('#card-aktien')); }); return z; }));
     if (fi.length) { const t = Math.max(...fi.map(([x]) => x.zeit)) * 1000; $('#st-aktien').append(el('p', 'st-hin', berlinDay(new Date(t)) === heute ? `Größte Bewegungen heute, ${hhmm(t / 1000)} Uhr` : `Größte Bewegungen, ${new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(t))}`)); } else $('#st-aktien').append(el('p', 'st-hin', 'Derzeit sind keine Kurse da.'));
 
@@ -2454,10 +2499,10 @@
     let preis = null; if (S.preis && S.preis.datum === berlinDay()) { const i = nowIdx(S.preis.rows.map((r) => r.zeit)); if (i >= 0) preis = { n: 'Börsenstrom jetzt', w: nf(S.preis.rows[i].preis * (S.ct ? .1 : 1), S.ct ? 2 : 1) + (S.ct ? ' ct/kWh' : ' €/MWh'), los: zu('#c-preis') }; }
     const netz = [fNeu && { n: 'Netzfrequenz', w: ($('#side-f').textContent || nf(fr.hz, 3)) + ' Hz', hz: true, los: zu('.freq') }, preis, wert('ee_heute', 'Ökostrom heute', '#card-sankey'), wert('gas_de', 'Gasspeicher', '#tanks', 2)];
     const markt = [wert('ttf', 'Gaspreis TTF', '[data-tile="ttf"]', 2), wert('brent', 'Ölpreis Brent', '[data-tile="brent"]', 2), wert('co2', 'CO₂-Preis', '[data-tile="co2"]', 2)];
-    const ak = (g) => (S.ak ? S.ak.firmen : []).filter((f) => f.gruppe === g).map((f) => { const v = akProz(f.kurs, f.vortag); return { n: f.name, w: akGeld(f.kurs, f), v: akPz(v), cls: akCls(v), los: () => { waehleAktie(f.sym); window.fahreZu($('#card-aktien')); } }; });
+    const ak = (g) => (S.ak ? S.ak.firmen : []).filter((f) => f.gruppe === g && f.haupt).map((f) => { const v = akProz(f.kurs, f.vortag); return { n: f.name, w: akGeld(f.kurs, f), v: akPz(v), cls: akCls(v), los: () => { waehleAktie(f.sym); window.fahreZu($('#card-aktien')); } }; });
     const news = schlagzeilen(8).map((r) => ({ t: r.titel_de || r.titel, q: r.quelle, los: () => zeigMeldung(r) }));
     const N = (i) => ['Nachrichten', news.slice(i, i + 2)];
-    band.zeige([['Netz', netz], N(0), ['Aktien', ak('de')], N(2), ['Märkte', markt], N(4), ['Aktien', ak('eu')], N(6)].map(([n, l]) => [n, l.filter(Boolean)]).filter(([, l]) => l.length));
+    band.zeige([['Netz', netz], N(0), ['Aktien', ak('de')], N(2), ['Märkte', markt], N(4), ['Aktien', [...ak('eu'), ...ak('welt')]], N(6)].map(([n, l]) => [n, l.filter(Boolean)]).filter(([, l]) => l.length));
   }
 
   /* ---------------- Netzkarten: Stromnetz und Wasserstoff-Kernnetz ----------------
@@ -3042,8 +3087,8 @@
   const melde = (f, x) => { if (melder) try { melder[f](x); } catch (e) { console.error('Meldungen', e); } };
   const melderDa = import('./melder.js').then((m) => { melder = m; melde('start'); drawBand(); drawStart(); }).catch((e) => console.info('Meldungen nicht verfügbar.', e));
   import('./laufband.js').then((m) => { m.start({ still: !MOTION }); band = m; drawBand(); }).catch((e) => console.info('Laufband nicht verfügbar.', e));
-  /* Aktienkurse während der Handelszeit (werktags 9 bis 18 Uhr) alle zwei Minuten nachladen */
-  setInterval(async () => { const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' })); if (document.hidden || !S.auto || !S.akL || !(b.getDay() % 6) || b.getHours() < 9 || b.getHours() >= 18) return; await ladeAktien(); drawAktien(); drawStamps(); drawBand(); drawStart(); }, 2 * 60 * 1000);
+  /* Aktienkurse während der Handelszeit (werktags 8 bis 22:30 Uhr, von Hongkong bis New York) alle zwei Minuten nachladen */
+  setInterval(async () => { const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' })); if (document.hidden || !S.auto || !S.akL || !(b.getDay() % 6) || b.getHours() < 8 || b.getHours() * 60 + b.getMinutes() > 1350) return; await ladeAktien(); drawAktien(); drawStamps(); drawBand(); drawStart(); }, 2 * 60 * 1000);
   async function refresh() { await loadLocal(); drawAll(); await loadLive(); S.geprueft = true; drawAll(); await melderDa; melde('daten', S); }
   interactions();
   refresh().then(startFreq);

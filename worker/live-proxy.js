@@ -18,7 +18,7 @@
  *                     von Energy-Charts (unix_seconds + production_types). SMARD ist oft ~1 h aktueller.
  *   /aktien           Kurse aller Firmen aus AKTIEN für den laufenden Handelstag, 5-Minuten-Schritte (1 min Cache)
  *   /aktien?s=RWE.DE  eine Firma in 1-Minuten-Schritten, für die Ansicht „letzte Stunde“
- *                     Quelle Yahoo Finance, etwa 15 Minuten verzögert. Format wie data/aktien.json: t0 + dt in Minuten.
+ *                     Quelle Yahoo Finance, etwa 15 Minuten verzögert. Zeiten wie in data/kurse: t0 + dt in Minuten.
  */
 const UPSTREAM = 'https://api.energy-charts.info';
 const ALLOWED_ORIGINS = [
@@ -58,25 +58,41 @@ async function smardMix(start, end) {
 }
 
 /* Aktienkurse: dieselbe Liste wie AKTIEN in scripts/update.py */
-const AKTIEN = ['RWE.DE', 'EOAN.DE', 'EBK.DE', 'UN0.DE', 'ENR.DE', 'NDX1.DE', 'S92.DE', 'ENEL.MI', 'IBE.MC', 'ENGI.PA', 'ORSTED.CO', 'VWS.CO', 'SHELL.AS', 'TTE.PA'];
+const AKTIEN = [
+  'RWE.DE', 'EOAN.DE', 'EBK.DE', 'UN0.DE', 'MVV1.DE', 'ENR.DE', 'SIE.DE', 'NDX1.DE', 'S92.DE', 'NCH2.DE', 'F3C.DE', '2GB.DE',
+  'VH2.DE', 'VBK.DE', 'ETG.DE', 'EKT.DE', 'PNE3.DE', 'HRPK.DE', 'ENEL.MI', 'IBE.MC', 'ENGI.PA', 'ORSTED.CO', 'VWS.CO', 'SHELL.AS',
+  'TTE.PA', 'BP.L', 'EQNR.OL', 'ENI.MI', 'REP.MC', 'OMV.VI', 'GALP.LS', 'PKN.WA', 'SSE.L', 'CNA.L', 'DRX.L', 'NG.L',
+  'ELE.MC', 'NTGY.MC', 'RED.MC', 'ENG.MC', 'ANE.MC', 'SLR.MC', 'EDP.LS', 'EDPR.LS', 'A2A.MI', 'TRN.MI', 'SRG.MI', 'VER.VI',
+  'EVN.VI', 'BKW.SW', 'CEZ.PR', 'PGE.WA', 'FORTUM.HE', 'ELI.BR', 'VIE.PA', 'SU.PA', 'ABBN.SW', 'LAND.SW', 'PRY.MI', 'NEX.PA',
+  'NKT.CO', 'AI.PA', 'NEL.OL', 'ITM.L', 'ALFEN.AS', 'NEE', 'CEG', 'DUK', 'SO', 'VST', 'XOM', 'CVX',
+  'COP', 'LNG', 'ENB.TO', '2222.SR', '0857.HK', 'GEV', '7011.T', '6501.T', 'BE', 'PLUG', 'FSLR', 'ENPH',
+  '601012.SS', '300274.SZ', '2208.HK', 'CCJ', 'OKLO', 'TSLA', '1211.HK', '300750.SZ',
+];
 /* Letzter guter Stand je Abfrage (pro Instanz). Drosselt Yahoo (429), pausieren die Abfragen fünf Minuten und dieser Stand wird weiter ausgeliefert. */
 const AK = { m: new Map(), blockedUntil: 0 };
-async function aktie(sym, schritt) {
-  const key = sym + schritt, alt = AK.m.get(key), nowMs = Date.now();
+async function gepuffert(key, laden) {
+  const alt = AK.m.get(key), nowMs = Date.now();
   if (alt && (nowMs - alt.at < 60000 || nowMs < AK.blockedUntil)) return alt.v;
-  if (nowMs < AK.blockedUntil) throw new Error(`Yahoo pausiert ${sym}`);
-  try { const v = await holeAktie(sym, schritt); AK.m.set(key, { at: nowMs, v }); return v; }
+  if (nowMs < AK.blockedUntil) throw new Error(`Yahoo pausiert ${key}`);
+  try { const v = await laden(); AK.m.set(key, { at: nowMs, v }); return v; }
   catch (e) { if (/^Yahoo 429/.test(e.message)) AK.blockedUntil = nowMs + 300000; if (alt) return alt.v; throw e; }
 }
-async function holeAktie(sym, schritt) {
-  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=1d&interval=${schritt}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, cf: { cacheTtl: 60, cacheEverything: true } });
-  if (!r.ok) throw new Error(`Yahoo ${r.status} ${sym}`);
-  const d = (await r.json()).chart.result[0], m = d.meta, kl = (d.indicators.quote[0] || {}).close || [];
-  const rund = (v) => (v < 10 ? Math.round(v * 1000) / 1000 : Math.round(v * 100) / 100);
+async function yahoo(pfad) {
+  const r = await fetch(`https://query1.finance.yahoo.com/${pfad}`, { headers: { 'Accept': 'application/json', 'User-Agent': 'energie-lagebild-proxy' }, cf: { cacheTtl: 60, cacheEverything: true } });
+  if (!r.ok) throw new Error(`Yahoo ${r.status}`);
+  return r.json();
+}
+/* Antwort von Yahoo (eine Firma) ins Format der Seite. London notiert in Pence, die Seite zeigt Pfund. */
+function kurzform(sym, d) {
+  const m = d.meta, f = m.currency === 'GBp' ? .01 : 1, kl = (d.indicators.quote[0] || {}).close || [];
+  const rund = (v) => (v * f < 10 ? Math.round(v * f * 1000) / 1000 : Math.round(v * f * 100) / 100);
   const p = (d.timestamp || []).map((t, i) => [Math.floor(t / 60), kl[i]]).filter((x) => x[1]);
   if (!p.length || Math.floor(m.regularMarketTime / 60) > p[p.length - 1][0]) p.push([Math.floor(m.regularMarketTime / 60), m.regularMarketPrice]);
-  return { sym, waehrung: m.currency, kurs: rund(m.regularMarketPrice), zeit: m.regularMarketTime, vortag: rund(m.chartPreviousClose), t0: p[0][0], dt: p.map((x, i) => (i ? x[0] - p[i - 1][0] : 0)), k: p.map((x) => rund(x[1])) };
+  return { sym, waehrung: f === 1 ? m.currency : 'GBP', kurs: rund(m.regularMarketPrice), zeit: m.regularMarketTime, vortag: rund(m.chartPreviousClose), t0: p[0][0], dt: p.map((x, i) => (i ? x[0] - p[i - 1][0] : 0)), k: p.map((x) => rund(x[1])) };
 }
+const eineAktie = (sym) => gepuffert(sym, async () => kurzform(sym, (await yahoo(`v8/finance/chart/${sym}?range=1d&interval=1m`)).chart.result[0]));
+/* Sammelabfrage, höchstens 20 Firmen je Aufruf */
+const vieleAktien = (syms) => gepuffert(syms[0] + '+', async () => (await yahoo(`v7/finance/spark?symbols=${syms.join(',')}&range=1d&interval=5m`)).spark.result.filter((x) => x.response).map((x) => kurzform(x.symbol, x.response[0])));
 
 function cors(origin) {
   const h = { 'Vary': 'Origin', 'X-Content-Type-Options': 'nosniff' };
@@ -202,8 +218,9 @@ export default {
     } else if (url.pathname === '/aktien') {
       const s = url.searchParams.get('s');
       if (s && !AKTIEN.includes(s)) return new Response('Unbekannte Aktie', { status: 400, headers: cors(origin) });
-      const a = await Promise.allSettled((s ? [s] : AKTIEN).map((x) => aktie(x, s ? '1m' : '5m')));
-      const firmen = a.filter((x) => x.status === 'fulfilled').map((x) => x.value), fehler = a.filter((x) => x.status === 'rejected').map((x) => String(x.reason.message || x.reason));
+      const teile = []; for (let i = 0; i < AKTIEN.length; i += 20) teile.push(AKTIEN.slice(i, i + 20));
+      const a = await Promise.allSettled(s ? [eineAktie(s)] : teile.map(vieleAktien));
+      const firmen = a.filter((x) => x.status === 'fulfilled').flatMap((x) => x.value), fehler = a.filter((x) => x.status === 'rejected').map((x) => String(x.reason.message || x.reason));
       res = new Response(JSON.stringify({ firmen, fehler }), { status: firmen.length ? 200 : 502, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': firmen.length ? 'public, max-age=60' : 'no-store' } });
     } else if (PASS[url.pathname]) {
       const q = new URLSearchParams();
