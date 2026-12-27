@@ -8,12 +8,12 @@ const merke = (k, v) => { try { localStorage.setItem(`${K}-${k}`, JSON.stringify
 
 const ARTEN = {
   frequenz: { t: 'Netzfrequenz', d: 'Unter 49,90 oder über 50,10 Hz', ton: 'tief', c: '#ff5a54', ic: 'welle', ziel: '#jetzt', rang: 4 },
-  wichtig: { t: 'Wichtige Nachrichten', d: 'Zur Energieversorgung in Deutschland', ton: 'wichtig', c: 'var(--t7)', ic: 'achtung', ziel: '#news', rang: 3 },
-  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'kurz', c: 'var(--t4)', ic: 'zeitung', ziel: '#news', rang: 1 },
-  preis: { t: 'Börsenstrompreis', d: 'Negativ oder ab 250 €/MWh', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
-  oeko: { t: 'Ökostrom', d: 'Unter 20 % oder ab 80 % der Last', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#jetzt', rang: 2 },
-  gas: { t: 'Gasspeicher', d: 'Alle 5 Prozentpunkte', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
-  zahlen: { t: 'Weitere Zahlen', d: 'Gas- und Ölpreis ab 5 % Sprung, Sprit, neue Jahreswerte', ton: 'kurz', c: 'var(--t4)', ic: 'kurve', ziel: '#maerkte', rang: 2 },
+  wichtig: { t: 'Wichtige Nachrichten', d: 'Zur Energieversorgung in Deutschland', ton: 'wichtig', c: '#ff983c', ic: 'achtung', ziel: '#news', rang: 3 },
+  news: { t: 'Alle anderen Nachrichten', d: 'Gesammelt, sobald neue da sind', ton: 'kurz', c: '#f3c94a', ic: 'zeitung', ziel: '#news', rang: 1 },
+  preis: { t: 'Börsenstrompreis', d: 'Negativ oder ab 250 €/MWh', ton: 'kurz', c: '#ffc93c', ic: 'kurve', ziel: '#jetzt', rang: 2 },
+  oeko: { t: 'Ökostrom', d: 'Unter 20 % oder ab 80 % der Last', ton: 'kurz', c: '#3ddc74', ic: 'kurve', ziel: '#jetzt', rang: 2 },
+  gas: { t: 'Gasspeicher', d: 'Alle 5 Prozentpunkte', ton: 'kurz', c: '#ff9a3d', ic: 'kurve', ziel: '#maerkte', rang: 2 },
+  zahlen: { t: 'Weitere Zahlen', d: 'Gas- und Ölpreis ab 5 % Sprung, Sprit, neue Jahreswerte', ton: 'kurz', c: '#b9dc50', ic: 'kurve', ziel: '#maerkte', rang: 2 },
 };
 const OPT0 = { an: true, ton: true, laut: 60, system: false, aus: [] };
 const MEM0 = { zuletzt: 0, news: null, werte: {} };

@@ -11,6 +11,7 @@
 .lb-b{display:flex;width:max-content;height:100%;will-change:transform}
 .lb-h,.lb-g{display:flex;flex:none;align-items:center;height:100%}
 .lb-k{margin:0 8px 0 26px;padding:4px 8px;border-radius:5px;background:var(--fg);color:#060607;font-weight:600;font-size:11.5px}
+.lb-g[data-gruppe=Netz] .lb-k{background:#ffd23f}.lb-g[data-gruppe=Aktien] .lb-k{background:#3ddc74}.lb-g[data-gruppe=Märkte] .lb-k{background:#ff983c}.lb-g[data-gruppe=Nachrichten] .lb-k{background:#ff7a5c}
 .lb-e{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;height:100%;padding:0 13px;white-space:nowrap;transition:background .2s}
 .lb-e b{font-weight:600;font-variant-numeric:tabular-nums}
 .lb-n{color:var(--mute)}

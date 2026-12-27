@@ -20,7 +20,7 @@ function eintrag(x, kopie) {
 }
 function teil(mal, kopie) {
   const h = el('div', 'lb-h'); if (kopie) h.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < mal; i++) gruppen.forEach(([name, l]) => { const g = el('div', 'lb-g'); g.append(el('span', 'lb-k', name), ...l.map((x) => eintrag(x, kopie || i > 0))); h.append(g); });
+  for (let i = 0; i < mal; i++) gruppen.forEach(([name, l]) => { const g = el('div', 'lb-g'); g.dataset.gruppe = name; g.append(el('span', 'lb-k', name), ...l.map((x) => eintrag(x, kopie || i > 0))); h.append(g); });
   return h;
 }
 /* Neue Daten ändern Breiten und Schlagzeilen. Ein Eintrag, der gerade zu sehen ist, bleibt deshalb genau an seiner Stelle, der Rest ordnet sich um ihn. */
