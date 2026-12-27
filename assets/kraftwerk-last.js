@@ -41,8 +41,10 @@ export function schaetze(B, preis, kosten, umfeld, monat, gw) {
 
 /* Liefert { v: Last in %, mw, text, mehr, stand } für jetzt oder wirft, wenn Preise für heute fehlen */
 export async function lastJetzt(id) {
-  const B = BLOECKE[id], D = await lade(), t = jetztBerlin(), P = D.preis.rows || [];
-  if (D.preis.datum !== t.tag) { geholt = 0; throw new Error('Strompreise für heute fehlen'); }
+  const B = BLOECKE[id], D = await lade(), t = jetztBerlin();
+  /* nach Mitternacht gilt der am Vortag gespeicherte Satz "morgen" */
+  const M = D.preis.morgen, T0 = M && M.datum === t.tag ? M : D.preis, P = T0.rows || [];
+  if (T0.datum !== t.tag) { geholt = 0; throw new Error('Strompreise für heute fehlen'); }
   const k = (n) => { const z = D.kenn.find((x) => x.id === n); if (!z || !(z.wert > 0)) throw new Error(n + ' fehlt'); return z.wert; };
   const min = (z) => +z.slice(0, 2) * 60 + +z.slice(3, 5), T = min(t.zeit), nah = P.filter((x) => x.preis != null && min(x.zeit) <= T).pop();
   if (!nah) throw new Error('Strompreis fehlt');
