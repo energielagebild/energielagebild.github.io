@@ -1,8 +1,9 @@
 /* Energie-Lagebild – Hintergrund.
-   Blitze auf Schwarz, nach Toms Vorlage neu gezeichnet: Querformat assets/blitz-quer.webp, Hochformat
-   assets/blitz-hoch.webp; die Hauptblitze laufen an den Rändern, die Mitte bleibt für die Karten ruhig. WebGL zeichnet das Bild pixelgenau, lässt langsam Licht durch die
-   Blitze laufen und hellt sie am Zeiger auf. Darüber liegt das Glas (glass.js), das dieselbe Szene am Rand bricht.
-   Ohne WebGL zeigt .bg-fallback (style.css) dasselbe Bild unbewegt. */
+   Blitze auf Schwarz, nach Toms Vorlage neu gezeichnet: Querformat assets/blitz-quer.webp, Hochformat assets/blitz-hoch.webp.
+   Dazu gehört je eine Taktkarte (blitz-…-takt.webp): links, zu welchem der vier Blitze eine Stelle gehört, rechts ihr Weg
+   vom Ursprung des Blitzes. Damit schlägt jeder Blitz für sich ein: Licht läuft den Kanal entlang, flackert zwei-, dreimal
+   auf und glimmt nach. Am Zeiger leuchten die Blitze ebenfalls auf. Darüber liegt das Glas (glass.js), das dieselbe Szene
+   am Rand bricht. Ohne WebGL zeigt .bg-fallback (style.css) dasselbe Bild unbewegt. */
 const cv = document.getElementById('bg');
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('still');
@@ -12,7 +13,7 @@ if (gl) {
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   /* Die Szene als eigener Baustein: das Glas (glass.js) rechnet damit genau dasselbe Bild */
   const sceneSrc = `precision highp float;
-uniform vec2 uR,uZ;uniform float uK,uT,uX;uniform vec3 uP[6];uniform sampler2D uImg;
+uniform vec2 uR,uZ;uniform float uK,uT,uX;uniform vec3 uP[6];uniform sampler2D uImg,uTakt;uniform vec4 uF,uL;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -23,14 +24,17 @@ vec3 scene(vec2 fc){
   /* Schwenk zur Technik- und Spiele-Seite: das Bild läuft gespiegelt weiter, dadurch gibt es keine Kante */
   q.x=mod(q.x+uX*uR.x/vy/uZ.x,2.);if(q.x>1.)q.x=2.-q.x;
   float b=texture2D(uImg,vec2(q.x,1.-q.y)).r;
-  /* Licht wandert in Blitzrichtung von links oben nach rechts unten, dazu ein ruhiges Atmen */
-  float w=dot(q,vec2(.62,-.62))+.10*n(q*5.);
-  float front=fract(uT*.045)*2.6-1.5;
-  float lauf=exp(-pow((w-front)/.13,2.));
-  float k=.70+.16*n(q*3.2+vec2(uT*.06,-uT*.045))+.42*lauf;
+  /* Welcher Blitz (Anteile g) und wie weit vom Ursprung (d) */
+  float tx=clamp(q.x,.004,.996)*.5;vec3 a=texture2D(uTakt,vec2(tx,1.-q.y)).rgb;
+  vec4 g=vec4(a,max(0.,1.-a.r-a.g-a.b));g/=g.r+g.g+g.b+g.a+1e-4;
+  float d0=texture2D(uTakt,vec2(tx+.5,1.-q.y)).g;
+  /* ruhiges Atmen, dann der Einschlag: uL ist die Spitze des laufenden Lichts, uF die Helligkeit des Blitzes */
+  float k=.62+.14*n(q*3.2+vec2(uT*.09,-uT*.07));
+  vec4 spitze=vec4(d0)-uL;k+=.55*dot(g,exp(-spitze*spitze/.0032));
+  float hell=dot(g,uF);
   /* am Zeiger leuchten die Blitze auf und klingen nach */
   for(int i=0;i<6;i++){vec2 d=p-uP[i].xy;float r=.10+.02*float(i);k+=uP[i].z*exp(-dot(d,d)/(r*r));}
-  return vec3(b*k);
+  return vec3(b*k+hell*.80*pow(b,.8));
 }
 `;
   const fs = sceneSrc + `void main(){
@@ -49,7 +53,7 @@ vec3 scene(vec2 fc){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uK', 'uT', 'uP', 'uX', 'uZ'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uK', 'uT', 'uP', 'uX', 'uZ', 'uF', 'uL', 'uImg', 'uTakt'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Q: Anteil der vollen Bildschirmauflösung. Feine Blitze brauchen echte Pixel, darum höchstens 2 je CSS-Pixel und nie unter 1.
        Bleibt die Bildrate unter der des Monitors, wird die Auflösung gesenkt, ist Luft, wieder erhöht (120/144 Hz). */
@@ -59,19 +63,22 @@ vec3 scene(vec2 fc){
        uK hält Maßstab und Mitte am sichtbaren Bereich, damit das Glas dieselbe Stelle trifft. */
     let K = 1; const Z = [1, 1];
     /* Das Bild wird einmal hochwertig auf Bildschirmgröße gerechnet und dann 1:1 gezeichnet: scharfe Linien ohne Flimmern */
-    const bild = { quer: null, hoch: null }, tafel = document.createElement('canvas'); let version = 0, masz = '';
+    const bild = { quer: null, hoch: null }, tafel = document.createElement('canvas'); let version = 0, masz = '', takt = null;
     const art = () => (innerWidth / innerHeight < .8 ? 'hoch' : 'quer');
-    const lade = (a) => bild[a] || (bild[a] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `assets/blitz-${a}.webp`; }));
-    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    const hole = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const lade = (a) => bild[a] || (bild[a] = Promise.all([hole(`assets/blitz-${a}.webp`), hole(`assets/blitz-${a}-takt.webp`)]));
+    const textur = (nr) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + nr); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); };
+    textur(1); textur(0); gl.uniform1i(U.uImg, 0); gl.uniform1i(U.uTakt, 1);
     const maxT = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const setze = async () => {
-      const a = art(), i = await lade(a); if (a !== art()) return;
+      const a = art(), [i, tk] = await lade(a); if (a !== art()) return;
       const A = i.naturalWidth / i.naturalHeight, ch = cv.clientHeight || innerHeight, hoehe = Math.max(ch / innerHeight, innerWidth / innerHeight / A);
       const d = Math.min(2, devicePixelRatio || 1), w = Math.min(maxT, i.naturalWidth, Math.round(hoehe * A * innerHeight * d)), hh = Math.round(w / A);
       Z[0] = hoehe * A; Z[1] = hoehe; const m = a + w; if (m === masz) return; masz = m;
       tafel.width = w; tafel.height = hh; const g = tafel.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, hh);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, tafel); version++;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, tafel);
+      gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tk); gl.activeTexture(gl.TEXTURE0);
+      SC.takt = tk; version++;
     };
     const size = () => { const ch = cv.clientHeight || innerHeight, s = scale(); K = Math.min(1, innerHeight / ch); const w = Math.max(2, Math.round(innerWidth * s)), hh = Math.max(2, Math.round(ch * s)); if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; gl.viewport(0, 0, w, hh); } };
     size();
@@ -103,8 +110,23 @@ vec3 scene(vec2 fc){
     };
     const eio = bez(.55, 0, .25, 1);
     window.bgCam = (to, ms, at) => { camFrom = cam; camTo = to; camT0 = at == null ? performance.now() : at; camMs = Math.max(1, ms); if (reduce) { cam = to; frame(performance.now()); } };
+    /* Einschläge: nie zwei Blitze zugleich, je Einschlag höchstens drei sanfte Lichtstöße (unter der Grenze für Blitzlicht-Empfindliche) */
+    const F = new Float32Array(4), L = new Float32Array(4).fill(-1);
+    const LAUF = .34, schlag = { nr: -1, seit: 0, stoesse: [] }; let naechster = 1.4;
+    const blitze = (t) => {
+      if (t > naechster) {
+        let nr = Math.floor(Math.random() * 4); if (nr === schlag.nr) nr = (nr + 1) % 4;
+        let z = LAUF * .8; const stoesse = [[z, 1]]; for (let i = Math.floor(Math.random() * 3); i > 0; i--) { z += .15 + Math.random() * .16; stoesse.push([z, .5 + Math.random() * .4]); }
+        Object.assign(schlag, { nr, seit: t, stoesse }); naechster = t + 1.8 + Math.random() * 2.8;
+      }
+      for (let i = 0; i < 4; i++) { F[i] = .07 + .07 * Math.sin(t * (.9 + i * .17) + i * 1.9); L[i] = -1; }
+      if (schlag.nr < 0) return;
+      const s = t - schlag.seit; if (s < LAUF) L[schlag.nr] = s / LAUF * 1.15 - .05;
+      let h = 0; for (const [z, k] of schlag.stoesse) { const u = s - z; if (u > 0) h = Math.max(h, k * Math.min(1, u / .035) * (.62 * Math.exp(-u / .1) + .38 * Math.exp(-u / .75))); }
+      F[schlag.nr] += h;
+    };
     /* Schnittstelle zum Glas: gleiche Szene, gleicher Moment, gleicher Frame */
-    const SC = window.bgScene = { src: sceneSrc, img: tafel, v: 0, z: Z, t: 0, x: 0, P, q: Q, reduce, draw: null };
+    const SC = window.bgScene = { src: sceneSrc, img: tafel, takt: null, F, L, v: 0, z: Z, t: 0, x: 0, P, q: Q, reduce, draw: null };
     const frame = (now) => {
       if (!document.hidden && version) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */
@@ -118,6 +140,8 @@ vec3 scene(vec2 fc){
         gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uK, K); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform2f(U.uZ, Z[0], Z[1]);
         { const k = Math.min(1, (performance.now() - camT0) / camMs); cam = camFrom + (camTo - camFrom) * (reduce ? 1 : eio(k)); }
         gl.uniform1f(U.uX, cam);
+        if (reduce) F.fill(.25); else blitze((now - t0) / 1000);
+        gl.uniform4fv(U.uF, F); gl.uniform4fv(U.uL, L);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         SC.q = Q; SC.t = (now - t0) / 1000; SC.v = version; SC.x = cam; if (SC.draw) SC.draw(now);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }

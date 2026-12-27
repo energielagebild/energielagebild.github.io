@@ -28,7 +28,8 @@
 .startseite{display:grid;gap:14px;padding:calc(var(--top) + 14px) 0 24px}
 .band-an .startseite{padding-bottom:calc(var(--band,0px) + 18px)}
 @media(min-width:981px){.startseite,.band-an .startseite{padding-bottom:18px}.startseite{height:calc(100svh - var(--bandh,0px));min-height:540px;box-sizing:border-box;grid-template-rows:auto minmax(max(168px,27vh),330px) minmax(252px,460px);align-content:center}}
-.st-kopf{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;text-shadow:0 1px 20px rgba(0,0,0,.6)}
+.st-kopf{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;text-shadow:0 0 3px #000,0 0 10px #000,0 0 26px #000}
+.st-kopf .eyebrow{background:rgba(4,4,5,.72);box-shadow:0 0 12px 8px rgba(4,4,5,.72);border-radius:99px} /* Blitze laufen hinter der Zeile durch */
 .st-kopf .eyebrow b{color:var(--fg)}
 .st-kopf h1{font-size:clamp(38px,4.2vw,62px);line-height:1;letter-spacing:-.055em;white-space:nowrap}
 .stz-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:24px}

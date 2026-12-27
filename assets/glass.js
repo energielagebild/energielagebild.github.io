@@ -67,15 +67,16 @@ function layer(cv, opt) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'Glas-Shader');
     const u = {}; names.forEach((k) => { u[k] = gl.getUniformLocation(pr, k); }); return { pr, u };
   };
-  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ']);
+  const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ', 'uF', 'uL', 'uImg', 'uTakt']);
+  gl.useProgram(scene.pr); gl.uniform1i(scene.u.uImg, 0); gl.uniform1i(scene.u.uTakt, 1);
   const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG']);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   /* das Hintergrundbild aus bg.js, neu geladen, wenn sich dort die Größe ändert */
-  const img = gl.createTexture(); let imgV = -1;
+  const img = gl.createTexture(), takt = gl.createTexture(); let imgV = -1;
   const tex = gl.createTexture(), fb = gl.createFramebuffer();
-  [img, tex].forEach((t) => { gl.bindTexture(gl.TEXTURE_2D, t);
+  [takt, img, tex].forEach((t) => { gl.bindTexture(gl.TEXTURE_2D, t);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); });
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -111,9 +112,10 @@ function layer(cv, opt) {
         /* 1. Hintergrund in die Textur */
         const q = th / h, U = scene.u;
         gl.bindTexture(gl.TEXTURE_2D, img);
-        if (imgV !== SC.v) { imgV = SC.v; gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, SC.img); }
+        if (imgV !== SC.v) { imgV = SC.v; gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, SC.img);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, takt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, SC.takt); gl.activeTexture(gl.TEXTURE0); }
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, tw, th); gl.disable(gl.BLEND); gl.useProgram(scene.pr);
-        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform2f(U.uZ, SC.z[0], SC.z[1]); gl.uniform1f(U.uX, SC.x);
+        gl.uniform2f(U.uR, innerWidth * q, innerHeight * q); gl.uniform1f(U.uK, 1); gl.uniform1f(U.uT, SC.t); gl.uniform2f(U.uZ, SC.z[0], SC.z[1]); gl.uniform1f(U.uX, SC.x); gl.uniform4fv(U.uF, SC.F); gl.uniform4fv(U.uL, SC.L);
         gl.uniform3fv(U.uP, SC.P); gl.uniform2f(U.uO, o.left * q, (innerHeight - o.bottom) * q);
         /* Reserve von 270 px: weiter greift die Brechung am Rand nicht nach innen */
         const s0 = Math.max(0, Math.floor((h - vis1 - 270) * q)), s1 = Math.min(th, Math.ceil((h - vis0 + 270) * q));
