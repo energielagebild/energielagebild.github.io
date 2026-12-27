@@ -1,6 +1,6 @@
 /* Energie-Lagebild – Hintergrund.
-   Blitze auf Schwarz (Toms Bild, 27.12.2026): im Querformat die auf 16:9 erweiterte Fassung (assets/blitz-quer.webp),
-   im Hochformat das Original (assets/blitz-hoch.webp). WebGL zeichnet das Bild pixelgenau, lässt langsam Licht durch die
+   Blitze auf Schwarz, nach Toms Vorlage neu gezeichnet: Querformat assets/blitz-quer.webp, Hochformat
+   assets/blitz-hoch.webp; die Hauptblitze laufen an den Rändern, die Mitte bleibt für die Karten ruhig. WebGL zeichnet das Bild pixelgenau, lässt langsam Licht durch die
    Blitze laufen und hellt sie am Zeiger auf. Darüber liegt das Glas (glass.js), das dieselbe Szene am Rand bricht.
    Ohne WebGL zeigt .bg-fallback (style.css) dasselbe Bild unbewegt. */
 const cv = document.getElementById('bg');
