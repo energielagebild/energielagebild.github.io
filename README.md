@@ -58,3 +58,10 @@ Das Lagebild beginnt mit der Startseite, die alles Aktuelle auf einen Blick zeig
 ## Laufband
 
 `assets/laufband.js` zeigt am unteren Rand (am Handy oben) laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es. Ausblenden lässt es sich nicht (Toms Wunsch, 27.12.2026). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild halten Abstand zum Band (`--band`, `--oben`).
+
+## Spiele
+
+`assets/games.js` enthält die drei Tagesspiele (Stromwort, Vier Leitungen, Energie-Schätzer) und das wöchentliche Kreuzworträtsel, die Inhalte stehen in `assets/spiele-inhalt.js`.
+
+- **Energie-Schätzer:** Jeden Tag eine Frage aus den Daten und vier aus `SPIELE.fakten` (eine Jahreszahl, eine technische, zwei weitere). Die Fakten laufen der Reihe nach durch und wiederholen sich erst, wenn alle dran waren. Neue Fragen unten anhängen, mit `r:3`, `r:4` und so weiter. Fragen zu einem bestimmten Tag entfallen, wenn die Daten älter als zwei Tage sind.
+- **Kreuzworträtsel:** jeden Montag neu, Nr. 1 gehört zum 21.12.2026. Wörter und Hinweise stehen in `scripts/kreuzwort_woerter.txt`. `python3 scripts/build_kreuz.py 60` ergänzt `assets/kreuzwort.json` auf 60 Rätsel, vorhandene bleiben unverändert. Sind alle durch, geht es wieder von vorn los.
