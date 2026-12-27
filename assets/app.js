@@ -223,14 +223,14 @@
   function freqState(dev) {
     const a = Math.abs(dev);
     if (a <= 20) return ['ruhig', 'gut'];
-    if (a <= 50) return ['normal', 'neutral'];
+    if (a <= 50) return ['normal', 'gut'];
     if (a <= 200) return ['Regelleistung greift', 'schlecht'];
     return ['außergewöhnlich', 'schlecht'];
   }
   function drawFreq() {
     const rs = S.freq.rows; const last = rs.length ? rs[rs.length - 1] : null;
     const tag = $('#f-tag'), live = $('#f-live');
-    if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
+    if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#kpi-f-s').className = 'stz-s'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
     const note = $('#f-note'); if (note) note.textContent = FQQ[S.freq.quelle].note;
     const age = Date.now() / 1000 - last.t;
     const isLive = S.freq.live && age < (!LIVE ? 180 : S.freq.quelle === 'nfm' ? 120 : 900);
@@ -246,7 +246,8 @@
     const dev = (last.hz - 50) * 1000; const [st, cls] = freqState(dev);
     $('#f-val').textContent = nf(last.hz, 3); $('#kpi-f').textContent = nf(last.hz, 3); $('#side-f').textContent = nf(last.hz, 3); if (band) band.frequenz(nf(last.hz, 3));
     $('#f-dev').replaceChildren(el('span', 't-' + cls, `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`), el('span', null, ` · ${hhmmss(last.t)} Uhr`));
-    $('#kpi-f-s').textContent = Date.now() / 1000 - t > 900 ? 'Stand ' + fmtDT.format(new Date(t * 1000)) : `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
+    const frAlt = Date.now() / 1000 - t > 900; $('#kpi-f-s').className = 'stz-s' + (frAlt ? '' : ' t-' + cls);
+    $('#kpi-f-s').textContent = frAlt ? 'Stand ' + fmtDT.format(new Date(t * 1000)) : `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz · ${st}`;
     fsNow(last.hz);
     let r = kRow('frequenz'); if (!r) { r = { id: 'frequenz', label: 'Netzfrequenz', einheit: 'Hz' }; S.k.push(r); }
     Object.assign(r, { wert: last.hz, kontext: `${dev >= 0 ? '+' : '−'}${nf(Math.abs(dev), 0)} mHz Abweichung, Stand ${hhmmss(last.t)} Uhr`, bewertung: cls, quelle: FQQ[S.freq.quelle].n, link: FQQ[S.freq.quelle].u });
@@ -412,11 +413,14 @@
     const [cv, cu, cd] = conv(r); const dec = Math.min(2, cd ?? (Math.abs(cv) >= 1000 ? 0 : decOf(cv)));
     const val = el('div', 'val'); const num = el('span', null, nf(cv, dec)); val.append(num, el('span', 'unit', cu)); card.append(val);
     if (r.id === 'ee_jahr' || r.id === 'welt_ee' || r.id === 'gas_eu') { const b = el('div', 'bar1'); const i = el('i'); b.append(i); card.append(b); requestAnimationFrame(() => { i.style.width = Math.min(100, +r.wert) + '%'; }); }
-    card.append(el('div', 'ctx t-' + (r.bewertung || 'neutral'), r.kontext || ''));
+    card.append(kontext('div', 'ctx', r));
     card.append(srcNode(r, 'src'));
   }
 
   /* „Tagesveränderung +0,04 Pp.“ kürzer, damit es am Handy in eine Zeile passt */
+  /* Kontext einer Kennzahl. RICHT: 1 = mehr ist günstig, -1 = weniger ist günstig. Fehlt der Eintrag oder steht keine Veränderung im Text, gilt die Bewertung der Zahl. */
+  const RICHT = { ee_jahr: 1, ee_heute: 1, gas_de: 1, gas_eu: 1, welt_ee: 1, welt_solar: 1, speicher: 1, boerse: -1, ttf: -1, brent: -1, co2: -1, strom_hh: -1, gas_hh: -1, brutto: -1, gasverbrauch: -1, thg: -1 };
+  const kontext = (tag, cls, r, text = r.kontext || '') => { const n = el(tag, cls), t = fest(text), a = DASH.abw(t, RICHT[r.id]); if (RICHT[r.id] && a.children.length) n.append(a); else { n.classList.add('t-' + (r.bewertung || 'neutral')); n.textContent = t; } return n; };
   const vortag = (s) => (s || '').replace(/^Tagesveränderung (.+)$/, '$1 zum Vortag');
 
   function drawText() {
@@ -435,7 +439,7 @@
       $('#ee30-ctx').textContent = `Spanne ${nf(Math.min(...v), 1)} % (${lo.datum.slice(8, 10)}.${lo.datum.slice(5, 7)}.) bis ${nf(Math.max(...v), 1)} %`;
     }
     const z = S.welt.find((r) => r.kennzahl === 'Zuwachs Nachfrage'); $('#welt-zuwachs').textContent = z ? nf(+z.wert, 0) : '–';
-    const ws = kRow('welt_solar'); if (ws) $('#welt-solar').textContent = fest(`Solarstrom weltweit: ${nf(+ws.wert, 0)} TWh ${(ws.kontext.match(/\(\+\d+ %\)/) || [''])[0]}`);
+    const ws = kRow('welt_solar'); if (ws) $('#welt-solar').replaceChildren(DASH.abw(fest(`Solarstrom weltweit: ${nf(+ws.wert, 0)} TWh ${(ws.kontext.match(/\(\+\d+ %\)/) || [''])[0]}`), 1));
     if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
     for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : ''; b.classList.toggle('on', on); }
     /* Preise eines früheren Tages nie als heutige ausgeben */
@@ -460,7 +464,7 @@
       $('#v-heiz-sub').textContent = `Anteil an ${nf(vb.heizung.wohnungen_mio, 1)} Mio. Wohnungen · ${vb.heizung.quelle}`;
       drawSpSub();
       if (vb.gas_import) $('#v-gas-sub').textContent = `Anteil an den Importen · ${vb.gas_import.kontext}`;
-      if (vb.thg) $('#v-thg-sub').textContent = `${nf(vb.thg.summe, 1)} Mt CO₂-Äquivalente, ${vb.thg.kontext}`;
+      if (vb.thg) $('#v-thg-sub').replaceChildren(DASH.abw(`${nf(vb.thg.summe, 1)} Mt CO₂-Äquivalente, ${vb.thg.kontext}`, -1));
       $('#v-pev-sub').textContent = `${nf(vb.primaer.summe_pj, 0)} PJ im Jahr 2025 · ${vb.primaer.quelle}`;
     }
     drawSources();
@@ -492,7 +496,7 @@
     $('#modal-v').replaceChildren(nf(cv, dec), el('small', null, cu));
     const body = $('#modal-body'); body.replaceChildren();
     const p1 = el('p', null, inf[2]); const p2 = el('p'); p2.innerHTML = inf[3]; // feste Texte aus diesem Skript
-    body.append(p1, p2, el('p', 't-' + (r.bewertung || 'neutral'), r.kontext || ''));
+    body.append(p1, p2, kontext('p', '', r));
     $('#modal-src').replaceChildren(srcNode(r, 'src'));
     m.showModal();
   }
@@ -667,7 +671,7 @@
     /* verschwindet, sobald der Zeiger den Graphen verlässt */
     if (!box._tipOff) { box._tipOff = true; const off = () => { const q = box.querySelector('.tip'); if (q) q.style.opacity = 0; }; box.addEventListener('pointerleave', off); box.addEventListener('mouseleave', off); }
     t.replaceChildren();
-    lines.forEach(([a, b, c, lg]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } /* Schriftzug allein genügt, wenn der Name genau dem Logo entspricht */ const nur = lg && lg.length === 1 && a === LOGOS.name(lg[0]) && !LOGOS.zeichen(lg[0]); if (lg) d.append(...lg.map((id) => LOGOS.el(id, !nur))); if (!nur) d.append(a); if (b) d.append(el('span', null, ' ' + b)); t.append(d); });
+    lines.forEach(([a, b, c, lg]) => { const d = el('div'); if (c) { const sw = el('i', 'sw'); sw.style.background = c; d.append(sw); } /* Schriftzug allein genügt, wenn der Name genau dem Logo entspricht */ const nur = lg && lg.length === 1 && a === LOGOS.name(lg[0]) && !LOGOS.zeichen(lg[0]); if (lg) d.append(...lg.map((id) => LOGOS.el(id, !nur))); if (!nur) d.append(a); if (b) d.append(b.nodeType ? b : el('span', null, ' ' + b)); t.append(d); });
     /* oberhalb des Graphen (CSS), waagerecht am Zeiger: verdeckt weder Graph noch Zeiger */
     const w = t.offsetWidth || 160; t.style.left = Math.min(Math.max(0, x - w / 2), Math.max(0, box.clientWidth - w)) + 'px'; t.style.opacity = 1;
   }
@@ -804,12 +808,12 @@
     const dot = svg.append('circle').attr('r', 3.5).attr('fill', C.fg).style('opacity', 0); const t = tip(box); const bis = d3.bisector((r) => r.t).center;
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => { const [px] = d3.pointer(ev); const r = d[bis(d, x.invert(px))]; dot.attr('cx', x(r.t)).attr('cy', y(r.id)).style('opacity', 1);
-        const lines = [[fmtDT.format(r.t) + ' Uhr'], ['Intraday', nf(r.id, 2) + ' ' + u, ci]]; if (r.da != null) { lines.push(['Day-Ahead', nf(r.da, 2) + ' ' + u, cd]); lines.push(['Differenz', (r.id >= r.da ? '+' : '') + nf(r.id - r.da, 2)]); }
+        const lines = [[fmtDT.format(r.t) + ' Uhr'], ['Intraday', nf(r.id, 2) + ' ' + u, ci]]; if (r.da != null) { lines.push(['Day-Ahead', nf(r.da, 2) + ' ' + u, cd]); lines.push(['Differenz', el('span', DASH.klasse(r.id - r.da, -1), (r.id >= r.da ? '+' : '−') + nf(Math.abs(r.id - r.da), 2))]); }
         showTip(box, t, lines, x(r.t), y(r.id) - 20); })
       .on('pointerleave mouseleave', () => { t.style.opacity = 0; dot.style('opacity', 0); });
     legendSet('#id-legend', [[cd, 'Day-Ahead (Auktion am Vortag)', 'dashed'], [ci, 'Intraday (ID-AEP, Durchschnitt aller Geschäfte)', 'solid'], [ci, 'Intraday teurer'], [cd, 'Intraday günstiger']]);
     const diffs = both.map((r) => r.id - r.da); const mi = $('#id-minis');
-    if (mi && diffs.length) { mi.replaceChildren(); [['Ø Intraday', nf(d3.mean(d, (r) => r.id), dg) + ' ' + u], ['Ø Abweichung', nf(d3.mean(diffs.map(Math.abs)), dg) + ' ' + u], ['Größte Abweichung', (() => { const k = d3.maxIndex(diffs, Math.abs); return (diffs[k] > 0 ? '+' : '') + nf(diffs[k], 0) + ' · ' + fmtDT.format(both[k].t); })()]].forEach(([a, b]) => { const dv = el('div'); dv.append(el('span', null, a), el('b', null, b)); mi.append(dv); }); }
+    if (mi && diffs.length) { mi.replaceChildren(); [['Ø Intraday', nf(d3.mean(d, (r) => r.id), dg) + ' ' + u], ['Ø Abweichung', nf(d3.mean(diffs.map(Math.abs)), dg) + ' ' + u], ['Größte Abweichung', (() => { const k = d3.maxIndex(diffs, Math.abs); return [el('span', DASH.klasse(diffs[k], -1), (diffs[k] > 0 ? '+' : '−') + nf(Math.abs(diffs[k]), 0)), ' · ' + fmtDT.format(both[k].t)]; })()]].forEach(([a, b]) => { const dv = el('div'); const w = el('b'); w.append(...[b].flat()); dv.append(el('span', null, a), w); mi.append(dv); }); }
     const tg = $('#id-tag'); if (tg) tg.textContent = 'bis ' + fmtDT.format(d[d.length - 1].t);
   }
 
@@ -1174,7 +1178,7 @@
   }
   function drawLade() {
     const box = $('#lade'); const E = S.zk && S.zk.emob; if (!box || !E) return; box.replaceChildren();
-    [['Öffentliche Ladepunkte', nf(E.ladepunkte, 0), `+${nf(E.lade_plus, 1)} % in einem Jahr`], ['davon Schnelllader', nf(E.schnell, 0), `${nf(E.schnell / E.ladepunkte * 100, 0)} %, über 22 kW`], ['Ladeleistung gesamt', nf(E.ladeleistung_gw, 1) + ' GW', 'so viel wie rund 7 große Kraftwerksblöcke'], ['E-Autos je Ladepunkt', nf(E.bestand_bev / E.ladepunkte, 0), 'die meisten laden zu Hause oder bei der Arbeit']].forEach(([a, b, c]) => { const d = el('div'); d.append(el('span', null, a), el('b', null, b), el('em', null, c)); box.append(d); });
+    [['Öffentliche Ladepunkte', nf(E.ladepunkte, 0), DASH.abw(`${E.lade_plus < 0 ? '−' : '+'}${nf(Math.abs(E.lade_plus), 1)} % in einem Jahr`, 1)], ['davon Schnelllader', nf(E.schnell, 0), `${nf(E.schnell / E.ladepunkte * 100, 0)} %, über 22 kW`], ['Ladeleistung gesamt', nf(E.ladeleistung_gw, 1) + ' GW', 'so viel wie rund 7 große Kraftwerksblöcke'], ['E-Autos je Ladepunkt', nf(E.bestand_bev / E.ladepunkte, 0), 'die meisten laden zu Hause oder bei der Arbeit']].forEach(([a, b, c]) => { const d = el('div'), e = el('em'); e.append(c); d.append(el('span', null, a), el('b', null, b), e); box.append(d); });
     const tg = $('#lade-tag'); if (tg) tg.textContent = 'Stand ' + E.lade_stand;
   }
 
@@ -1810,7 +1814,7 @@
 
   function drawErz() {
     const box = $('#c-erz'); if (!S.erz.length) return;
-    const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, col: etOf(r.quelle), extra: el('em', c >= 0 ? 't-gut' : 't-schlecht', (c > 0 ? '+' : '') + nf(c, 1) + ' %') }; }).sort((a, b) => b.v - a.v);
+    const d = S.erz.map((r) => { const c = +r.veraenderung; return { label: r.quelle, v: +r.twh, ee: true, col: etOf(r.quelle), extra: el('em', DASH.klasse(c, 1), (c > 0 ? '+' : c < 0 ? '−' : '') + nf(Math.abs(c), 1) + ' %') }; }).sort((a, b) => b.v - a.v);
     hrows(box, d, { fmt: (v) => nf(v, 1) + ' TWh' });
   }
 
@@ -1850,7 +1854,7 @@
       sv('ellipse', { cx: W / 2, cy: BOT + 18, rx: RX + 8, ry: 5, fill: 'rgba(0,0,0,.35)' }, svg);
       const fig = el('div', 'tk-fig'); fig.append(svg); fig.style.setProperty('--d', ix * 160 + 'ms');
       const top = el('div', 'top'); const b = el('b', null, nf(v, 1)); b.append(el('small', null, '%')); top.append(el('span', null, name), b);
-      t.append(fig, top, el('div', 'c2 t-' + (r.bewertung || 'neutral'), vortag(r.kontext)), srcNode(r, 'src')); box.append(t);
+      t.append(fig, top, kontext('div', 'c2', r, vortag(r.kontext)), srcNode(r, 'src')); box.append(t);
     });
   }
 
@@ -1991,7 +1995,7 @@
         const d = n.data, dl = d.delta || 0; const h = dl > 0 ? .78 + Math.min(.16, dl / 20) : dl < 0 ? .34 - Math.min(.1, -dl / 50) : null;
         const c = h == null ? '#8f8f9b' : heat(h), hell = h == null ? '#d5d5de' : heat(dl > 0 ? h - .16 : h + .14);
         const lb = el('div', 'bl'), li = el('div'); const v = el('div', 'bv'), num = el('span', null, '0'); v.append(num, el('small', null, 'Mt'));
-        const nm = el('div', 'bn', d.name.replace('& ', '&\u00a0')); nm.style.width = Math.round(n.r * 1.8) + 'px'; const wort = Math.max(...d.name.split(' ').map((w) => w.length)); nm.style.fontSize = Math.max(9, Math.min(13, n.r * 1.75 / (wort * .54))).toFixed(1) + 'px'; li.append(nm, v); if (dl) li.append(el('div', 'bd', trend(dl))); lb.append(li); fig.append(lb);
+        const nm = el('div', 'bn', d.name.replace('& ', '&\u00a0')); nm.style.width = Math.round(n.r * 1.8) + 'px'; const wort = Math.max(...d.name.split(' ').map((w) => w.length)); nm.style.fontSize = Math.max(9, Math.min(13, n.r * 1.75 / (wort * .54))).toFixed(1) + 'px'; li.append(nm, v); if (dl) li.append(el('div', 'bd ' + DASH.klasse(dl, -1), trend(dl))); lb.append(li); fig.append(lb);
         return { d, dl, i, c, hell, r: n.r, hx: n.x, hy: n.y, x: n.x, y: n.y, vx: 0, vy: 0, s: 0, hov: 0, lb, num, wert: -1,
           pts: d3.range(Math.round(d.wert / 6)).map((k) => ({ a: k * 2.39996, q: Math.sqrt((k + .5) / (d.wert / 6)), p: (k * .618) % 1, z: .7 + (k * .37) % 1 })) };
       });
@@ -2049,7 +2053,7 @@
     const frame = (now) => { TH.raf = requestAnimationFrame(frame); const dt = Math.min(.033, (now - last) / 1000 || .016); last = now; step(now, dt); paint(now); };
     const t = tip(box);
     const hit = (ev) => { const b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; return N.find((n) => Math.hypot(n.x - x, n.y - y) < n.R) || null; };
-    const over = (ev) => { const n = hit(ev); if (n !== hover) { hover = n; if (n) showTip(box, t, [[n.d.name], [`${nf(n.d.wert, 1)} Mt CO₂-Äquivalente`, nf(n.d.wert / sum * 100, 0) + ' % der Summe'], [n.dl ? `${trend(n.dl)} zum Vorjahr` : 'kaum verändert zum Vorjahr', n.dl ? `(${n.dl > 0 ? '+' : '−'}${nf(Math.abs(n.dl) / (n.d.wert - n.dl) * 100, 1)} %)` : null]], fig.offsetLeft + n.x, 0); else t.style.opacity = 0; } };
+    const over = (ev) => { const n = hit(ev); if (n !== hover) { hover = n; if (n) showTip(box, t, [[n.d.name], [`${nf(n.d.wert, 1)} Mt CO₂-Äquivalente`, nf(n.d.wert / sum * 100, 0) + ' % der Summe'], n.dl ? ['Zum Vorjahr', el('span', DASH.klasse(n.dl, -1), `${trend(n.dl)} (${n.dl > 0 ? '+' : '−'}${nf(Math.abs(n.dl) / (n.d.wert - n.dl) * 100, 1)} %)`)] : ['kaum verändert zum Vorjahr']], fig.offsetLeft + n.x, 0); else t.style.opacity = 0; } };
     fig.addEventListener('pointermove', over); fig.addEventListener('pointerdown', over); ['pointerleave', 'mouseleave'].forEach((e) => fig.addEventListener(e, () => { hover = null; t.style.opacity = 0; }));
     if (!MOTION || !('IntersectionObserver' in window)) { TH.t0 = performance.now() - 1e4; step(performance.now(), .016); paint(performance.now()); return; }
     TH.io = new IntersectionObserver((es) => {
@@ -2291,7 +2295,7 @@
     const bis = d3.bisector((p) => p.t).center;
     svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - m.b).attr('fill', 'transparent').style('touch-action', 'pan-y')
       .on('pointerdown pointermove', (ev) => { const q = xs.invert(d3.pointer(ev)[0]), i = Math.max(0, Math.min(lx, uhr ? bis(P, q) : Math.round(q))), p = P[i]; ln.attr('x1', x(i)).attr('x2', x(i)).style('opacity', 1); pt.attr('cx', x(i)).attr('cy', y(p.k)).style('opacity', 1);
-        const d = akProz(p.k, r.basis); showTip(box, t, [[(mode === 'zehn' && i < lx ? 'Woche ab ' : '') + wann(p.t) + (uhr || mode === 'woche' ? ' Uhr' : '')], [f.name, akGeld(p.k, f)], [mode === 'tag' ? 'Zum Vortag' : 'Seit Beginn', akPz(d)]], x(i), 20); })
+        const d = akProz(p.k, r.basis); showTip(box, t, [[(mode === 'zehn' && i < lx ? 'Woche ab ' : '') + wann(p.t) + (uhr || mode === 'woche' ? ' Uhr' : '')], [f.name, akGeld(p.k, f)], [mode === 'tag' ? 'Zum Vortag' : 'Seit Beginn', el('span', DASH.klasse(akCls(d) === 'null' ? 0 : d, 1), akPz(d))]], x(i), 20); })
       .on('pointerleave mouseleave pointercancel', () => { t.style.opacity = 0; ln.style('opacity', 0); pt.style('opacity', 0); });
   }
 
@@ -2313,10 +2317,11 @@
     const h = +hhmm(Date.now() / 1000).slice(0, 2), heute = berlinDay();
     $('#st-gruss').textContent = h < 4 ? 'Gute Nacht.' : h < 11 ? 'Guten Morgen.' : h < 18 ? 'Guten Tag.' : 'Guten Abend.';
     const setze = (id, wert, unter, alt = false, einheit) => {
-      $('#st-' + id).textContent = wert ?? '–'; $(`#st-${id}-s`).textContent = fest(unter || (wert == null ? 'derzeit keine Daten' : '')); if (einheit) $(`#st-${id}-e`).textContent = einheit;
+      $('#st-' + id).textContent = wert ?? '–'; const [text, cls] = [unter].flat(), sub = $(`#st-${id}-s`); sub.textContent = fest(text || (wert == null ? 'derzeit keine Daten' : '')); sub.className = 'stz-s' + (cls ? ' ' + cls : ''); if (einheit) $(`#st-${id}-e`).textContent = einheit;
       $('#st-' + id).closest('.stz').classList.toggle('alt', alt);
     };
-    const pfeil = (v, d, u) => (Math.abs(v) < .5 / 10 ** d ? 'unverändert' : (v > 0 ? '▲ ' : '▼ ') + nf(Math.abs(v), d) + ' ' + u);
+    /* Veränderung mit Farbe: gut = 1, wenn mehr günstig ist, sonst -1 */
+    const pfeil = (v, d, u, gut) => (Math.abs(v) < .5 / 10 ** d ? 'unverändert' : [(v > 0 ? '▲ ' : '▼ ') + nf(Math.abs(v), d) + ' ' + u, DASH.klasse(v, gut)]);
     const satz = [];
 
     /* Strom: Anteil der Erneuerbaren und CO₂ aus demselben Strommix */
@@ -2324,18 +2329,18 @@
     const vort = (S.ee30 || []).find((r) => r.datum === gestern());
     if (ee) {
       const jetzt = lr && lr.last ? (lr.wind + lr.solar + lr.bio) / lr.last * 100 : null;
-      setze('ee', nf(+ee.wert, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : vort ? `gestern ${nf(+vort.anteil, 0)} %` : jetzt != null ? `zuletzt ${nf(jetzt, 0)} %` : 'der Last', mixAlt);
+      setze('ee', nf(+ee.wert, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : vort ? pfeil(+ee.wert - vort.anteil, 0, 'Pp. zu gestern', 1) : jetzt != null ? `zuletzt ${nf(jetzt, 0)} %` : 'der Last', mixAlt);
       if (!mixAlt) satz.push(+ee.wert >= 100 ? `Erneuerbare liefern heute bisher mehr Strom, als Deutschland verbraucht.` : `Erneuerbare decken heute bisher ${nf(+ee.wert, 0)} % des Stromverbrauchs.`);
     } else setze('ee');
     const gen = (r) => r.wind + r.solar + r.bio + r.gas + r.kohle + r.rest, voll = (ser || []).filter((r) => gen(r) > 1), co = (r) => co2Of(r) / gen(r) * 1000;
-    if (voll.length) setze('co2', nf(co(voll[voll.length - 1]), 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : `Tagesmittel ${nf(voll.reduce((a, r) => a + co(r), 0) / voll.length, 0)} g`, mixAlt); else setze('co2');
+    if (voll.length) { const c = co(voll[voll.length - 1]); setze('co2', nf(c, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : pfeil(c - voll.reduce((a, r) => a + co(r), 0) / voll.length, 0, 'g zum Tagesmittel', -1), mixAlt); } else setze('co2');
 
     /* Börsenpreis: Tageswert, Säulen je Stunde und die günstigste Zeit, die noch kommt */
     const pr = (v, dez) => nf(v, dez).replace('-', '−'), f = S.ct ? .1 : 1, u = S.ct ? 'ct/kWh' : '€/MWh', d = S.ct ? 1 : 0, tage = heatData('preis').filter((r) => r.h.some((v) => v != null)), pt = tage.find((r) => r.datum === heute) || tage[tage.length - 1];
     const mittel = (a) => { const x = a.filter((v) => v != null); return x.reduce((p, c) => p + c, 0) / x.length; }, box = $('#st-preis'); box.replaceChildren();
     if (pt) {
       const alt = pt.datum !== heute, vor = !alt && tage.find((r) => r.datum === gestern()), m = mittel(pt.h);
-      setze('boerse', pr(m * f, d), alt ? 'vom ' + tagKurz(pt.datum) : vor ? pfeil((m - mittel(vor.h)) * f, d, 'zu gestern') : 'Mittel des Tages', alt, u);
+      setze('boerse', pr(m * f, d), alt ? 'vom ' + tagKurz(pt.datum) : vor ? pfeil((m - mittel(vor.h)) * f, d, 'zu gestern', -1) : 'Mittel des Tages', alt, u);
       $('#st-preis-t').textContent = alt ? `Strompreis am ${tagKurz(pt.datum)}` : 'Strompreis heute';
       const da = pt.h.filter((v) => v != null), hi = Math.max(...da, 10), lo = Math.min(...da, 0), sp = hi - lo, st = (i) => `${i} bis ${i + 1} Uhr`;
       const reihe = el('div', 'st-bal' + (alt ? ' alt' : '')); reihe.setAttribute('role', 'img'); reihe.setAttribute('aria-label', `Börsenstrompreis je Stunde, von ${pr(Math.min(...da) * f, d)} bis ${pr(Math.max(...da) * f, d)} ${u}`);
@@ -2349,13 +2354,13 @@
     } else { setze('boerse'); box.append(el('p', 'st-hin', 'Derzeit sind keine Preise da.')); }
 
     /* Gas, Öl, Tanken: Zahl und Veränderung */
-    const g = kRow('gas_de'); setze('gas', g && nf(+g.wert, 1), g && ((x) => (x ? pfeil(+x[1].replace('−', '-').replace(',', '.'), 2, 'Pp. zum Vortag') : g.kontext))(/^Tagesveränderung ([+−-]?[\d,]+)/.exec(g.kontext || '')));
+    const g = kRow('gas_de'); setze('gas', g && nf(+g.wert, 1), g && ((x) => (x ? pfeil(+x[1].replace('−', '-').replace(',', '.'), 2, 'Pp. zum Vortag', 1) : g.kontext))(/^Tagesveränderung ([+−-]?[\d,]+)/.exec(g.kontext || '')));
     for (const [id, dez] of [['ttf', 1], ['brent', 1]]) {
       const r = kRow(id); if (!r) { setze(id); continue; }
       const [v, e, dd] = conv(r), q = zahlDatum(r), alt = q && Date.now() - Date.parse(q.tag + 'T12:00:00Z') > 3.5 * TAGMS, x = /^([+−-]?[\d,]+) % in 30 Tagen/.exec(r.kontext || '');
-      setze(id, nf(v, dd ?? dez), alt ? 'Stand ' + q.kurz : x ? pfeil(+x[1].replace('−', '-').replace(',', '.'), 0, '% in 30 Tagen') : r.kontext, !!alt, e);
+      setze(id, nf(v, dd ?? dez), alt ? 'Stand ' + q.kurz : x ? pfeil(+x[1].replace('−', '-').replace(',', '.'), 0, '% in 30 Tagen', -1) : r.kontext, !!alt, e);
     }
-    const kr = (S.ks && S.ks.reihe) || [], k1 = kr[kr.length - 1], k0 = kr[kr.length - 2]; setze('super', k1 && nf(k1.super, 2), k1 && k0 && pfeil((k1.super - k0.super) * 100, 1, 'ct zur Vorwoche'));
+    const kr = (S.ks && S.ks.reihe) || [], k1 = kr[kr.length - 1], k0 = kr[kr.length - 2]; setze('super', k1 && nf(k1.super, 2), k1 && k0 && pfeil((k1.super - k0.super) * 100, 1, 'ct zur Vorwoche', -1));
 
     /* Nachrichten: dieselbe Auswahl wie im Laufband */
     const jetztMs = Date.now(), vorZeit = (r) => { if (!r.ts) return tagKurz(r.datum); const m = Math.round((jetztMs - new Date(r.ts)) / 6e4); return m < 60 ? `vor ${Math.max(1, m)} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : 'gestern'; };
@@ -2363,7 +2368,7 @@
 
     /* Aktien: die größten Gewinner und Verlierer des letzten Handelstags */
     const fi = S.ak ? S.ak.firmen.map((x) => [x, akProz(x.kurs, x.vortag)]).sort((a, b) => b[1] - a[1]) : [], wahl = fi.length > 6 ? [...fi.slice(0, 3), ...fi.slice(-3)] : fi;
-    $('#st-aktien').replaceChildren(...wahl.map(([x, v]) => { const z = zeile(x.name, akPz(v, 1), akGeld(x.kurs, x), akCls(v), () => { history.pushState(null, '', '#card-aktien'); waehleAktie(x.sym); window.fahreZu($('#card-aktien')); }); return z; }));
+    $('#st-aktien').replaceChildren(...wahl.map(([x, v]) => { const z = zeile(x.name, akPz(v, 1), akGeld(x.kurs, x), DASH.klasse(akCls(v) === 'null' ? 0 : v, 1), () => { history.pushState(null, '', '#card-aktien'); waehleAktie(x.sym); window.fahreZu($('#card-aktien')); }); return z; }));
     if (fi.length) { const t = Math.max(...fi.map(([x]) => x.zeit)) * 1000; $('#st-aktien').append(el('p', 'st-hin', berlinDay(new Date(t)) === heute ? `Größte Bewegungen heute, ${hhmm(t / 1000)} Uhr` : `Größte Bewegungen, ${new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(t))}`)); } else $('#st-aktien').append(el('p', 'st-hin', 'Derzeit sind keine Kurse da.'));
 
     /* Wetter: jetzt und der Wind in zwölf Stunden, denn er bestimmt den Strommix */
@@ -2373,14 +2378,14 @@
       const wm = (i) => W.orte.reduce((a, o) => a + o.w[i], 0) / W.orte.length, i12 = Math.min(W.n - 1, wi + 12), dw = wm(i12) - wm(wi), sonne = top('r'), wind = top('w10');
       if (Math.abs(dw) >= 1.5) satz.push(`Der Wind wird in den nächsten zwölf Stunden ${dw > 0 ? 'stärker' : 'schwächer'}.`);
       wbox.replaceChildren(...[ac && zeile('Aachen', `${nf(ac.t[wi], 0)} °C`, `Wind ${nf(ac.w10[wi] * 3.6, 0)} km/h`), zeile('Deutschland', `${nf(Math.min(...t), 0)} bis ${nf(Math.max(...t), 0)} °C`), zeile('Stärkster Wind', `${nf(wind.w10[wi] * 3.6, 0)} km/h`, wind.n), zeile('Meiste Sonne', sonne.r[wi] < 5 ? (h < 12 ? 'noch dunkel' : 'schon dunkel') : `${nf(sonne.r[wi], 0)} W/m²`, sonne.r[wi] < 5 ? '' : sonne.n),
-        zeile(`Wind in ${i12 - wi} Std.`, Math.abs(dw) < .7 ? 'etwa gleich' : `${nf(Math.abs(dw / wm(wi)) * 100, 0)} % ${dw > 0 ? 'stärker' : 'schwächer'}`)].filter(Boolean));
+        zeile(`Wind in ${i12 - wi} Std.`, Math.abs(dw) < .7 ? 'etwa gleich' : `${nf(Math.abs(dw / wm(wi)) * 100, 0)} % ${dw > 0 ? 'stärker' : 'schwächer'}`, '', Math.abs(dw) < .7 ? '' : DASH.klasse(dw, 1))].filter(Boolean));
     } else wbox.replaceChildren(el('p', 'st-hin', 'Wetterdaten folgen mit der nächsten Aktualisierung.'));
     $('#st-satz').textContent = fest(satz.join(' '));
   }
   /* Zeile einer Startkarte: Name, Zusatz, Wert; mit Ziel wird sie zum Knopf */
   function zeile(name, wert, zusatz, cls, los) {
     const z = el(los ? 'button' : 'div', 'st-z'); if (los) { z.type = 'button'; z.addEventListener('click', los); }
-    const n = el('span', 'st-zn', name); if (zusatz) n.append(el('small', null, zusatz)); z.append(n, el('b', cls ? 'ak-' + cls : null, wert)); return z;
+    const n = el('span', 'st-zn', name); if (zusatz) n.append(el('small', null, zusatz)); z.append(n, el('b', cls || null, wert)); return z;
   }
 
   /* ---------------- Laufband ---------------- (laufband.js zeichnet und bewegt, hier entsteht der Inhalt) */
