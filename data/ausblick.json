@@ -1,0 +1,38 @@
+{
+ "hinweis": "Von Hand gepflegt. Quellen und Erscheinungstermine stehen je Block.",
+ "kosten": {
+  "jahr": 2025,
+  "quelle": "IRENA, Renewable power generation costs in 2025 (Juli 2026), weltweites gewichtetes Mittel neuer Anlagen, US-Dollar von 2025 je MWh",
+  "naechste": "Sommer 2027",
+  "rows": [
+   {"k": "windland", "name": "Wind an Land", "wert": 33, "vorjahr": "gesunken", "seit2010": -71},
+   {"k": "solar", "name": "Solar", "wert": 44, "vorjahr": "gleich geblieben", "seit2010": -89},
+   {"k": "wasser", "name": "Wasserkraft", "wert": 62, "vorjahr": "gestiegen", "seit2010": 41},
+   {"k": "windsee", "name": "Wind auf See", "wert": 78, "vorjahr": "gesunken", "seit2010": -63},
+   {"k": "bio", "name": "Biomasse", "wert": 86, "vorjahr": "gesunken", "seit2010": -3},
+   {"k": "erdw", "name": "Erdwärme", "wert": 89, "vorjahr": "gestiegen", "seit2010": 53},
+   {"k": "sth", "name": "Solarthermie", "wert": 115, "vorjahr": "gestiegen", "seit2010": -72}
+  ]
+ },
+ "speicher": {
+  "stand": "November 2026",
+  "quelle": "Battery Charts (RWTH Aachen), CC BY 4.0, nach Marktstammdatenregister",
+  "haus": 24.3, "gewerbe": 1.9, "gross": 8.1, "geplant": 37.4
+ },
+ "rechenzentren": {
+  "quelle": "Welt: IEA, Key Questions on Energy and AI. Deutschland: Bitkom, 03.11.2026",
+  "welt": {"heute_jahr": 2025, "heute": 485, "dann_jahr": 2030, "dann": 950},
+  "de": {"heute_jahr": 2026, "heute": 23, "dann_jahr": 2030, "dann": 35, "dann_bis": 38}
+ },
+ "auslastung": {
+  "jahr": 2025,
+  "quelle": "China: Nationale Energiebehörde. Deutschland: Bundesnetzagentur und Fraunhofer ISE, eigene Rechnung",
+  "china": {"leistung": {"wind": 16.4, "solar": 30.9}, "strom": {"wind": 10.9, "solar": 11.2}},
+  "de": [
+   {"k": "solar", "name": "Solar", "stunden": 800},
+   {"k": "wind", "name": "Wind an Land", "stunden": 1620},
+   {"k": "wind", "name": "Wind auf See", "stunden": 2790},
+   {"k": "bio", "name": "Biomasse", "stunden": 3910}
+  ]
+ }
+}

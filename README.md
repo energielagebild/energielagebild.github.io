@@ -11,6 +11,9 @@ Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieverso
 | Pressemeldungen (Bundesnetzagentur, Ministerium, Netzbetreiber, Energieunternehmen, Verbände, Fraunhofer ISE und IEG) | RSS-Feeds der Herausgeber, sonst Google-News-Suche auf deren Website; Listen `PRESSE`, `PRESSEBEREICH` und `FORSCHUNG` in `scripts/update.py`, Auswahl nach Wichtigkeit in `presse_wert()` | mit den News |
 | Aktienkurse (14 Energieunternehmen, Liste `AKTIEN` in `scripts/update.py` und `worker/live-proxy.js`) | Yahoo Finance, etwa 15 Minuten verzögert | mit jedem Datenlauf; mit dem Live-Proxy alle 2 Minuten, solange die Seite offen ist |
 | Wetterkarte (Wind in 120 m, Sonne, Temperatur) | Modell ICON des Deutschen Wetterdienstes über Open-Meteo | alle 3 Stunden, je 30 Stunden im Voraus (`data/wetter.json`) |
+| Energie der Welt (Energiemix, Strommix, CO₂, Solar- und Windausbau) | Our World in Data, IRENA | alle 7 Tage geprüft (`data/weltdaten.json`) |
+| Eine Woche Strom, damals und heute | SMARD | täglich geprüft (`data/wochen.json`) |
+| Stromkosten, Batteriespeicher, Rechenzentren, Auslastung | IRENA, Battery Charts, IEA, Bitkom, Bundesnetzagentur | von Hand in `data/ausblick.json` |
 | Jahreswerte, Haushaltspreise, CO₂-Preis, Weltstrom | BDEW/ZSW, UBA, Destatis, Ember, ICE | von Hand in `data/*.json` |
 
 Fällt eine Quelle aus, bleiben ihre letzten Werte stehen. `data/meta.json` zeigt, welche Quelle zuletzt geklappt hat.

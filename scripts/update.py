@@ -1610,5 +1610,177 @@ if fehler:
 else:
     ok("yahoo/aktien")
 
+# 19) Energie der Welt: Primärenergie, Strommix und CO₂ (Our World in Data), Zubau von Solar und Wind (IRENA über Our World in Data).
+#     Die Quellen ändern sich nur ein paar Mal im Jahr, daher höchstens einmal in der Woche laden. Fällt eine aus, bleibt ihr letzter Stand stehen.
+OWID_GH = "https://raw.githubusercontent.com/owid"
+OWID_CH = "https://ourworldindata.org/grapher"
+PRIM = {"World": "welt", "Europe": "europa", "Germany": "de"}
+MIX_LAND = {"Germany": "Deutschland", "China": "China", "India": "Indien", "United States": "USA", "European Union (27)": "EU", "France": "Frankreich",
+            "Poland": "Polen", "United Kingdom": "Großbritannien", "Norway": "Norwegen", "Spain": "Spanien", "Italy": "Italien", "Austria": "Österreich",
+            "Denmark": "Dänemark", "Japan": "Japan", "Brazil": "Brasilien", "South Africa": "Südafrika", "Australia": "Australien", "Russia": "Russland", "World": "Welt"}
+CO2_LAND = {"China": "China", "United States": "USA", "India": "Indien", "Russia": "Russland", "Japan": "Japan", "Germany": "Deutschland", "United Kingdom": "Großbritannien"}
+ZUBAU_LAND = {"China": "china", "United States": "usa", "India": "indien", "Germany": "de", "World": "welt"}
+
+
+def csv_zeilen(url, timeout=60):
+    import csv, io
+    return list(csv.DictReader(io.StringIO(get(url, timeout=timeout).decode("utf-8"))))
+
+
+def zahl(v):
+    return float(v) if v not in (None, "") else None
+
+
+def welt_energie():
+    z = csv_zeilen(f"{OWID_GH}/energy-data/master/owid-energy-data.csv")
+    prim, mix, strom = {k: [] for k in PRIM.values()}, {}, []
+    for r in z:
+        land, jahr = r["country"], int(r["year"])
+        if land in PRIM and jahr >= 1965 and zahl(r["primary_energy_consumption"]):
+            # TWh; dazu die Bevölkerung in Millionen für die Pro-Kopf-Ansicht
+            prim[PRIM[land]].append([jahr, *(round(zahl(r[k + "_consumption"]) or 0, 1) for k in ("coal", "oil", "gas", "nuclear", "renewables")),
+                                     round(float(r["population"]) / 1e6, 2)])
+        if land in MIX_LAND and zahl(r["coal_share_elec"]) is not None and zahl(r["solar_share_elec"]) is not None:
+            a = [round(zahl(r[k + "_share_elec"]) or 0, 1) for k in ("coal", "oil", "gas", "nuclear", "hydro", "wind", "solar")]
+            mix[MIX_LAND[land]] = {"jahr": jahr, "a": a + [round(max(0, 100 - sum(a)), 1)]}  # die Zeilen sind nach Jahren sortiert, das letzte bleibt stehen
+        if land == "World" and jahr >= 2000 and zahl(r["coal_electricity"]) and zahl(r["renewables_electricity"]):
+            strom.append([jahr, *(round(zahl(r[k + "_electricity"])) for k in ("coal", "renewables", "gas", "nuclear")), round(zahl(r["electricity_generation"]))])
+    if len(prim["welt"]) < 50 or len(mix) < 10 or len(strom) < 20:
+        raise ValueError(f"unvollständig: {len(prim['welt'])} Jahre, {len(mix)} Länder, {len(strom)} Jahre Strom")
+    return {"primaer": prim, "mix": mix, "strom": strom}
+
+
+def welt_co2():
+    z = csv_zeilen(f"{OWID_GH}/co2-data/master/owid-co2-data.csv")
+    jahr = max(int(r["year"]) for r in z if r["country"] == "World" and zahl(r["co2"]))
+    welt = [[int(r["year"]), round(zahl(r["co2"]) / 1000, 3)] for r in z if r["country"] == "World" and int(r["year"]) >= 1959 and zahl(r["co2"])]
+    laender = {CO2_LAND[r["country"]]: [round(zahl(r[k]), 2) for k in ("share_global_co2", "co2_per_capita", "share_global_cumulative_co2")]
+               for r in z if r["country"] in CO2_LAND and int(r["year"]) == jahr}
+    kopf = next(round(zahl(r["co2_per_capita"]), 2) for r in z if r["country"] == "World" and int(r["year"]) == jahr)
+    if len(welt) < 50 or len(laender) < len(CO2_LAND):
+        raise ValueError(f"unvollständig: {len(welt)} Jahre, {len(laender)} Länder")
+    return {"co2": {"jahr": jahr, "welt": welt, "laender": laender, "welt_kopf": kopf}}
+
+
+def welt_zubau():
+    out = {}
+    for art, datei in (("solar", "installed-solar-pv-capacity"), ("wind", "cumulative-installed-wind-energy-capacity-gigawatts")):
+        best = {}
+        for r in csv_zeilen(f"{OWID_CH}/{datei}.csv"):
+            if r["Entity"] in ZUBAU_LAND:
+                wert = next((zahl(v) for k, v in r.items() if k not in ("Entity", "Code", "Year") and re.fullmatch(r"[\d.]+", v or "")), None)
+                if wert is not None:
+                    best.setdefault(ZUBAU_LAND[r["Entity"]], {})[int(r["Year"])] = wert
+        if set(best) != set(ZUBAU_LAND.values()):
+            raise ValueError(f"{art}: Länder fehlen, vorhanden {sorted(best)}")
+        ende = max(best["welt"])
+        jahre = range(ende - 9, ende + 1)
+        zu = {k: [round(max(0, b[y] - b[y - 1]), 1) for y in jahre] for k, b in best.items()}
+        zu["rest"] = [round(max(0, w - sum(zu[k][i] for k in ("china", "usa", "indien", "de"))), 1) for i, w in enumerate(zu["welt"])]
+        out[art] = {"jahre": list(jahre), **zu, "bestand_de": round(best["de"][ende], 1)}
+    return {"zubau": out}
+
+
+try:
+    try:
+        wd = load("weltdaten")
+    except Exception:
+        wd = {"geholt": {}}
+    for name, f in (("energie", welt_energie), ("co2", welt_co2), ("zubau", welt_zubau)):
+        zuletzt = wd["geholt"].get(name)
+        if zuletzt and NOW - datetime.fromisoformat(zuletzt.replace("Z", "+00:00")) < timedelta(days=7):
+            continue
+        try:
+            wd.update(f())
+            wd["geholt"][name] = stamp()
+            ok("owid/" + name)
+        except Exception as e:
+            fail("owid/" + name, e)
+    with open(os.path.join(DATA, "weltdaten.json"), "w", encoding="utf-8") as f:
+        json.dump(wd, f, ensure_ascii=False, separators=(",", ":"))
+except Exception as e:
+    fail("owid", e)
+
+# 20) Eine Woche Strom, damals und heute (SMARD, Stundenwerte in GW). Sommer: Kalenderwoche 22, 2015 und zuletzt.
+#     Winter: die Woche mit dem kleinsten Anteil von Wind und Solar am Verbrauch, 2015 und in den letzten zwölf Monaten. Höchstens einmal am Tag geprüft.
+WO_F = {"kern": [1224], "bk": [1223], "sk": [4069], "gas": [4071], "sonst": [1227, 1228, 4070], "bio": [4066], "wasser": [1226],
+        "wind": [4067, 1225], "solar": [4068], "last": [410]}
+SMARD_CD = "https://www.smard.de/app/chart_data"
+
+
+def ms_berlin(tag):
+    return int(datetime(tag.year, tag.month, tag.day, tzinfo=BERLIN).timestamp() * 1000)
+
+
+def woche_stunden(montag):
+    """Stundenwerte einer Woche. Kernenergie fehlt nach dem Ausstieg im April 2023, sonst muss alles da sein."""
+    n = (ms_berlin(montag + timedelta(days=7)) - ms_berlin(montag)) // 3600000
+    out = {}
+    for k, filter_ in WO_F.items():
+        summe = [0.0] * n
+        for f in filter_:
+            try:
+                werte = [v for _, v in getjson(f"{SMARD_CD}/{f}/DE/{f}_DE_hour_{ms_berlin(montag)}.json")["series"]][:n]
+            except urllib.error.HTTPError as e:
+                if f == 1224 and montag.year >= 2023 and e.code == 404:
+                    continue
+                raise
+            if f == 1224 and montag.year >= 2023:
+                werte = [v or 0 for v in werte]
+            if len(werte) < n or any(v is None for v in werte):
+                raise ValueError(f"Woche ab {montag}: Reihe {f} unvollständig")
+            summe = [a + b for a, b in zip(summe, werte)]
+        out[k] = [round(v / 1000, 1) for v in summe]
+    return {"montag": montag.isoformat(), "kw": montag.isocalendar()[1], "jahr": montag.isocalendar()[0], **out}
+
+
+def dunkelste_woche(von, bis):
+    """Montag der vollen Winterwoche (November bis Februar) mit dem kleinsten Anteil von Wind und Solar am Verbrauch, aus Tageswerten"""
+    tage = {}
+    for f in (4067, 1225, 4068, 410):
+        for y in range(von.year, bis.year + 1):
+            for ms, v in getjson(f"{SMARD_CD}/{f}/DE/{f}_DE_day_{ms_berlin(datetime(y, 1, 1))}.json")["series"]:
+                if v is not None:
+                    tage.setdefault(datetime.fromtimestamp(ms / 1000, BERLIN).date(), {})[f] = v
+    best = None
+    m = von + timedelta(days=-von.weekday() % 7)
+    while m + timedelta(days=6) <= bis:
+        w = [tage.get(m + timedelta(days=i), {}) for i in range(7)]
+        if all(len(t) == 4 for t in w) and all((m + timedelta(days=i)).month in (11, 12, 1, 2) for i in (0, 6)):
+            anteil = sum(t[4067] + t[1225] + t[4068] for t in w) / sum(t[410] for t in w)
+            if best is None or anteil < best[0]:
+                best = (anteil, m)
+        m += timedelta(days=7)
+    if not best:
+        raise ValueError("keine volle Winterwoche gefunden")
+    return best[1]
+
+
+try:
+    try:
+        wo = load("wochen")
+    except Exception:
+        wo = {}
+    if wo.get("geprueft") != TODAY.isoformat():
+        tag = lambda y, w: datetime.fromisocalendar(y, w, 1).date()
+        kw22 = tag(TODAY.year, 22)
+        if TODAY < kw22 + timedelta(days=9):  # SMARD braucht nach Wochenende noch, bis alle Reihen vollständig sind
+            kw22 = tag(TODAY.year - 1, 22)
+        ziele = {"sommer_alt": lambda: tag(2015, 22), "sommer_neu": lambda: kw22,
+                 "winter_alt": lambda: dunkelste_woche(datetime(2015, 1, 1).date(), datetime(2015, 12, 31).date()),
+                 "winter_neu": lambda: dunkelste_woche(TODAY - timedelta(days=365), TODAY - timedelta(days=3))}
+        for k, ziel in ziele.items():
+            if k.endswith("alt") and k in wo:
+                continue  # 2015 ändert sich nicht mehr
+            m = ziel()
+            if (wo.get(k) or {}).get("montag") != m.isoformat():
+                wo[k] = woche_stunden(m)
+        wo["geprueft"] = TODAY.isoformat()
+        with open(os.path.join(DATA, "wochen.json"), "w", encoding="utf-8") as f:
+            json.dump(wo, f, ensure_ascii=False, separators=(",", ":"))
+    ok("smard/wochen")
+except Exception as e:
+    fail("smard/wochen", e)
+
 save("meta", meta)
 print(f"fertig nach {time.monotonic() - START:.0f} s", flush=True)
