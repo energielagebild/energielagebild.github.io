@@ -227,14 +227,20 @@
     if (a <= 200) return ['Regelleistung greift', 'schlecht'];
     return ['außergewöhnlich', 'schlecht'];
   }
+  /* Punkt und Marke zum Datenstand (Toms Wunsch, 27.12.2026): grün = live, rot = nicht live, grau = noch nicht geprüft (an = null) */
+  const livePunkt = (e, an) => { e.classList.toggle('on', an === true); e.classList.toggle('aus', an === false); };
+  const liveMarke = (e, text, an) => { livePunkt(e, an); const p = e.querySelector('.live') || el('i', 'live'); livePunkt(p, an); e.replaceChildren(...(text ? [...(an == null ? [] : [p]), text] : [])); };
+  /* Zustand der Frequenz an allen Punkten zeigen; wechselt er, auch neben dem Titel */
+  const freqPunkte = (an) => { livePunkt($('#f-live'), an); livePunkt($('#live-dot'), an); if (S.freq.frisch !== (an === true)) { S.freq.frisch = an === true; drawStand(); } };
   function drawFreq() {
     const rs = S.freq.rows; const last = rs.length ? rs[rs.length - 1] : null;
-    const tag = $('#f-tag'), live = $('#f-live');
-    if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#kpi-f-s').className = 'stz-s'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; tag.textContent = 'offline'; tag.classList.remove('on'); live.classList.remove('on'); return; }
+    const tag = $('#f-tag');
+    if (!last) { $('#f-val').textContent = '–'; $('#kpi-f').textContent = '–'; $('#kpi-f-s').textContent = 'derzeit keine Daten'; $('#kpi-f-s').className = 'stz-s'; $('#f-dev').textContent = 'Keine Messwerte erreichbar'; const an = freqFails ? false : null; liveMarke(tag, an == null ? '–' : 'offline', an); freqPunkte(an); return; }
     const note = $('#f-note'); if (note) note.textContent = FQQ[S.freq.quelle].note;
     const age = Date.now() / 1000 - last.t;
     const isLive = S.freq.live && age < (!LIVE ? 180 : S.freq.quelle === 'nfm' ? 120 : 900);
-    tag.textContent = isLive ? 'Live' : 'Stand ' + hhmm(last.t); tag.classList.toggle('on', isLive); live.classList.toggle('on', isLive);
+    const an = isLive || (S.freq.live || freqFails ? false : null); /* vor dem ersten Abruf grau */
+    liveMarke(tag, isLive ? 'Live' : 'Stand ' + hhmm(last.t), an); freqPunkte(an);
     if (!(isLive && LIVE && fc.cv)) freqText(last.hz, last.t);
     const box = $('#c-freq');
     if (isLive && LIVE) { freqCanvas(box); return; }
@@ -423,6 +429,12 @@
   const kontext = (tag, cls, r, text = r.kontext || '') => { const n = el(tag, cls), t = fest(text), a = DASH.abw(t, RICHT[r.id]); if (RICHT[r.id] && a.children.length) n.append(a); else { n.classList.add('t-' + (r.bewertung || 'neutral')); n.textContent = t; } return n; };
   const vortag = (s) => (s || '').replace(/^Tagesveränderung (.+)$/, '$1 zum Vortag');
 
+  /* Punkt und Zeit neben dem Titel: live, sobald wenigstens eine Quelle frische Werte liefert */
+  function drawStand() {
+    const up = S.meta && S.meta.updated ? new Date(S.meta.updated) : null, live = !!(S.live.mix || S.live.preis || S.freq.frisch);
+    livePunkt($('#stand-dot'), live || (S.geprueft ? false : null));
+    $('#stand').replaceChildren(live ? 'Live · ' : 'Stand · ', el('b', null, fmtDT.format(live ? new Date() : (up || new Date()))));
+  }
   function drawText() {
     $$('[data-k]').forEach((e, ix) => {
       const r = kRow(e.dataset.k); if (!r) { e.textContent = '–'; return; }
@@ -441,15 +453,15 @@
     const z = S.welt.find((r) => r.kennzahl === 'Zuwachs Nachfrage'); $('#welt-zuwachs').textContent = z ? nf(+z.wert, 0) : '–';
     const ws = kRow('welt_solar'); if (ws) $('#welt-solar').replaceChildren(DASH.abw(fest(`Solarstrom weltweit: ${nf(+ws.wert, 0)} TWh ${(ws.kontext.match(/\(\+\d+ %\)/) || [''])[0]}`), 1));
     if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
-    for (const [id, on] of [['#live-mix', S.live.mix], ['#live-preis', S.live.preis]]) { const b = $(id); b.textContent = on ? 'Live' : ''; b.classList.toggle('on', on); }
+    /* ohne Live-Abruf: beim Strommix die letzte Viertelstunde, beim Preis nichts, denn die Preise für heute stehen seit gestern fest */
+    const mixTag = S.mix && S.mix.stand ? berlinDay(new Date(S.mix.stand)) : null, mixEnde = S.mix && S.mix.series && S.mix.series.length ? S.mix.series[S.mix.series.length - 1].t : null;
+    liveMarke($('#live-mix'), S.live.mix ? 'Live' : S.geprueft && mixEnde ? `Stand ${mixTag && mixTag !== berlinDay() ? tagMonat(mixTag) + ' ' : ''}${mixEnde}` : '', !!S.live.mix);
+    liveMarke($('#live-preis'), S.live.preis ? 'Live' : '', !!S.live.preis);
     /* Preise eines früheren Tages nie als heutige ausgeben */
     const pAlt = S.preis && S.preis.datum && S.preis.datum !== berlinDay() ? 'vom ' + tagMonat(S.preis.datum) : '';
-    if (pAlt) { const b = $('#live-preis'); b.textContent = pAlt; b.classList.remove('on'); }
+    if (pAlt) liveMarke($('#live-preis'), pAlt, false);
     const gasOk = S.meta && S.meta.sources && S.meta.sources.agsi && S.meta.sources.agsi.ok; $('#live-gas').textContent = ''; $('#live-gas').classList.toggle('on', !!gasOk);
-    const up = S.meta && S.meta.updated ? new Date(S.meta.updated) : null;
-    const anyLive = S.live.mix || S.live.preis || S.freq.live;
-    $('#live-dot').classList.toggle('on', anyLive);
-    $('#stand').replaceChildren(anyLive ? 'Live · ' : 'Stand · ', el('b', null, fmtDT.format(anyLive ? new Date() : (up || new Date()))));
+    drawStand();
     const ser = S.mix && S.mix.series; const lr = ser && ser.length ? ser[ser.length - 1] : null;
     const sumBy = (f) => S.mix ? S.mix.rows.filter(f).reduce((a, r) => a + +r.gw, 0) : null;
     $('#m-wind').textContent = lr ? nf(lr.wind, 1) + ' GW' : (S.mix ? nf(sumBy((r) => /Wind/.test(r.quelle)), 1) + ' GW' : '–');
@@ -2321,14 +2333,12 @@
   const gestern = () => berlinDay(new Date(Date.now() - TAGMS));
   function drawStart() {
     const h = +hhmm(Date.now() / 1000).slice(0, 2), heute = berlinDay();
-    $('#st-gruss').textContent = h < 4 ? 'Gute Nacht.' : h < 11 ? 'Guten Morgen.' : h < 18 ? 'Guten Tag.' : 'Guten Abend.';
     const setze = (id, wert, unter, alt = false, einheit) => {
       $('#st-' + id).textContent = wert ?? '–'; const [text, cls] = [unter].flat(), sub = $(`#st-${id}-s`); sub.textContent = fest(text || (wert == null ? 'derzeit keine Daten' : '')); sub.className = 'stz-s' + (cls ? ' ' + cls : ''); if (einheit) $(`#st-${id}-e`).textContent = einheit;
       $('#st-' + id).closest('.stz').classList.toggle('alt', alt);
     };
     /* Veränderung mit Farbe: gut = 1, wenn mehr günstig ist, sonst -1 */
     const pfeil = (v, d, u, gut) => (Math.abs(v) < .5 / 10 ** d ? 'unverändert' : [(v > 0 ? '▲ ' : '▼ ') + nf(Math.abs(v), d) + ' ' + u, DASH.klasse(v, gut)]);
-    const satz = [];
 
     /* Strom: Anteil der Erneuerbaren und CO₂ aus demselben Strommix */
     const ee = kRow('ee_heute'), ser = S.mix && S.mix.series, lr = ser && ser[ser.length - 1], mixTag = S.mix && S.mix.stand ? berlinDay(new Date(S.mix.stand)) : null, mixAlt = !!mixTag && mixTag !== heute;
@@ -2336,7 +2346,6 @@
     if (ee) {
       const jetzt = lr && lr.last ? (lr.wind + lr.solar + lr.bio) / lr.last * 100 : null;
       setze('ee', nf(+ee.wert, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : vort ? pfeil(+ee.wert - vort.anteil, 0, 'Pp. zu gestern', 1) : jetzt != null ? `zuletzt ${nf(jetzt, 0)} %` : 'der Last', mixAlt);
-      if (!mixAlt) satz.push(+ee.wert >= 100 ? `Erneuerbare liefern heute bisher mehr Strom, als Deutschland verbraucht.` : `Erneuerbare decken heute bisher ${nf(+ee.wert, 0)} % des Stromverbrauchs.`);
     } else setze('ee');
     const gen = (r) => r.wind + r.solar + r.bio + r.gas + r.kohle + r.rest, voll = (ser || []).filter((r) => gen(r) > 1), co = (r) => co2Of(r) / gen(r) * 1000;
     if (voll.length) { const c = co(voll[voll.length - 1]); setze('co2', nf(c, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : pfeil(c - voll.reduce((a, r) => a + co(r), 0) / voll.length, 0, 'g zum Tagesmittel', -1), mixAlt); } else setze('co2');
@@ -2354,7 +2363,7 @@
       const achse = el('div', 'st-ax'); [0, 3, 6, 9, 12, 15, 18, 21, 24].forEach((x) => achse.append(el('span', x % 6 ? 'halb' : null, x)));
       const kurz = (i) => `${i}–${i + 1} Uhr`, liste = el('div', 'st-l st-werte'), kommt = pt.h.map((v, i) => [v, i]).filter(([v, i]) => v != null && !alt && i >= h), nach = [...kommt].sort((a, b) => a[0] - b[0]);
       if (!alt && pt.h[h] != null) liste.append(zeile('Jetzt', `${pr(pt.h[h] * f, d)} ${u}`));
-      if (nach.length > 1) { liste.append(zeile('Günstigste', `${pr(nach[0][0] * f, d)} ${u}`, kurz(nach[0][1])), zeile('Teuerste', `${pr(nach[nach.length - 1][0] * f, d)} ${u}`, kurz(nach[nach.length - 1][1]))); satz.push(`Am günstigsten ist Strom an der Börse noch von ${st(nach[0][1])}.`); }
+      if (nach.length > 1) { liste.append(zeile('Günstigste', `${pr(nach[0][0] * f, d)} ${u}`, kurz(nach[0][1])), zeile('Teuerste', `${pr(nach[nach.length - 1][0] * f, d)} ${u}`, kurz(nach[nach.length - 1][1]))); }
       if (alt) liste.append(el('p', 'st-hin', 'Für heute sind noch keine Preise da.'));
       box.append(reihe, achse, liste);
     } else { setze('boerse'); box.append(el('p', 'st-hin', 'Derzeit sind keine Preise da.')); }
@@ -2373,16 +2382,9 @@
     $('#st-aktien').replaceChildren(...wahl.map(([x, v]) => { const z = zeile(x.name, akPz(v, 1), akGeld(x.kurs, x), DASH.klasse(akCls(v) === 'null' ? 0 : v, 1), () => { history.pushState(null, '', '#card-aktien'); waehleAktie(x.sym); window.fahreZu($('#card-aktien')); }); return z; }));
     if (fi.length) { const t = Math.max(...fi.map(([x]) => x.zeit)) * 1000; $('#st-aktien').append(el('p', 'st-hin', berlinDay(new Date(t)) === heute ? `Größte Bewegungen heute, ${hhmm(t / 1000)} Uhr` : `Größte Bewegungen, ${new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(t))}`)); } else $('#st-aktien').append(el('p', 'st-hin', 'Derzeit sind keine Kurse da.'));
 
-    /* Wind in zwölf Stunden, denn er bestimmt den Strommix */
-    const W = S.wx, wi = W ? Math.floor((Date.now() / 1000 - W.t0) / 3600) : -1;
-    if (W && W.orte && wi >= 0 && wi < W.n) {
-      const wm = (i) => W.orte.reduce((a, o) => a + o.w[i], 0) / W.orte.length, dw = wm(Math.min(W.n - 1, wi + 12)) - wm(wi);
-      if (Math.abs(dw) >= 1.5) satz.push(`Der Wind wird in den nächsten zwölf Stunden ${dw > 0 ? 'stärker' : 'schwächer'}.`);
-    }
     drawStartWetter();
-    $('#st-satz').textContent = fest(satz.join(' '));
   }
-  /* Mini-Wetterkarte: nur Aachen und Kerken, dafür mit allen Werten (data/startwetter.json, update.py Abschnitt 17b).
+  /* Mini-Wetterkarte: nur Aachen und Kerken mit den wichtigsten Werten (Toms Wunsch, 27.12.2026: ohne Luftdruck; mehr liegt in data/startwetter.json, update.py Abschnitt 17b).
      Grenzen im Ausschnitt aus Natural Earth 1:10 Mio.: erst die deutsche Westgrenze von Süd nach Nord, dann Belgien/Luxemburg und Belgien/Niederlande. */
   const SW_GRENZE = [[[6.111,50.106],[6.118,50.121],[6.125,50.128],[6.129,50.134],[6.125,50.139],[6.115,50.146],[6.118,50.15],[6.122,50.161],[6.122,50.165],[6.133,50.168],[6.151,50.17],[6.158,50.173],[6.165,50.182],[6.165,50.194],[6.161,50.205],[6.147,50.214],[6.158,50.222],[6.179,50.232],[6.19,50.242],[6.212,50.249],[6.255,50.256],[6.273,50.268],[6.266,50.276],[6.269,50.286],[6.277,50.297],[6.287,50.303],[6.298,50.308],[6.309,50.308],[6.323,50.305],[6.334,50.303],[6.363,50.307],[6.374,50.315],[6.374,50.324],[6.374,50.329],[6.338,50.367],[6.338,50.379],[6.345,50.393],[6.349,50.416],[6.352,50.433],[6.349,50.437],[6.341,50.438],[6.331,50.447],[6.327,50.457],[6.323,50.465],[6.327,50.474],[6.338,50.481],[6.32,50.482],[6.277,50.487],[6.259,50.492],[6.259,50.494],[6.255,50.494],[6.251,50.494],[6.251,50.492],[6.215,50.486],[6.208,50.486],[6.197,50.491],[6.19,50.503],[6.183,50.506],[6.19,50.516],[6.179,50.516],[6.172,50.518],[6.169,50.523],[6.176,50.53],[6.161,50.543],[6.179,50.562],[6.212,50.579],[6.233,50.587],[6.233,50.59],[6.244,50.599],[6.251,50.609],[6.248,50.614],[6.179,50.616],[6.158,50.622],[6.147,50.636],[6.161,50.643],[6.1,50.702],[6.082,50.714],[6.064,50.715],[6.025,50.707],[6.01,50.709],[6.007,50.717],[6.01,50.727],[6.01,50.737],[5.996,50.742],[5.992,50.744],[5.992,50.746],[5.992,50.747],[5.996,50.751],[5.996,50.763],[5.992,50.769],[5.981,50.773],[5.974,50.781],[5.967,50.795],[5.985,50.793],[5.999,50.801],[6.003,50.813],[6.003,50.822],[5.999,50.83],[6.01,50.84],[6.025,50.845],[6.046,50.844],[6.057,50.852],[6.064,50.862],[6.064,50.871],[6.053,50.891],[6.057,50.898],[6.061,50.903],[6.064,50.908],[6.032,50.915],[6.007,50.925],[5.999,50.93],[5.996,50.938],[5.996,50.952],[5.999,50.96],[6.007,50.969],[6.003,50.974],[5.967,50.97],[5.942,50.977],[5.927,50.977],[5.913,50.975],[5.888,50.967],[5.873,50.965],[5.873,50.991],[5.859,51.019],[5.852,51.043],[5.881,51.051],[5.895,51.048],[5.906,51.038],[5.92,51.029],[5.938,51.031],[5.949,51.039],[5.971,51.065],[5.981,51.075],[6.075,51.121],[6.133,51.139],[6.147,51.153],[6.125,51.164],[6.151,51.176],[6.158,51.18],[6.133,51.185],[6.086,51.163],[6.061,51.171],[6.053,51.19],[6.057,51.212],[6.064,51.232],[6.075,51.242],[6.097,51.259],[6.147,51.318],[6.158,51.325],[6.183,51.335],[6.194,51.345],[6.197,51.357],[6.201,51.379],[6.208,51.387],[6.194,51.399],[6.194,51.418],[6.201,51.438],[6.205,51.458],[6.201,51.477],[6.194,51.509],[6.154,51.538],[6.086,51.595],[6.082,51.609],[6.086,51.622],[6.1,51.644],[6.032,51.663],[6.01,51.681],[6.021,51.71],[6.014,51.717],[5.989,51.727],[5.978,51.73],[5.949,51.73],[5.938,51.732],[5.942,51.742],[5.945,51.747],[5.963,51.757],[5.963,51.776],[5.949,51.796],[5.927,51.806],[5.931,51.816],[5.949,51.823],[5.989,51.828],[6.007,51.833],[6.028,51.842],[6.043,51.847],[6.082,51.853],[6.115,51.848],[6.14,51.845],[6.158,51.842],[6.143,51.855],[6.104,51.879],[6.093,51.885],[6.125,51.897],[6.158,51.887],[6.19,51.872],[6.226,51.862],[6.255,51.867],[6.266,51.867],[6.273,51.862],[6.284,51.85],[6.287,51.847],[6.327,51.843],[6.341,51.837],[6.345,51.821],[6.381,51.828],[6.388,51.838],[6.377,51.86],[6.442,51.848],[6.464,51.848],[6.478,51.853],[6.529,51.877],[6.629,51.897],[6.716,51.899],[6.745,51.909],[6.766,51.926],[6.791,51.951],[6.799,51.956],[6.806,51.958],[6.809,51.96],[6.813,51.973],[6.809,51.98],[6.802,51.985],[6.777,52.002],[6.712,52.024],[6.691,52.027],[6.676,52.034],[6.673,52.049],[6.68,52.061],[6.691,52.063],[6.698,52.063],[6.712,52.068],[6.719,52.073],[6.727,52.086],[6.734,52.091],[6.748,52.103],[6.766,52.108],[6.77,52.108],[6.831,52.113],[6.842,52.12],[6.867,52.147],[6.885,52.161],[6.928,52.173],[6.946,52.183]],[[5.888,50.107],[5.927,50.118],[5.942,50.128],[5.949,50.143],[5.953,50.156],[5.96,50.165],[5.981,50.166],[5.999,50.175],[6.003,50.17],[6.007,50.161],[6.014,50.153],[6.025,50.151],[6.028,50.15],[6.039,50.148],[6.061,50.151],[6.071,50.155],[6.075,50.158],[6.086,50.16],[6.097,50.151],[6.1,50.143],[6.1,50.133],[6.104,50.124],[6.118,50.121]],[[4.909,51.392],[4.93,51.396],[4.955,51.411],[4.981,51.431],[4.995,51.446],[5.002,51.458],[5.006,51.468],[5.013,51.475],[5.027,51.477],[5.031,51.475],[5.06,51.462],[5.081,51.438],[5.078,51.421],[5.067,51.406],[5.063,51.384],[5.067,51.374],[5.103,51.35],[5.107,51.342],[5.117,51.32],[5.125,51.313],[5.139,51.308],[5.179,51.31],[5.197,51.308],[5.215,51.294],[5.215,51.259],[5.233,51.256],[5.24,51.257],[5.272,51.262],[5.387,51.259],[5.409,51.264],[5.452,51.283],[5.47,51.288],[5.492,51.286],[5.517,51.278],[5.535,51.262],[5.542,51.242],[5.546,51.22],[5.553,51.217],[5.567,51.208],[5.625,51.197],[5.639,51.191],[5.647,51.185],[5.657,51.18],[5.675,51.18],[5.719,51.185],[5.729,51.183],[5.747,51.178],[5.769,51.159],[5.78,51.153],[5.812,51.158],[5.83,51.156],[5.837,51.144],[5.841,51.139],[5.827,51.131],[5.823,51.119],[5.845,51.104],[5.837,51.1],[5.827,51.097],[5.816,51.095],[5.805,51.097],[5.809,51.09],[5.809,51.087],[5.812,51.082],[5.805,51.068],[5.798,51.061],[5.791,51.055],[5.78,51.061],[5.773,51.058],[5.765,51.048],[5.765,51.034],[5.776,51.024],[5.762,50.999],[5.722,50.96],[5.744,50.964],[5.755,50.964],[5.765,50.96],[5.751,50.947],[5.737,50.925],[5.722,50.911],[5.719,50.909],[5.704,50.906],[5.693,50.904],[5.621,50.852],[5.625,50.83],[5.639,50.815],[5.657,50.808],[5.665,50.805],[5.686,50.798],[5.701,50.796],[5.697,50.785],[5.69,50.761],[5.708,50.754],[5.719,50.752],[5.729,50.754],[5.733,50.759],[5.744,50.769],[5.751,50.773],[5.762,50.771],[5.783,50.758],[5.794,50.752],[5.881,50.754],[5.891,50.751],[5.902,50.749],[5.974,50.747],[5.996,50.751]]];
   const wmo = (c, tag) => (c <= 1 ? [tag ? 'sonne' : 'nacht', c ? 'meist klar' : tag ? 'sonnig' : 'klar'] : c === 2 ? [tag ? 'heiter' : 'nachtklar', 'teils bewölkt'] : c === 3 ? ['wolke', 'bedeckt'] : c <= 48 ? ['nebel', 'Nebel'] : c <= 57 ? ['regen', 'Nieselregen']
@@ -2398,8 +2400,8 @@
     const O = ['Aachen', 'Kerken'].map((n) => D.orte.find((o) => o.ort === n)), kopf = el('tr'); kopf.append(el('td'), ...O.map((o) => { const h = el('th', null, o.ort); h.scope = 'col'; return h; }));
     const tagI = d3.range(D.n).filter((x) => berlinDay(new Date((D.t0 + x * 3600) * 1000)) === berlinDay()), spanne = (o) => { const t = tagI.map((x) => o.t[x]); return Math.min(...t) < 0 ? `${deg0(Math.min(...t))} bis ${deg0(Math.max(...t))}` : `${deg0(Math.min(...t))}–${deg0(Math.max(...t))}`; };
     const pfeilW = (o) => { const a = el('span', 'ow-p'); a.style.transform = `rotate(${o.d[i]}deg)`; a.setAttribute('aria-hidden', 'true'); a.textContent = '↓'; return [a, nf(o.w[i], 0)]; };
-    const reihen = [['Temperatur', '°C', (o) => nf(o.t[i], 1)], ['Gefühlt', '°C', (o) => nf(o.gef[i], 1)], ['Heute', '°C', spanne], [O.some((o) => /schnee/i.test(wmo(o.code[i])[1])) ? 'Niederschlag' : 'Regen', 'mm', (o) => nf(o.n[i + 1], 1)], ...(O.every((o) => o.nw && o.nw[i + 1] != null) ? [['Regenrisiko', '%', (o) => nf(o.nw[i + 1], 0)]] : []), ['Wolken', '%', (o) => nf(o.wo[i], 0)],
-      ['Wind', 'km/h', pfeilW], ['Böen', 'km/h', (o) => nf(o.b[i], 0)], ['Sonne', 'W/m²', (o) => nf(o.r[i], 0)], ['Feuchte', '%', (o) => nf(o.h[i], 0)], ['Luftdruck', 'hPa', (o) => nf(o.p[i], 0)]];
+    const reihen = [['Temperatur', '°C', (o) => nf(o.t[i], 1)], ['Gefühlt', '°C', (o) => nf(o.gef[i], 1)], ['Heute', '°C', spanne], [O.some((o) => /schnee/i.test(wmo(o.code[i])[1])) ? 'Niederschlag' : 'Regen', 'mm', (o) => nf(o.n[i + 1], 1)], ...(O.every((o) => o.nw && o.nw[i + 1] != null) ? [['Regenrisiko', '%', (o) => nf(o.nw[i + 1], 0)]] : []),
+      ['Wind', 'km/h', pfeilW], ['Sonne', 'W/m²', (o) => nf(o.r[i], 0)]];
     const tb = el('tbody'); tb.append(kopf, ...reihen.map(([n, u, f]) => { const r = el('tr'), h = el('th', null, n); h.scope = 'row'; h.append(el('small', null, u)); r.append(h, ...O.map((o) => { const z = el('td'); z.append(...[f(o)].flat()); return z; })); return r; })); tab.append(tb);
     /* Karte: Ausschnitt so, dass beide Orte samt Schild Platz haben */
     const B = karte.clientWidth || 150, H = karte.clientHeight || 220, flach = H < 195, proj = d3.geoMercator().fitExtent([[B * .5 - 60, 46], [B * .5 + 60, H - (flach ? 46 : 68)]], { type: 'MultiPoint', coordinates: [[6.255, 51.45], [6.255, 50.78]] });
@@ -3024,7 +3026,7 @@
   import('./laufband.js').then((m) => { m.start({ still: !MOTION }); band = m; drawBand(); }).catch((e) => console.info('Laufband nicht verfügbar.', e));
   /* Aktienkurse während der Handelszeit (werktags 9 bis 18 Uhr) alle zwei Minuten nachladen */
   setInterval(async () => { const b = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Berlin' })); if (document.hidden || !S.auto || !S.akL || !(b.getDay() % 6) || b.getHours() < 9 || b.getHours() >= 18) return; await ladeAktien(); drawAktien(); drawStamps(); drawBand(); drawStart(); }, 2 * 60 * 1000);
-  async function refresh() { await loadLocal(); drawAll(); await loadLive(); drawAll(); await melderDa; melde('daten', S); }
+  async function refresh() { await loadLocal(); drawAll(); await loadLive(); S.geprueft = true; drawAll(); await melderDa; melde('daten', S); }
   interactions();
   refresh().then(startFreq);
   setInterval(() => { if (S.auto) refresh(); }, 15 * 60 * 1000);

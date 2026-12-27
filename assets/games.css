@@ -434,6 +434,13 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.play-home .pb-in{inset:2.2px 2.2px 2.2px 0;border-radius:0 999px 999px 0;
   background:radial-gradient(80% 120% at 90% 50%,rgba(255,122,26,.18),transparent 60%),#0a0a0f}
 .play-btn.play-home .pb-ar{animation-name:pe-nudge-l}
+/* Technik, Spiele und beide Wege zurück zum Lagebild stehen auf einer Höhe: Mitte der Fläche über dem Laufband.
+   Die Seiten Technik und Spiele enden schon am Band, dort sind das einfach 50 %. */
+:is(#play-btn,.tk-edge).play-btn.play-edge{top:calc(50% - var(--band,0px)/2)}
+.play-btn:is(.gm-home,.tk-home) .ph{color:#7db8ff}
+.play-btn.play-edge:is(.gm-home,.tk-home) .ph{filter:drop-shadow(0 0 8px rgba(110,170,255,.7))}
+.play-btn.play-edge.gm-home .pb-in{background:radial-gradient(80% 120% at 90% 50%,rgba(110,170,255,.2),transparent 60%),#0a0a0f}
+.play-btn.play-edge.tk-home .pb-in{background:radial-gradient(80% 120% at 10% 50%,rgba(110,170,255,.2),transparent 60%),#0a0a0f}
 
 @keyframes pe-nudge-l{0%,60%,100%{translate:0 0}30%{translate:-4px 0}}
 @media(max-width:720px){.gm-body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}
@@ -480,13 +487,12 @@ html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play
 @media(prefers-reduced-motion:reduce){.play-btn.pb-fab,.play-btn.pb-fab *{animation:none!important}}
 @media(max-width:720px){
   /* oben rechts neben dem Titel wie auf der Technik-Seite, unten läge der Knopf auf der Tastatur von Stromwort */
-  .play-btn.play-home{top:calc(12px + var(--st,env(safe-area-inset-top)));transform:none;left:auto;right:12px;bottom:auto;height:40px;padding:0 13px 0 10px;gap:6px;border-radius:999px}
+  .play-btn.play-home{top:calc(12px + var(--st,env(safe-area-inset-top)));transform:none;left:auto;right:12px;bottom:auto;height:40px;padding:0 12px 0 10px;gap:5px;border-radius:999px}
   .play-btn.play-home::before{border-radius:999px;padding:2px}
   .play-btn.play-home::after{inset:-7px;border-radius:999px}
   .play-btn.play-home .pb-in{inset:2px;border-radius:999px}
-  .play-btn.play-home:hover,.play-btn.play-home:active{transform:none;padding-left:10px;padding-right:13px}
-  .play-btn.play-home .pb-t{font-size:14px}
-  .gm-h{padding-right:122px}
+  .play-btn.play-home:hover,.play-btn.play-home:active{transform:none;padding-left:10px;padding-right:12px}
+  .gm-h{padding-right:88px}
   .play-btn.play-home .pb-ar{display:block;width:16px;height:16px}
 }
 
