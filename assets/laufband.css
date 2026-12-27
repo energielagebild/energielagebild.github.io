@@ -1,6 +1,6 @@
 /* Laufband (laufband.js): schmale Leiste, am PC am unteren Rand, am Handy oben (Toms Wunsch, 24.12.2026).
    --lb-h = Höhe, --lb-r = Platz für die Statusleiste des Handys darüber, --bandh = ganze Höhe.
-   Seiten und feste Flächen halten Abstand: --band unten, --oben oben, --st = Platz, den sie dann noch für die Statusleiste brauchen. Ohne Band sind alle drei nicht gesetzt. */
+   Seiten und feste Flächen halten Abstand: --band unten, --oben oben, --st = Platz, den sie dann noch für die Statusleiste brauchen. Bis das Band geladen ist, sind alle drei nicht gesetzt. */
 :root{--lb-h:38px;--lb-r:0px}
 :root.band-an{--bandh:calc(var(--lb-h) + var(--lb-r));--band:var(--bandh)}
 @media(max-width:720px){:root{--lb-h:34px;--lb-r:env(safe-area-inset-top)}:root.band-an{--band:0px;--oben:var(--bandh);--st:0px}}
@@ -18,9 +18,6 @@
 .lb-e i{font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}.lb-e i.auf{color:var(--green)}.lb-e i.ab{color:#ff6b70}
 @media(hover:hover){.lb-e:hover{background:rgba(255,255,255,.09)}}
 .lb-e:focus-visible{outline:2px solid var(--fg);outline-offset:-3px;border-radius:6px}
-.lb-x{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:46px;display:grid;place-items:center;color:var(--mute);border-left:1px solid rgba(255,255,255,.1);transition:color .2s,background .2s}
-.lb-x svg{width:16px;height:16px}
-.lb-x:hover{color:var(--fg);background:rgba(255,255,255,.08)}.lb-x:focus-visible{outline:2px solid var(--fg);outline-offset:-3px}
 /* Ohne Animationen: von Hand durchblättern */
 .still .lb-s{overflow-x:auto;touch-action:auto;scrollbar-width:none}.still .lb-s::-webkit-scrollbar{display:none}
 
