@@ -1,6 +1,15 @@
 {
- "stand": "2026-12-27T06:41:25Z",
+ "stand": "2026-12-27T08:56:57Z",
  "rows": [
+  {
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T06:41:00+00:00",
+   "titel": "Missing Link: Smart Meter eingebaut, Daten gesperrt – Transparenz Fehlanzeige",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
+  },
   {
    "datum": "2026-12-27",
    "ts": "2026-12-27T00:00:00+00:00",

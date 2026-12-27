@@ -138,6 +138,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .gm-card:active{transform:scale(.985)}
 .gm-card.c-leit{--c1:#57e36b;--c2:#1fd2d0}
 .gm-card.c-schaetz{--c1:#1f7cf0;--c2:#8a3cff}
+.gm-card.c-kreuz{--c1:#ff4b5c;--c2:#b3163f}
 @keyframes gm-card{from{opacity:0;transform:translateY(12px) scale(.97)}}
 .gm-card .art{grid-row:1/3;height:92px;display:grid;place-items:center}
 .gm-card .tx{display:flex;flex-direction:column;gap:6px}
@@ -169,6 +170,10 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .a-schaetz .nd{transform-origin:60px 62px;animation:a-needle 3.4s cubic-bezier(.5,1.6,.4,1) infinite}
 @keyframes a-needle{0%{transform:rotate(-70deg)}30%{transform:rotate(38deg)}55%{transform:rotate(12deg)}80%{transform:rotate(-30deg)}100%{transform:rotate(-70deg)}}
 
+.a-kreuz{display:grid;grid-template-columns:repeat(5,17px);grid-auto-rows:17px;gap:2px}
+.a-kreuz i{display:grid;place-items:center;border-radius:4px;background:#20202c;color:#fff;font:700 10.5px/1 var(--sans);font-style:normal;animation:a-kz 4s var(--ease) infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes a-kz{0%,12%{color:transparent;background:#20202c}24%,82%{color:#fff;background:#c2283f}96%,100%{color:transparent;background:#20202c}}
+
 /* Farben (Wärmebild) */
 .gm-hint .lg i.h{background:linear-gradient(160deg,#5ef07a,#16a856)}
 .gm-hint .lg i.p{background:linear-gradient(160deg,#3a93ff,#1f5fe0)}
@@ -197,7 +202,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .w-row.win .w-t{animation:w-jump .5s var(--ease) both}
 .w-row.win .w-t:nth-child(2){animation-delay:60ms}.w-row.win .w-t:nth-child(3){animation-delay:120ms}.w-row.win .w-t:nth-child(4){animation-delay:180ms}.w-row.win .w-t:nth-child(5){animation-delay:240ms}.w-row.win .w-t:nth-child(6){animation-delay:300ms}.w-row.win .w-t:nth-child(7){animation-delay:360ms}
 @keyframes w-jump{40%{transform:translateY(-18px)}70%{transform:translateY(3px)}}
-.w-kb{display:flex;flex-direction:column;gap:7px;width:100%;max-width:560px;user-select:none}
+.w-kb{display:flex;flex-direction:column;gap:7px;width:100%;max-width:560px;-webkit-user-select:none;user-select:none}
 .gm .k-row{display:flex;gap:6px;justify-content:center}
 .gm .k{flex:1;max-width:46px;height:54px;border:0;border-radius:8px;background:#2a2a38;color:var(--fg);font:650 15px/1 var(--sans);cursor:pointer;display:grid;place-items:center;
   transition:background .3s,transform .12s;touch-action:manipulation}
@@ -206,7 +211,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .gm .k .ph{width:22px;height:22px}
 .gm .k.h{background:linear-gradient(160deg,#5ef07a,#16a856)}
 .gm .k.p{background:linear-gradient(160deg,#3a93ff,#1f5fe0)}
-.gm .k.a{background:#161618;color:#55555c}
+.gm .k.a{background:#1b1b21;color:#a3a3ad;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)} /* „nicht drin“: gedämpft, aber lesbar (Tom, 27.12.: Buchstaben schienen zu verschwinden) */
 .gm-wort.over .w-kb{display:none}
 .w-end{width:100%}
 
@@ -333,6 +338,52 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
 .s-li b.mid{background:#e8c51e;color:#14140a}
 .s-li b.lo{background:#1f7cf0}
 
+/* ---- Kreuzworträtsel ---- */
+.gm-kz{--c:min(38px,calc((100vw - 24px - (var(--b) - 1)*2px)/var(--b)));display:flex;flex-direction:column;align-items:center}
+.kz-oben{display:flex;gap:28px;align-items:flex-start;justify-content:center;width:100%}
+.kz-g{flex:none;display:grid;gap:2px;grid-template-columns:repeat(var(--b),var(--c));grid-template-rows:repeat(var(--h),var(--c));user-select:none;-webkit-user-select:none}
+.kz-c{position:relative;display:grid;place-items:center;border-radius:5px;background:#262633;color:#fff;cursor:pointer;touch-action:manipulation;scroll-margin:40px 0 260px;transition:background .15s}
+.kz-c span{font:700 calc(var(--c)*.54)/1 var(--sans);padding-top:calc(var(--c)*.12)}
+.kz-c sup{position:absolute;left:3px;top:2px;color:#c6c6d2;font:600 max(8.5px,calc(var(--c)*.25))/1 var(--sans)}
+.kz-c.wort{background:#5a3520}
+.kz-c.akt{background:#ff7a1a;color:#14100c}.kz-c.akt sup{color:#14100c}
+.kz-c.auf span{color:#7db6ff}.kz-c.auf.akt span{color:#14100c}
+.kz-c.falsch{box-shadow:inset 0 0 0 2px #ff4b5c}.kz-c.falsch span{color:#ff8d98}.kz-c.falsch.akt span{color:#14100c}
+.gm-kz.fertig .kz-c{background:#17783f;cursor:default}
+.kz-l{flex:1;min-width:0;max-height:calc(var(--h)*var(--c) + (var(--h) - 1)*2px);overflow-y:auto;overscroll-behavior:contain}
+.kz-l h3{margin:0 0 4px;font:650 14px/1.3 var(--sans);color:var(--fg)}
+.kz-l ol{margin:0 0 14px;padding:0;list-style:none}
+.kz-l button{display:grid;grid-template-columns:24px 1fr;gap:4px;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;color:#d6d6df;font:400 13.5px/1.35 var(--sans);text-align:left;cursor:pointer}
+.kz-l button b{color:var(--mute);font-weight:600}
+.kz-l small,.kz-f small{color:var(--mute);font-size:inherit;white-space:nowrap}
+.kz-l li.an button{background:#5a3520;color:#fff}
+.kz-l li.voll:not(.an) button{color:var(--mute)}
+.kz-unten{width:100%;max-width:560px;margin-top:14px}
+.kz-f{display:flex;align-items:center;gap:6px;min-height:48px;margin-bottom:8px;padding:4px;border-radius:12px;background:#1d1d27}
+.kz-f p{flex:1;margin:0;color:var(--fg);font:500 14.5px/1.3 var(--sans);text-align:center;text-wrap:balance}
+.kz-f p b{display:block;color:#ff9a4d;font:600 11.5px/1.3 var(--sans)}
+.kz-f button{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:var(--fg);cursor:pointer}
+.kz-f button+p+button .ph{transform:scaleX(-1)}
+.kz-f .ph{width:18px;height:18px}
+.kz-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;margin-top:12px}
+.kz-ctl small{color:var(--mute);font:500 12.5px/1.3 var(--sans)}
+.kz-alt{margin:14px 0 0;text-align:center}
+.kz-end{width:100%}
+.gm-kz.fertig .kz-unten,.gm-kz.fertig .kz-ctl{display:none}
+.gm-kz.fertig .kz-end{margin-top:16px}
+@media(hover:hover) and (pointer:fine){.gm-kz .w-kb{display:none}}
+@media not all and (hover:hover) and (pointer:fine){.kz-pr{display:none!important}}
+@media(max-width:720px){
+  /* Gitter, Hinweis und Tastatur passen zusammen auf den Schirm; ist er zu niedrig, bleibt der untere Teil stehen und das Gitter rollt darunter */
+  .gm-kz{--c:clamp(24px,calc((100dvh - var(--bandh,0px) - 338px)/var(--h)),calc((100vw - 24px - (var(--b) - 1)*2px)/var(--b)))}
+  .gm-body.in>.gm-kz{animation:none}
+  .kz-oben{display:contents}
+  .kz-g{order:0}.kz-end{order:1}.kz-unten{order:2;position:sticky;bottom:0;z-index:3;margin-top:8px;padding:6px 0 8px;background:#0a0a0f;box-shadow:0 0 0 12px #0a0a0f;clip-path:inset(-8px -12px -12px)}
+  .kz-ctl{order:3}.kz-l{order:4;max-height:none;width:100%;margin-top:18px}.kz-alt{order:5}
+  .kz-l button{font-size:14px;padding:9px 8px}
+  .gm .gm-kz .k{height:46px}
+}
+
 /* Glossar-Hinweis nach Sprung */
 #glossar details.gm-flash{animation:gm-flash 2.4s var(--ease)}
 @keyframes gm-flash{0%,40%{box-shadow:0 0 0 2px #ff7a1a,0 0 30px rgba(255,122,26,.4);border-radius:12px}100%{box-shadow:none}}
@@ -356,7 +407,7 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .gm-stats .nx b{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
-  .play-btn::before,.play-btn::after,.play-btn .ph,.a-wort i,.a-leit i,.a-leit svg,.a-schaetz .nd{animation:none}
+  .play-btn::before,.play-btn::after,.play-btn .ph,.a-wort i,.a-leit i,.a-leit svg,.a-schaetz .nd,.a-kreuz i{animation:none}
 }
 
 .w-t.h .b,.w-t.p .b{text-shadow:0 1px 2px rgba(0,0,0,.35)}

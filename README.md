@@ -6,7 +6,7 @@ Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieverso
 
 | Was | Woher | Wie oft |
 |---|---|---|
-| Strommix, Ökostrom-Anteil, Börsenstrompreis | Energy-Charts (Fraunhofer ISE) | live im Browser, alle 15 Min. |
+| Strommix, Ökostrom-Anteil, Börsenstrompreis, Grenzflüsse | SMARD (Bundesnetzagentur) und Energy-Charts (Fraunhofer ISE); fällt eine Quelle aus, springt die andere ein | live im Browser, alle 15 Min. |
 | Europa-Vergleich, Gasspeicher, Brent, TTF, News | Energy-Charts, GIE AGSI+, Yahoo Finance, RSS-Feeds | stündlich per GitHub Action (`.github/workflows/update.yml`) |
 | Pressemeldungen (Bundesnetzagentur, Ministerium, Netzbetreiber, Energieunternehmen, Verbände, Fraunhofer ISE und IEG) | RSS-Feeds der Herausgeber, sonst Google-News-Suche auf deren Website; Listen `PRESSE`, `PRESSEBEREICH` und `FORSCHUNG` in `scripts/update.py`, Auswahl nach Wichtigkeit in `presse_wert()` | mit den News |
 | Aktienkurse (14 Energieunternehmen, Liste `AKTIEN` in `scripts/update.py` und `worker/live-proxy.js`) | Yahoo Finance, etwa 15 Minuten verzögert | mit jedem Datenlauf; mit dem Live-Proxy alle 2 Minuten, solange die Seite offen ist |
@@ -60,3 +60,10 @@ Das Lagebild beginnt mit der Startseite, die alles Aktuelle auf einen Blick zeig
 Liefert ein 3D-Modell `anflug: { von: [x, y, z], ms }` (bisher nur Lausward in `assets/kraftwerk.js`), fliegt die Kamera beim ersten Öffnen je Seitenaufruf von dort im Bogen zur Gesamtansicht `HOME`. Überspringbar per Knopf oder Druck aufs Bild, bei reduzierter Bewegung entfällt er.
 
 `assets/laufband.js` zeigt am unteren Rand (am Handy oben) laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es. Ausblenden lässt es sich nicht (Toms Wunsch, 27.12.2026). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild halten Abstand zum Band (`--band`, `--oben`).
+
+## Spiele
+
+`assets/games.js` enthält die drei Tagesspiele (Stromwort, Vier Leitungen, Energie-Schätzer) und das wöchentliche Kreuzworträtsel, die Inhalte stehen in `assets/spiele-inhalt.js`.
+
+- **Energie-Schätzer:** Jeden Tag eine Frage aus den Daten und vier aus `SPIELE.fakten` (eine Jahreszahl, eine technische, zwei weitere). Die Fakten laufen der Reihe nach durch und wiederholen sich erst, wenn alle dran waren. Neue Fragen unten anhängen, mit `r:3`, `r:4` und so weiter. Fragen zu einem bestimmten Tag entfallen, wenn die Daten älter als zwei Tage sind.
+- **Kreuzworträtsel:** jeden Montag neu, Nr. 1 gehört zum 21.12.2026. Wörter und Hinweise stehen in `scripts/kreuzwort_woerter.txt`. `python3 scripts/build_kreuz.py 60` ergänzt `assets/kreuzwort.json` auf 60 Rätsel, vorhandene bleiben unverändert. Sind alle durch, geht es wieder von vorn los.

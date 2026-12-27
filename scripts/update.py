@@ -152,21 +152,29 @@ SMARD_F = {410: "Load", 1223: "Fossil brown coal / lignite", 4069: "Fossil hard 
 SMARD_EE = {"Wind onshore", "Wind offshore", "Solar", "Biomass", "Hydro Run-of-River", "Geothermal"}
 
 
+def tag_unix(d):
+    """Mitternacht (Berlin) eines Tages als Unix-Sekunden"""
+    return int(datetime(d.year, d.month, d.day, tzinfo=BERLIN).timestamp())
+
+
+def smard_reihe(f, start, end):
+    """Viertelstundenreihe eines SMARD-Filters als {Unix-Sekunden: Wert}. SMARD legt je Woche eine Datei ab."""
+    S = "https://www.smard.de/app/chart_data"
+    idx = getjson(f"{S}/{f}/DE/index_quarterhour.json")["timestamps"]
+    first = [t for t in idx if t <= start * 1000]
+    files = ([first[-1]] if first else []) + [t for t in idx if start * 1000 < t < end * 1000]
+    m = {}
+    for ts in files:
+        for ms, v in getjson(f"{S}/{f}/DE/{f}_DE_quarterhour_{ts}.json").get("series", []):
+            t = ms // 1000
+            if start <= t < end and v is not None:
+                m[t] = v
+    return m
+
+
 def smard_mix(start, end):
     """Strommix aus SMARD (Bundesnetzagentur) im Format von Energy-Charts; Werte MWh/15 min -> MW."""
-    S = "https://www.smard.de/app/chart_data"
-    series = {}
-    for f, name in SMARD_F.items():
-        idx = getjson(f"{S}/{f}/DE/index_quarterhour.json")["timestamps"]
-        first = [t for t in idx if t <= start * 1000]
-        files = ([first[-1]] if first else []) + [t for t in idx if start * 1000 < t < end * 1000]
-        m = {}
-        for ts in files:
-            for ms, v in getjson(f"{S}/{f}/DE/{f}_DE_quarterhour_{ts}.json").get("series", []):
-                t = ms // 1000
-                if start <= t < end and v is not None:
-                    m[t] = v * 4
-        series[name] = m
+    series = {name: {t: v * 4 for t, v in smard_reihe(f, start, end).items()} for f, name in SMARD_F.items()}
     times = sorted({t for m in series.values() for t in m})
     pts = [{"name": n, "data": [m.get(t) for t in times]} for n, m in series.items()]
     load = series.get("Load", {})
@@ -186,6 +194,32 @@ def last_load_t(pp):
     return 0
 
 
+SMARD_30 = None
+
+
+def smard_mix_30():
+    """Strommix der letzten 30 Tage und von heute aus SMARD, je Lauf höchstens einmal geladen.
+    Ersatz für Ökostrom-Anteil, Heatmap und Mixvergleich, wenn Energy-Charts ausfällt."""
+    global SMARD_30
+    if SMARD_30 is None:
+        SMARD_30 = smard_mix(tag_unix(TODAY - timedelta(days=30)), tag_unix(TODAY + timedelta(days=1)))
+    return SMARD_30
+
+
+def ee_anteil(pp):
+    return next((p["data"] for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
+
+
+def ec_mix(von, bis):
+    """Strommix für Deutschland aus Energy-Charts, von und bis einschließlich. Energy-Charts antwortet bei Störungen
+    auch mit Daten, die Tage zu früh enden: fehlen die letzten sechs Stunden, gilt das als Ausfall."""
+    pp = getjson(f"{EC}/public_power?country=de&start={von.isoformat()}&end={bis.isoformat()}")
+    soll = min(tag_unix(bis + timedelta(days=1)), NOW.timestamp()) - 6 * 3600
+    if last_load_t(pp) < soll:
+        raise ValueError(f"Daten enden schon {datetime.fromtimestamp(last_load_t(pp), BERLIN):%d.%m. %H:%M}")
+    return pp
+
+
 MIX_QUELLE = "Energy-Charts (Fraunhofer ISE)"
 
 
@@ -201,8 +235,7 @@ def power_today(country):
     try:
         if country != "de":
             raise LookupError("SMARD nur für DE")
-        t0 = int(datetime(TODAY.year, TODAY.month, TODAY.day, tzinfo=BERLIN).timestamp())
-        cands.append((smard_mix(t0, t0 + 86400), "SMARD (Bundesnetzagentur)"))
+        cands.append((smard_mix(tag_unix(TODAY), tag_unix(TODAY + timedelta(days=1))), "SMARD (Bundesnetzagentur)"))
         ok("smard/mix")
     except LookupError:
         pass
@@ -284,29 +317,57 @@ try:
 except Exception as e:
     fail("strommix", e)
 
-# 2) Day-Ahead-Preis heute
+# 2) Day-Ahead-Preise (DE-LU) der letzten 14 Tage, dazu morgen, sobald die Auktion veröffentlicht ist (ab etwa 13 Uhr).
+#    SMARD zuerst, dort kommen auch die Preise von Energy-Charts her; Energy-Charts springt ein, wenn heute fehlt.
+def dayahead(von, bis):
+    """Preise je Viertelstunde als {Unix-Sekunden: €/MWh} und der Name der Quelle; von und bis sind Tage, bis einschließlich."""
+    t0, t1, h0, h1 = tag_unix(von), tag_unix(bis + timedelta(days=1)), tag_unix(TODAY), tag_unix(TODAY + timedelta(days=1))
+    soll = (h1 - h0) // 900
+    beste, quelle = {}, None
+
+    def ec_preise():
+        pr = getjson(f"{EC}/price?bzn=DE-LU&start={von.isoformat()}&end={bis.isoformat()}")
+        return {int(t): p for t, p in zip(pr["unix_seconds"], pr["price"]) if p is not None and t0 <= t < t1}
+
+    heute = lambda m: sum(1 for t in m if h0 <= t < h1)
+    for src, name, hole in (("smard/price", "SMARD (Bundesnetzagentur)", lambda: smard_reihe(4169, t0, t1)),
+                            ("energy-charts/price", "Energy-Charts (Fraunhofer ISE)", ec_preise)):
+        try:
+            m = hole()
+            if not heute(m):
+                raise ValueError("keine Preise für heute")
+            ok(src)
+            if heute(m) > heute(beste):
+                beste, quelle = m, name
+            if heute(m) >= soll:
+                break
+        except Exception as e:
+            fail(src, e)
+    if not beste:
+        raise RuntimeError("keine Quelle für den Day-Ahead-Preis")
+    return beste, quelle
+
+
+DA, DA_QUELLE = {}, None
 try:
-    d = TODAY.isoformat()
-    pr = getjson(f"{EC}/price?bzn=DE-LU&start={d}&end={d}")
-    rows = []
-    for t, p in zip(pr["unix_seconds"], pr["price"]):
-        if p is None:
-            continue
-        lt = datetime.fromtimestamp(t, BERLIN)
-        if lt.date() != TODAY:
-            continue
-        rows.append({"zeit": lt.strftime("%H:%M"), "preis": p})
-    if rows:
-        ps = [r["preis"] for r in rows]
-        avg = sum(ps) / len(ps)
-        save("dayahead", {"stand": stamp(), "datum": TODAY.isoformat(), "rows": rows})
-        setk("boerse", label="Börsenstrompreis heute (Day-Ahead)", wert=round(avg, 2), einheit="€/MWh",
-             kontext=f"Spanne {de_num(min(ps),0)}–{de_num(max(ps),0)} €/MWh", bewertung="neutral",
-             quelle=f"Energy-Charts / BNetzA SMARD, DE-LU, {TODAY.strftime('%d.%m.%Y')}",
-             link="https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=de&c=DE")
-        ok("energy-charts/price")
+    DA, DA_QUELLE = dayahead(TODAY - timedelta(days=13), TODAY + timedelta(days=1))
+
+    def preis_rows(tag):
+        return [{"zeit": datetime.fromtimestamp(t, BERLIN).strftime("%H:%M"), "preis": DA[t]}
+                for t in sorted(DA) if tag_unix(tag) <= t < tag_unix(tag + timedelta(days=1))]
+
+    rows, morgen = preis_rows(TODAY), preis_rows(TODAY + timedelta(days=1))
+    ps = [r["preis"] for r in rows]
+    # "morgen" übernimmt die Website nach Mitternacht, bis der erste Datenlauf des Tages durch ist
+    save("dayahead", {"stand": stamp(), "datum": TODAY.isoformat(), "quelle": DA_QUELLE, "rows": rows,
+                      "morgen": {"datum": (TODAY + timedelta(days=1)).isoformat(), "rows": morgen} if len(morgen) >= 23 else None})
+    setk("boerse", label="Börsenstrompreis heute (Day-Ahead)", wert=round(sum(ps) / len(ps), 2), einheit="€/MWh",
+         kontext=f"Spanne {de_num(min(ps),0)}–{de_num(max(ps),0)} €/MWh", bewertung="neutral",
+         quelle=f"{DA_QUELLE}, DE-LU, {TODAY.strftime('%d.%m.%Y')}",
+         link="https://www.smard.de/home/marktdaten" if DA_QUELLE.startswith("SMARD") else "https://www.energy-charts.info/charts/price_spot_market/chart.htm?l=de&c=DE")
+    log.append(f"  Day-Ahead {DA_QUELLE}: {len(DA)} Werte, heute {len(rows)}, morgen {len(morgen)}")
 except Exception as e:
-    fail("energy-charts/price", e)
+    log.append(f"FAIL Day-Ahead: {e}")
 
 # 3) EE-Anteil, letzte 30 Tage
 try:
@@ -327,13 +388,28 @@ try:
             if TODAY - timedelta(days=30) <= dt < TODAY:
                 rows.append({"datum": dt.isoformat(), "anteil": round(v, 1)})
     rows = sorted({r["datum"]: r for r in rows}.values(), key=lambda r: r["datum"])
+    if rows and rows[-1]["datum"] < (TODAY - timedelta(days=1)).isoformat():
+        raise ValueError(f"Daten enden schon am {rows[-1]['datum']}")
     if len(rows) >= 7:
-        save("ee30", {"stand": stamp(), "rows": rows})
+        save("ee30", {"stand": stamp(), "quelle": "Energy-Charts (Fraunhofer ISE)", "rows": rows})
         ok("energy-charts/ren_share_daily_avg")
     else:
         raise ValueError(f"nur {len(rows)} Tage")
 except Exception as e:
     fail("energy-charts/ren_share_daily_avg", e)
+    try:  # Ersatz: Tagesmittel aus den Viertelstundenwerten von SMARD
+        pp = smard_mix_30()
+        tage = {}
+        for t, v in zip(pp["unix_seconds"], ee_anteil(pp)):
+            if v is not None:
+                tage.setdefault(datetime.fromtimestamp(t, BERLIN).date(), []).append(v)
+        rows = [{"datum": d.isoformat(), "anteil": round(mean(v), 1)} for d, v in sorted(tage.items()) if d < TODAY and len(v) >= 88]
+        if len(rows) < 7:
+            raise ValueError(f"nur {len(rows)} Tage")
+        save("ee30", {"stand": stamp(), "quelle": "SMARD (Bundesnetzagentur)", "rows": rows})
+        ok("smard/ee30")
+    except Exception as e2:
+        fail("smard/ee30", e2)
 
 # 4) Europa live: EE-Anteil an der Last heute je Land
 EU = [("de", "Deutschland"), ("fr", "Frankreich"), ("es", "Spanien"), ("it", "Italien"), ("pl", "Polen"),
@@ -713,24 +789,32 @@ def hourly_grid(unix, vals):
     return [{"datum": d, "h": [round(acc[(d, h)][0] / acc[(d, h)][1], 1) if (d, h) in acc else None for h in range(24)]} for d in days]
 
 
-start14 = (TODAY - timedelta(days=13)).isoformat()
+start14 = TODAY - timedelta(days=13)
+heute_bis = tag_unix(TODAY + timedelta(days=1))
+if DA:
+    ts = [t for t in sorted(DA) if t < heute_bis]
+    save("heat_preis", {"stand": stamp(), "einheit": "€/MWh", "quelle": DA_QUELLE, "rows": hourly_grid(ts, [DA[t] for t in ts])})
+
+
+def heat_ee(pp, quelle):
+    share = ee_anteil(pp)
+    if not share or all(v is None for v in share):
+        raise ValueError("kein Anteil in Antwort")
+    ab = tag_unix(start14)
+    paare = [(t, v) for t, v in zip(pp["unix_seconds"], share) if t >= ab]
+    save("heat_ee", {"stand": stamp(), "einheit": "%", "quelle": quelle, "rows": hourly_grid(*zip(*paare))})
+
+
 try:
-    pr = getjson(f"{EC}/price?bzn=DE-LU&start={start14}&end={TODAY.isoformat()}")
-    save("heat_preis", {"stand": stamp(), "einheit": "€/MWh", "rows": hourly_grid(pr["unix_seconds"], pr["price"])})
-    ok("energy-charts/heat_preis")
-except Exception as e:
-    fail("energy-charts/heat_preis", e)
-time.sleep(2.5)
-try:
-    pp = getjson(f"{EC}/public_power?country=de&start={start14}&end={TODAY.isoformat()}")
-    share = next((p["data"] for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
-    if share:
-        save("heat_ee", {"stand": stamp(), "einheit": "%", "rows": hourly_grid(pp["unix_seconds"], share)})
-        ok("energy-charts/heat_ee")
-    else:
-        fail("energy-charts/heat_ee", "kein Anteil in Antwort")
+    heat_ee(ec_mix(start14, TODAY), "Energy-Charts (Fraunhofer ISE)")
+    ok("energy-charts/heat_ee")
 except Exception as e:
     fail("energy-charts/heat_ee", e)
+    try:
+        heat_ee(smard_mix_30(), "SMARD (Bundesnetzagentur)")
+        ok("smard/heat_ee")
+    except Exception as e2:
+        fail("smard/heat_ee", e2)
 time.sleep(2.5)
 
 # 8) Netzfrequenz (Energy-Charts, Sekundenwerte). Der Browser holt sie live;
@@ -803,23 +887,38 @@ VGL = {"Braunkohle": ["Fossil brown coal / lignite"], "Steinkohle": ["Fossil har
        "Sonstige": ["Fossil oil", "Fossil coal-derived gas", "Others", "Waste", "Hydro pumped storage"]}
 
 
+def mix_twh(pp, twh, ab=0, bis=float("inf")):
+    """Addiert die erzeugte Energie je Gruppe (TWh) aus einer Mix-Antwort, nur Zeitpunkte ab <= t < bis."""
+    ts = pp["unix_seconds"]
+    step_h = (ts[1] - ts[0]) / 3600 if len(ts) > 1 else 0.25
+    by = {p["name"]: p["data"] for p in pp["production_types"]}
+    for k, names in VGL.items():
+        for n in names:
+            twh[k] += sum(v for t, v in zip(ts, by.get(n, [])) if v is not None and v > 0 and ab <= t < bis) * step_h / 1e6
+
+
+def als_anteile(twh):
+    tot = sum(twh.values()) or 1
+    return {"twh": round(tot, 1), "anteile": {k: round(v / tot * 100, 1) for k, v in twh.items()}}
+
+
 def mix_anteile(start, end):
     """Erzeugte Energie je Gruppe (TWh) und Anteile (%) zwischen zwei Tagen, in Quartalsstücken abgefragt."""
     twh = {k: 0.0 for k in VGL}
     a = start
     while a <= end:
         b = min(end, (a.replace(day=1) + timedelta(days=95)).replace(day=1) - timedelta(days=1))
-        pp = getjson(f"{EC}/public_power?country=de&start={a.isoformat()}&end={b.isoformat()}")
-        ts = pp["unix_seconds"]
-        step_h = (ts[1] - ts[0]) / 3600 if len(ts) > 1 else 0.25
-        by = {p["name"]: p["data"] for p in pp["production_types"]}
-        for k, names in VGL.items():
-            for n in names:
-                twh[k] += sum(v for v in by.get(n, []) if v is not None and v > 0) * step_h / 1e6
+        mix_twh(ec_mix(a, b), twh)
         a = b + timedelta(days=1)
         time.sleep(2)
-    tot = sum(twh.values()) or 1
-    return {"twh": round(tot, 1), "anteile": {k: round(v / tot * 100, 1) for k, v in twh.items()}}
+    return als_anteile(twh)
+
+
+def mix_anteile_smard(tage):
+    """Dasselbe für die letzten Tage (ohne heute) aus SMARD"""
+    twh = {k: 0.0 for k in VGL}
+    mix_twh(smard_mix_30(), twh, tag_unix(TODAY - timedelta(days=tage)), tag_unix(TODAY))
+    return als_anteile(twh)
 
 
 try:
@@ -842,6 +941,12 @@ try:
     ok("energy-charts/mixvergleich")
 except Exception as e:
     fail("energy-charts/mixvergleich", e)
+    try:
+        save("mixvergleich", {**vgl, "stand": stamp(), "quelle": "SMARD (Bundesnetzagentur), Nettostromerzeugung; Jahre: Energy-Charts (Fraunhofer ISE)",
+                              "tage7": mix_anteile_smard(7), "tage30": mix_anteile_smard(30)})
+        ok("smard/mixvergleich")
+    except Exception as e2:
+        fail("smard/mixvergleich", e2)
 
 
 # 12) Kraftwerke ab 100 MW: Liste aus dem Marktstammdatenregister (monatlich), Standorte über
@@ -1029,6 +1134,7 @@ try:
         kw = load("kraftwerke")
     except Exception:
         kw = {}
+    inst_alt = kw.get("installiert_gw")
     try:
         gcache = load("geocache")
         gcache = {k: v for k, v in gcache.items() if k.startswith(("v9|", "kreis5|", "land|"))}  # ältere Schlüssel verwerfen
@@ -1081,10 +1187,16 @@ try:
               "standorte": sorted(out, key=lambda s: -s["mw"]), "ohne_ort": offen, "version": 10}
         log.append(f"  Kraftwerke: {len(units)} Blöcke, {len(out)} Standorte mit Koordinaten, {sum(1 for u in units if u['betreiber'])} mit Betreiber")
     # installierte Leistung je Art (für die Schätzung der Auslastung)
-    ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
-    yi = max(i for i, t in enumerate(ipw["time"]) if int(t) <= TODAY.year)
-    inst = {p["name"]: p["data"][yi] for p in ipw["production_types"]}
-    kw["installiert_gw"] = {k: inst.get(v) for k, v in EC_TYP.items()}
+    try:
+        ipw = getjson(f"{EC}/installed_power?country=de&time_step=yearly&installation_decommission=false")
+        yi = max(i for i, t in enumerate(ipw["time"]) if int(t) <= TODAY.year)
+        inst = {p["name"]: p["data"][yi] for p in ipw["production_types"]}
+        kw["installiert_gw"] = {k: inst.get(v) for k, v in EC_TYP.items()}
+    except Exception as e:  # Jahreswerte: der letzte Stand bleibt gültig
+        if not inst_alt:
+            raise
+        kw["installiert_gw"] = inst_alt
+        log.append(f"  installierte Leistung unverändert: {e}")
     token = os.environ.get("ENTSOE_TOKEN", "").strip()
     kw["live"] = None
     if token:
@@ -1143,15 +1255,13 @@ if ntp_id and ntp_sec:
         von = datetime.combine(TODAY - timedelta(days=4), datetime.min.time(), BERLIN).astimezone(timezone.utc)
         ida = ntp_rows(get(NB + f"IdAep/{fmt(von)}/{fmt(jetzt)}", H, timeout=60).decode("utf-8", "replace"))
         ida = [(t, v[0]) for t, v in ida if v and v[0] is not None]
-        da = {}
-        try:
-            pr = getjson(f"{EC}/price?bzn=DE-LU&start={(TODAY - timedelta(days=4)).isoformat()}&end={TODAY.isoformat()}")
-            da = {int(t): p for t, p in zip(pr["unix_seconds"], pr["price"]) if p is not None}
-        except Exception as e:
-            log.append(f"  Day-Ahead für Intraday-Vergleich fehlt: {e}")
+        try:  # fehlen neue Day-Ahead-Preise, die schon gespeicherten behalten
+            da_alt = {r["t"]: r["da"] for r in load("markt_ntp")["intraday"] if r["da"] is not None}
+        except Exception:
+            da_alt = {}
 
         def da_at(t):  # Day-Ahead in Stunden- oder Viertelstundenauflösung
-            return da.get(t, da.get(t - t % 3600))
+            return DA.get(t, DA.get(t - t % 3600, da_alt.get(t)))
         mk["intraday"] = [{"t": t, "id": round(v, 2), "da": da_at(t)} for t, v in ida]
         # Ungleichgewicht im Netz (NRV-Saldo) und aktivierte Sekundärregelleistung (aFRR), letzte 24 Stunden
         v24 = jetzt - timedelta(hours=24)
@@ -1236,45 +1346,69 @@ try:
 except Exception as e:
     fail("oil-bulletin", e)
 
-# 15) Stromaustausch mit den Nachbarländern (physikalische Flüsse, Energy-Charts). Positiv = Import nach Deutschland.
+# 15) Stromaustausch mit den Nachbarländern (physikalische Flüsse). Positiv = Import nach Deutschland.
+#     SMARD zuerst (etwa 30–60 min Verzug), Energy-Charts als Ersatz.
 LAND_CB = {"Austria": ("AT", "Österreich"), "Belgium": ("BE", "Belgien"), "Czech Republic": ("CZ", "Tschechien"), "Denmark": ("DK", "Dänemark"),
            "France": ("FR", "Frankreich"), "Luxembourg": ("LU", "Luxemburg"), "Netherlands": ("NL", "Niederlande"), "Norway": ("NO", "Norwegen"),
            "Poland": ("PL", "Polen"), "Sweden": ("SE", "Schweden"), "Switzerland": ("CH", "Schweiz")}
-try:
-    out = None
-    for ep in ("cbpf", "cbet"):
-        try:
-            cb = getjson(f"{EC}/{ep}?country=de&start={(TODAY - timedelta(days=1)).isoformat()}&end={TODAY.isoformat()}")
-        except Exception as e:
-            log.append(f"  {ep}: {e}")
-            continue
-        ts = cb["unix_seconds"]; cs = [c for c in cb["countries"] if c["name"] in LAND_CB]
-        # letzter Zeitpunkt, an dem die meisten Grenzen schon Werte haben
-        k = None
-        for i in range(len(ts) - 1, -1, -1):
-            if sum(1 for c in cs if c["data"][i] not in (None, 0)) >= max(4, len(cs) // 2):
-                k = i; break
-        if k is None:
-            continue
-        heute = [i for i, t in enumerate(ts) if datetime.fromtimestamp(t, BERLIN).date() == TODAY and i <= k] or [k]
-        out = {"stand": datetime.fromtimestamp(ts[k], BERLIN).strftime("%H:%M"), "datum": datetime.fromtimestamp(ts[k], BERLIN).date().isoformat(),
-               "art": "physikalische Flüsse" if ep == "cbpf" else "Handelsflüsse", "quelle": "Energy-Charts (Fraunhofer ISE), ENTSO-E",
-               "laender": [{"code": LAND_CB[c["name"]][0], "land": LAND_CB[c["name"]][1], "gw": round(c["data"][k] or 0, 3),
-                            "tag_gw": round(sum((c["data"][i] or 0) for i in heute) / len(heute), 3)} for c in cs]}
+# SMARD-Filter „Physikalischer Stromfluss“, Region DE: (Export, Import); Export positiv, Import negativ, MWh je Viertelstunde
+SMARD_CB = {"AT": (4740, 4884), "BE": (4992, 4994), "CZ": (4744, 4888), "DK": (4736, 4880), "FR": (4737, 4881), "LU": (4738, 4882),
+            "NL": (4739, 4883), "NO": (4988, 4990), "PL": (4741, 4885), "SE": (4742, 4886), "CH": (4743, 4887)}
+
+
+def grenz_ergebnis(fluss, art, quelle):
+    """fluss: {Land: {t: GW}}. Nimmt den neuesten Zeitpunkt, zu dem alle Grenzen Werte haben. Fehlt eine Grenze
+    länger als 6 Stunden, bleibt sie weg; für „gerade“ und das Tagesmittel zählen dieselben Länder."""
+    neu = {c: max(m) for c, m in fluss.items() if m}
+    if not neu:
+        raise ValueError("keine Grenzflüsse")
+    da = [c for c in neu if neu[c] >= max(neu.values()) - 6 * 3600]
+    if len(da) < 8:
+        raise ValueError(f"nur {len(da)} Grenzen")
+    gemeinsam = set.intersection(*[set(fluss[c]) for c in da])
+    if not gemeinsam:
+        raise ValueError("kein gemeinsamer Zeitpunkt")
+    k = max(gemeinsam)
+    if NOW.timestamp() - k > 12 * 3600:
+        raise ValueError("Grenzflüsse älter als 12 Stunden")
+    tag = datetime.fromtimestamp(k, BERLIN).date()
+    zeiten = [t for t in gemeinsam if t >= tag_unix(tag)]
+    namen = dict(LAND_CB.values())
+    return {"stand": datetime.fromtimestamp(k, BERLIN).strftime("%H:%M"), "datum": tag.isoformat(), "art": art, "quelle": quelle,
+            "laender": [{"code": c, "land": namen[c], "gw": round(fluss[c][k], 3),
+                         "tag_gw": round(sum(fluss[c][t] for t in zeiten) / len(zeiten), 3)} for c in sorted(da)]}
+
+
+def grenz_smard():
+    t0, t1 = tag_unix(TODAY - timedelta(days=1)), tag_unix(TODAY + timedelta(days=1))
+    fluss = {}
+    for c, (ex, im) in SMARD_CB.items():
+        e, i = smard_reihe(ex, t0, t1), smard_reihe(im, t0, t1)
+        fluss[c] = {t: -(e[t] + i[t]) * 4 / 1000 for t in e.keys() & i.keys()}
+    return grenz_ergebnis(fluss, "physikalische Flüsse", "SMARD (Bundesnetzagentur), ENTSO-E")
+
+
+def grenz_ec():
+    cb = getjson(f"{EC}/cbpf?country=de&start={(TODAY - timedelta(days=1)).isoformat()}&end={TODAY.isoformat()}")
+    fluss = {LAND_CB[c["name"]][0]: {t: v for t, v in zip(cb["unix_seconds"], c["data"]) if v is not None}
+             for c in cb["countries"] if c["name"] in LAND_CB}
+    return grenz_ergebnis(fluss, "physikalische Flüsse", "Energy-Charts (Fraunhofer ISE), ENTSO-E")
+
+
+for src, hole in (("smard/grenzfluss", grenz_smard), ("energy-charts/grenzfluss", grenz_ec)):
+    try:
+        save("grenzfluss", hole())
+        ok(src)
         break
-    if out:
-        save("grenzfluss", out); ok("grenzfluss")
-    else:
-        raise ValueError("keine vollständigen Grenzflüsse")
-except Exception as e:
-    fail("grenzfluss", e)
+    except Exception as e:
+        fail(src, e)
 
 # 16) Wetter für Wind und Sonne: Rasterkarte und Orte aus dem ICON-Modell des Deutschen Wetterdienstes (über Open-Meteo, ohne Schlüssel).
 #     Gespeichert werden 30 Stunden, damit der Browser immer den Wert für „jetzt“ findet, auch wenn ein Lauf ausfällt.
 #     Das Modell rechnet alle 3 Stunden neu, daher höchstens so oft laden (jeder Punkt zählt bei Open-Meteo als Abruf, 10.000 am Tag frei).
 WX_GRID = {"lon0": 5.25, "dlon": .7, "nx": 16, "lat0": 46.9, "dlat": .5, "ny": 18}
 WX_ORTE = [("Nordsee", 54.05, 6.6), ("Ostsee", 54.8, 14.0), ("Kiel", 54.32, 10.13), ("Rostock", 54.09, 12.1), ("Hamburg", 53.55, 10.0),
-           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
+           ("Berlin", 52.52, 13.4), ("Hannover", 52.37, 9.73), ("Dortmund", 51.51, 7.47), ("Kerken", 51.45, 6.43), ("Leipzig", 51.34, 12.37), ("Dresden", 51.05, 13.74),
            ("Aachen", 50.78, 6.08), ("Frankfurt", 50.11, 8.68), ("Nürnberg", 49.45, 11.08), ("Stuttgart", 48.78, 9.18), ("München", 48.14, 11.58),
            ("Freiburg", 48.0, 7.85)]
 WX_VARS = {"t": "temperature_2m", "w10": "wind_speed_10m", "w": "wind_speed_120m", "d": "wind_direction_120m",
@@ -1298,7 +1432,8 @@ def wx_fetch(points):
 try:
     try:
         alt = load("wetter")
-        frisch = NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
+        # Kommt ein Ort neu dazu, wird sofort geladen
+        frisch = [o["n"] for o in alt["orte"]] == [n for n, _, _ in WX_ORTE] and NOW.timestamp() - datetime.fromisoformat(alt["stand"].replace("Z", "+00:00")).timestamp() < 2.8 * 3600
     except Exception:
         frisch = False
     if not frisch:

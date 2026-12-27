@@ -789,6 +789,8 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .kw-fill{opacity:.92}
 .kw-top{filter:brightness(1.35)}
 .kw-cap{fill:rgba(255,255,255,.08);stroke-width:1;stroke-opacity:.7}
+.kw-ort{pointer-events:none}.kw-ort circle{fill:#fff;stroke:rgba(0,0,0,.6);stroke-width:1.5}.kw-ort text{fill:#fff;font:500 13px var(--mono);paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3px}
+@media(max-width:720px){.kw-ort text{font-size:19px}}
 .kw-bot{opacity:.9}
 .kw-c.on .kw-glass{stroke:rgba(255,255,255,.6)}
 .kw-c.on .kw-cap{fill:rgba(255,255,255,.25)}
