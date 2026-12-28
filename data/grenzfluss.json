@@ -1,5 +1,5 @@
 {
- "stand": "17:45",
+ "stand": "21:15",
  "datum": "2026-12-28",
  "art": "physikalische Flüsse",
  "quelle": "SMARD (Bundesnetzagentur), ENTSO-E",
@@ -7,56 +7,56 @@
   {
    "code": "AT",
    "land": "Österreich",
-   "gw": -2.248,
-   "tag_gw": -2.341
+   "gw": -1.765,
+   "tag_gw": -2.316
   },
   {
    "code": "BE",
    "land": "Belgien",
-   "gw": -0.997,
-   "tag_gw": -0.95
+   "gw": -0.994,
+   "tag_gw": -0.956
   },
   {
    "code": "CH",
    "land": "Schweiz",
-   "gw": -2.537,
-   "tag_gw": -2.079
+   "gw": -3.139,
+   "tag_gw": -2.26
   },
   {
    "code": "CZ",
    "land": "Tschechien",
-   "gw": -2.155,
-   "tag_gw": -2.407
+   "gw": -1.404,
+   "tag_gw": -2.292
   },
   {
    "code": "FR",
    "land": "Frankreich",
-   "gw": 0.027,
-   "tag_gw": 1.718
+   "gw": -0.631,
+   "tag_gw": 1.323
   },
   {
    "code": "LU",
    "land": "Luxemburg",
-   "gw": -0.599,
-   "tag_gw": -0.183
+   "gw": -0.407,
+   "tag_gw": -0.23
   },
   {
    "code": "NO",
    "land": "Norwegen",
-   "gw": -1.168,
-   "tag_gw": -1.15
+   "gw": -1.171,
+   "tag_gw": -1.153
   },
   {
    "code": "PL",
    "land": "Polen",
-   "gw": -1.779,
-   "tag_gw": -2.094
+   "gw": -1.843,
+   "tag_gw": -2.038
   },
   {
    "code": "SE",
    "land": "Schweden",
    "gw": 0.36,
-   "tag_gw": 0.005
+   "tag_gw": 0.063
   }
  ]
 }

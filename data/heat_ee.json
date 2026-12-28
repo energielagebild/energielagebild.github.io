@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-28T17:53:13Z",
+ "stand": "2026-12-28T20:58:24Z",
  "einheit": "%",
  "quelle": "SMARD (Bundesnetzagentur)",
  "rows": [
@@ -400,11 +400,11 @@
     103.2,
     96.4,
     89.4,
-    85.5,
     85.6,
-    null,
-    null,
-    null,
+    86.3,
+    89.4,
+    93.4,
+    97.3,
     null,
     null
    ]
