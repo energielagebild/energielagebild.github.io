@@ -15,7 +15,7 @@ window.LICHT = (() => {
     stellen();
   };
   setzen(); document.addEventListener('DOMContentLoaded', setzen);
-  const ruhig = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('lagebild-motion') === 'off'; } catch { return false; } };
+  const ruhig = () => { if (window.RUHE) return RUHE.an; try { return matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('lagebild-motion') === 'off'; } catch { return false; } };
   const anwenden = () => { setzen(); dispatchEvent(new Event('licht')); };
 
   /* Der Wechsel fließt: Vom Schalter aus läuft die neue Fassung mit breitem, weichem Rand über den ganzen Bildschirm.
@@ -29,12 +29,13 @@ window.LICHT = (() => {
   const blenden = (von) => {
     try { localStorage.setItem(KEY, hell ? 'hell' : 'dunkel'); } catch { /* privat */ }
     const fertig = () => { laeuft = false; root.classList.remove('licht-welle', 'licht-weich'); };
-    if (!document.startViewTransition) { if (!ruhig()) root.classList.add('licht-weich'); anwenden(); setTimeout(fertig, 1000); return; }
+    if (ruhig()) { anwenden(); fertig(); return; }
+    if (!document.startViewTransition) { root.classList.add('licht-weich'); anwenden(); setTimeout(fertig, 1000); return; }
     const r = von && von.getBoundingClientRect(), da = r && r.width, x = da ? r.left + r.width / 2 : innerWidth / 2, y = da ? r.top + r.height / 2 : 0;
-    const welle = !ruhig(); if (welle) root.classList.add('licht-welle');
+    root.classList.add('licht-welle');
     /* Grafiken, die ihre Daten erst holen, bekommen einen Augenblick, bevor das neue Bild aufgenommen wird */
     const vt = document.startViewTransition(async () => { anwenden(); await new Promise((ok) => setTimeout(ok, 40)); });
-    if (welle) vt.ready.then(() => {
+    vt.ready.then(() => {
       /* der Verlauf ist bis 55 % voll deckend, erst danach weich: am Ende muss dieser Kern die fernste Ecke erreichen */
       const weit = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / .55 + 40;
       const bild = (d) => ({ maskSize: `${2 * d}px ${2 * d}px`, webkitMaskSize: `${2 * d}px ${2 * d}px`, maskPosition: `${x - d}px ${y - d}px`, webkitMaskPosition: `${x - d}px ${y - d}px` });

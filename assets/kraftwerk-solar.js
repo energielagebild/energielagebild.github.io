@@ -6,7 +6,7 @@ import { PV, pvBetrieb } from './kraftwerk-solar-inhalt.js';
 export { PV, PV_QUELLEN, pvBetrieb, pvSchatten } from './kraftwerk-solar-inhalt.js';
 
 export function modelPV(c) {
-  const { T, D, M, renderer, world, scene, sun, mesh, reg, span, at, flow, V3, MOTION } = c;
+  const { T, D, M, renderer, world, scene, sun, mesh, reg, span, at, flow, V3 } = c;
   const TAU = Math.PI * 2, UP = V3(0, 1, 0);
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -407,7 +407,7 @@ export function modelPV(c) {
   /* ---------- Zustand und Animation ---------- */
   let st = pvBetrieb(700), k = 0, sel = null, nacht = 0, klar = 1, ph = 0;
   const A = { hoch: 0, auf: 0, dreh: 0, lupe: 0, glas: 0 }, zeigt = {};
-  const zug = (key, ziel, dt, v = 3) => { A[key] += (ziel - A[key]) * Math.min(1, dt * (MOTION ? v : 60)); if (Math.abs(A[key] - ziel) < 0.002) A[key] = ziel; return A[key]; };
+  const zug = (key, ziel, dt, v = 3) => { A[key] += (ziel - A[key]) * Math.min(1, dt * (c.MOTION ? v : 60)); if (Math.abs(A[key] - ziel) < 0.002) A[key] = ziel; return A[key]; };
   const vis = (list, on) => { for (const o of list) o.visible = on; };
   const offen = new Set(['wechselrichter', 'trafostation', 'uebergabe']), INNEN = new Set(['modul', 'zelle', 'dose']);
   vis(zM, false); vis(grube, false); faden.visible = false; const aufM = []; auf.traverse((o) => { if (o.isMesh && !o.userData.fx) aufM.push(o); });
@@ -450,7 +450,7 @@ export function modelPV(c) {
     trueb: () => (1 - Math.min(1, klar / 0.65)) + (klar < 0.12 ? 1 - klar / 0.12 : 0) * 0.8,
     xray(camera, s) { sel = s; DOTR.string = INNEN.has(s) ? 0 : 90; DOTR.gestell = INNEN.has(s) ? 0 : 45; DOTR.wechselrichter = INNEN.has(s) ? 0 : 1e9; const p = camera.position; return s ? (offen.has(s) ? 1 : 0) : nah(p, ST.x, ST.z, 7.5) || nah(p, UE.x, UE.z, 6) || nah(p, HW.x, HW.z, 2.6) ? 1 : 0; },
     tick(dt) {
-      const an = st.dc / (PV.kWp || 1); k += (Math.min(1, an) - k) * Math.min(1, dt * 3); klar += ((nacht > 0.5 ? 0.7 : st.G / 1000) - klar) * Math.min(1, dt * 4); if (MOTION) ph += dt;
+      const an = st.dc / (PV.kWp || 1); k += (Math.min(1, an) - k) * Math.min(1, dt * 3); klar += ((nacht > 0.5 ? 0.7 : st.G / 1000) - klar) * Math.min(1, dt * 4); if (c.MOTION) ph += dt;
       const hl = Math.min(1.05, klar); sun.intensity = (0.85 + 1.85 * hl) * Math.min(1, 0.12 + klar / 0.12) * (1 - 0.93 * nacht); scene.environmentIntensity = (0.38 + 0.42 * hl) * Math.min(1, 0.25 + klar / 0.12) * (1 - 0.85 * nacht);
       // Schaumodul
       const h = zug('hoch', sel === 'modul' ? 0.55 : sel === 'dose' ? 1.75 : 0, dt), a = zug('auf', sel === 'modul' ? 1 : 0, dt), d = zug('dreh', sel === 'dose' ? 1 : 0, dt, 2.4), l = zug('lupe', sel === 'zelle' ? 1 : 0, dt), gl = zug('glas', sel === 'gestell' || sel === 'string' ? 1 : 0, dt, 5);
@@ -459,21 +459,21 @@ export function modelPV(c) {
       for (const m of klar2) m.opacity = m.userData.o * (0.12 + 0.88 * a);
       schatten.material.opacity = 0.62 * d;
       // Lupe
-      const zv = l > 0.01; if (zv !== zeigt.z) { zeigt.z = zv; vis(zM, zv); faden.visible = zv; } if (zv) { Z.scale.setScalar(0.05 + 0.95 * l); faden.material.opacity = 0.55 * l; if (MOTION && k > 0.005) teilchen((ph * 0.1 * 1) % 1); const nur = k > 0.005; el.visible = lo.visible = licht.visible = nur; }
+      const zv = l > 0.01; if (zv !== zeigt.z) { zeigt.z = zv; vis(zM, zv); faden.visible = zv; } if (zv) { Z.scale.setScalar(0.05 + 0.95 * l); faden.material.opacity = 0.55 * l; if (c.MOTION && k > 0.005) teilchen((ph * 0.1 * 1) % 1); const nur = k > 0.005; el.visible = lo.visible = licht.visible = nur; }
       // Glasklare Module, wenn darunterliegende Teile gefragt sind
       for (const m of modMats) if (m !== alu) { m.opacity = 1 - 0.86 * gl; if (m.transparent !== gl > 0.01) { m.transparent = gl > 0.01; m.needsUpdate = true; } m.depthWrite = gl < 0.5; } im.castShadow = gl < 0.5; zu.castShadow = gl < 0.5;
       im.raycast = gl > 0.5 ? () => {} : T.InstancedMesh.prototype.raycast;
       const gr = sel === 'kabel'; if (gr !== zeigt.g) { zeigt.g = gr; vis(grube, gr); deckel.visible = !gr; FM.acG.position.y = gr ? -0.765 : 0; }
       for (const [id, list] of Object.entries(LBL)) { const on = id === sel; for (const s of list) { const m = s.material; m.opacity += ((on ? 1 : 0) - m.opacity) * Math.min(1, dt * (on ? 2.2 : 9)); s.visible = m.opacity > 0.02; } }
-      if (sel === 'wechselrichter' && MOTION && k > 0.005) wellen(ph * 0.5);
+      if (sel === 'wechselrichter' && c.MOTION && k > 0.005) wellen(ph * 0.5);
       // Ströme: Stärke folgt der Leistung, Tempo bleibt ruhig
       const v = (0.25 + 0.55 * k) * dt, s0 = Math.min(1, k * 1.8), im1 = (...w) => (w.includes(sel) ? 1 : 0), boden = sel ? 0.0 : 0.75;
       const stark = { t1: im1('modul'), t23: im1('modul'), r23: d > 0.6 ? 1 : 0, diode: d > 0.6 ? 1 : 0, draht: im1('zelle'), string: im1('string'), ac: im1('kabel', 'trafostation', 'wechselrichter') || boden, kabel20: im1('trafostation', 'uebergabe', 'netz') || boden, ns: im1('trafostation') || 0.6, ms: im1('trafostation') || 0.6, ue: im1('uebergabe') || 0.6, wrDc: 1, mast: 1, frei: im1('netz') || 0.6 };
-      for (const [n, u] of Object.entries(FM)) { if (!u.uPh) continue; if (MOTION) u.uPh.value += v * (n === 'draht' ? 0.8 : 1); const m = /^(wr|ns|ms)([012])$/.exec(n); // Drehstrom: die Leistung jeder Phase pulsiert mit sin², je 120° versetzt; zusammen ist sie konstant
-        u.uA.value = s0 * (m ? (stark[m[1]] ?? 1) * (MOTION ? 0.25 + 0.75 * Math.sin(ph * 0.5 * Math.PI - m[2] * TAU / 3) ** 2 : 1) : stark[n] ?? 1); }
-      for (const u of FS) { if (MOTION) u.uPh.value += v; u.uA.value = s0 * (im1('string') || (sel ? 0.3 : 0.8)); }
+      for (const [n, u] of Object.entries(FM)) { if (!u.uPh) continue; if (c.MOTION) u.uPh.value += v * (n === 'draht' ? 0.8 : 1); const m = /^(wr|ns|ms)([012])$/.exec(n); // Drehstrom: die Leistung jeder Phase pulsiert mit sin², je 120° versetzt; zusammen ist sie konstant
+        u.uA.value = s0 * (m ? (stark[m[1]] ?? 1) * (c.MOTION ? 0.25 + 0.75 * Math.sin(ph * 0.5 * Math.PI - m[2] * TAU / 3) ** 2 : 1) : stark[n] ?? 1); }
+      for (const u of FS) { if (c.MOTION) u.uPh.value += v; u.uA.value = s0 * (im1('string') || (sel ? 0.3 : 0.8)); }
       boxen.aktiv.emissive.set(0xff7a1a); boxen.aktiv.emissiveIntensity = d * s0 * 1.2;
-      if (MOTION) { wind.rotation.y -= dt * 2.2; legeSchafe(dt); }
+      if (c.MOTION) { wind.rotation.y -= dt * 2.2; legeSchafe(dt); }
     },
   };
 }

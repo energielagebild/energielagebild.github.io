@@ -8,7 +8,7 @@ import { puls } from './kraftwerk-iter-inhalt.js';
 export { ITER, ITER_QUELLEN } from './kraftwerk-iter-inhalt.js';
 
 export function modelIter(c) {
-  const { T, M, world, V3, MOTION, flow, renderer } = c;
+  const { T, M, world, V3, flow, renderer } = c;
   const zahl1 = (x) => x.toLocaleString('de-DE', { maximumFractionDigits: 0 }), TAU = Math.PI * 2, RAD = Math.PI / 180, UP = V3(0, 1, 0), q0 = new T.Quaternion();
   let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const add = (o, x = 0, y = 0, z = 0, p = world) => { o.position.set(x, y, z); p.add(o); return o; };
@@ -494,7 +494,7 @@ export function modelIter(c) {
   let st = puls(300), wahl = null, sicht = 0, nacht = 0, auf = 0, kam = null, dreh = 0; const lauf = { immer: 1, plasma: 1, nbi: 1, ecrh: 1, icrh: 0, brenn: 1, warm: 1, strom: 1, magnet: 1 };
   const seite = () => { const e = renderer.domElement, a = e.clientWidth / Math.max(1, e.clientHeight); return Math.max(1, 1.45 / a); };
   const heim = V3(-5, 8, 2), v = (cc, dir, d) => ({ c: () => V3(...cc), dir, get d() { return d * Math.min(1.8, seite()); } }), m0 = new T.Matrix4(), s0 = V3(0, 0, 0), p0 = V3(0, 0, 0);
-  const neutronen = (dt) => { const n = NEU.n * Math.min(1, st.fus / 500) * (auf > 0.4 ? 1 : 0); NEU.l.forEach((o, i) => { if (MOTION) { o.t += dt; if (o.t * o.v > o.L + 0.7 || !o.L) neutron(o); } const a = Math.max(0, o.t * o.v - 0.7), b = Math.min(o.L, o.t * o.v), l = i < n ? Math.max(0, b - a) : 0; NEU.im.setMatrixAt(i, m0.compose(p0.copy(o.p).addScaledVector(o.d, (a + b) / 2), o.q, s0.set(l > 0.01 ? 0.024 : 0, l > 0.01 ? 0.024 : 0, l))); }); NEU.im.instanceMatrix.needsUpdate = true; };
+  const neutronen = (dt) => { const n = NEU.n * Math.min(1, st.fus / 500) * (auf > 0.4 ? 1 : 0); NEU.l.forEach((o, i) => { if (c.MOTION) { o.t += dt; if (o.t * o.v > o.L + 0.7 || !o.L) neutron(o); } const a = Math.max(0, o.t * o.v - 0.7), b = Math.min(o.L, o.t * o.v), l = i < n ? Math.max(0, b - a) : 0; NEU.im.setMatrixAt(i, m0.compose(p0.copy(o.p).addScaledVector(o.d, (a + b) / 2), o.q, s0.set(l > 0.01 ? 0.024 : 0, l > 0.01 ? 0.024 : 0, l))); }); NEU.im.instanceMatrix.needsUpdate = true; };
   neutronen(0);
 
   return {
@@ -523,11 +523,11 @@ export function modelIter(c) {
     schnitt(x, camera) { auf = x; for (const l of licht) l.intensity = l.userData.st * nacht * x; for (const q of glasteile) { const w = q.userData.wand; q.visible = x < 0.5 || (w[0] ? (camera.position.x - q.position.x) * w[0] < 0 : w[1] ? camera.position.y < q.position.y : (camera.position.z - q.position.z) * w[2] < 0); } },
     tick(dt) {
       const an = { immer: 1, plasma: st.I / 15, nbi: st.nbi / 33, ecrh: st.ecrh / 20, icrh: st.icrh / 20, brenn: st.I > 0.4 ? 0.4 + 0.6 * Math.min(1, st.fus / 500) : 0, warm: 0.15 + 0.85 * Math.min(1, st.waerme / 550), strom: 0.5 + 0.5 * Math.min(1, st.heiz / 50), magnet: 1 }; for (const k in an) lauf[k] += (an[k] - lauf[k]) * Math.min(1, dt * 3);
-      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (MOTION) u.uPh.value = (u.uPh.value + dt * tempo * Math.min(1, a)) % 1000; u.uA.value = Math.min(1, a * 4); }
-      pU.uA.value += ((st.I > 0.4 ? 0.55 + 0.45 * Math.min(1, st.I / 15) : 0) - pU.uA.value) * Math.min(1, dt * 3); pU.uH.value += (Math.min(1, st.T / 150) - pU.uH.value) * Math.min(1, dt * 3); if (MOTION) pU.uT.value += dt;
-      for (const [m, o] of strahl) m.opacity = o * lauf.nbi; if (MOTION) { dreh += dt * 2.2 * lauf.warm; for (const f of luefter) f.rotation.y = dreh; } neutronen(dt);
+      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (c.MOTION) u.uPh.value = (u.uPh.value + dt * tempo * Math.min(1, a)) % 1000; u.uA.value = Math.min(1, a * 4); }
+      pU.uA.value += ((st.I > 0.4 ? 0.55 + 0.45 * Math.min(1, st.I / 15) : 0) - pU.uA.value) * Math.min(1, dt * 3); pU.uH.value += (Math.min(1, st.T / 150) - pU.uH.value) * Math.min(1, dt * 3); if (c.MOTION) pU.uT.value += dt;
+      for (const [m, o] of strahl) m.opacity = o * lauf.nbi; if (c.MOTION) { dreh += dt * 2.2 * lauf.warm; for (const f of luefter) f.rotation.y = dreh; } neutronen(dt);
       const ziel = wahl === 'reaktion' ? 1 : 0; sicht += (ziel - sicht) * Math.min(1, dt * (ziel ? 3 : 7)); if (!ziel && sicht < 0.02) sicht = 0; lupe.visible = sicht > 0; if (!lupe.visible) { K.zeit = 0; return; }
-      const f = Math.min(1.5, seite()); for (const q of tafeln) q.scale.copy(q.userData.gr).multiplyScalar(f); buehne.scale.setScalar(Math.max(0.001, sicht)); if (!MOTION) K.zeit = 0.75; else if (sicht > 0.8) K.zeit = (K.zeit + dt / 6) % 1; reaktion();
+      const f = Math.min(1.5, seite()); for (const q of tafeln) q.scale.copy(q.userData.gr).multiplyScalar(f); buehne.scale.setScalar(Math.max(0.001, sicht)); if (!c.MOTION) K.zeit = 0.75; else if (sicht > 0.8) K.zeit = (K.zeit + dt / 6) % 1; reaktion();
     },
   };
 

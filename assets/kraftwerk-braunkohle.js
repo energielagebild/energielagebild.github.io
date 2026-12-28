@@ -5,7 +5,7 @@
 export { KOHLE, KOHLE_QUELLEN } from './kraftwerk-braunkohle-inhalt.js';
 
 export function modelKohle(c) {
-  const { T, M, world, V3, MOTION, renderer, XR } = c;
+  const { T, M, world, V3, renderer, XR } = c;
   // Jedes Bauteil bekommt eigene Materialkopien, damit beim Auswählen nur dieses Teil aufleuchtet
   const copies = new Map();
   const own = (m, part) => {
@@ -1371,18 +1371,18 @@ export function modelKohle(c) {
     },
     tick(dt) {
       const tgt = st.on ? st.l / 100 : 0; k += (tgt - k) * Math.min(1, dt * 2); w += ((st.on ? 1.3 : 0) - w) * Math.min(1, dt * 1.5); // Läufer stark verlangsamt, in echt 50 Umdrehungen pro Sekunde
-      if (MOTION) clock += dt;
+      if (c.MOTION) clock += dt;
       zu += (1 - offen - zu) * Math.min(1, dt * 5); for (const g of NIGHT.glow) { const h = nacht * Math.min(zu, 1 - auf); g.visible = h > 0.01; g.material.opacity = 0.85 * h * g.userData.k; } // Fensterlicht verschwindet, sobald die Hülle durchsichtig wird
-      const cz = schnitt ? cutN[2] : cutN[3]; cutD += (cz - cutD) * Math.min(1, dt * (MOTION ? 4 : 60)); if (Math.abs(cutD - cz) < 0.02) cutD = cz;
+      const cz = schnitt ? cutN[2] : cutN[3]; cutD += (cz - cutD) * Math.min(1, dt * (c.MOTION ? 4 : 60)); if (Math.abs(cutD - cz) < 0.02) cutD = cz;
       { const d = !schnitt && cutD > cutN[3] - 2 ? 1e4 : cutD; CUT.value.set(cutN[0], cutN[1], d); plane.normal.set(cutN[0], 0, cutN[1]); plane.constant = d - cutN[0] * OX - cutN[1] * OZ; }
-      if (MOTION) {
+      if (c.MOTION) {
         rotor.rotation.x -= w * dt; spR.rotation.x -= w * 1.6 * dt; spV.rotation.x -= w * 0.5 * dt; for (const f of fans) f.rotation.z += w * 0.25 * dt; for (const f of luvos) f.rotation.y += w * 0.04 * dt; wheels.forEach((f, i) => { if (i !== AUS) f.rotation.x = vor[i].rotation.x -= w * 0.2 * dt; }); // Gebläse und Mühlen drehen in Wirklichkeit viel langsamer als die Turbine
         if (k > 0.01) { coalPh += dt * 1.5 * k; layCoal(); }
         const p = drops.p.geometry.attributes.position; for (let i = 0; i < drops.n; i++) { let y = p.getY(i) - dt * 4; if (y < 1) y += 9; p.setY(i, y); } p.needsUpdate = true;
       }
-      if (MOTION) layStaub(clock * 0.5); staub.m.opacity = 0.75 * Math.min(1, k * 2); korona.opacity = Math.min(1, k * 2) * (0.46 + 0.08 * Math.sin(clock * 2.3));
+      if (c.MOTION) layStaub(clock * 0.5); staub.m.opacity = 0.75 * Math.min(1, k * 2); korona.opacity = Math.min(1, k * 2) * (0.46 + 0.08 * Math.sin(clock * 2.3));
       drops.m.opacity = 0.7 * Math.min(1, k * 2); sprayM.opacity = 0.1 * Math.min(1, k * 2);
-      for (const { u, sp, a, ph } of F) { if (MOTION) u.uPh.value += dt * 0.45 * (0.3 + 0.7 * k) * sp; let i = Math.min(1, k * 1.5) * a; if (ph !== undefined && MOTION) i *= 0.55 + 0.45 * Math.sin(clock * 2 - ph * TAU / 3); u.uA.value = i; }
+      for (const { u, sp, a, ph } of F) { if (c.MOTION) u.uPh.value += dt * 0.45 * (0.3 + 0.7 * k) * sp; let i = Math.min(1, k * 1.5) * a; if (ph !== undefined && c.MOTION) i *= 0.55 + 0.45 * Math.sin(clock * 2 - ph * TAU / 3); u.uA.value = i; }
       for (const s of fires) { const d = s.userData, f = (d.y0 + clock * 0.5 * d.sp) % 1, a = d.a + clock * 0.6, r = d.r * (1 - 0.35 * f); s.position.set(Math.cos(a) * r, 25 + f * 52, -8 + Math.sin(a) * r); s.scale.setScalar(7 + 6 * Math.sin(f * Math.PI)); s.material.opacity = 0.34 * Math.sin(f * Math.PI) * Math.min(1, k * 1.6); s.material.color.setRGB(1, 0.46 - 0.26 * f, 0.12 - 0.08 * f); }
       const pl = Math.min(1, k * 1.35);
       for (const s of plume) { const d = s.userData, f = (d.f + clock * 0.021) % 1, y = 120 + f * 230, o = Math.max(0, y - KH), sp = 1 + o / 150; q0.set(TX + Math.cos(d.a) * d.r * (y < KH ? 0.7 : sp) + o * o * 0.0034, y, TZ + Math.sin(d.a) * d.r * (y < KH ? 0.7 : sp)); s.position.copy(q0); s.scale.setScalar(44 + o * 0.62); s.material.opacity = 0.34 * pl * Math.min(1, f * 6) * Math.pow(1 - f, 1.1); }

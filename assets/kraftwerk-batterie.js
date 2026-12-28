@@ -6,7 +6,7 @@ import { speicher, PMAX } from './kraftwerk-batterie-inhalt.js';
 export { BATT, BATT_QUELLEN } from './kraftwerk-batterie-inhalt.js';
 
 export function modelBatt(c) {
-  const { T, M, world, V3, MOTION, flow, renderer, scene } = c;
+  const { T, M, world, V3, flow, renderer, scene } = c;
   const TAU = Math.PI * 2;
   let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // Jedes Bauteil bekommt eigene Materialkopien, damit beim Auswählen nur dieses Teil aufleuchtet
@@ -452,18 +452,18 @@ export function modelBatt(c) {
       for (const o of innenTeile) o.visible = glas(BEHAELTER[o.userData.innen] || o.userData.innen).value > 0.02;
       for (const f of fenster) f.visible = glas('ems').value < 0.5;
       tuerA += (1 - tuerA) * Math.min(1, dt * 2); tuer.rotation.y = -tuerA * 1.95;
-      for (const [u, tempo, a] of FL) { if (MOTION) u.uPh.value += dt * pNow * tempo; u.uA.value = an * a * (0.55 + 0.45 * Math.max(xr ? 1 : 0, nacht)); }
-      if (MOTION) { for (const f of luefter) f.rotation.x += dt * (0.8 + 5 * s); for (const f of uluefter) f.rotation.y += dt * 8 * Math.max(0, s - 0.6); for (const r of raeder) r.rotation.z -= dt * 0.7; }
-      anzeige.s.visible = wahl === 'pcs'; if (anzeige.s.visible) { const z = Math.sign(st.P); if (MOTION || anzeige.alt !== z) { anzeige.ph += MOTION ? dt * 0.35 : 0; anzeige.alt = z; anzeige.male(anzeige.ph, z); } }
+      for (const [u, tempo, a] of FL) { if (c.MOTION) u.uPh.value += dt * pNow * tempo; u.uA.value = an * a * (0.55 + 0.45 * Math.max(xr ? 1 : 0, nacht)); }
+      if (c.MOTION) { for (const f of luefter) f.rotation.x += dt * (0.8 + 5 * s); for (const f of uluefter) f.rotation.y += dt * 8 * Math.max(0, s - 0.6); for (const r of raeder) r.rotation.z -= dt * 0.7; }
+      anzeige.s.visible = wahl === 'pcs'; if (anzeige.s.visible) { const z = Math.sign(st.P); if (c.MOTION || anzeige.alt !== z) { anzeige.ph += c.MOTION ? dt * 0.35 : 0; anzeige.alt = z; anzeige.male(anzeige.ph, z); } }
       // Bühne ein- und ausblenden, Zelle auf- und zuklappen
       const ziel = wahl === 'zelle' || wahl === 'schichten' ? 1 : 0; if (ziel) { zeig = wahl; const f = Math.min(1.55, seite()); for (const q of schilder) q.scale.copy(q.userData.gr).multiplyScalar(f); } // Handy: größere Schrift
       sicht += (ziel - sicht) * Math.min(1, dt * (ziel ? 3 : 7)); if (!ziel && sicht < 0.02) sicht = 0; lupe.visible = sicht > 0; if (!lupe.visible) { auf = 0; return; }
       zelleG.visible = zeig === 'zelle'; schnittG.visible = zeig === 'schichten'; for (const g of [zelleG, schnittG]) g.scale.setScalar(Math.max(0.001, sicht));
-      if (zelleG.visible) { auf = Math.min(1, auf + dt * (MOTION ? 0.55 : 60) * (sicht > 0.8 ? 1 : 0)); const k = auf * auf * (3 - 2 * auf); teile.forEach(([g, z, x]) => g.position.set(x * k, 0, z * k)); zelleG.userData.S.visible = auf > 0.96; return; }
+      if (zelleG.visible) { auf = Math.min(1, auf + dt * (c.MOTION ? 0.55 : 60) * (sicht > 0.8 ? 1 : 0)); const k = auf * auf * (3 - 2 * auf); teile.forEach(([g, z, x]) => g.position.set(x * k, 0, z * k)); zelleG.userData.S.visible = auf > 0.96; return; }
       auf = 0; const { f, geh, weg, el, pf, len } = IONEN, soc = st.soc / 100; let neu = false;
       for (let i = 0; i < f.length; i++) { const z = soc > (i + 0.5) / f.length ? 1 : 0; if (f[i] !== z) { f[i] = Math.abs(z - f[i]) < 0.02 ? z : f[i] + Math.sign(z - f[i]) * Math.min(dt * 0.45, Math.abs(z - f[i])); neu = true; } } if (neu) ruheLage();
-      const dir = pNow; weg.forEach((w, i) => { if (MOTION) w.f = (w.f + dt * 0.2 * dir * w.v + 1) % 1; const k = w.f, r = 0.017 * Math.min(1, k * 9, (1 - k) * 9) * an; setze(geh, i, w.a + (w.b - w.a) * k, w.y + 0.022 * Math.sin(k * 21 + w.p), w.z, Math.max(1e-4, r)); }); geh.instanceMatrix.needsUpdate = true;
-      const ges = len[0] + len[1] + len[2]; for (let i = 0; i < 26; i++) { let l = (((i / 26 + uhrE) % 1) + 1) % 1 * ges, k = 0; while (k < 2 && l > len[k]) { l -= len[k]; k++; } v1.copy(pf[k + 1]).sub(pf[k]).normalize(); const x = pf[k].x + v1.x * l, y = pf[k].y + v1.y * l; setze(el, i, x, y, 0.022, 0.017); } el.instanceMatrix.needsUpdate = true; if (MOTION) uhrE += dt * 0.09 * dir;
+      const dir = pNow; weg.forEach((w, i) => { if (c.MOTION) w.f = (w.f + dt * 0.2 * dir * w.v + 1) % 1; const k = w.f, r = 0.017 * Math.min(1, k * 9, (1 - k) * 9) * an; setze(geh, i, w.a + (w.b - w.a) * k, w.y + 0.022 * Math.sin(k * 21 + w.p), w.z, Math.max(1e-4, r)); }); geh.instanceMatrix.needsUpdate = true;
+      const ges = len[0] + len[1] + len[2]; for (let i = 0; i < 26; i++) { let l = (((i / 26 + uhrE) % 1) + 1) % 1 * ges, k = 0; while (k < 2 && l > len[k]) { l -= len[k]; k++; } v1.copy(pf[k + 1]).sub(pf[k]).normalize(); const x = pf[k].x + v1.x * l, y = pf[k].y + v1.y * l; setze(el, i, x, y, 0.022, 0.017); } el.instanceMatrix.needsUpdate = true; if (c.MOTION) uhrE += dt * 0.09 * dir;
       richtung[0].visible = st.P > 0; richtung[1].visible = st.P < 0; richtung[2].visible = st.P === 0;
     },
   };

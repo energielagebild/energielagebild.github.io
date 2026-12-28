@@ -39,7 +39,7 @@ function blattNetz(T, offen, von = 0, bis = BL) { // offen: [r0, r1] = Druckseit
 }
 
 export function modelWind(c) {
-  const { T, D, M, world, reg, annulus, instRing, flow, V3, MOTION } = c, UP = V3(0, 1, 0);
+  const { T, D, M, world, reg, annulus, instRing, flow, V3 } = c, UP = V3(0, 1, 0);
 
   /* ---------- Werkzeug ----------
      Feste Teile werden gesammelt und je Gruppe, Material und Bauteil zu einem Netz verschmolzen: viel Detail, wenige Zeichenaufrufe. */
@@ -744,10 +744,11 @@ export function modelWind(c) {
     },
     night(n) { nacht = n; lu.uN.value = n; },
     tick(dt, now) {
+      const ruht = !c.MOTION; if (ruht) now = 500; // ohne Animationen brennt die Befeuerung ruhig
       // Zeitlupe, sobald man den Triebstrang aus der Nähe ansieht: sonst verschwimmen die schnellen Zahnräder
       const zl = LUPE.has(wahl) || nah < 26 ? 0.1 : 1; lupe += (zl - lupe) * Math.min(1, dt * 3);
       nNow += (wind.n - nNow) * Math.min(1, dt * 0.6); const pv = pitchNow; pitchNow += Math.sign(wind.pitch - pitchNow) * Math.min(Math.abs(wind.pitch - pitchNow), dt * 7); vNow += (wind.v - vNow) * Math.min(1, dt * 1.5);
-      if (MOTION) {
+      if (c.MOTION) {
         ang += nNow * TAU / 60 * dt * lupe; rotor.rotation.x = langsam.rotation.x = ang; sonne1.rotation.x = ang * I1; sonne2.rotation.x = ang * I2; schnell.rotation.x = laeufer.rotation.x = Math.PI / 24 - ang * IG; /* Zahnlücke des Ritzels gegenüber dem Zahn des Rades */ kaefig.rotation.x = ang * 0.447; /* Rollenkranz: (1 − d·cos α / D) / 2 */ // im Uhrzeigersinn, von vorn gesehen
         park.dreh += nNow * TAU / 60 * dt; schalen.rotation.y += vNow / 3 / 0.36 * dt; /* gewölbte Seite voraus, gut ein Drittel des Windtempos */
         // Planeten: Stellung folgt aus Sonne und Träger, sodass die Zähne immer ineinandergreifen
@@ -756,24 +757,24 @@ export function modelWind(c) {
       if (Math.abs(pv - pitchNow) > 1e-4 || pitchG[0].rotation.y !== -pitchNow * D) { pitchG.forEach((p) => { p.rotation.y = -pitchNow * D; }); pitchR.forEach((p) => { p.rotation.y = Math.PI / 16 + pitchNow * D * 142 / 16; }); } // Vorderkante dreht in den Wind
       const bz = biegt + (biegZ - biegt) * Math.min(1, dt * 1.2); if (Math.abs(bz - biegt) > 0.004) { biegt = bz; biegen(bz); }
       // Zur Ansicht des Azimutsystems schwenkt die Gondel langsam hin und her
-      if (wahl === 'azimut') tSch += dt; else if (Math.abs(schwenk) < 0.003) tSch = 0; const sz = wahl === 'azimut' ? Math.sin(tSch * 0.22) * 14 * D : 0; schwenk += (sz - schwenk) * Math.min(1, dt * 1.2); yaw.rotation.y = schwenk; ritzel.forEach((r) => { r.rotation.y = r.userData.r0 + schwenk * AZI; });
+      if (wahl === 'azimut') { if (ruht) tSch = 3; else tSch += dt; } else if (Math.abs(schwenk) < 0.003) tSch = 0; const sz = wahl === 'azimut' ? Math.sin(tSch * 0.22) * 14 * D : 0; schwenk += (sz - schwenk) * Math.min(1, dt * 1.2); yaw.rotation.y = schwenk; ritzel.forEach((r) => { r.rotation.y = r.userData.r0 + schwenk * AZI; });
       // Schnitte öffnen und schließen
       for (const U of Object.values(SEK)) { if (Math.abs(U.ziel * U.halb - U.v) < 1e-3) { if (U.v === U.ziel * U.halb && !U.neu) continue; U.v = U.ziel * U.halb; U.neu = false; } else U.v += (U.ziel * U.halb - U.v) * Math.min(1, dt * 4.5); U.uO.value = U.v; for (const m of U.netze) m.castShadow = U.v < 0.05; for (const [m, s] of U.flaechen) { m.visible = U.v > 0.02; m.castShadow = false; if (U.achse === 'x') m.rotation.x = U.dir + s * U.v; else m.rotation.y = -(U.dir + s * U.v); } }
       const tz = wahl === 'umrichter' && seite > 0 ? 1 : 0; tuer += (tz - tuer) * Math.min(1, dt * 3); tueren[0].rotation.y = -tuer * 1.9; tueren[1].visible = tuer < 0.5; deckel.visible = !innen; wange.visible = kw.visible = wahl !== 'azimut'; const da = innen || nah < 130; for (const g of [kaefig, sonne1, sonne2, schnell, gen]) g.visible = da; // hinter der geschlossenen Hülle nichts zeichnen
       { const z = wahl === 'blattbau' ? 16 : 0; blVorn.position.x += (z - blVorn.position.x) * Math.min(1, dt * 2.5); }
       arbeit.position.set(0.5, 6.5, seite * 8); arbeit.intensity += (nacht * innen * 26 - arbeit.intensity) * Math.min(1, dt * 4);
       // Aufzug fährt nur, wenn man in den Turm sieht
-      if (uTurm.v > 0.02) tLift += dt; lift.position.y = 2.0 + 21 * (1 - Math.cos(tLift * 0.17));
+      if (uTurm.v > 0.02 && !ruht) tLift += dt; lift.position.y = 2.0 + 21 * (1 - Math.cos(tLift * 0.17));
       // Strom: Der Läuferkreis kehrt seine Richtung bei 1.000 U/min um (Schlupf)
-      const an = wind.P > 0.02 ? 1 : 0, sl = wind.ng / 1000 - 1, lauf = (l, v, a) => { for (const u of l) { u.uPh.value = u.ph = (u.ph ?? u.off) + v * dt; u.uA.value += (a - u.uA.value) * Math.min(1, dt * 3); } };
-      if (MOTION || !an) { lauf(strom.netz, 0.9, an); lauf(strom.laeufer, Math.sign(sl) * (0.25 + Math.min(0.7, Math.abs(sl) * 2.4)), an * Math.min(1, 0.35 + Math.abs(sl) * 4)); lauf(strom.ms, 0.8, an); lauf(strom.erde, 0.55, an); } for (const m of erdkabel) m.visible = wahl === 'netz';
+      const an = wind.P > 0.02 ? 1 : 0, sl = wind.ng / 1000 - 1, lauf = (l, v, a) => { for (const u of l) { u.uPh.value = u.ph = (u.ph ?? u.off) + (ruht ? 0 : v * dt); u.uA.value += (a - u.uA.value) * Math.min(1, dt * 3); } };
+      { lauf(strom.netz, 0.9, an); lauf(strom.laeufer, Math.sign(sl) * (0.25 + Math.min(0.7, Math.abs(sl) * 2.4)), an * Math.min(1, 0.35 + Math.abs(sl) * 4)); lauf(strom.ms, 0.8, an); lauf(strom.erde, 0.55, an); } for (const m of erdkabel) m.visible = wahl === 'netz';
       // Befeuerung: nachts nur, wenn ein Flugzeug in der Nähe ist (BNK). Am Tag aus, bei Auswahl zur Ansicht an.
-      tFlug = nacht > 0.5 ? (tFlug + dt) % 34 : 2; const fx = -2600 + tFlug / 34 * 5600, fnah = Math.abs(fx) < 1250; flieger.visible = nacht > 0.5; flieger.position.set(fx, 330, -820);
+      tFlug = nacht > 0.5 ? (tFlug + (ruht ? 0 : dt)) % 34 : 2; const fx = -2600 + tFlug / 34 * 5600, fnah = Math.abs(fx) < 1250; flieger.visible = nacht > 0.5; flieger.position.set(fx, 330, -820);
       const ph = (now / 1000) % 4, blink = ph < 1 || (ph >= 1.5 && ph < 2.5), hell = nacht > 0.5 ? (fnah ? 1 : 0) : wahl === 'befeuerung' ? 0.8 : 0; for (const q of flGlow) q.visible = (now / 1000) % 1.2 < 0.1;
       rl.uTurm.value += (hell - rl.uTurm.value) * Math.min(1, dt * 6); rl.uDach.value += ((blink ? hell : 0) - rl.uDach.value) * Math.min(1, dt * 14);
       for (const l of lampen.dach) l.material.emissiveIntensity = 0.05 + 1.6 * rl.uDach.value; for (const l of lampen.turm) l.material.emissiveIntensity = 0.05 + 1.2 * rl.uTurm.value;
       // Strömung
-      rotor.getWorldPosition(hubW); lu.uH.value.copy(hubW); lu.uA.value += (aInd - lu.uA.value) * Math.min(1, dt * 1.5); if (MOTION) lu.uS.value += vNow * dt;
+      rotor.getWorldPosition(hubW); lu.uH.value.copy(hubW); lu.uA.value += (aInd - lu.uA.value) * Math.min(1, dt * 1.5); if (c.MOTION) lu.uS.value += vNow * dt;
       lu.uW.value = ang; lu.uOm.value = nNow * TAU / 60 / Math.max(2, vNow); lu.uTip.value = biegt + SX - 81.5 * Math.sin(4 * D); // Blattspitze gegen die Nabe: Vorbiegung, Konus, Durchbiegung
       lu.uZopf.value += ((wahl === 'nachlauf' ? 1 : 0) - lu.uZopf.value) * Math.min(1, dt * 1.5);
       luft = wind.v >= 0.5 && (laengs || !(innen || uTurm.ziel || uFund.ziel || ['kranplatz', 'blattbau'].includes(wahl))); const zo = luft && !laengs ? Math.min(0.95, 0.5 + vNow / 18) : 0; lu.uO.value += (zo - lu.uO.value) * Math.min(1, dt * 4);

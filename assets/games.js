@@ -20,12 +20,12 @@
      --hv (0…1) sagt dem CSS, wie weit der Knopf „hochgedreht“ ist: Ring breiter, Schein größer.
      Der Winkel wird fortgeschrieben und das Tempo weich angeglichen, damit der Ring beim Wechsel nicht springt. */
   (() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const SLOW = 60, FAST = 620; // Grad pro Sekunde
     const HOT = matchMedia('(hover: hover)').matches ? ':hover' : ':active'; // auf dem Handy bleibt :hover nach dem Tippen hängen
-    let ang = 0, last = 0, list = [], tList = 0;
+    let ang = 0, last = 0, list = [], tList = 0, raf = 0;
     const st = new WeakMap();
     const tick = (now) => {
+      raf = 0; if (RUHE.an) { list.forEach((b) => { b.style.removeProperty('--hv'); st.delete(b); }); last = 0; return; }
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
       if (now - tList > 1000) { list = [...document.querySelectorAll('.play-btn')]; tList = now; }
       if (!document.hidden) for (const b of list) {
@@ -35,16 +35,16 @@
         const h = Math.abs(hot - s.h) < .004 ? +hot : s.h + (hot - s.h) * Math.min(1, dt * (hot ? 9 : 4));
         if (h !== s.h) { s.h = h; b.style.setProperty('--hv', h.toFixed(3)); }
       }
-      requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    const los = () => { raf = raf || requestAnimationFrame(tick); };
+    los(); addEventListener('ruhe', los);
   })();
 
   /* ---------- Helfer ---------- */
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const wait = (ms) => new Promise((r) => setTimeout(r, RM ? 0 : ms));
+  const wait = (ms) => new Promise((r) => setTimeout(r, RUHE.an ? 0 : ms));
   const LS = {
     get(k, d) { try { const v = localStorage.getItem('spiel:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('spiel:' + k, JSON.stringify(v)); } catch (e) { /* privat */ } }
@@ -130,6 +130,7 @@
     </div>
     <canvas class="gm-fx" aria-hidden="true"></canvas>
     <div class="gm-toast" role="status" aria-live="polite"></div>`;
+  RUHE.knopf(dlg.querySelector('.gm-h'), dlg.querySelector('.gm-x'));
   if (window.LICHT) LICHT.knopf(dlg.querySelector('.gm-h'), dlg.querySelector('.gm-x'));
   document.body.appendChild(dlg);
   const body = dlg.querySelector('.gm-body');
@@ -154,7 +155,7 @@
   const travel = (dir, ms, done) => {
     const h = document.documentElement, W = dlg.getBoundingClientRect().width || innerWidth;
     fly.forEach((a) => a.cancel());
-    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: RM ? 1 : ms, easing: EZ, fill: 'forwards' };
+    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: RUHE.an ? 1 : ms, easing: EZ, fill: 'forwards' };
     const panel = dlg.querySelector('.gm-panel');
     fly = pageEls().map((e) => e.animate([{ translate: `${-W * from}px 0` }, { translate: `${-W * to}px 0` }], o));
     fly.push(dlg.animate([{ translate: `${W * (1 - from)}px 0` }, { translate: `${W * (1 - to)}px 0` }], o));
@@ -163,8 +164,8 @@
     Promise.all(fly.map((a) => a.ready)).then(() => requestAnimationFrame((t) => {
       const st = document.timeline.currentTime;
       fly.forEach((a) => { a.startTime = st; });
-      if (window.bgCam) window.bgCam(to * W / innerWidth, RM ? 1 : ms, st);
-      if (window.bandCam) window.bandCam(dir * W, RM ? 1 : ms, st);
+      if (window.bgCam) window.bgCam(to * W / innerWidth, RUHE.an ? 1 : ms, st);
+      if (window.bandCam) window.bandCam(dir * W, RUHE.an ? 1 : ms, st);
       const last = fly[0]; (last ? last.finished : Promise.resolve()).then(done, () => {});
     }));
   };
@@ -230,7 +231,7 @@
   const fx = dlg.querySelector('.gm-fx');
   const HEAT = ['#2b2f37', '#4a505b', '#747c89', '#a3aab6', '#c3cad4', '#e4e8ee', '#ffffff'];
   const confetti = (from) => {
-    if (RM) return;
+    if (RUHE.an) return;
     const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     fx.width = W * dpr; fx.height = H * dpr;
     const c = fx.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -259,7 +260,7 @@
 
   /* Zahl hochzählen */
   const countUp = (node, to, dec = 0, ms = 900, suffix = '') => {
-    if (RM) { node.textContent = nf(to, dec) + suffix; return; }
+    if (RUHE.an) { node.textContent = nf(to, dec) + suffix; return; }
     const t0 = performance.now();
     const f = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); node.textContent = nf(to * e, dec) + suffix; if (k < 1) requestAnimationFrame(f); };
     requestAnimationFrame(f);
@@ -493,7 +494,7 @@
       const sym = { h: '🟩', p: '🟦', a: '⬛' };
       box.appendChild(footer('wort', `Stromwort Nr. ${DAYNO} · ${st.won ? n : 'X'}/8\n` + st.guesses.map((g) => score(g).map((x) => sym[x]).join('')).join('\n')));
       glLink(box);
-      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 150);
+      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RUHE.an ? 'auto' : 'smooth', block: 'nearest' }), 150);
       void word;
     };
     if (st.done) end(false);
@@ -505,9 +506,9 @@
     close();
     const s = [...document.querySelectorAll('#glossar summary')].find((x) => x.textContent.trim() === t);
     setTimeout(() => {
-      if (s) { s.parentElement.open = true; s.scrollIntoView({ behavior: 'smooth', block: 'center' }); s.parentElement.classList.add('gm-flash'); setTimeout(() => s.parentElement.classList.remove('gm-flash'), 2400); }
+      if (s) { s.parentElement.open = true; s.scrollIntoView({ behavior: RUHE.an ? 'auto' : 'smooth', block: 'center' }); s.parentElement.classList.add('gm-flash'); setTimeout(() => s.parentElement.classList.remove('gm-flash'), 2400); }
       else location.hash = '#glossar';
-    }, RM ? 0 : 280);
+    }, RUHE.an ? 0 : 280);
   }));
 
   /* ---------- Vier Leitungen ---------- */
@@ -587,7 +588,7 @@
       const before = {};
       Object.entries(tiles).forEach(([t, b]) => { if (b.isConnected) before[t] = b.getBoundingClientRect(); });
       fn();
-      if (RM) return;
+      if (RUHE.an) return;
       Object.entries(tiles).forEach(([t, b]) => {
         const a = before[t]; if (!a || !b.isConnected) return;
         const n = b.getBoundingClientRect();
@@ -664,7 +665,7 @@
       ex.innerHTML = `<p class="eyebrow">Die Begriffe kurz erklärt</p>` + [...groups].sort((a, b) => a.l - b.l).map((g, gi) => `<div class="l-exg g${g.l}" style="--i:${gi}"><h4>${esc(g.n)}</h4><dl>${g.t.map((t, i) => `<div><dt>${esc(t)}</dt><dd>${esc((g.e && g.e[i]) || '')}</dd></div>`).join('')}</dl></div>`).join('');
       box.appendChild(ex);
       box.appendChild(footer('leit', txt));
-      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 200);
+      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RUHE.an ? 'auto' : 'smooth', block: 'nearest' }), 200);
     };
     if (st.done) end(false);
   }
@@ -829,7 +830,7 @@
         go.disabled = false; go.focus({ preventScroll: true });
       };
       const next = () => {
-        if (i + 1 < st.qs.length) { c.classList.add('out'); setTimeout(() => ask(i + 1), RM ? 0 : 200); }
+        if (i + 1 < st.qs.length) { c.classList.add('out'); setTimeout(() => ask(i + 1), RUHE.an ? 0 : 200); }
         else finish(true);
       };
       go.addEventListener('click', reveal);
@@ -996,7 +997,7 @@
       const box = root.querySelector('.kz-end');
       box.innerHTML = `<div class="gm-res won"><p class="eyebrow">${hilfeText(st.hilfe)}</p></div>`;
       box.appendChild(footer('kreuz', `Energie-Kreuzworträtsel Nr. ${nr}\n${hilfeText(st.hilfe)}`));
-      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 600);
+      if (fresh) setTimeout(() => box.scrollIntoView({ behavior: RUHE.an ? 'auto' : 'smooth', block: 'nearest' }), 600);
     };
     if (st.done) ende(false); else male();
   }

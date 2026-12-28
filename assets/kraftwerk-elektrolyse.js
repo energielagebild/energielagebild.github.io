@@ -7,7 +7,7 @@ import { elektrolyse, REIHE } from './kraftwerk-elektrolyse-inhalt.js';
 export { ELY, ELY_QUELLEN } from './kraftwerk-elektrolyse-inhalt.js';
 
 export function modelEly(c) {
-  const { T, M, world, V3, MOTION, flow, renderer } = c;
+  const { T, M, world, V3, flow, renderer } = c;
   const TAU = Math.PI * 2, UP = V3(0, 1, 0), q0 = new T.Quaternion();
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const add = (o, x = 0, y = 0, z = 0, p = world) => { o.position.set(x, y, z); p.add(o); return o; };
@@ -503,14 +503,14 @@ export function modelEly(c) {
     schnitt(x) { offen = x; for (const o of vorn) { const m = o.material; m.opacity = (o.userData.fenster ? 0.28 : 1) * (1 - x); o.visible = x < 0.98; } for (const o of innenTeile) o.visible = x > 0.02; },
     tick(dt) {
       const soll = { 0: st.n ? 0.35 + 0.65 * st.last : 0, 1: st.n ? st.I / 7.6 : 0, '-1': st.n > 1 ? st.I / 7.6 : 0 }; for (const k in soll) lauf[k] += (soll[k] - lauf[k]) * Math.min(1, dt * 3);
-      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (MOTION) u.uPh.value += dt * tempo * a; u.uA.value = Math.min(1, a * 4) * (0.8 + 0.2 * nacht); }
-      if (MOTION) { for (const f of luefter) f.rotation.y += dt * 7 * lauf[0]; kw += dt * 7 * lauf[0]; } for (const [o, s, p] of kolben) o.position.z = -6.2 + s * (0.72 + 0.07 * s * Math.sin(kw + p) * s);
-      anzeige.s.visible = wahl === 'gleichrichter'; if (anzeige.s.visible) { const k = st.n + '|' + st.alpha.toFixed(1); if (MOTION || k !== anzeige.alt) { if (MOTION) anzeige.ph += dt * 0.25; anzeige.alt = k; anzeige.male(anzeige.ph, st); } }
+      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (c.MOTION) u.uPh.value += dt * tempo * a; u.uA.value = Math.min(1, a * 4) * (0.8 + 0.2 * nacht); }
+      if (c.MOTION) { for (const f of luefter) f.rotation.y += dt * 7 * lauf[0]; kw += dt * 7 * lauf[0]; } for (const [o, s, p] of kolben) o.position.z = -6.2 + s * (0.72 + 0.07 * s * Math.sin(kw + p) * s);
+      anzeige.s.visible = wahl === 'gleichrichter'; if (anzeige.s.visible) { const k = st.n + '|' + st.alpha.toFixed(1); if (c.MOTION || k !== anzeige.alt) { if (c.MOTION) anzeige.ph += dt * 0.25; anzeige.alt = k; anzeige.male(anzeige.ph, st); } }
       const ziel = wahl === 'zelle' || wahl === 'schichten' ? 1 : 0; if (ziel) { if (zeig !== wahl) { zeig = wahl; auf = 0; } const f = Math.min(1.5, seite()); for (const q of schilder) q.scale.copy(q.userData.gr).multiplyScalar(f); }
       sicht += (ziel - sicht) * Math.min(1, dt * (ziel ? 3 : 7)); if (!ziel && sicht < 0.02) sicht = 0; lupe.visible = sicht > 0; if (!lupe.visible) { auf = 0; return; }
       zelleG.visible = zeig === 'zelle'; schnittG.visible = zeig === 'schichten'; for (const g of [zelleG, schnittG]) g.scale.setScalar(Math.max(0.001, sicht));
-      if (zelleG.visible) { auf = Math.min(1, auf + dt * (MOTION ? 0.55 : 60) * (sicht > 0.8 ? 1 : 0)); const k = auf * auf * (3 - 2 * auf); for (const [g, x] of teile) g.position.x = x * (0.04 + 0.96 * k); zelleG.userData.S.visible = auf > 0.96; return; }
-      if (MOTION) { const l = st.n ? st.j / 2.55 : 0; for (const o of RK.ort) o.t = (o.t + dt * 0.13 * l) % 1; reaktion(); }
+      if (zelleG.visible) { auf = Math.min(1, auf + dt * (c.MOTION ? 0.55 : 60) * (sicht > 0.8 ? 1 : 0)); const k = auf * auf * (3 - 2 * auf); for (const [g, x] of teile) g.position.x = x * (0.04 + 0.96 * k); zelleG.userData.S.visible = auf > 0.96; return; }
+      if (c.MOTION) { const l = st.n ? st.j / 2.55 : 0; for (const o of RK.ort) o.t = (o.t + dt * 0.13 * l) % 1; reaktion(); }
     },
   };
 }

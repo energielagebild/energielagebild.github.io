@@ -8,8 +8,8 @@
 .tabs a.on{color:var(--auf,#060607);background:var(--fg)}
 .tabs a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .nbar .ml-btn{margin-left:auto}
-@media(max-width:1180px){.tabs .ph{display:none}}
-@media(max-width:1020px){.nbar .brand .bt,.nbar .hz{display:none}.tabs a{padding:0 12px}}
+@media(max-width:1259px){.tabs .ph{display:none}}
+@media(max-width:1080px){.nbar .brand .bt,.nbar .hz{display:none}.tabs a{padding:0 12px}}
 
 /* Themen: Nur das gewählte ist zu sehen. Die anderen behalten ihre Breite, damit ihre Diagramme richtig gezeichnet bereitliegen. */
 .thema:not(.an){height:0;overflow:hidden;overflow:clip;visibility:hidden}
@@ -152,4 +152,3 @@
   .play-btn.pb-fab::after{inset:-4px;opacity:.4;filter:blur(8px)}
   .fab-weg .play-btn.pb-fab{--zu:80px;pointer-events:none}.fab-weg .play-btn.tk-edge.pb-fab{--zu:-80px}
 }
-@media(prefers-reduced-motion:reduce){.main,.play-btn.pb-fab{transition:none!important}}
