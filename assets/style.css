@@ -982,7 +982,8 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .sk-rib{transition:opacity .25s var(--ease);cursor:pointer}
 .sk-hub{fill:var(--fg);opacity:.85}
 .chart .sk-hubt{font:500 12px var(--sans);fill:var(--mute)}.sk-hubt .sk-hv{fill:var(--fg);font-weight:600}
-.sk-lab{cursor:default;transition:opacity .25s}.sk-lab.dim{opacity:.35}
+.sk-lab{cursor:default}.sk-lab :is(text,path){transition:opacity .25s}.sk-lab.dim :is(text,path){opacity:.35}
+@media(hover:none){.sk-rib,.sk-lab :is(text,path){transition:none}}
 .chart .sk-n{font:500 13px var(--sans);fill:var(--fg)}
 .chart .sk-v{font:600 13px var(--sans);fill:var(--fg);font-variant-numeric:tabular-nums}.chart .sk-v .sk-p{font-weight:400;fill:var(--mute)}
 .sk-lead{fill:none;stroke:rgb(var(--we)/.3);stroke-width:1}

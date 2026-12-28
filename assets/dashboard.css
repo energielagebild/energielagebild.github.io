@@ -63,10 +63,11 @@
 .st-kn,.st-ku{font-size:13px;line-height:1.25;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .st-kn i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2.5px}
 .st-kz b{font-size:24px;font-weight:600;line-height:1.05;letter-spacing:-.04em;white-space:nowrap}.st-kz small{margin-left:5px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--mute)}
-.st-bal{--sk:34px;position:relative;flex:1 0 84px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin:0 0 0 var(--sk)}
+.st-bal{--sk:34px;position:relative;flex:1 0 84px;margin:0 0 0 var(--sk)}
 .st-bal u{position:absolute;left:0;right:0;height:0;border-top:1px solid rgb(var(--we)/.11);text-decoration:none;text-indent:calc(-1*var(--sk));font-size:12px;line-height:0;color:var(--mute);font-variant-numeric:tabular-nums}
 .st-bal u.null{border-color:rgb(var(--we)/.4)}
-.st-bal span{position:relative}.st-bal i{position:absolute;left:1.5px;right:1.5px;min-height:2px;border-radius:3px 3px 0 0}.st-bal i.minus{border-radius:0 0 3px 3px}
+.st-bal span{position:absolute;top:0;bottom:0;width:calc(100%/24)} /* feste Lage statt Raster: WebKit (iPhone) lässt die Rasterzeile nach einer Größenänderung auf 0 fallen */
+.st-bal i{position:absolute;left:1.5px;right:1.5px;min-height:2px;border-radius:3px 3px 0 0}.st-bal i.minus{border-radius:0 0 3px 3px}
 .st-bal .vorbei i{opacity:.38}
 .st-bal .jetzt i{box-shadow:0 0 0 1.5px var(--grund,#0a0a0f),0 0 0 3px var(--fg);clip-path:inset(-4px -4px 0);z-index:1}.st-bal .jetzt i.minus{clip-path:inset(0 -4px -4px)}
 .st-bal.alt i{opacity:.5}
@@ -115,12 +116,12 @@
 /* Schmalere Fenster: Randknöpfe nur mit Symbol, sonst liegen sie auf dem Inhalt. */
 @media(min-width:721px) and (max-width:1500px){.play-btn.play-edge:is(#play-btn,.tk-edge) .pb-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.play-btn.play-edge:is(#play-btn,.tk-edge){gap:8px;padding-inline:14px}}
 
-/* Handy: oben Laufband, darunter Name und Glocke (scrollen mit), unten die Themenleiste */
+/* Handy: oben Laufband, darunter Name und Glocke (scrollen mit und verschwinden hinter dem Band, das auf Ebene 48 liegt), unten die Themenleiste */
 @media(max-width:720px){
   :root{--tabs:calc(56px + env(safe-area-inset-bottom))}
   html{scroll-padding-top:calc(var(--oben,0px) + 12px)}
   body{position:relative} /* schneidet die Leiste bei der Fahrt zu Technik und Spielen ab, sonst würde die Seite breiter */
-  .nbar,.nbar.solid{position:absolute;top:var(--oben,env(safe-area-inset-top));height:54px;padding:0 14px;background:none;border:0;box-shadow:none}
+  .nbar,.nbar.solid{position:absolute;z-index:47;top:var(--oben,env(safe-area-inset-top));height:54px;padding:0 14px;background:none;border:0;box-shadow:none}
   .nbar .brand .bt{display:block}.nbar .hz{display:flex}.nbar .prog{display:none}
   .nbar .ml-btn{background:rgb(var(--pl,10 10 15)/.66);color:var(--fg)}.nbar .hz{background:rgb(var(--pl,10 10 15)/.66)}
   .main{padding:calc(var(--oben,env(safe-area-inset-top)) + 54px) 0 calc(var(--tabs) + 88px)}
