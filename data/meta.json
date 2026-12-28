@@ -28,7 +28,7 @@
   "agsi": {
    "ok": false,
    "at": "2026-12-28T10:20:50Z",
-   "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"Try\\/Catch error\",\"message\":\"API key: 803c5785e42848e1cace0832b1e7a977\",\"data\":[]}",
+   "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"Try\\/Catch error\",\"message\":\"API key: ***\",\"data\":[]}",
    "tried": "2026-12-28T12:52:19Z"
   },
   "yahoo/BZ=F": {

@@ -101,10 +101,21 @@ def ok(src):
     log.append(f"OK   {src}")
 
 
+GEHEIM = [w.strip() for k in ("AGSI_KEY", "ENTSOE_TOKEN", "NTP_CLIENT_ID", "NTP_CLIENT_SECRET") if len(w := os.environ.get(k, "")) > 5]
+
+
+def ohne_schluessel(text):
+    """meta.json ist öffentlich. Manche Dienste wiederholen in der Fehlermeldung den Zugangsschlüssel (AGSI am 24. und 28.12.2026)."""
+    for w in GEHEIM:
+        text = text.replace(w, "***").replace(urllib.parse.quote(w, safe=""), "***")
+    return re.sub(r"(?i)((?:api[ _-]?key|token|secret)\W{1,4})[\w.~+/-]{12,}", r"\1***", text)
+
+
 def fail(src, e):
     prev = meta["sources"].get(src, {})
-    meta["sources"][src] = {**prev, "ok": False, "error": str(e)[:200], "tried": stamp()}
-    log.append(f"FAIL {src}: {e}")
+    text = ohne_schluessel(str(e))
+    meta["sources"][src] = {**prev, "ok": False, "error": text[:200], "tried": stamp()}
+    log.append(f"FAIL {src}: {text}")
 
 
 # Das Wetter (Abschnitte 16 bis 17b) steht vorn: Es hängt von nichts ab und braucht nur Sekunden. Am Ende fiel es aus, wenn Energy-Charts
@@ -342,19 +353,31 @@ def smard_luecken(series, start, end):
     soll = range(ab, jetzt - SMARD_FRISCH, 900)
     if all(t in series[n] for n in SMARD_KERN for t in soll):
         return {}
-    # rund 130 kleine Dateien, deshalb acht gleichzeitig
-    with ThreadPoolExecutor(8) as pool:
-        hol = lambda reihen, von, z: {n: pool.submit(smard_reihe, f, von, end, z) for n, f in reihen}
-        ist = {z: hol([(n, f) for f, n in SMARD_F.items()], ab - 86400, z) for z in SMARD_ZONEN}
-        vor = {z: hol(SMARD_PROG.items(), ab, z) for z in SMARD_ZONEN}
-        zonen = {z: {n: a.result() for n, a in m.items()} for z, m in ist.items()}
-        prog = {z: {n: a.result() or {} for n, a in m.items()} for z, m in vor.items()}
+    zonen, prog = smard_gebiete()
     return smard_ergaenzen(series, zonen, prog, ab)
+
+
+ZONEN = None
+
+
+def smard_gebiete():
+    """Messwerte und Prognosen der vier Netzgebiete ab vorvorgestern, je Lauf höchstens einmal geladen (rund 130 kleine Dateien, acht gleichzeitig)"""
+    global ZONEN
+    if ZONEN is None:
+        ab, bis = tag_unix(TODAY - timedelta(days=3)), tag_unix(TODAY + timedelta(days=1))
+        with ThreadPoolExecutor(8) as pool:
+            hol = lambda reihen, z: {n: pool.submit(smard_reihe, f, ab, bis, z) for n, f in reihen}
+            ist = {z: hol([(n, f) for f, n in SMARD_F.items()], z) for z in SMARD_ZONEN}
+            vor = {z: hol(SMARD_PROG.items(), z) for z in SMARD_ZONEN}
+            ZONEN = ({z: {n: a.result() for n, a in m.items()} for z, m in ist.items()},
+                     {z: {n: a.result() or {} for n, a in m.items()} for z, m in vor.items()})
+    return ZONEN
 
 
 def smard_mix(start, end):
     """Strommix aus SMARD (Bundesnetzagentur) im Format von Energy-Charts; Werte MWh/15 min -> MW."""
-    series = {name: smard_reihe(f, start, end) for f, name in SMARD_F.items()}
+    with ThreadPoolExecutor(6) as pool:
+        series = {name: a.result() for name, a in [(name, pool.submit(smard_reihe, f, start, end)) for f, name in SMARD_F.items()]}
     offen = {}
     try:
         offen = smard_luecken(series, start, end)
@@ -621,15 +644,20 @@ EU = [("de", "Deutschland"), ("fr", "Frankreich"), ("es", "Spanien"), ("it", "It
       ("ie", "Irland"), ("sk", "Slowakei"), ("si", "Slowenien"), ("hr", "Kroatien"), ("bg", "Bulgarien"),
       ("ee", "Estland"), ("lt", "Litauen"), ("lv", "Lettland")]
 try:
-    out = []
+    out, fehlt = [], 0
     for code, name in EU:
+        if fehlt >= 5:  # Energy-Charts ist gestört: die übrigen Länder kosten sonst fünf Minuten, die den Kursen und Grenzflüssen fehlen
+            log.append("  europa: fünf Länder hintereinander ohne Daten, Rest übersprungen")
+            break
         try:
             time.sleep(2.5)
             pp = power_today(code)
+            fehlt = 0
             sh = next((mean(p["data"]) for p in pp["production_types"] if p["name"] == "Renewable share of load"), None)
             if sh is not None:
                 out.append({"land": name, "code": code.upper(), "anteil": round(sh, 1)})
         except Exception as e:
+            fehlt += 1
             log.append(f"  europa {code}: {e}")
     if len(out) >= 5:
         save("europa", {"stand": stamp(), "rows": sorted(out, key=lambda r: -r["anteil"])})
