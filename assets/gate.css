@@ -13,7 +13,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-grad
 .gate .err{color:#ff6b5e;min-height:1.5em;margin:14px 0 0}
 @media(max-aspect-ratio:4/5){body::before{background:radial-gradient(90% 34% at 50% 46%,rgba(0,0,0,.92),rgba(0,0,0,.35) 70%,transparent),#000 url(blitz-hoch.webp) center/cover}}
 /* Light Mode (licht.js): Blitze, Texte und Felder getauscht */
-.gate-l{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px}
+.lichts.gate-l{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px}
 .hell{background:#fff;color:#0b0b0f}.hell body::before{filter:invert(1)}
 .hell .gate p{color:#474852}
 .hell .gate input{border-color:rgba(14,15,24,.2);background:rgba(255,255,255,.8);color:#0b0b0f}.hell .gate input:focus{border-color:rgba(14,15,24,.6)}

@@ -2,16 +2,17 @@
    Dunkel ist die Grundform. Hell setzt die Klasse „hell“ am html: Schwarz und Weiß sind getauscht, die Datenfarben behalten Farbton und Bedeutung.
    Farben dazu: licht.css (Seite), readColors() in app.js (Grafiken), uHell in bg.js und glass.js (Blitze und Glas).
    Läuft als erstes Skript im Kopf, damit die Seite nie in der falschen Fassung aufblitzt.
-   Schalter: LICHT.knopf(vor, eltern) baut einen, LICHT.haken(checkbox) verbindet ein Kästchen. Nach jedem Wechsel feuert window das Ereignis „licht“. */
+   Schalter: LICHT.knopf(eltern, vor) baut einen, LICHT.haken(checkbox) verbindet ein Kästchen. Nach jedem Wechsel feuert window das Ereignis „licht“. */
 window.LICHT = (() => {
   'use strict';
   const root = document.documentElement, KEY = 'lagebild-licht', schalter = new Set();
   let hell = false, laeuft = false;
   try { hell = localStorage.getItem(KEY) === 'hell'; } catch { /* privat */ }
+  const stellen = () => schalter.forEach((b) => { if (b.type === 'checkbox') b.checked = hell; else { b.setAttribute('aria-checked', String(hell)); b.title = hell ? 'Zum Dark Mode wechseln' : 'Zum Light Mode wechseln'; } });
   const setzen = () => {
     root.classList.toggle('hell', hell);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = hell ? '#ffffff' : '#000000';
-    schalter.forEach((b) => { if (b.type === 'checkbox') b.checked = hell; else { b.setAttribute('aria-checked', String(hell)); b.title = hell ? 'Zum Dark Mode wechseln' : 'Zum Light Mode wechseln'; } });
+    stellen();
   };
   setzen(); document.addEventListener('DOMContentLoaded', setzen);
   const ruhig = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('lagebild-motion') === 'off'; } catch { return false; } };
@@ -21,7 +22,11 @@ window.LICHT = (() => {
      Der Browser hält dafür ein Bild der alten Fassung fest (View Transitions), die neue läuft darunter schon live, samt Blitzen.
      Ohne View Transitions gehen die Farben selbst weich ineinander über (Klasse licht-weich). */
   const wechsel = (von) => {
-    if (laeuft) return; laeuft = true; hell = !hell;
+    if (laeuft) return; laeuft = true; hell = !hell; stellen();
+    /* erst gleitet der Schalter hinüber, dann folgt die Seite: Das Neuzeichnen hielte ihn sonst mitten im Weg an */
+    if (ruhig()) blenden(von); else setTimeout(() => blenden(von), 260);
+  };
+  const blenden = (von) => {
     try { localStorage.setItem(KEY, hell ? 'hell' : 'dunkel'); } catch { /* privat */ }
     const fertig = () => { laeuft = false; root.classList.remove('licht-welle', 'licht-weich'); };
     if (!document.startViewTransition) { if (!ruhig()) root.classList.add('licht-weich'); anwenden(); setTimeout(fertig, 1000); return; }

@@ -1850,7 +1850,8 @@ function page() {
         <div class="tk-view" hidden></div>
       </div>
     </div>`;
-  if (window.LICHT) LICHT.knopf(pg.querySelector('.tk-h'), pg.querySelector('.tk-sw'));
+  /* Light Mode: Schalter im Kopf der Karte, am PC in der Leiste, sobald sie da ist */
+  if (window.LICHT) { LICHT.knopf(pg.querySelector('.tk-h'), pg.querySelector('.tk-sw'), 'tk-lh'); LICHT.knopf(pg.querySelector('.tk-bar'), null, 'tk-lb'); }
   document.body.appendChild(pg);
   const hubs = [...pg.querySelectorAll('.tk-hub')], vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
   const titleB = pg.querySelector('.tk-t b'), titleS = pg.querySelector('.tk-t small');
