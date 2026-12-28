@@ -85,7 +85,7 @@ GAS.ctl = {
     row('Wirkungsgrad', b.on ? fmt(b.eta, 1) : '–', '%'), row('Erdgas', fmt(Math.round(b.gas / 1000) * 1000, 0), 'm³/h'), row('Frischdampf', fmt(b.pD, 0), 'bar'),
     row('CO₂', b.on ? fmt(b.co2, 0) : '–', 'g/kWh')], st: b.st }),
 };
-// Knopf „Aktuelle Last“: geschätzte Last des Blocks aus dem Strommarkt (kraftwerk-last.js)
+// Knopf „Aktuelle Last“: Messwert des Blocks, wenn einer aktuell ist, sonst Schätzung aus dem Strommarkt (kraftwerk-last.js)
 GAS.ctl.last = () => lastJetzt('gas'); KOHLE.ctl.last = () => lastJetzt('kohle');
 const PLANTS = [WIND, PV, BATT, GAS, KOHLE, KERN, ELY, ITER];
 
@@ -230,10 +230,15 @@ function mountPlant(A, host, zurueckZu) {
     istNacht = on; const b = tools.querySelector('[data-a="night"]'); if (!b || !view) return;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); view.setNight(on);
   }
-  function zeigeLast(laedt) { // Kraftwerksblöcke: ein Schalter, der den Regler auf die geschätzte aktuelle Last stellt
+  function zeigeLast(laedt) { // Kraftwerksblöcke: ein Schalter, der den Regler auf die aktuelle Last stellt: gemessen oder, wenn nichts Aktuelles da ist, geschätzt
+    const link = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, smard = link(QUELLEN.lblock[1], 'SMARD');
+    const preis = nun && /^SMARD/.test(nun.quelle || '') ? link('https://www.smard.de/home/marktdaten', 'Börsenstrompreis') : link(QUELLEN.lpreis[1], 'Börsenstrompreis');
     jz.innerHTML = `<button type="button" data-j="last" aria-pressed="${folgt}"${laedt ? ' disabled' : ''}><i></i>Aktuelle Last</button>`
-      + (folgt ? `<p><b>Geschätzt:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p><small>Schätzung aus <a href="${QUELLEN.lpreis[1]}" target="_blank" rel="noopener">Börsenstrompreis</a> (${nun.zeit} Uhr), Brennstoff- und CO₂-Preis. Keine Messwerte des Blocks.</small>`
-        : lastFehlt ? '<p>Die aktuellen Marktdaten fehlen gerade.</p>' : '');
+      + (!folgt ? (lastFehlt ? '<p>Die aktuellen Daten fehlen gerade.</p>' : '')
+        : nun.gemessen ? `<p><b>Gemessen:</b> ${esc(nun.text)}</p><small>Messwert des Blocks von ${nun.zeit} Uhr, Quelle: ${smard}</small>`
+          : `<p><b>Geschätzt:</b> ${esc(nun.text)}</p><p>${esc(nun.mehr)}</p>`
+            + `<p>${nun.letzte ? `<b>Zuletzt gemessen</b> am ${esc(nun.letzte)}. ` : ''}Aktuelle Messwerte gibt es gerade nicht, Betreiber müssen sie erst nach fünf Tagen melden.</p>`
+            + `<small>Schätzung aus ${preis} (${nun.zeit} Uhr), Brennstoff- und CO₂-Preis.${nun.letzte ? ` Messwert: ${smard}` : ''}</small>`);
   }
   function zeigeJetzt() {
     if (C.last) { zeigeLast(); return; }
