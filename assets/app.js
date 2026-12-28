@@ -1415,10 +1415,12 @@
       const cy = d.y0 + d.h / 2; if (Math.abs(d.ly - cy) > 3) g.append('path').attr('class', 'sk-lead').attr('d', side === 'l' ? `M${xL - 2},${cy}L${x + 4},${d.ly}` : `M${xR + nw + 2},${cy}L${x - 4},${d.ly}`);
       g.append('text').attr('class', 'sk-n').attr('x', x).attr('y', d.ly - 3).attr('text-anchor', an).text(d.n);
       const tv = g.append('text').attr('class', 'sk-v').attr('x', x).attr('y', d.ly + 13).attr('text-anchor', an); tv.append('tspan').text(nf(d.v, 1) + ' GW'); tv.append('tspan').attr('class', 'sk-p').text('  ' + pc(d.v));
-      g.on('pointerenter', () => hi(d.link)).on('pointerleave mouseleave', () => hi(null)); return g.node(); };
+      g.on('pointerenter', (ev) => { if (ev.pointerType !== 'touch') hi(d.link); }).on('pointerleave mouseleave', (ev) => { if (ev.pointerType !== 'touch') hi(null); }); return g.node(); };
     const labs = d3.selectAll([...L.map((d) => lab(d, 'l')), ...R.map((d) => lab(d, 'r'))]);
-    ps.on('pointerenter', function (ev, a) { hi(a); }).on('pointermove', function (ev, a) { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.o.n, '', a.c], [nf(a.o.v, 1) + ' GW', `· ${pc(a.o.v)}`]], px, py - 12); })
-      .on('pointerleave mouseleave', () => { hi(null); t.style.opacity = 0; });
+    /* Am Handy hebt erst ein Tippen den Strom kurz hervor, nicht schon das Scrollen über die Grafik */
+    const zeig = (ev, a) => { const [px, py] = d3.pointer(ev, box); showTip(box, t, [[a.o.n, '', a.c], [nf(a.o.v, 1) + ' GW', `· ${pc(a.o.v)}`]], px, py - 12); }, weg = () => { hi(null); t.style.opacity = 0; }, maus = (f) => (ev, a) => { if (ev.pointerType === 'mouse') finger = false; if (ev.pointerType !== 'touch' && !finger) f(ev, a); }; let tipUhr = 0, finger = false; /* nach einem Tippen schickt der Browser noch Mausereignisse nach */
+    ps.on('pointerenter', maus((ev, a) => hi(a))).on('pointermove', maus(zeig)).on('pointerleave mouseleave', maus(weg))
+      .on('pointerdown', (ev) => { finger = ev.pointerType === 'touch'; }).on('click', (ev, a) => { if (!finger) return; hi(a); clearTimeout(tipUhr); tipUhr = setTimeout(weg, 2500); });
     const tg = $('#sk-tag'); if (tg) tg.textContent = F.t;
     fluss(box, { skala: null, weich: narrow ? 4 : 6, weite: narrow ? 5 : 9, glimmen: .34, mass: narrow ? [70, 26] : [170, 30], zug: [narrow ? .4 : .22, .02] });
   }
@@ -2612,7 +2614,7 @@
       if (alt) werte.append(el('p', 'st-hin', 'Für heute sind noch keine Preise da.'));
       const reihe = el('div', 'st-bal' + (alt ? ' alt' : '')); reihe.setAttribute('role', 'img'); reihe.setAttribute('aria-label', `Börsenstrompreis je Stunde, von ${pr(Math.min(...da) * f, d)} bis ${pr(Math.max(...da) * f, d)} ${u}`);
       y.ticks(3).forEach((v) => { const l = el('u', v === 0 ? 'null' : null, pr(v, 0)); l.style.bottom = hoch(v) + '%'; reihe.append(l); });
-      pt.h.forEach((v, i) => { const c = el('span', alt || i > h ? null : i === h ? 'jetzt' : 'vorbei'); if (v != null) { const b = el('i', 'wf'); b.style.bottom = hoch(Math.min(v, 0) * f) + '%'; b.style.height = Math.abs(v * f) / (y1 - y0) * 100 + '%'; b.style.background = farbe(v); if (v < 0) b.classList.add('minus'); c.title = `${uhr(i)}: ${pr(v * f, d)} ${u}`; c.append(b); } reihe.append(c); });
+      pt.h.forEach((v, i) => { const c = el('span', alt || i > h ? null : i === h ? 'jetzt' : 'vorbei'); c.style.left = i / 24 * 100 + '%'; if (v != null) { const b = el('i', 'wf'); b.style.bottom = hoch(Math.min(v, 0) * f) + '%'; b.style.height = Math.abs(v * f) / (y1 - y0) * 100 + '%'; b.style.background = farbe(v); if (v < 0) b.classList.add('minus'); c.title = `${uhr(i)}: ${pr(v * f, d)} ${u}`; c.append(b); } reihe.append(c); });
       const achse = el('div', 'st-ax'); [0, 3, 6, 9, 12, 15, 18, 21].forEach((x) => { const t = el('span', null, x); t.style.left = (x + .5) / 24 * 100 + '%'; achse.append(t); }); /* mittig unter der Säule, die zu dieser Stunde beginnt */
       box.append(werte, reihe, achse); { const bb = reihe.clientWidth / 24; fluss(reihe, { weich: Math.min(6, bb * .4), weite: Math.min(10, bb * .65), glimmen: .24, mass: 48 }); }
     } else { setze('boerse'); box.append(el('p', 'st-hin', 'Derzeit sind keine Preise da.')); }
