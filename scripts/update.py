@@ -594,6 +594,23 @@ try:
 except Exception as e:
     log.append(f"FAIL Day-Ahead: {e}")
 
+# 2b) Gemessene Leistung einzelner Kraftwerksblöcke für den Knopf „Aktuelle Last“ (assets/kraftwerk-last.js). Betreiber müssen sie erst
+# fünf Tage nach dem Betrieb melden. Ob der Wert noch als aktuell gilt, entscheidet die Seite. Nummern: productionId je Block aus
+# https://www.smard.de/app/power_plant_data/power_plant_metadata.json, Name dort = Block in kraftwerk-last.js (BLOECKE)
+SMARD_BLOECKE = {"gas": 4030, "kohle": 970}  # Lausward Block Fortuna, Niederaußem Block K, beide im Netzgebiet Amprion
+try:
+    bl = {}
+    for name, f in SMARD_BLOECKE.items():
+        m = smard_reihe(f, tag_unix(TODAY - timedelta(days=14)), tag_unix(TODAY + timedelta(days=1)), "Amprion")
+        if not m:
+            raise ValueError(f"keine Messwerte für {name}")
+        t = max(m)
+        bl[name] = {"von": t, "bis": t + 900, "mw": round(m[t] * 4, 1)}  # MWh je Viertelstunde -> MW
+    save("bloecke", {"stand": stamp(), "quelle": "SMARD (Bundesnetzagentur)", "bloecke": bl})
+    ok("smard/bloecke")
+except Exception as e:
+    fail("smard/bloecke", e)
+
 # 3) EE-Anteil, letzte 30 Tage
 try:
     rows = []

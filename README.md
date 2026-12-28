@@ -12,6 +12,7 @@ Privates Live-Dashboard mit Fakten, Statistiken und Nachrichten zur Energieverso
 | Aktienkurse (92 Unternehmen der Energiebranche, Liste `AKTIEN` in `scripts/update.py` und `worker/live-proxy.js`; Übersicht in `data/aktien_liste.json`, Verläufe je Firma in `data/kurse/`) | Yahoo Finance, etwa 15 Minuten verzögert | mit jedem Datenlauf; mit dem Live-Proxy alle 2 Minuten, solange die Seite offen ist |
 | Wetterkarte (Wind in 120 m, Sonne, Temperatur) | Modell ICON des Deutschen Wetterdienstes über Open-Meteo | alle 3 Stunden, je 30 Stunden im Voraus (`data/wetter.json`) |
 | Energie der Welt (Energiemix, Strommix, CO₂, Solar- und Windausbau) | Our World in Data, IRENA | alle 7 Tage geprüft (`data/weltdaten.json`) |
+| „Aktuelle Last“ der Blöcke Lausward Fortuna und Niederaußem K (Technik) | SMARD, gemessene Leistung je Block | mit jedem Datenlauf (`data/bloecke.json`). Betreiber melden erst nach fünf Tagen: Ist kein Messwert der letzten drei Stunden da, schätzt die Seite aus Börsenpreis und Kosten, schreibt das dazu und nennt den letzten Messwert |
 | Jahresmittel der CO₂-Uhr | SMARD, Tageswerte | täglich geprüft (`data/stromjahr.json`), bis Anfang Februar gilt das Vorjahr |
 | Eine Woche Strom, damals und heute | SMARD | täglich geprüft (`data/wochen.json`) |
 | Stromkosten, Batteriespeicher, Rechenzentren, Auslastung | IRENA, Battery Charts, IEA, Bitkom, Bundesnetzagentur | von Hand in `data/ausblick.json` |
