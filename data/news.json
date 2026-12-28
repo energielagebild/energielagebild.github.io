@@ -1,6 +1,42 @@
 {
- "stand": "2026-12-28T10:20:50Z",
+ "stand": "2026-12-28T12:52:19Z",
  "rows": [
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T12:30:00+00:00",
+   "titel": "European Gas Prices Near Four-Month Low as Stock Draws Slow",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/European-Gas-Prices-Near-Four-Month-Low-as-Stock-Draws-Slow.html",
+   "teaser": "Europe’s benchmark natural gas prices rose early on Monday in Amsterdam, but they remain near the lowest levels in four months as strong LNG imports and milder weather in northwest Europe have slowed the depletion of inventories in recent weeks. The front-month price at the Dutch Title Transfer Facility (TTF), the benchmark for Europe’s gas trading, climbed by 1.5% on Monday morning Amsterdam time."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T11:41:00+00:00",
+   "titel": "Jahresrückblick 2026: Erste Energy Sharing-Projekte in Deutschland umgesetzt",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-erste-energy-sharing-projekte-in-deutschland-umgesetzt/",
+   "teaser": "Drei Photovoltaik-Projekte, eines davon verteilnetzübergreifend, setzen erstmals das Energy Sharing nach Paragraf 42 c des Energiewirtschaftsgesetzes um. Genutzt wird nicht das von der Bundesnetzagentur präferierte Dienstleistungsmodell, sondern das virtuelle Bilanzierungsgebiet von Decarbon1ze. Dieser Artikel wurde erstmals am 3. 12. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T10:31:00+00:00",
+   "titel": "Trump Attacks Cuba After Nearly a Year of Oil Blockade",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Trump-Attacks-Cuba-After-Nearly-a-Year-of-Oil-Blockade.html",
+   "teaser": "President Donald Trump launched military strikes on Cuba early Monday, nearly a year after Washington cut off the island's access to Venezuelan oil and began pressuring other countries to halt fuel shipments in an effort to force political change in Havana."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T10:30:29+00:00",
+   "titel": "Fragen und Antworten zur Lage in Kuba",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/ausland/amerika/hintergrund-kuba-100.html",
+   "teaser": "Eine massive Wirtschaftskrise, Versorgungs- und Energieprobleme sowie der Verlust von wichtigen Verbündeten - auch vor dem US-Angriff befand sich Kuba in einer äußerst schwierigen Lange. Die wichtigsten Fragen und Antworten."
+  },
   {
    "datum": "2026-12-28",
    "ts": "2026-12-28T10:25:00+00:00",
@@ -82,15 +118,13 @@
    "teaser": "Die Formulierungshilfe mit den Änderungswünschen der Regierungsfraktion an den ursprünglichen Gesetzentwürfen ist nun verfügbar. In Nuancen sind Union und SPD dabei der Bundeswirtschaftsministerin Katherina Reiche nochmal entgegengekommen. Am Donnerstag entscheidet der Bundestag."
   },
   {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T05:55:00+00:00",
-   "titel": "Oil Prices Hold Steady as US Pushes for Direct Talks With Iran",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Hold-Steady-as-US-Pushes-for-Direct-Talks-With-Iran.html",
-   "teaser": "Crude oil prices were little changed on Monday following a Reuters report citing an Iranian government official as saying U.S. Vice President JD Vance had proposed restarting direct peace talks. At the time of writing, Brent crude was trading at $90.75 per barrel, down 0.06%, while West Texas Intermediate was changing hands for $81.05 per barrel, up 0.15%, with both benchmarks on track for substantial annual gains.",
-   "titel_de": "Die Ölpreise bleiben stabil, da die USA auf direkte Gespräche mit dem Iran drängen",
-   "teaser_de": "Die Rohölpreise haben sich am Montag kaum verändert, nachdem in einem Reuters-Bericht ein iranischer Regierungsbeamter mit der Aussage zitiert wurde, US-Vizepräsident JD Vance habe die Wiederaufnahme direkter Friedensgespräche vorgeschlagen. Zum Zeitpunkt des Verfassens dieses Artikels wurde Brent-Rohöl mit 90,75 USD pro Barrel gehandelt, was einem Rückgang von 0,06 % entspricht, während West Texas Intermediate für 81,05 USD pro Barrel gehandelt wurde, was einem Anstieg von 0,15 % entspricht, wobei beide Benchmarks auf dem Weg zu erheblichen jährlichen Zuwächsen sind."
+   "datum": "2026-12-27",
+   "ts": "2026-12-27T18:46:23+00:00",
+   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-27",
@@ -109,17 +143,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
-  },
-  {
-   "datum": "2026-12-27",
-   "ts": "2026-12-27T00:00:00+00:00",
-   "titel": "Inside The U.S. Oil Play Unlocking Iraq’s 12 Million Bpd Megafield Reset",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Inside-The-US-Oil-Play-Unlocking-Iraqs-12-Million-Bpd-Megafield-Reset.html",
-   "teaser": "As Iraq pushes OPEC+ to raise its quota to 5.9 million barrels per day (bpd) while pursuing a long-term domestic capacity target of 10 million bpd by 2030–2032, Baghdad last week signed deals with U.S. majors ExxonMobil and Chevron to respectively develop the supergiant Majnoon and West Qurna 2 oilfields.",
-   "titel_de": "Inside The U.S. Oil Play, das den 12-Millionen-Bpd-Megafield-Reset des Irak freischaltet",
-   "teaser_de": "Während der Irak die OPEC+ dazu drängt, seine Quote auf 5,9 Millionen Barrel pro Tag (bpd) zu erhöhen und gleichzeitig ein langfristiges inländisches Kapazitätsziel von 10 Millionen bpd bis 2030–2032 verfolgt, unterzeichnete Bagdad letzte Woche Verträge mit den US-Großkonzernen ExxonMobil und Chevron zur Erschließung der riesigen Ölfelder Majnoon und West Qurna 2."
   },
   {
    "datum": "2026-12-26",
@@ -160,12 +183,12 @@
   },
   {
    "datum": "2026-12-25",
-   "ts": "2026-12-25T14:26:00+00:00",
-   "titel": "Jahresrückblick 2026: Solarpower Europe geht nun doch für 2026 von Photovoltaik-Rekordzubau von 69,2 Gigawatt in EU aus",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-solarpower-europe-geht-nun-doch-fuer-2026-von-photovoltaik-rekordzubau-von-692-gigawatt-in-eu-aus/",
-   "teaser": "Entgegen früherer Erwartungen wird nun wohl doch der bisherige Rekord aus dem Vorjahr leicht übertroffen. Für Deutschland rechnet der europäische Verband mit einem Photovoltaik-Zubau von 19,1 Gigawatt in diesem Jahr, womit es der größte Nachfragemarkt in der EU bleibt. Bis 2030 gehen die Prognosen allerdings von eher rückläufigen Zahlen aus. Dieser Artikel wurde erstmals am 15. Dezember 2026 veröffentlicht."
+   "ts": "2026-12-25T08:37:00+00:00",
+   "titel": "Jahresrückblick 2026: Ausfall des Umspannwerks von Amprion verursacht Preisspitzen",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNa3N2QUl0dXJVWDZjMVNfdUpjd3NoUkxuZnk4cVRkUUw4YUZGaGViTk5EQ05XUWI3c2l0Ty1yMFpITmZFU1NBOU1OeWt6T2oxNmg0bklKV3gyOHZBXzlEZ2I0eVhESWlRZ2FjRjhwSTlmamtYejRUSzBBdWk5SUV4Wkc4bnVfeHFBYmtvSmFGUWRtbldkS3UzS3FvcThvc05ic21kLVd1bldjY005N3lOVFp5WFV1QnV6RWV2NF9R?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-24",
@@ -199,11 +222,11 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T13:54:00+00:00",
-   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie - RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
+   "ts": "2026-12-23T14:49:00+00:00",
+   "titel": "Shell to Exit Silicon Ranch, Completes Sprng Energy Sale",
    "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
+   "quelle": "Rigzone",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbGhLeVBqLWZyNDNodXozZENWOFI2Vlp0VURlRTdYNU9vWDhxQ3pCN3lHdmZVZ2ZockpxZms4WFZ5M25kZWVaY0JJX0YyWEc5eWJLVjZsdkVlV3k1SmlpMXRNMGdYZEJndkllSnNJV2xQS1c4LUE3RkpnSjNoU2ZXMGNsQ0NMZlRaU25rLWhadjJYcGg4VkMyVTcwdVZ6ZnlfeE5IRHhqVFBFa3RxSXBxWXJR?oc=5",
    "teaser": ""
   },
   {
@@ -272,35 +295,6 @@
    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
    "teaser": "",
    "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T19:30:12+00:00",
-   "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
-   "region": "Industrie",
-   "quelle": "OnVista",
-   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T18:31:57+00:00",
-   "titel": "Shell reshapes power portfolio with two divestments",
-   "region": "Industrie",
-   "quelle": "Oil & Gas Journal",
-   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdjYzcG5aNGlRdEhfNWZvNkJPQW1LRlhhU0ZsN0lwSFE4ZlJYeXVvR3E1TnhCWEtwTUlqbVp4WmRPVUFORzVkNjhWY3RTVjlubzk3cG82cVpKUFIwYUNGdkthSEhZZHZ1aGNsb1ZBblRveFBndkV2UVBPaGMyZGs4R1JoOXNLM2lyTC10X0VRY1draEJwYmlKZ1V3UW0teVhiYThFSU5B?oc=5",
-   "teaser": "",
-   "titel_de": "Shell gestaltet sein Energieportfolio mit zwei Veräußerungen neu"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T17:30:00+00:00",
-   "titel": "Shell Ditches More Renewable Energy Assets",
-   "region": "Industrie",
-   "quelle": "Crude Oil Prices Today | OilPrice.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPQkQtZjVpRXNBQnY3YXY4MU9tcm1NanJoTm5hSV85N01vbTlFQUU2andrS3pydE5sV0FJWDNpT2lCclM4ZENoc2pSVVBrd2dnWmVkUUthbzktSHFkOVhGYzB1VElGSzJwU09kVHBOdDU0Vzl5RllYMjJUSk5oSGVGamVYUkJGakVpTlJnZEtXOHVuWUNqZTJQUE9fbF9za2vSAaQBQVVfeXFMUHBZR3JxRUhPTFBCQVVRMndEcEpSZDJ2aGRyRWpIMk9jcGtPWUxNRGxtOERHZUNYOFFsVnA5dXlOVEhoY3IydFV1OE9Dd1NWaDU1Nk9TdmRzOTVVQ1ZNSUhBVHlKYVJ4al9JTEFEWHdqRkNUaTN1a0QyZ3RIR2JqNjZGeUJ4QmJMdkFZRXEyWmFuamc0WTNMWDA5VGFvMWhjOFI4eUk?oc=5",
-   "teaser": "",
-   "titel_de": "Shell veräußert weitere Anlagen für erneuerbare Energien"
   },
   {
    "datum": "2026-12-22",
@@ -375,6 +369,15 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T08:50:12+00:00",
+   "titel": "Siemens Energy-Aktie: Das muss es nicht gewesen sein!",
+   "region": "Industrie",
+   "quelle": "Finanztrends",
+   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNOEhpc3ctY20wcVNUUjFLVDBkeVFvN0dUNS1TcUljV3V0MkZBR2txVkw1Z0pRTldYdVlKYWtVNzBQS2dHTHFpcER3R2dmeGpkLUNoaTlDU0VHMzktOEUyaU1sYzlhQUY5VFpXM0RDbUJLR3pOS1cxZHVWVWR2UWpYNzNrbFE?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-21T23:00:00+00:00",
    "titel": "Hohes Wettbewerbsniveau bei der Ausschreibung für PV-Freiflächenanlagen zum Gebotstermin 1. Dezember 2026",
    "region": "Deutschland",
@@ -392,28 +395,6 @@
    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONVMzUGMxY2x2bVUtcERKSjNkazdoWjVKVzBGZGN4eUowdDI1RmxERzFvUGJEVVJuMDlNa3BzcDV0bFBuekdkd3gtekNoMUItbGtzdzNYeFBvQkFoT1EtVkxGSGdXVzlGaG1FSlg3TWtEWVhhODY2aS01UmVuMDBMZWMwcHlwTTVpejlJRlRXNUJZbGlYNTRSZENWendQa2pVR0dVeTFIcw?oc=5",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T12:10:52+00:00",
-   "titel": "What the Democratic Republic of the Congo’s 2035 climate pledge means for forests",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/what-the-democratic-republic-of-the-congos-2035-climate-pledge-means-for-forests",
-   "teaser": "The Democratic Republic of the Congo (DRC) has pledged to cut its greenhouse gas emissions by 21% by 2035. The…",
-   "titel_de": "Was das Klimaversprechen der Demokratischen Republik Kongo für 2035 für die Wälder bedeutet",
-   "teaser_de": "Die Demokratische Republik Kongo (DRK) hat sich verpflichtet, ihre Treibhausgasemissionen bis 2035 um 21 % zu senken. Die…"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T10:26:32+00:00",
-   "titel": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future",
-   "region": "Europa",
-   "quelle": "Clean Energy Wire",
-   "url": "https://www.cleanenergywire.org/news/preview-2027-implementation-and-affordability-energy-plans-will-shape-merz-governments-future",
-   "teaser": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future b.wehrmann Fri, 18 Dec 2026 - 11:26",
-   "titel_de": "Vorschau 2027: Die Umsetzung und Bezahlbarkeit der Energiepläne wird die Zukunft der Regierung Merz prägen",
-   "teaser_de": "Vorschau 2027: Umsetzung und Bezahlbarkeit der Energiepläne werden die Zukunft der Merz-Regierung prägen b.wehrmann Fr, 18.12.2026 - 11:26 Uhr"
   },
   {
    "datum": "2026-12-10",
