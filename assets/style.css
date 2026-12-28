@@ -86,7 +86,6 @@ background:#000 url(blitz-quer.webp) center/cover;filter:brightness(.75)}
 :is(.dot,.live):is(.on,.aus){background:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 22%,transparent)}
 :is(.dot,.live).on::before{content:"";position:absolute;inset:calc(-1*var(--pw));border-radius:50%;border:1.5px solid var(--pc);opacity:0;pointer-events:none;will-change:transform,opacity;animation:welle 2.6s cubic-bezier(.2,.7,.3,1) infinite}
 @keyframes welle{0%{transform:scale(.4);opacity:0}12%{opacity:.85}70%,100%{transform:scale(1);opacity:0}}
-@media(prefers-reduced-motion:reduce){:is(.dot,.live)::before,:is(.dot,.live)::after{animation:none!important}}
 @media(max-width:720px){
   html{scroll-padding-top:16px}
 }
@@ -424,8 +423,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .js .sec-h.rv.in h2{clip-path:inset(0 0 -12% 0)}
 .still .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 .still .sec-h h2{clip-path:none!important}
-.still *{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgb(var(--pl,14 14 20)/.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
 .sec-h{text-shadow:0 1px 20px rgb(var(--hof)/.6)}.bg-note{color:var(--mute)}
@@ -679,8 +676,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .js .sec-h.rv.in h2{clip-path:inset(0 0 -12% 0)}
 .still .rv{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 .still .sec-h h2{clip-path:none!important}
-.still *{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;filter:none;transition:none}.js .sec-h.rv h2{clip-path:none}*{animation:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.news,.foot,.nbar{background:rgb(var(--pl,14 14 20)/.9)}}
 @media(max-width:620px){.globe-c .heat-leg .bar{flex:1 1 80px}.heat-leg .hint{margin-left:0;width:100%}}
 .sec-h{text-shadow:0 1px 20px rgb(var(--hof)/.6)}.bg-note{color:var(--mute)}
@@ -839,7 +834,6 @@ ul.vgl .e{font:500 13px var(--mono);text-align:right;color:var(--y)}
 .kw-c.on .kw-glass{stroke:rgb(var(--we)/.6)}
 .kw-c.on .kw-cap{fill:rgb(var(--we)/.25)}
 #kw-sum .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
-@media(prefers-reduced-motion:reduce){.kw-in{transform:none;transition:none}}
 
 /* Tanken & Heizen: Liter als Glaszylinder (gleiches Bild wie die Gasspeicher) */
 #liters.tanks{grid-template-columns:repeat(3,1fr)}

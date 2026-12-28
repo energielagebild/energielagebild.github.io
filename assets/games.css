@@ -90,7 +90,6 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .gm{padding:0;align-items:stretch}
   .gm-panel{border-radius:0;border:0}
 }
-@media(prefers-reduced-motion:reduce){html.gm-go body>*,.gm,.gm-panel{transition:none!important}.play-btn.play-edge,.play-btn.play-edge *{animation:none!important}}
 .gm-h{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 18px 10px}
 .gm-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .gm-t b{font:650 clamp(19px,2.4vw,23px)/1.1 var(--sans);letter-spacing:-.02em}
@@ -406,9 +405,6 @@ html.gm-first .gm-card{animation:gm-card-in .8s cubic-bezier(.22,1,.36,1) both;a
   .gm-stats b{font-size:19px}
   .gm-stats .nx b{font-size:14px}
 }
-@media(prefers-reduced-motion:reduce){
-  .play-btn::before,.play-btn::after,.play-btn .ph,.a-wort i,.a-leit i,.a-leit svg,.a-schaetz .nd,.a-kreuz i{animation:none}
-}
 
 .w-t.h .b,.w-t.p .b{text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .w-t.flip.h .b{animation:w-glow .9s var(--ease) both;animation-delay:calc(var(--d,0ms) + 250ms)}
@@ -484,7 +480,6 @@ html.gm-mv .play-home,html.gm-mv .play-home *,html.gm-mv .play-home::before,html
 .play-btn.pb-fab:active{transform:scale(.92)}
 @keyframes pf-bob{0%,84%,100%{rotate:0deg;scale:1}88%{rotate:-14deg;scale:1.12}92%{rotate:10deg}96%{rotate:-4deg;scale:1}}
 html.gm-prep .play-btn.pb-fab,html.gm-prep .play-btn.pb-fab *,html.gm-prep .play-btn.pb-fab::before,html.gm-prep .play-btn.pb-fab::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.play-btn.pb-fab,.play-btn.pb-fab *{animation:none!important}}
 @media(max-width:720px){
   /* oben rechts neben dem Titel wie auf der Technik-Seite, unten läge der Knopf auf der Tastatur von Stromwort */
   .play-btn.play-home{top:calc(12px + var(--st,env(safe-area-inset-top)));transform:none;left:auto;right:12px;bottom:auto;height:40px;padding:0 12px 0 10px;gap:5px;border-radius:999px}

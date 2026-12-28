@@ -3,10 +3,11 @@
    Dazu gehört je eine Taktkarte (blitz-…-takt.webp): links, zu welchem der äußeren vier Blitze eine Stelle gehört,
    rechts grün ihr Weg vom Ursprung des Blitzes und rot der Anteil des fünften Blitzes, der durch die Mitte geht. Damit schlägt jeder Blitz für sich ein: Licht läuft den Kanal entlang, flackert zwei-, dreimal
    auf und glimmt nach. Am Zeiger leuchten die Blitze ebenfalls auf. Darüber liegt das Glas (glass.js), das dieselbe Szene
-   am Rand bricht. Ohne WebGL zeigt .bg-fallback (style.css) dasselbe Bild unbewegt. */
+   am Rand bricht. Sind die Animationen aus (ruhe.js), steht das Bild: blitz-…-scharf.webp enthält dieselben Blitze ohne jedes Leuchten.
+   Ohne WebGL zeigt .bg-fallback (style.css) dasselbe Bild unbewegt. */
 const cv = document.getElementById('bg');
 const root = document.documentElement;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('still');
+let reduce = RUHE.an;
 const gl = cv && (cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power', preserveDrawingBuffer: false }));
 
 if (gl) {
@@ -64,18 +65,18 @@ vec3 scene(vec2 fc){
        uK hält Maßstab und Mitte am sichtbaren Bereich, damit das Glas dieselbe Stelle trifft. */
     let K = 1; const Z = [1, 1];
     /* Das Bild wird einmal hochwertig auf Bildschirmgröße gerechnet und dann 1:1 gezeichnet: scharfe Linien ohne Flimmern */
-    const bild = { quer: null, hoch: null }, tafel = document.createElement('canvas'); let version = 0, masz = '', takt = null;
+    const bild = {}, tafel = document.createElement('canvas'); let version = 0, masz = '', takt = null;
     const art = () => (innerWidth / innerHeight < .8 ? 'hoch' : 'quer');
     const hole = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-    const lade = (a) => bild[a] || (bild[a] = Promise.all([hole(`assets/blitz-${a}.webp`), hole(`assets/blitz-${a}-takt.webp`)]));
+    const lade = (a, s) => bild[a + s] || (bild[a + s] = Promise.all([hole(`assets/blitz-${a}${s ? '-scharf' : ''}.webp`), hole(`assets/blitz-${a}-takt.webp`)]));
     const textur = (nr) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + nr); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); };
     textur(1); textur(0); gl.uniform1i(U.uImg, 0); gl.uniform1i(U.uTakt, 1);
     const maxT = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
     const setze = async () => {
-      const a = art(), [i, tk] = await lade(a); if (a !== art()) return;
+      const a = art(), s = reduce, [i, tk] = await lade(a, s); if (a !== art() || s !== reduce) return;
       const A = i.naturalWidth / i.naturalHeight, ch = cv.clientHeight || innerHeight, hoehe = Math.max(ch / innerHeight, innerWidth / innerHeight / A);
       const d = Math.min(2, devicePixelRatio || 1), w = Math.min(maxT, i.naturalWidth, Math.round(hoehe * A * innerHeight * d)), hh = Math.round(w / A);
-      Z[0] = hoehe * A; Z[1] = hoehe; const m = a + w; if (m === masz) return; masz = m;
+      Z[0] = hoehe * A; Z[1] = hoehe; const m = a + s + w; if (m === masz) return; masz = m;
       tafel.width = w; tafel.height = hh; const g = tafel.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, hh);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, tafel);
       gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tk); gl.activeTexture(gl.TEXTURE0);
@@ -100,7 +101,7 @@ vec3 scene(vec2 fc){
     addEventListener('pointermove', (e) => { [tmx, tmy] = toP(e.clientX, e.clientY); if (!hasP) { hasP = true; trail.forEach((t) => { t[0] = tmx; t[1] = tmy; }); pmx = tmx; pmy = tmy; } }, { passive: true });
     document.addEventListener('pointerleave', () => { hasP = false; });
 
-    let last = 0; const t0 = performance.now();
+    let last = 0, raf = 0; const t0 = performance.now();
     /* Kamera-Schwenk: dieselbe Kurve wie der Seitenwechsel in games.css (easeInOutQuart) */
     let cam = 0, camFrom = 0, camTo = 0, camT0 = 0, camMs = 1;
     /* dieselbe cubic-bezier wie --gm-ez in games.css, damit Hintergrund und Seite exakt gleich laufen */
@@ -131,6 +132,7 @@ vec3 scene(vec2 fc){
     /* hell: 0 = Dark Mode, 1 = Light Mode; ohne View Transitions (licht.js) wandert der Wert weich */
     let hell = root.classList.contains('hell') ? 1 : 0;
     const frame = (now) => {
+      raf = 0;
       if (!document.hidden && version) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */
         /* Spur: Kopf direkt am Zeiger, Glieder folgen frameraten-unabhängig */
@@ -138,23 +140,30 @@ vec3 scene(vec2 fc){
         for (let i = 1; i < 6; i++) { const k = 1 - Math.exp(-dt * (26 - i * 3)); trail[i][0] += (trail[i - 1][0] - trail[i][0]) * k; trail[i][1] += (trail[i - 1][1] - trail[i][1]) * k; }
         const sp = Math.hypot(tmx - pmx, tmy - pmy) / Math.max(dt, 1e-3); pmx = tmx; pmy = tmy;
         energy += ((hasP ? Math.min(1, .25 + sp * .45) : 0) - energy) * (1 - Math.exp(-dt * (sp > .05 ? 10 : 2.5)));
-        for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = energy * (.30 - i * .042); }
+        for (let i = 0; i < 6; i++) { P[i * 3] = trail[i][0]; P[i * 3 + 1] = trail[i][1]; P[i * 3 + 2] = reduce ? 0 : energy * (.30 - i * .042); }
         gl.uniform3fv(U.uP, P);
-        gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uK, K); gl.uniform1f(U.uT, (now - t0) / 1000); gl.uniform2f(U.uZ, Z[0], Z[1]);
+        gl.uniform2f(U.uR, cv.width, cv.height); gl.uniform1f(U.uK, K); gl.uniform1f(U.uT, reduce ? 0 : (now - t0) / 1000); gl.uniform2f(U.uZ, Z[0], Z[1]);
         { const k = Math.min(1, (performance.now() - camT0) / camMs); cam = camFrom + (camTo - camFrom) * (reduce ? 1 : eio(k)); }
         gl.uniform1f(U.uX, cam);
-        if (reduce) F.fill(.25); else blitze((now - t0) / 1000);
+        if (reduce) { F.fill(.1); L.fill(-1); } else blitze((now - t0) / 1000);
         gl.uniform4fv(U.uF, vier(F)); gl.uniform4fv(U.uL, vier(L)); E[0] = F[4]; E[1] = L[4]; gl.uniform2fv(U.uE, E);
         { const z = root.classList.contains('hell') ? 1 : 0; hell = root.classList.contains('licht-weich') ? hell + (z - hell) * (1 - Math.exp(-dt * 5)) : z; SC.hell = hell; gl.uniform1f(U.uHell, hell); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        SC.q = Q; SC.t = (now - t0) / 1000; SC.v = version; SC.x = cam; if (SC.draw) SC.draw(now);
+        SC.q = Q; SC.t = reduce ? 0 : (now - t0) / 1000; SC.v = version; SC.x = cam; if (SC.draw) SC.draw(now);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }
       }
-      if (!reduce) requestAnimationFrame(frame);
+      if (!reduce) raf = requestAnimationFrame(frame);
     };
+    const los = () => { if (reduce) frame(performance.now()); else raf = raf || requestAnimationFrame(frame); };
     /* erst zeichnen, wenn das Bild da ist; bis dahin steht dasselbe Bild als .bg-fallback. Ohne Bewegung genügt ein Standbild. */
-    setze().then(() => { if (reduce) frame(performance.now()); else requestAnimationFrame(frame); }, (e) => console.info('Hintergrundbild fehlt.', e));
-    if (reduce) addEventListener('licht', () => frame(performance.now()));
+    setze().then(los, (e) => console.info('Hintergrundbild fehlt.', e));
+    addEventListener('licht', () => { if (reduce) los(); });
+    /* Animationen aus oder an: erst das passende Bild holen, dann in einem Zug wechseln. Das Standbild steht in voller Auflösung. */
+    addEventListener('ruhe', () => {
+      reduce = SC.reduce = RUHE.an; last = 0;
+      if (reduce) { cancelAnimationFrame(raf); raf = 0; Q = 1; size(); frame(performance.now()); }
+      setze().then(los, los);
+    });
     addEventListener('resize', () => { size(); setze().then(() => { if (reduce) frame(performance.now()); }, () => {}); });
   } catch (e) { console.info('Hintergrund ohne WebGL.', e); }
 }

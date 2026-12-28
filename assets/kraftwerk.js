@@ -31,7 +31,7 @@ const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let MOTION = true;
 const inView = (el) => { if (!el.isConnected || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-try { MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && localStorage.getItem('lagebild-motion') !== 'off'; } catch (e) { /* */ }
+if (window.RUHE) { MOTION = !RUHE.an; addEventListener('ruhe', () => { MOTION = !RUHE.an; }); }
 
 /* ---------- Bedienfeld je Anlage: Regler, Kurve, Anzeigen ---------- */
 const row = (l, v, u) => [l, v, u];
@@ -109,6 +109,7 @@ function mountPlant(A, host, zurueckZu) {
         <div class="pp-read"></div>
       </div>`;
   host.append(card);
+  if (window.RUHE) RUHE.knopf(card.querySelector('.c-h'));
   if (window.LICHT) LICHT.knopf(card.querySelector('.c-h')); /* nur im Vollbild zu sehen, sonst gilt der Schalter der Technik-Seite */
   const ORDER = A.order;
   const stage = card.querySelector('.pp-stage'), info = card.querySelector('.pp-info'), dots = card.querySelector('.pp-dots');
@@ -270,7 +271,7 @@ function mountPlant(A, host, zurueckZu) {
   // Anlagen mit Zeitverlauf (Speicher): Zustand läuft weiter, solange die Karte sichtbar ist
   if (C.live) {
     let t0 = 0, on = false;
-    const tick = (t) => { if (!on) return; const dt = t0 ? Math.min(0.1, (t - t0) / 1000) : 0; t0 = t; show(C.step(+ws.value, dt)); requestAnimationFrame(tick); };
+    const tick = (t) => { if (!on) return; const dt = t0 && MOTION ? Math.min(0.1, (t - t0) / 1000) : 0; t0 = t; show(C.step(+ws.value, dt)); requestAnimationFrame(tick); };
     const start = () => { if (!on) { on = true; t0 = 0; requestAnimationFrame(tick); } };
     new IntersectionObserver((es) => { if (es[0].isIntersecting) start(); else on = false; }).observe(card);
     setInterval(() => { if (!on && !document.hidden && inView(card)) start(); }, 600);
@@ -465,7 +466,7 @@ function build(T, { card, stage, dots, onPick, A }) {
     return u;
   };
   const V3 = (x, y, z) => new T.Vector3(x, y, z);
-  const mdl = MODELS[A.id]({ T, D, M, renderer, world, scene, sun, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, flow, PARTS, V3, MOTION, XR });
+  const mdl = MODELS[A.id]({ T, D, M, renderer, world, scene, sun, mesh, reg, span, box, cylX, at, annulus, instRing, bolts, flow, PARTS, V3, get MOTION() { return MOTION; }, XR });
   // Farbskala unten links, wenn das Modell eine liefert: { titel, werte: () => [von, bis] in m/s oder null }
   const leg = mdl.legende ? stage.appendChild(Object.assign(document.createElement('div'), { className: 'pp-leg' })) : null; let legAlt = '';
   const skala = () => { const w = mdl.legende.werte(), s = w ? w.map((x) => fmt(x, 1)).join('|') : ''; if (s === legAlt) return; legAlt = s; leg.classList.toggle('vis', !!w); if (w) leg.innerHTML = `<b>${esc(mdl.legende.titel)}</b><span>langsam<em>${fmt(w[0], 1)} m/s</em></span><i></i><span>schnell<em>${fmt(w[1], 1)} m/s</em></span>`; };
@@ -506,7 +507,7 @@ function build(T, { card, stage, dots, onPick, A }) {
   camera.position.copy(HOME.p); controls.target.copy(HOME.t); controls.update();
   const MAXD = controls.maxDistance;
   let fly = null;
-  function flyTo(t, p, ms = 1100) { landen(); fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
+  function flyTo(t, p, ms = 1100) { if (!MOTION) ms = 1; landen(); fly = { t0: performance.now(), ms, a: { t: controls.target.clone(), p: camera.position.clone() }, b: { t, p } }; needs = true; }
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const tmpBox = new T.Box3(), tmpV = new T.Vector3(), tmpS = new T.Sphere();
   function partBox(id) {
@@ -631,10 +632,11 @@ function build(T, { card, stage, dots, onPick, A }) {
     if (pf.n >= 60) { const avg = pf.s / pf.n; pf.n = 0; pf.s = 0;
       if (avg > 1 / 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
       else if (avg < 1 / 100 && dpr < DPR) { dpr = Math.min(DPR, dpr + 0.25); renderer.setPixelRatio(dpr); resize(); } }
-    mdl.tick(dt, now); if (leg) skala();
+    const zug = MOTION ? dt : 20; // ohne Animationen ist jede Stellung sofort erreicht, nichts läuft nach
+    mdl.tick(zug, now); if (leg) skala();
     // Nachtansicht: Licht weich herunterfahren, das Modell schaltet seine eigene Beleuchtung dazu
     if (night !== nightT) {
-      night = nightT > night ? Math.min(nightT, night + dt * 1.2) : Math.max(nightT, night - dt * 1.2);
+      night = nightT > night ? Math.min(nightT, night + zug * 1.2) : Math.max(nightT, night - zug * 1.2);
       const n = night * night * (3 - 2 * night);
       sun.intensity = 2.6 * (1 - 0.97 * n); rim.intensity = 0.45 * (1 - 0.5 * n); hemi.intensity = (env ? 0.6 : 0.35) * (1 - 0.6 * n);
       scene.environmentIntensity = 0.75 * (1 - 0.93 * n); mdl.night(n);
@@ -653,8 +655,8 @@ function build(T, { card, stage, dots, onPick, A }) {
     // Hüllen (Gondel, Container) durchsichtig, sobald man nahe ist oder ein Innenteil gewählt hat
     if (shells.length) {
       const xr = mdl.xray ? mdl.xray(camera, selId, INNER, xForce) : 0, tgt = xForce ? 1 : xr; // Knopf „Innenleben“ erzwingt die Röntgensicht
-      xray += (tgt - xray) * Math.min(1, dt * 5); XR.value = xray;
-      if (mdl.schnitt) mdl.schnitt(xray, camera, dt);
+      xray += (tgt - xray) * Math.min(1, zug * 5); XR.value = xray;
+      if (mdl.schnitt) mdl.schnitt(xray, camera, zug);
       for (const s of shells) {
         if (s.userData.schnitt) { s.castShadow = xray < 0.05; continue; } // Hallenhülle: wird geschnitten statt durchsichtig
         for (const m of [].concat(s.material)) m.depthWrite = xray < 0.5; s.castShadow = xray < 0.5;
@@ -707,7 +709,7 @@ function build(T, { card, stage, dots, onPick, A }) {
    „Stadtfenster“ (Glasturm um den Schornstein, Nordostende), Mehrzweckgebäude mit Fernwärmestation, Wärmespeicher.
    ===================================================================== */
 function modelGas(c) {
-  const { T, D, M, world, mesh, reg, span, at, flow, V3, XR, MOTION } = c;
+  const { T, D, M, world, mesh, reg, span, at, flow, V3, XR } = c;
   const SY = 8.5, TAU = Math.PI * 2; // Wellenmitte über Gelände
   const steel = M.steel(), con = M.concrete(); con.vertexColors = false; con.color.set(0xa9a59d);
   const lagging = M.cab(); lagging.color.set(0xd4d7db); lagging.metalness = 0.55; lagging.roughness = 0.38; // Blechverkleidung (Aluminium)
@@ -1818,7 +1820,6 @@ const areaHTML = (a, i) => {
 
 function page() {
   if (document.getElementById('technik-seite')) return;
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h = document.documentElement;
   /* Randknopf links (Handy: runder Knopf unten links) */
   const btn = document.createElement('button');
@@ -1851,6 +1852,7 @@ function page() {
       </div>
     </div>`;
   /* Light Mode: Schalter im Kopf der Karte, am PC in der Leiste, sobald sie da ist */
+  if (window.RUHE) { RUHE.knopf(pg.querySelector('.tk-h'), pg.querySelector('.tk-sw'), 'tk-lh'); RUHE.knopf(pg.querySelector('.tk-bar'), null, 'tk-rb'); }
   if (window.LICHT) { LICHT.knopf(pg.querySelector('.tk-h'), pg.querySelector('.tk-sw'), 'tk-lh'); LICHT.knopf(pg.querySelector('.tk-bar'), null, 'tk-lb'); }
   document.body.appendChild(pg);
   const hubs = [...pg.querySelectorAll('.tk-hub')], vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
@@ -1865,7 +1867,7 @@ function page() {
   const moveInd = (sanft = true) => {
     const b = links.querySelector('.on'); if (!b || !b.offsetWidth) return;
     ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`;
-    if (links.scrollWidth > links.clientWidth + 4) links.scrollTo({ left: b.offsetLeft - links.clientWidth / 2 + b.offsetWidth / 2, behavior: sanft && !RM ? 'smooth' : 'auto' });
+    if (links.scrollWidth > links.clientWidth + 4) links.scrollTo({ left: b.offsetLeft - links.clientWidth / 2 + b.offsetWidth / 2, behavior: sanft && !!MOTION ? 'smooth' : 'auto' });
   };
   /* Leiste oben (Handy unten): in jedem Bereich und jeder Anlage, nicht in der Übersicht. In einer Anlage dazu der Umschalter auf die anderen Modelle des Bereichs */
   function menu() {
@@ -1917,7 +1919,7 @@ function page() {
   const travel = (dir, ms, done) => {
     const W = pg.getBoundingClientRect().width || innerWidth;
     fly.forEach((a) => a.cancel());
-    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: RM ? 1 : ms, easing: EZ, fill: 'forwards' };
+    const from = dir > 0 ? 0 : 1, to = dir > 0 ? 1 : 0, o = { duration: !MOTION ? 1 : ms, easing: EZ, fill: 'forwards' };
     const panel = pg.querySelector('.tk-panel');
     fly = pageEls().map((e) => e.animate([{ translate: `${W * from}px 0` }, { translate: `${W * to}px 0` }], o));
     fly.push(pg.animate([{ translate: `${-W * (1 - from)}px 0` }, { translate: `${-W * (1 - to)}px 0` }], o));
@@ -1926,8 +1928,8 @@ function page() {
     Promise.all(fly.map((a) => a.ready)).then(() => requestAnimationFrame(() => {
       const st = document.timeline.currentTime;
       fly.forEach((a) => { a.startTime = st; });
-      if (window.bgCam) window.bgCam(-to * W / innerWidth, RM ? 1 : ms, st);
-      if (window.bandCam) window.bandCam(-dir * W, RM ? 1 : ms, st);
+      if (window.bgCam) window.bgCam(-to * W / innerWidth, !MOTION ? 1 : ms, st);
+      if (window.bandCam) window.bandCam(-dir * W, !MOTION ? 1 : ms, st);
       fly[0].finished.then(done, () => {});
     }));
   };

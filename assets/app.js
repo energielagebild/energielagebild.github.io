@@ -7,8 +7,7 @@
   const LIVE = (document.querySelector('meta[name="live-proxy"]') || {}).content || '';
   const ECL = LIVE ? LIVE + '/ec' : EC;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* privat */ } } };
-  const MOTION = matchMedia('(prefers-reduced-motion: no-preference)').matches && store.get('lagebild-motion') !== 'off';
-  if (!MOTION) document.documentElement.classList.add('still');
+  let MOTION = !RUHE.an; /* alle Animationen an oder aus (ruhe.js) */
   const S = { ct: store.get('lagebild-ct') === '1', auto: store.get('lagebild-auto') !== 'off', q: '', k: [], mix: null, preis: null, ee30: null, jahr: [], erz: [], welt: [], europa: null, news: [], meta: null, vb: null, region: '', live: { mix: false, preis: false }, freq: { rows: [], live: false, at: null, endpoint: null, quelle: 'ec' } };
   const once = new Set();
   const first = (key) => { if (!MOTION || once.has(key)) return false; once.add(key); return true; };
@@ -413,14 +412,17 @@
     /* außerhalb des Bildes nicht zeichnen */
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { fc.off = !e.isIntersecting; if (!fc.off && !fc.raf && fc.cv && MOTION) fc.tick(); }).observe(box);
     /* Die Zahl in Leiste und Laufband läuft dabei im Sekundentakt weiter, mit demselben Versatz wie der Graph */
-    setInterval(() => { if (!fc.off || document.hidden || !S.freq.live) return; const z = Date.now() / 1000 - (fc.D || 60); const r = S.freq.rows.filter((x) => x.t <= z).pop(); if (r) freqText(r.hz, r.t); }, 1000);
+    setInterval(() => { if ((MOTION && !fc.off) || document.hidden || !S.freq.live) return; const z = Date.now() / 1000 - (fc.D || 60); const r = S.freq.rows.filter((x) => x.t <= z).pop(); if (r) freqText(r.hz, r.t); }, 1000);
   }
   function paintFreq() {
     const cv = fc.cv; if (!cv) return; const box = cv.parentNode;
+    /* ohne Animationen rückt der Graph nur alle 30 Sekunden nach, die Zahl bleibt live */
+    if (!MOTION && fc.key === (box.clientWidth || 300) + '|' + HELL() && performance.now() - fc.ruhig < 3e4) return;
     const W = box.clientWidth || 300, H = box.clientWidth < 500 ? 190 : 240, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const rs = S.freq.rows; if (rs.length < 2) return;
+    if (!MOTION) { fc.ruhig = performance.now(); fc.key = W + '|' + HELL(); }
     const lastT = rs[rs.length - 1].t;
     // Anzeige-Uhr gleitet zum neuesten Wert (nie rückwärts); kommen Werte im Paket, scrollt der Graph weich nach.
     const pn = performance.now(), dt = fc.pt ? Math.min(0.25, (pn - fc.pt) / 1000) : 1; fc.pt = pn;
@@ -428,7 +430,7 @@
        um so viel verzögert, dass bis zum nächsten Paket der Quelle immer Werte da sind. */
     const nowS = Date.now() / 1000;
     const wantD = Math.max(8, Math.min(600, Math.max(...(fc.gaps.length ? fc.gaps : [nowS - lastT + 75])) + 4));
-    if (fc.D == null) fc.D = wantD; fc.D += (wantD - fc.D) * Math.min(1, dt * .15);
+    if (fc.D == null) fc.D = wantD; fc.D += (wantD - fc.D) * (MOTION ? Math.min(1, dt * .15) : 1);
     let tNow = Math.min(nowS - fc.D, lastT);
     if (fc.tShow != null && tNow < fc.tShow && fc.tShow - tNow < 30) tNow = fc.tShow; // nie rückwärts
     fc.tShow = tNow;
@@ -439,7 +441,7 @@
     if (vis.length < 2) return;
     if (pn - fc.txt > 250) { fc.txt = pn; const hd = vis[vis.length - 1]; freqText(hd.hz, hd.t); }
     /* Skala immer symmetrisch um 50 Hz; sie passt sich weich an die größte Abweichung an */
-    const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.3; fc.ext += (want - fc.ext) * 0.04; const ext = fc.ext;
+    const want = Math.max(0.05, ...vis.map((r) => Math.abs(r.hz - 50))) * 1.3; fc.ext += (want - fc.ext) * (MOTION ? 0.04 : 1); const ext = fc.ext;
     const X = (t) => m.l + (t - t0) / FREQ_WIN * (W - m.l - m.r), Y = (hz) => m.t + (1 - (hz - 50 + ext) / (2 * ext)) * (H - m.t - m.b);
     const y0 = Y(50);
     // Raster und Beschriftung links wie beim Börsenpreis
@@ -1307,6 +1309,7 @@
   function rotAdd(g, cx, cy, speed) { const o = { g, cx, cy, speed, a: Math.random() * 120 }; ROT.push(o); const host = g.ownerSVGElement || g; host.__vis = !rotIO; if (rotIO) rotIO.observe(host); rotStart(); return o; }
   function rotStart() { if (!rotRAF && MOTION) { rotLast = performance.now(); rotRAF = requestAnimationFrame(rotTick); } }
   function rotTick(now) {
+    if (!MOTION) { rotRAF = 0; return; }
     const dt = Math.min(.1, (now - rotLast) / 1000); rotLast = now; let any = false;
     for (let i = ROT.length - 1; i >= 0; i--) { const o = ROT[i]; if (!o.g.isConnected) { ROT.splice(i, 1); continue; } const host = o.g.ownerSVGElement; if (!host || !host.__vis) continue; any = true;
       o.cur = o.cur == null ? o.speed : o.cur + (o.speed - o.cur) * Math.min(1, dt * 2.5); o.a = (o.a + o.cur * dt) % 360; o.g.setAttribute('transform', `rotate(${o.a.toFixed(2)} ${o.cx} ${o.cy})`); }
@@ -1554,7 +1557,7 @@
     g.append(gv);
     const eq = el('div', 'co2-eq'); box.append(ctr, sub, g, eq); fluss(g, { weich: 7, weite: 13, glimmen: .22, mass: 40 });
     const tick = () => { if (!num.isConnected) return; const now = Date.now(); const v = tot + Math.max(0, (now - tEnd) / 3.6e6) * rate; num.textContent = nf(Math.floor(v), 0); eq.textContent = `So viel wie ${nf(Math.round(v / .0154 / 1000) * 1000, 0)} Autofahrten mit einem Benziner über je 100 km.`; };
-    tick(); clearInterval(CO2T); CO2T = setInterval(() => { if (!document.hidden && box.closest('.sec') && !box.closest('.sec').classList.contains('idle')) tick(); }, 120);
+    tick(); clearInterval(CO2T); let zuletzt = Date.now(); CO2T = setInterval(() => { if (!MOTION && Date.now() - zuletzt < 6e4) return; zuletzt = Date.now(); if (!document.hidden && box.closest('.sec') && !box.closest('.sec').classList.contains('idle')) tick(); }, 120);
     const nt = $('#co2-note'); if (nt) nt.textContent = `Gerechnet aus dem Strommix bis ${lr.t} Uhr, danach mit der letzten Rate fortgeschrieben. Emissionsfaktoren: Braunkohle 1,09, Steinkohle 0,83, Erdgas 0,40 t CO₂ je MWh. Biomasse zählt als klimaneutral.`;
   }
 
@@ -2099,7 +2102,7 @@
   const TH = { t0: 0, raf: 0, io: null, key: '' };
   function drawThg() {
     const box = $('[data-thg]'); const blk = S.vb && S.vb.thg; if (!box || !blk || !window.d3) return;
-    const key = box.clientWidth + (HELL() ? 'h' : 'd') + JSON.stringify(blk.rows); if (key === TH.key && box.firstChild) return; TH.key = key;
+    const key = box.clientWidth + (HELL() ? 'h' : 'd') + (MOTION ? '' : 's') + JSON.stringify(blk.rows); if (key === TH.key && box.firstChild) return; TH.key = key;
     cancelAnimationFrame(TH.raf); TH.raf = 0; if (TH.io) TH.io.disconnect();
     box.replaceChildren(); box.classList.add('thg');
     /* delta = Veränderung zum Vorjahr in Mt (nicht in Prozent) */
@@ -3219,9 +3222,15 @@
       requestAnimationFrame(segMove); addEventListener('resize', segMove); document.fonts && document.fonts.ready.then(() => { segMove(); });
     }
     $$('[data-info]').forEach((b) => b.addEventListener('click', () => openInfo(b.dataset.info)));
-    const ct = $('#pref-ct'), mo = $('#pref-motion');
+    const ct = $('#pref-ct');
     if (ct) { ct.checked = S.ct; ct.addEventListener('change', () => { S.ct = ct.checked; store.set('lagebild-ct', S.ct ? '1' : '0'); drawAll(); }); }
-    if (mo) { mo.checked = MOTION; mo.addEventListener('change', () => { store.set('lagebild-motion', mo.checked ? 'on' : 'off'); location.reload(); }); }
+    /* Animationen: Knopf in der Leiste, Kästchen in der Fußzeile. Danach alles einmal neu zeichnen, stehend oder bewegt */
+    RUHE.knopf($('#topbar'), $('#topbar .hz')); RUHE.haken($('#pref-motion'));
+    addEventListener('ruhe', () => {
+      MOTION = !RUHE.an; if (band) band.still(!MOTION); if (!MOTION) $$('.rv').forEach(reveal);
+      fc.key = ''; if (MOTION && fc.tick && !fc.raf && !fc.off) fc.tick(); rotStart();
+      requestAnimationFrame(() => setTimeout(drawAll)); /* erst wechselt der Knopf, dann rechnet die Seite */
+    });
     /* Light Mode: Schalter in der Leiste und in der Fußzeile. Nach dem Wechsel alles in den neuen Farben zeichnen, auch was sonst stehen bleibt (Netzkarten) */
     if (window.LICHT) {
       /* Legenden der Netzkarten: ihre Farben stehen als --c im HTML und wechseln wie die Linien */

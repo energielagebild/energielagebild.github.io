@@ -136,7 +136,6 @@ html.pp-lock,html.pp-lock body{overflow:hidden}
   .pp.pp-max .pp-stage{height:calc(72vh - var(--bandh,0px));min-height:0}
   .pp.pp-max .pp-info{max-height:none;margin-top:4px}
 }
-@media(prefers-reduced-motion:reduce){.pp-load span{animation:none}}
 .pp-ws input.pp-bi::-webkit-slider-runnable-track{background:linear-gradient(90deg,#5d6470,rgba(141,149,163,.15) 46%,rgb(var(--we)/.18) 50%,rgb(var(--we)/.15) 54%,var(--weiss,#ffffff))}
 .pp-ws input.pp-bi::-moz-range-track{background:linear-gradient(90deg,#5d6470,rgb(var(--we)/.18) 50%,var(--weiss,#ffffff))}
 .pp-ws input.pp-bi::-moz-range-progress{background:transparent}
@@ -289,7 +288,6 @@ html.gm-prep .tk-edge,html.gm-prep .tk-edge *,html.gm-prep .tk-edge::before,html
   .tk-nav .tk-links{margin-right:74px}
   .tk-nav .tk-body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
 }
-@media(prefers-reduced-motion:reduce){.tk-tile,.tk-bar{animation:none}.tk-ind{transition:none}.play-btn.tk-edge :is(.ph,.rotor){animation:none}}
 
 /* Beschriftungen im Modell */
 .pp-tag{position:absolute;left:0;top:0;max-width:190px;padding:4px 9px 5px;border-radius:9px;background:rgb(var(--pl,10 10 15)/.8);border:1px solid rgb(var(--we)/.16);color:var(--fg);font:400 11px/1.3 var(--sans);text-align:center;opacity:0;transition:opacity .25s ease-out;pointer-events:none}

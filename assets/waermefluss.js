@@ -8,7 +8,7 @@
 window.FLUSS = (() => {
   const root = document.documentElement, KEY = 'lagebild-fluss';
   const lies = () => { try { return localStorage.getItem(KEY) !== 'aus'; } catch { return true; } };
-  let an = lies(), gl = null, U = null, glc = null, raf = 0, zuletzt = 0;
+  let gewollt = lies(), an = gewollt && !RUHE.an, gl = null, U = null, glc = null, raf = 0, zuletzt = 0;
   root.classList.toggle('fluss-aus', !an);
   const FS = `precision highp float;
 varying vec2 v;uniform sampler2D uS,uF;uniform vec2 uG,uD;uniform vec2 uM;uniform float uT,uA,uL;
@@ -144,9 +144,12 @@ void main(){
 
   /* ---- Knopf ---- */
   const knoepfe = new Set();
-  const zeige = () => knoepfe.forEach((b) => { if (b.type === 'checkbox') b.checked = an; else b.setAttribute('aria-checked', String(an)); });
-  const setze = (x) => { an = x; try { localStorage.setItem(KEY, an ? 'an' : 'aus'); } catch {} root.classList.toggle('fluss-aus', !an); zeige(); if (an) alle.forEach((B) => { if (B.sichtbar && !B.fertig) bereite(B); }); los(); if (window.WAERMEBILD) WAERMEBILD.wechsel(); };
-  const knopf = (b) => { if (!b || knoepfe.has(b)) return; knoepfe.add(b); b.addEventListener(b.type === 'checkbox' ? 'change' : 'click', (e) => { e.stopPropagation(); setze(b.type === 'checkbox' ? b.checked : !an); }); zeige(); };
+  const zeige = () => knoepfe.forEach((b) => { if (b.type === 'checkbox') b.checked = gewollt; else b.setAttribute('aria-checked', String(gewollt)); });
+  const setze = (x) => { gewollt = x; try { localStorage.setItem(KEY, x ? 'an' : 'aus'); } catch {} stelle(); };
+  /* ohne Animationen stehen die klaren Einzelfarben da, die Wahl bleibt gemerkt */
+  const stelle = () => { an = gewollt && !RUHE.an; root.classList.toggle('fluss-aus', !an); zeige(); if (an) alle.forEach((B) => { if (B.sichtbar && !B.fertig) bereite(B); }); los(); if (window.WAERMEBILD) WAERMEBILD.wechsel(); };
+  const knopf = (b) => { if (!b || knoepfe.has(b)) return; knoepfe.add(b); b.addEventListener(b.type === 'checkbox' ? 'change' : 'click', (e) => { e.stopPropagation(); setze(b.type === 'checkbox' ? b.checked : !gewollt); }); zeige(); };
+  addEventListener('ruhe', stelle);
   /* derselbe Schalter klein in jeder Karte, in der etwas fließt */
   const anKarte = (e) => {
     const k = e.closest('.c'), kopf = k && k.querySelector('.c-h'); if (!kopf || k.matches('.st-k') || kopf.querySelector('.fl-btn')) return;

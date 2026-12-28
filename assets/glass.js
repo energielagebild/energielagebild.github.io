@@ -223,16 +223,18 @@ if (SC) {
       scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
       let first = true;
       SC.draw = () => {
-        ptr.on += (ptr.want - ptr.on) * .12;
+        ptr.on = SC.reduce ? 0 : ptr.on + (ptr.want - ptr.on) * .12;
         const c = root.classList, away = c.contains('gm-prep') && !c.contains('gm-mv'); /* Hauptseite ist gerade nicht zu sehen */
         if (!away) page.draw(near.values(), ptr);
         sideDraw();
         if (first && !page.lost && SC.v) { first = false; c.add('glw'); }
       };
-      if (SC.reduce) { /* ruhiges Standbild: nur neu zeichnen, wenn sich etwas verschiebt */
-        const again = () => requestAnimationFrame(() => SC.draw());
-        again(); addEventListener('scroll', again, { passive: true }); addEventListener('resize', again); setInterval(again, 500);
-      }
+      /* Animationen aus (ruhe.js): nur neu zeichnen, wenn sich etwas verschiebt. Nach jedem Anlass noch kurz weiter, bis alles an seinem Platz ist. */
+      let bis = 0, raf = 0;
+      const nach = () => { raf = 0; if (!SC.reduce) return; if (SC.draw) SC.draw(); if (performance.now() < bis) raf = requestAnimationFrame(nach); };
+      const wach = () => { if (!SC.reduce) return; bis = performance.now() + 250; raf = raf || requestAnimationFrame(nach); };
+      wach(); ['scroll', 'resize', 'click', 'keydown', 'ruhe', 'licht'].forEach((t) => addEventListener(t, wach, { passive: true, capture: true }));
+      new ResizeObserver(wach).observe(main); setInterval(() => { if (SC.reduce) raf = raf || requestAnimationFrame(nach); }, 1000);
     } else cv.remove();
   } catch (e) { root.classList.remove('glw'); SC.draw = null; document.querySelectorAll('#glas').forEach((c) => c.remove()); console.info('Glas ohne WebGL.', e); }
 }

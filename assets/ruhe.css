@@ -1,0 +1,21 @@
+/* Alle Animationen aus (ruhe.js setzt die Klasse „still“ am html), dazu der Knopf */
+.still{scroll-behavior:auto!important}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+.still .bg-fallback{background-image:url(blitz-quer-scharf.webp)}
+@media(max-aspect-ratio:4/5){.still .bg-fallback{background-image:url(blitz-hoch-scharf.webp)}}
+/* fließende Farben ruhen mit, ihr Schalter hätte keine Wirkung */
+.still .fl-btn,.still .sw:has(#pref-fluss){display:none}
+/* Was sonst erst seine Animation sichtbar macht, steht fertig da */
+.still .gm-toast.on{opacity:1;transform:translate(-50%,0)}
+.still .a-wort i{background:var(--fc)}
+.still .a-leit i{background:var(--gc)}
+.still .a-leit svg{stroke-dashoffset:0}
+.still .mode-ic .bolt-w{opacity:1}
+
+/* ---------- Knopf ---------- */
+.ruhe-k{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;cursor:pointer;color:var(--mute);transition:background .25s,color .25s,transform .15s;-webkit-tap-highlight-color:transparent}
+.ruhe-k svg{width:20px;height:20px}
+.still .ruhe-k{color:var(--fg)}
+@media(hover:hover){.ruhe-k:hover{background:rgb(var(--we)/.1);color:var(--fg)}}
+.ruhe-k:active{transform:scale(.94)}
+.ruhe-k:focus-visible{outline:2px solid var(--fg);outline-offset:0}
