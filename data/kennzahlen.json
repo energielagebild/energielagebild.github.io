@@ -22,11 +22,11 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 35.04,
+  "wert": 32.85,
   "einheit": "€/MWh",
-  "kontext": "Spanne 2–88 €/MWh",
+  "kontext": "Spanne 0–85 €/MWh",
   "bewertung": "neutral",
-  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 27.12.2026",
+  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 28.12.2026",
   "link": "https://www.smard.de/home/marktdaten"
  },
  {
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 87.94,
+  "wert": 87.74,
   "einheit": "$/bbl",
-  "kontext": "-7,9 % in 30 Tagen",
+  "kontext": "-8,1 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 24.12.2026 19:43",
+  "quelle": "ICE Future via Yahoo Finance, 28.12.2026 03:22",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {

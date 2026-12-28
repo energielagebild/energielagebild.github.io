@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T22:45:34Z",
+ "stand": "2026-12-28T02:28:01Z",
  "rows": [
   {
    "datum": "2026-12-27",
@@ -168,6 +168,16 @@
   },
   {
    "datum": "2026-12-24",
+   "ts": "2026-12-24T22:53:28+00:00",
+   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
+   "teaser": "",
+   "titel_de": "ExxonMobil öffnet die Tür für eine Rückkehr nach Venezuela mit einer vorläufigen Vereinbarung mit PDVSA"
+  },
+  {
+   "datum": "2026-12-24",
    "ts": "2026-12-24T20:00:00+00:00",
    "titel": "Japan’s Nuclear Comeback Is Running Out of Time",
    "region": "Welt",
@@ -271,16 +281,6 @@
    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOakFPX2Z5QXJOWFRWM0JEWFJ0MDlkaGZINTN0X2l4anFHbkJwalE3Vkk2XzFTT2tyZDhQTU12YXdGYWlqcUpuanJQbU1RaEREVGNrdUk2cmNfTWdrOWk3SDZNUnZFU2pyWVlSMXB5U1hjRk5ieTl1eE5WR3dXNWRSR3hJa0p6WHJKT2Q1SE9LZmJESUpSVFJnUFZMbjNPbzZscXVJRVRjbDI0cHJlZUl5d1p3RXpMX1pzNFNmN3NZQXVBdVRYUWt2Rkdjbk9kdWt4TDJkbXViOFFycU5KQW9HTE9yQm9ndw?oc=5",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T03:41:23+00:00",
-   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
-   "region": "Industrie",
-   "quelle": "The Maritime Executive",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": "",
-   "titel_de": "BP nutzt den Gewinn aus hohen Energiepreisen, um die Auszahlung von Deepwater Horizon zu finanzieren"
   },
   {
    "datum": "2026-12-23",

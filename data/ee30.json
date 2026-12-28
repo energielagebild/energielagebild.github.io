@@ -1,11 +1,7 @@
 {
- "stand": "2026-12-27T22:45:34Z",
+ "stand": "2026-12-28T02:28:01Z",
  "quelle": "SMARD (Bundesnetzagentur)",
  "rows": [
-  {
-   "datum": "2026-11-27",
-   "anteil": 31.6
-  },
   {
    "datum": "2026-11-28",
    "anteil": 61.5
@@ -120,7 +116,7 @@
   },
   {
    "datum": "2026-12-26",
-   "anteil": 69.8
+   "anteil": 72.0
   }
  ]
 }
