@@ -230,9 +230,9 @@ if (SC) {
         if (first && !page.lost && SC.v) { first = false; c.add('glw'); }
       };
       /* Animationen aus (ruhe.js): nur neu zeichnen, wenn sich etwas verschiebt. Nach jedem Anlass noch kurz weiter, bis alles an seinem Platz ist. */
-      let bis = 0, raf = 0;
-      const nach = () => { raf = 0; if (!SC.reduce) return; if (SC.draw) SC.draw(); if (performance.now() < bis) raf = requestAnimationFrame(nach); };
-      const wach = () => { if (!SC.reduce) return; bis = performance.now() + 250; raf = raf || requestAnimationFrame(nach); };
+      let bis = 0, raf = 0, mind = 0; // mind: so viele Bilder kommen auf langsamen Geräten in jedem Fall noch
+      const nach = () => { raf = 0; if (!SC.reduce) return; if (SC.draw) SC.draw(); if (mind-- > 0 || performance.now() < bis) raf = requestAnimationFrame(nach); };
+      const wach = () => { if (!SC.reduce) return; bis = performance.now() + 250; mind = 4; raf = raf || requestAnimationFrame(nach); };
       wach(); ['scroll', 'resize', 'click', 'keydown', 'ruhe', 'licht'].forEach((t) => addEventListener(t, wach, { passive: true, capture: true }));
       new ResizeObserver(wach).observe(main); setInterval(() => { if (SC.reduce) raf = raf || requestAnimationFrame(nach); }, 1000);
     } else cv.remove();
