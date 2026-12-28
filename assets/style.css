@@ -1381,6 +1381,9 @@ html{overflow-anchor:none}
 /* Am PC rollt die Liste neben dem Verlauf, unten läuft sie weich aus. Am Handy stehen erst die wichtigsten da. */
 .ak-l{display:grid;gap:18px;align-content:start}
 @media(min-width:1001px){.ak-l{height:566px;overflow-y:auto;margin-right:-12px;padding:0 12px 28px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}.ak-mehr{display:none}}
+.ak-h{margin:6px 0 2px;font-size:13.5px;line-height:1.45;color:var(--mute)}.ak-h[hidden]{display:none}
+.ak-gr div.ohne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;padding:0 10px;margin-top:2px;font:500 14px var(--sans)}
+.ak-gr button.ohne{grid-template-columns:minmax(0,1fr) auto}.ak-gr .ohne small{white-space:normal}.ak-gr .z{font-weight:400;font-size:12.5px;color:var(--mute)}
 .ak-leer{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute)}
 .ak-mehr{min-height:44px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--fg);font:500 13.5px var(--sans);cursor:pointer}.ak-mehr[hidden]{display:none}
 .ak-gr h4{padding-bottom:7px;font-size:13px;border-bottom:1px solid var(--line2)}
