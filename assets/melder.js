@@ -202,7 +202,8 @@ function statistiken(S, leise) {
   const w = mem.werte, k = (id) => S.k.find((r) => r.id === id), t = Date.now();
   if (S.preis && S.preis.datum) { preise = S.preis; preis(leise); }
 
-  const anteil = S.live.mix && S.mix.by && S.mix.by['Renewable share of load'];
+  /* geschätzte Anteile lösen keine Meldung aus */
+  const anteil = S.live.mix && !Object.keys(S.mix.geschaetzt || {}).length && S.mix.by && S.mix.by['Renewable share of load'];
   if (anteil) {
     const v = anteil.findLast((x) => x != null), b = v == null ? null : bereich('oeko', v, 20, 80, 5);
     if (b) melde({ art: 'oeko', id: `oeko-${t}`, titel: `Ökostrom bei ${nf(v)} % der Last`, text: b === 'unten' ? 'Wind und Sonne liefern gerade wenig, andere Kraftwerke und Importe decken den Rest.' : v >= 100 ? 'Erneuerbare erzeugen gerade mehr Strom, als in Deutschland verbraucht wird.' : 'Erneuerbare decken gerade den größten Teil des Verbrauchs.', leise });

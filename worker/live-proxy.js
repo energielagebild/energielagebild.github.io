@@ -16,6 +16,8 @@
  *   /ec/public_power_forecast  Prognose Last/Wind/Solar (Durchreiche, 15 min Cache)
  *   /smard/mix?start=&end=     Strommix aus SMARD (Bundesnetzagentur) als zweite Quelle, im Format
  *                     von Energy-Charts (unix_seconds + production_types). SMARD ist oft ~1 h aktueller.
+ *                     &gebiet=TenneT (auch 50Hertz, Amprion, TransnetBW): dasselbe für ein Netzgebiet, dazu die
+ *                     Prognosen vom Vortag. Daraus ergänzt die Website Werte, die ein Netzbetreiber nicht gemeldet hat.
  *   /aktien           Kurse aller Firmen aus AKTIEN für den laufenden Handelstag, 5-Minuten-Schritte (1 min Cache)
  *   /aktien?s=RWE.DE  eine Firma in 1-Minuten-Schritten, für die Ansicht „letzte Stunde“
  *                     Quelle Yahoo Finance, etwa 15 Minuten verzögert. Zeiten wie in data/kurse: t0 + dt in Minuten.
@@ -37,24 +39,30 @@ async function smardJson(path, ttl) {
   if (!r.ok) throw new Error(`SMARD ${r.status} ${path}`);
   return r.json();
 }
-async function smardMix(start, end) {
-  const out = await Promise.all(Object.entries(SMARD_F).map(async ([f, name]) => {
-    const idx = (await smardJson(`${f}/DE/index_quarterhour.json`, 1800)).timestamps || [];
+/* Prognosen vom Vortag, nur für einzelne Netzgebiete abgefragt */
+const SMARD_P = { 411: 'Prognose Load', 123: 'Prognose Wind onshore', 3791: 'Prognose Wind offshore', 125: 'Prognose Solar' };
+const GEBIETE = new Set(['50Hertz', 'Amprion', 'TenneT', 'TransnetBW']);
+async function smardMix(start, end, gebiet = 'DE') {
+  const out = (await Promise.all(Object.entries(gebiet === 'DE' ? SMARD_F : { ...SMARD_F, ...SMARD_P }).map(async ([f, name]) => {
+    let idx;
+    /* Manche Reihen gibt es in einem Netzgebiet nicht (Wind auf See bei Amprion): 404, die Reihe fehlt dann in der Antwort */
+    try { idx = (await smardJson(`${f}/${gebiet}/index_quarterhour.json`, 1800)).timestamps || []; }
+    catch (e) { if (gebiet !== 'DE' && /^SMARD 404/.test(e.message)) return null; throw e; }
     const want = idx.filter((t) => t <= start * 1000).pop() ?? idx[idx.length - 1];
     const files = [want, ...idx.filter((t) => t > want && t < end * 1000)];
     const m = new Map();
     for (const ts of files) {
-      const js = await smardJson(`${f}/DE/${f}_DE_quarterhour_${ts}.json`, 300);
+      const js = await smardJson(`${f}/${gebiet}/${f}_${gebiet}_quarterhour_${ts}.json`, 300);
       for (const [ms, v] of js.series || []) { const t = Math.floor(ms / 1000); if (t >= start && t < end && v != null) m.set(t, v * 4); }
     }
     return [name, m];
-  }));
+  }))).filter(Boolean);
   const times = [...new Set(out.flatMap(([, m]) => [...m.keys()]))].sort((a, b) => a - b);
   const pts = out.map(([name, m]) => ({ name, data: times.map((t) => (m.has(t) ? Math.round(m.get(t) * 10) / 10 : null)) }));
   const load = pts.find((p) => p.name === 'Load');
   const share = times.map((t, i) => { const l = load && load.data[i]; if (!l) return null; let e = 0, any = false; for (const p of pts) if (EE.has(p.name) && p.data[i] != null) { e += p.data[i]; any = true; } return any ? Math.round(e / l * 1000) / 10 : null; });
   pts.push({ name: 'Renewable share of load', data: share });
-  return { unix_seconds: times, production_types: pts, quelle: 'SMARD' };
+  return { unix_seconds: times, production_types: pts, quelle: 'SMARD', gebiet };
 }
 
 /* Aktienkurse: dieselbe Liste wie AKTIEN in scripts/update.py */
@@ -213,7 +221,9 @@ export default {
       const now = Math.floor(Date.now() / 1000);
       const end = Math.min(now + 3600, parseInt(url.searchParams.get('end') || '0', 10) || now);
       const start = Math.max(end - 3 * 86400, parseInt(url.searchParams.get('start') || '0', 10) || end - 86400);
-      try { res = new Response(JSON.stringify(await smardMix(start, end)), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }); }
+      const gebiet = url.searchParams.get('gebiet') || 'DE';
+      if (gebiet !== 'DE' && !GEBIETE.has(gebiet)) return new Response('Unbekanntes Netzgebiet', { status: 400, headers: cors(origin) });
+      try { res = new Response(JSON.stringify(await smardMix(start, end, gebiet)), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }); }
       catch (e) { res = new Response(JSON.stringify({ error: String(e.message || e) }), { status: 502, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); }
     } else if (url.pathname === '/aktien') {
       const s = url.searchParams.get('s');
