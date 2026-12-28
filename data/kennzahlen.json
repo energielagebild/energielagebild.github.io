@@ -12,10 +12,10 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 98.6,
+  "wert": 13.5,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 18:30 Uhr · zuletzt 84 %",
-  "bewertung": "gut",
+  "kontext": "Tagesmittel bis 04:15 Uhr · zuletzt 13 %",
+  "bewertung": "schlecht",
   "quelle": "SMARD (Bundesnetzagentur), live",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
  },
@@ -52,11 +52,11 @@
  {
   "id": "ttf",
   "label": "Gaspreis TTF (Frontmonat)",
-  "wert": 63.82,
+  "wert": 65.34,
   "einheit": "€/MWh",
-  "kontext": "-23,3 % in 30 Tagen",
+  "kontext": "-23,9 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 24.12.2026 13:10",
+  "quelle": "ICE Future via Yahoo Finance, 16.12.2026 16:29",
   "link": "https://finance.yahoo.com/quote/TTF=F"
  },
  {
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 87.74,
+  "wert": 88.58,
   "einheit": "$/bbl",
-  "kontext": "-8,1 % in 30 Tagen",
+  "kontext": "-7,4 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 28.12.2026 03:22",
+  "quelle": "ICE Future via Yahoo Finance, 28.12.2026 11:17",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {

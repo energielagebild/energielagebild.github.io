@@ -1,6 +1,97 @@
 {
- "stand": "2026-12-28T02:28:01Z",
+ "stand": "2026-12-28T10:20:50Z",
  "rows": [
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T10:25:00+00:00",
+   "titel": "Iran Steps Up Attacks on Ships in the Middle East",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Iran-Steps-Up-Attacks-on-Ships-in-the-Middle-East.html",
+   "teaser": "A total of seven vessels have come under attack in the Persian Gulf, the Strait of Hormuz, and the Gulf of Oman since December 24, as Iran continues to target oil shipments from the Middle East, keeping the market on alert about potential large supply disruptions.",
+   "titel_de": "Iran verstärkt Angriffe auf Schiffe im Nahen Osten",
+   "teaser_de": "Seit dem 24. Dezember wurden im Persischen Golf, in der Straße von Hormus und im Golf von Oman insgesamt sieben Schiffe angegriffen, da der Iran weiterhin Öllieferungen aus dem Nahen Osten ins Visier nimmt und den Markt vor möglichen großen Versorgungsunterbrechungen auf der Hut hält."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T10:00:00+00:00",
+   "titel": "$80 Oil Could Be the New Normal in 2027",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/80-Oil-Could-Be-the-New-Normal-in-2027.html",
+   "teaser": "Brent Crude prices could remain in the $80 to $90 per barrel range in 2027 if the tense stalemate in the Iran war continues through most of next year, Vandana Hari, founder of Vanda Insights, told CNBC on Monday.",
+   "titel_de": "80-Dollar-Öl könnte im Jahr 2027 die neue Normalität sein",
+   "teaser_de": "Die Preise für Brent-Rohöl könnten im Jahr 2027 im Bereich von 80 bis 90 US-Dollar pro Barrel bleiben, wenn die angespannte Pattsituation im Iran-Krieg den größten Teil des nächsten Jahres anhält, sagte Vandana Hari, Gründerin von Vanda Insights, am Montag gegenüber CNBC."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T09:43:00+00:00",
+   "titel": "Jahresrückblick 2026: Maxsolar und Energy2market schließen Hybrid-PPA mit garantiertem Mindesterlös ab",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-maxsolar-und-energy2market-schliessen-hybrid-ppa-mit-garantiertem-mindesterloes-ab/",
+   "teaser": "Die Laufzeit der Vereinbarung beträgt sieben Jahre. Es handelt sich um einen kombinierten Stromabnahmevertrag für eine 45 Megawatt Photovoltaik-Anlage sowie einen 40 Megawattstunden Speicher in Mecklenburg-Vorpommern. Es ist das vierte Co-Location-Projekt von Maxsolar mit dem vierten Vermarktungskonzept. Dieser Artikel wurde erstmals am 8. Oktober 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T09:00:00+00:00",
+   "titel": "heise-Angebot: c’t-Webinar: Photovoltaik für Einsteiger",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/c-t-Webinar-Photovoltaik-fuer-Einsteiger-11559652.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Module, Wechselrichter, Speicher: Im Webinar lernen Einsteiger, wie sie ihre Photovoltaikanlage richtig planen und wirtschaftlich bewerten."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T08:50:25+00:00",
+   "titel": "Iraq Shifts the Risks of Hormuz Oil Shipments to Buyers",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iraq-Shifts-the-Risks-of-Hormuz-Oil-Shipments-to-Buyers.html",
+   "teaser": "Iraq has changed its oil marketing approach to get its oil to buyers, adopting a port-delivery approach that places more responsibility for the transportation of the fuel on the buyer.",
+   "titel_de": "Der Irak verlagert die Risiken der Öllieferungen aus Hormuz auf die Käufer",
+   "teaser_de": "Der Irak hat seinen Ansatz bei der Ölvermarktung geändert, um sein Öl zu den Käufern zu bringen, und hat einen Hafenlieferungsansatz übernommen, der dem Käufer mehr Verantwortung für den Transport des Kraftstoffs auferlegt."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T08:20:00+00:00",
+   "titel": "Jahresrückblick 2026: Stimmen der Energiewende – Bundesnetzagentur-Vize Barbie Haller über steigende Netzkosten und Prosumer-Beiträge",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-stimmen-der-energiewende-bundesnetzagentur-vize-barbie-haller-ueber-steigende-netzkosten-und-prosumer-beitraege/",
+   "teaser": "Wir diskutieren mit Barbie Haller, Vizepräsidentin der Bundesnetzagentur, wie sich die steigenden Netzkosten senken und besser auf die Nutzer des Stromnetzes verteilen lassen. Außerdem spechen wir mit ihr über die Frage, wie flexible Netzanschlussvereinbarungen für Batteriespeicher standardisiert werden können. Dieser Podcast wurde erstmals am 10.06.2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T07:30:00+00:00",
+   "titel": "India’s LPG Imports Could Surge 30% by 2030",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-LPG-Imports-Could-Surge-30-by-2030.html",
+   "teaser": "India’s imports of liquefied petroleum gas are set for a rise in the coming years, seen reaching 26.3 million tons by 2030 amid growing demand, brokerage DAM Capital has forecast, as cited by the Economic Times.",
+   "titel_de": "Indiens LPG-Importe könnten bis 2030 um 30 % steigen",
+   "teaser_de": "Indiens Importe von Flüssiggas werden in den kommenden Jahren voraussichtlich steigen und bis 2030 aufgrund der wachsenden Nachfrage 26,3 Millionen Tonnen erreichen, prognostizierte das Maklerunternehmen DAM Capital laut Economic Times."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T07:08:00+00:00",
+   "titel": "Jahresrückblick 2026: Änderungen im EEG und Netzanschlusspaket im Detail",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-aenderungen-im-eeg-und-netzanschlusspaket-im-detail/",
+   "teaser": "Die Formulierungshilfe mit den Änderungswünschen der Regierungsfraktion an den ursprünglichen Gesetzentwürfen ist nun verfügbar. In Nuancen sind Union und SPD dabei der Bundeswirtschaftsministerin Katherina Reiche nochmal entgegengekommen. Am Donnerstag entscheidet der Bundestag."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T05:55:00+00:00",
+   "titel": "Oil Prices Hold Steady as US Pushes for Direct Talks With Iran",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Hold-Steady-as-US-Pushes-for-Direct-Talks-With-Iran.html",
+   "teaser": "Crude oil prices were little changed on Monday following a Reuters report citing an Iranian government official as saying U.S. Vice President JD Vance had proposed restarting direct peace talks. At the time of writing, Brent crude was trading at $90.75 per barrel, down 0.06%, while West Texas Intermediate was changing hands for $81.05 per barrel, up 0.15%, with both benchmarks on track for substantial annual gains.",
+   "titel_de": "Die Ölpreise bleiben stabil, da die USA auf direkte Gespräche mit dem Iran drängen",
+   "teaser_de": "Die Rohölpreise haben sich am Montag kaum verändert, nachdem in einem Reuters-Bericht ein iranischer Regierungsbeamter mit der Aussage zitiert wurde, US-Vizepräsident JD Vance habe die Wiederaufnahme direkter Friedensgespräche vorgeschlagen. Zum Zeitpunkt des Verfassens dieses Artikels wurde Brent-Rohöl mit 90,75 USD pro Barrel gehandelt, was einem Rückgang von 0,06 % entspricht, während West Texas Intermediate für 81,05 USD pro Barrel gehandelt wurde, was einem Anstieg von 0,15 % entspricht, wobei beide Benchmarks auf dem Weg zu erheblichen jährlichen Zuwächsen sind."
+  },
   {
    "datum": "2026-12-27",
    "ts": "2026-12-27T13:59:27+00:00",
@@ -9,16 +100,6 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/wirtschaft/unternehmen/dihk-stellenabbau-2027-100.html",
    "teaser": "Deutschlands Industrie droht weiterhin Stellenabbau: Hohe Energiekosten und Bürokratie belasten sie. Investitionen wandern ins Ausland. KI und Start-ups sorgen für Hoffnung - sie könnten neue Arbeitsplätze schaffen."
-  },
-  {
-   "datum": "2026-12-27",
-   "ts": "2026-12-27T12:15:34+00:00",
-   "titel": "From data centers to Venezuelan oil deals: 10 Houston energy companies that dominated 2026",
-   "region": "Industrie",
-   "quelle": "Houston Chronicle",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOYnViYk5NWmVpWkNQdTRiV3Y3ejFXMVhUX2tmRHBQeEFDajdyX0VNQU5tY0piVnBDWDdpeDhjQmQ0OXAzaGFFTlZzeUlWLXZjY0dPZ2F3OVl3Uld4OE90ajNMbFZBdDNZbk4xVXNDZ0ZCcE1vSUxvVGh2LWd4TE84dnVCVFJXS0xiZFBCS0lXLTFYdmNVUE93VEFhaENMYVI2V0hFMENPRkNmMzhuN3ZLLVRB?oc=5",
-   "teaser": "",
-   "titel_de": "Von Rechenzentren bis hin zu venezolanischen Ölgeschäften: 10 Energieunternehmen aus Houston, die das Jahr 2026 dominierten"
   },
   {
    "datum": "2026-12-27",
@@ -42,17 +123,6 @@
   },
   {
    "datum": "2026-12-26",
-   "ts": "2026-12-26T20:00:00+00:00",
-   "titel": "The Hidden Cost of the World’s Nuclear Revival",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-Hidden-Cost-of-the-Worlds-Nuclear-Revival.html",
-   "teaser": "A nuclear renaissance is taking place worldwide, as governments look to diversify their energy mixes and reduce reliance on fossil fuels to boost energy security. Nuclear energy can provide abundant clean power for several decades, with greater reliability than renewable energy.",
-   "titel_de": "Die versteckten Kosten der weltweiten Wiederbelebung der Atomkraft",
-   "teaser_de": "Weltweit findet eine Renaissance der Kernenergie statt, da Regierungen versuchen, ihren Energiemix zu diversifizieren und die Abhängigkeit von fossilen Brennstoffen zu verringern, um die Energiesicherheit zu erhöhen. Kernenergie kann mehrere Jahrzehnte lang reichlich sauberen Strom liefern, und das mit größerer Zuverlässigkeit als erneuerbare Energien."
-  },
-  {
-   "datum": "2026-12-26",
    "ts": "2026-12-26T19:20:00+00:00",
    "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
    "region": "Industrie",
@@ -63,54 +133,12 @@
   },
   {
    "datum": "2026-12-26",
-   "ts": "2026-12-26T16:00:00+00:00",
-   "titel": "7 Commodities That Could Choke the Clean Energy Boom",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Metals/Commodities/7-Commodities-That-Could-Choke-the-Clean-Energy-Boom.html",
-   "teaser": "We all know that lithium is absolutely critical to the clean energy transition, but it’s far from the only make-or-break critical mineral increasingly upholding the global energy sector. A wide range of obscure metals are now cash cows with increasing sway in the global economy.",
-   "titel_de": "7 Rohstoffe, die den Clean-Energy-Boom abwürgen könnten",
-   "teaser_de": "Wir alle wissen, dass Lithium für den Übergang zu sauberer Energie von entscheidender Bedeutung ist, aber es ist bei weitem nicht das einzige entscheidende Mineral, das den globalen Energiesektor zunehmend stützt. Eine Vielzahl unbekannter Metalle sind mittlerweile Cash Cows mit zunehmendem Einfluss auf die Weltwirtschaft."
-  },
-  {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T10:05:42+00:00",
-   "titel": "RWE: Doch kein Ende im Fall Kölmel in Sicht? Essen droht ein Millionen-Streit",
-   "region": "Industrie",
-   "quelle": "WAZ",
-   "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNNzJ3S3FsTkNLTTJBWm83SEhwVFI0dVpJNWRLNS13allfZDgwanA2Y2xheEVLRVpISzZJaTJPcllqN2RPaGwweERsQUZXVXNCdDdBSTJXYWVuVjV6dEpyYWFuVV9OdC1GYnJDOW8zRS0zZC1VRGgzc1VnMTVHSXI3Rl9FblM0d3JKYzlQSk8zSkdtcDd1Rlo2QzhaME8xVEMzSEdnbE5sU3NhWnRaaXRybVc4eElCU3hXa0V1X3hDNURKWTI4WndJTlVJdEtHVGRqZzhIQ3VR?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-26",
    "ts": "2026-12-26T05:30:00+00:00",
    "titel": "Günstiger heizen: Wärmepumpen, Thermostate und mehr | c’t uplink",
    "region": "Deutschland",
    "quelle": "heise",
    "url": "https://www.heise.de/news/Guenstiger-heizen-Waermepumpen-Thermostate-und-mehr-c-t-uplink-11570471.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T22:00:00+00:00",
-   "titel": "World’s Largest Wind Farm Begins Operations in North Sea",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Wind-Power/Worlds-Largest-Wind-Farm-Begins-Operations-in-North-Sea.html",
-   "teaser": "The blades have started turning on the world’s largest wind farm, located about 74 miles off England’s Norfolk coast. First power was generated from the Hornsea 3 offshore wind farm project, which is jointly owned by Denmark’s Ørsted and Apollo-managed funds. The site covers about 269 square miles or 696 square kilometers.",
-   "titel_de": "Weltgrößter Windpark nimmt in der Nordsee den Betrieb auf",
-   "teaser_de": "Die Rotorblätter des größten Windparks der Welt, der etwa 74 Meilen vor der Küste Englands in Norfolk liegt, haben begonnen, sich zu drehen. Der erste Strom wurde aus dem Offshore-Windparkprojekt Hornsea 3 erzeugt, das sich im gemeinsamen Besitz der von Ørsted und Apollo verwalteten dänischen Fonds befindet. Das Gelände umfasst etwa 269 Quadratmeilen oder 696 Quadratkilometer."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T20:00:00+00:00",
-   "titel": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Can-Nigeria-Become-an-Oil-Powerhouse-and-a-Clean-Energy-Leader.html",
-   "teaser": "Nigeria is steadily expanding its oil and gas production while also pursuing long-term ambitions to develop its renewable energy capacity to support a green transition. The government hopes to add value to drilling operations by developing the country’s refining capacity. Meanwhile, the development of more wind and solar projects is expected to help Nigeria achieve its longer-term energy security goals.",
-   "titel_de": "Kann Nigeria ein Ölkraftwerk und ein Vorreiter bei sauberer Energie werden?",
-   "teaser_de": "Nigeria baut seine Öl- und Gasproduktion stetig aus und verfolgt gleichzeitig langfristige Ambitionen, seine Kapazitäten für erneuerbare Energien auszubauen, um einen grünen Wandel zu unterstützen. Die Regierung hofft, den Bohrbetrieb durch den Ausbau der Raffineriekapazitäten des Landes aufzuwerten. Unterdessen wird erwartet, dass die Entwicklung weiterer Wind- und Solarprojekte Nigeria dabei helfen wird, seine längerfristigen Energiesicherheitsziele zu erreichen."
   },
   {
    "datum": "2026-12-25",
@@ -138,54 +166,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-solarpower-europe-geht-nun-doch-fuer-2026-von-photovoltaik-rekordzubau-von-692-gigawatt-in-eu-aus/",
    "teaser": "Entgegen früherer Erwartungen wird nun wohl doch der bisherige Rekord aus dem Vorjahr leicht übertroffen. Für Deutschland rechnet der europäische Verband mit einem Photovoltaik-Zubau von 19,1 Gigawatt in diesem Jahr, womit es der größte Nachfragemarkt in der EU bleibt. Bis 2030 gehen die Prognosen allerdings von eher rückläufigen Zahlen aus. Dieser Artikel wurde erstmals am 15. Dezember 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T12:08:00+00:00",
-   "titel": "Jahresrückblick 2026: MiSpeL-Festlegung ist beschlossen – die Umsetzung dauert noch",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-mispel-festlegung-ist-beschlossen-die-umsetzung-dauert-noch/",
-   "teaser": "23 Gigawattstunden an Heimspeichern und 3,3 Millionen Fahrzeuge können bald im Stromnetz vermarktet werden. Die Regeln stehen, jetzt kommt es auf die Umsetzung der Netzbetreiber an. Ein Jahr dürfte der Rollout noch dauern. Dieser Artikel wurde erstmals am 5.10.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T10:04:00+00:00",
-   "titel": "Jahresrückblick 2026: Max Glas, was kann KI dem Solarteur von Angebot bis Netzanmeldung abnehmen? – pv magazine Podcast",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-max-glas-was-kann-ki-dem-solarteur-von-angebot-bis-netzanmeldung-abnehmen-pv-magazine-podcast/",
-   "teaser": "Bisher war teure Spezialsoftware nötig, um Prozesse im Unternehmen zu digitalisieren, jetzt hilft schon ein preisgünstiges KI-Tool bei Angebotserstellung, Dokumentation oder Netzanmeldung. Im Podcast diskutieren wir mit Maximilian Glas, von AI Worx wie Solarteure den Einstieg schaffen und damit die größten Zeitfresser im Büro zurückdrängen. Dieser Podcast wurde erstmals am 19.10.2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T09:44:00+00:00",
-   "titel": "Jahresrückblick 2026: Netzanschlüsse für Batteriespeicher: 574 Gigawatt angefragt, 54 Gigawatt zugesagt",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/jahresrueckblick-2026-netzanschluesse-fuer-batteriespeicher-574-gigawatt-angefragt-54-gigawatt-zugesagt/",
-   "teaser": "Die Zahl der Netzanschlussbegehren für Batteriespeicher ist 2025 stark gestiegen. Bei den Verteil- und Übertragungsnetzbetreibern gingen insgesamt 18.158 Anfragen über rund 574 Gigawatt Leistung und 1583 Gigawattstunden Kapazität ein. Anschlusszusagen erteilten die Netzbetreiber im Jahresverlauf für insgesamt gut 54 Gigawatt und 142 Gigawattstunden. Das ist deutlich mehr als im Vorjahr."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T22:53:28+00:00",
-   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
-   "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
-   "teaser": "",
-   "titel_de": "ExxonMobil öffnet die Tür für eine Rückkehr nach Venezuela mit einer vorläufigen Vereinbarung mit PDVSA"
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T20:00:00+00:00",
-   "titel": "Japan’s Nuclear Comeback Is Running Out of Time",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/Japans-Nuclear-Comeback-Is-Running-Out-of-Time.html",
-   "teaser": "Japan has ambitious plans for nuclear energy expansion after more than a decade spent shifting away from it. Its nuclear energy goals support the government’s plans for broader decarbonisation. However, several challenges could prevent Japan from reaching its green transition targets unless it doubles down on its efforts to accelerate the shift.",
-   "titel_de": "Japans nukleares Comeback hat nicht mehr viel Zeit",
-   "teaser_de": "Japan hat ehrgeizige Pläne für den Ausbau der Kernenergie, nachdem es mehr als ein Jahrzehnt damit verbracht hat, sich von ihr abzuwenden. Seine Ziele im Bereich der Kernenergie unterstützen die Pläne der Regierung für eine umfassendere Dekarbonisierung. Allerdings könnten mehrere Herausforderungen Japan daran hindern, seine Ziele für die grüne Transformation zu erreichen, wenn es seine Bemühungen zur Beschleunigung des Wandels nicht verdoppelt."
   },
   {
    "datum": "2026-12-24",
@@ -225,15 +205,6 @@
    "quelle": "pv magazine Deutschland",
    "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T13:00:29+00:00",
-   "titel": "Niedrigere Ölpreise - mit Folgen an der Tankstelle",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/wirtschaft/finanzen/oelpreise-entspannung-tanken-guenstiger-100.html",
-   "teaser": "Nachdem die Ölpreise auf dem Weltmarkt fünf Tage in Folge gestiegen waren, entspannen sie sich nun leicht. Davon profitieren vor Weihnachten auch Autofahrer. Der Aktienmarkt reagiert ebenfalls positiv."
   },
   {
    "datum": "2026-12-23",
@@ -294,6 +265,35 @@
   },
   {
    "datum": "2026-12-22",
+   "ts": "2026-12-22T22:27:57+00:00",
+   "titel": "Argentina's YPF, Shell apply for investment scheme for $23 billion energy projects",
+   "region": "Industrie",
+   "quelle": "Reuters",
+   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
+   "teaser": "",
+   "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T19:30:12+00:00",
+   "titel": "Siemens Energy: Die Aktie könnte bis auf 170 Euro steigen",
+   "region": "Industrie",
+   "quelle": "OnVista",
+   "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPTTJyNmtpZjdpVXB5VHVNOEFvdTNRYk91UVBVOWItYXM0OHdDVmFYSV9xU01kbXhob3Z2b2RDZExjRlRob3pNM3ZqSlV5S3UxbDFXa0xWOGlfdlNVZ1RhOU9Hd3U1SGJUeFFzN3JTQ09ZRkl0TjF3ajBPeEQ1TGtNSUROYVdiN3ZSdnZEdFdhWUNoWTJPQ2pTMkl0NnJHWEgxS3d3LWQ0N0NDZWNfbEFJZHAzeTJUNXFH?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T18:31:57+00:00",
+   "titel": "Shell reshapes power portfolio with two divestments",
+   "region": "Industrie",
+   "quelle": "Oil & Gas Journal",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdjYzcG5aNGlRdEhfNWZvNkJPQW1LRlhhU0ZsN0lwSFE4ZlJYeXVvR3E1TnhCWEtwTUlqbVp4WmRPVUFORzVkNjhWY3RTVjlubzk3cG82cVpKUFIwYUNGdkthSEhZZHZ1aGNsb1ZBblRveFBndkV2UVBPaGMyZGs4R1JoOXNLM2lyTC10X0VRY1draEJwYmlKZ1V3UW0teVhiYThFSU5B?oc=5",
+   "teaser": "",
+   "titel_de": "Shell gestaltet sein Energieportfolio mit zwei Veräußerungen neu"
+  },
+  {
+   "datum": "2026-12-22",
    "ts": "2026-12-22T17:30:00+00:00",
    "titel": "Shell Ditches More Renewable Energy Assets",
    "region": "Industrie",
@@ -331,15 +331,6 @@
    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPZV9CUjgxZzJpUy1WOHhXUjd0OVhXMUhwc05FVUtDUTRRZkdVbEt1TGFTOVl3cnhnM2RISDBva1Q4VExVNkh2QTBtMXRFQWxhRjlybUQtT1kyTVJLeGl4QXdIdGliWVJVMUZHQUVZNm5tWEhNblI4Q3dDMkR5NVNPbkJLaEZSLUc1WnZhVg?oc=5",
    "teaser": "",
    "titel_de": "Hohe Ölpreise bleiben bestehen: Wird das Energiegeschäft von BP zulegen?"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T14:08:00+00:00",
-   "titel": "ATX-Netzteil mit eingebautem Akku überbrückt Stromausfälle",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/ATX-Netzteil-mit-eingebautem-Akku-ueberbrueckt-Stromausfaelle-11569615.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Der Hersteller FSP zeigt auf der CES ATX-Netzteile mit integrierten LiFePO-Akkus für eine USV-Funktion; fliegende DC-Netzteile mit Akkus gibt es bereits."
   },
   {
    "datum": "2026-12-22",
@@ -394,15 +385,6 @@
   },
   {
    "datum": "2026-12-19",
-   "ts": "2026-12-19T19:27:47+00:00",
-   "titel": "Wasserstoff statt Diesel im Bus - rechnet sich das?",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/wirtschaft/energie/oepnv-wasserstoff-100.html",
-   "teaser": "Die hohen Spritpreise treiben auch die Kosten im Nahverkehr in die Höhe. Ein Brandenburger Landkreis hofft auf neue, klimafreundliche Wasserstoff-Busse. Doch lohnt sich der Umstieg wirklich? Von Tom Garus und Phillip Manske."
-  },
-  {
-   "datum": "2026-12-19",
    "ts": "2026-12-19T09:00:00+00:00",
    "titel": "Deutschland knackt Marke von drei Millionen Batteriespeichern",
    "region": "Industrie",
@@ -432,17 +414,6 @@
    "teaser": "Preview 2027: Implementation and affordability of energy plans will shape Merz government's future b.wehrmann Fri, 18 Dec 2026 - 11:26",
    "titel_de": "Vorschau 2027: Die Umsetzung und Bezahlbarkeit der Energiepläne wird die Zukunft der Regierung Merz prägen",
    "teaser_de": "Vorschau 2027: Umsetzung und Bezahlbarkeit der Energiepläne werden die Zukunft der Merz-Regierung prägen b.wehrmann Fr, 18.12.2026 - 11:26 Uhr"
-  },
-  {
-   "datum": "2026-12-18",
-   "ts": "2026-12-18T07:00:00+00:00",
-   "titel": "Revealed: UK falls £170m short of forest-finance pledge – after claiming it was ‘exceeded’",
-   "region": "Welt",
-   "quelle": "Carbon Brief",
-   "url": "https://www.carbonbrief.org/revealed-uk-falls-170m-short-of-forest-finance-pledge-after-claiming-it-was-exceeded",
-   "teaser": "The UK has fallen nearly £170m short of a funding pledge to protect forests in developing countries, according to data…",
-   "titel_de": "Aufgedeckt: Großbritannien bleibt um 170 Millionen Pfund hinter der Zusage zur Forstfinanzierung zurück – nachdem es behauptet hatte, diese sei „übertroffen“",
-   "teaser_de": "Laut Daten hat das Vereinigte Königreich seine Finanzierungszusage zum Schutz der Wälder in Entwicklungsländern um fast 170 Millionen Pfund verfehlt …"
   },
   {
    "datum": "2026-12-10",
