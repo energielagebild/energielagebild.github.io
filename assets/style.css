@@ -77,14 +77,15 @@ background:#000 url(blitz-quer.webp) center/cover;filter:brightness(.75)}
 .prog{position:absolute;left:22px;right:22px;bottom:-1px;height:2px;border-radius:2px;overflow:hidden;pointer-events:none}
 .prog i{display:block;height:100%;background:var(--weiss,#fff);transform-origin:left;transform:scaleX(var(--p,0));opacity:.9}
 /* Punkt zum Datenstand: grün = live, rot = nicht live, grau = noch nicht geprüft (Toms Wunsch, 27.12.2026).
-   Zwei Wellen laufen versetzt nach außen; nur transform und opacity, damit es auch auf dem Handy flüssig bleibt. */
-:is(.dot,.live){--pw:3.4;position:relative;display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--faint)}
-:is(.dot,.live).on{--pc:#3df07a;--ph:#c9ffd9}
-:is(.dot,.live).aus{--pc:#ff3b47;--ph:#ffc2c5}
-:is(.dot,.live):is(.on,.aus){background:radial-gradient(circle at 36% 32%,var(--ph),var(--pc) 62%);box-shadow:0 0 7px var(--pc)}
-:is(.dot,.live):is(.on,.aus)::before,:is(.dot,.live):is(.on,.aus)::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--pc);opacity:0;pointer-events:none;will-change:transform,opacity;animation:welle 2.8s cubic-bezier(.16,.6,.4,1) infinite}
-:is(.dot,.live):is(.on,.aus)::after{animation-delay:-1.4s}
-@keyframes welle{0%{transform:scale(1);opacity:0}8%{opacity:.6}100%{transform:scale(var(--pw));opacity:0}}
+   Fester Kern mit ruhigem Hof (box-shadow). Ein feiner Ring löst sich, läuft aus und macht dann Pause (Tom, 28.12.2026). Der Ring ist in voller
+   Größe gezeichnet und wird verkleinert gestartet, so bleibt er scharf; nur transform und opacity, damit es auch auf dem Handy flüssig bleibt. */
+:is(.dot,.live){--pw:7px;position:relative;display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--faint)}
+:is(.dot,.live).on{--pc:#2fe06f}
+:is(.dot,.live).aus{--pc:#ff3b47}
+.hell :is(.dot,.live).on{--pc:#12a657}.hell :is(.dot,.live).aus{--pc:#d91f30}
+:is(.dot,.live):is(.on,.aus){background:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 22%,transparent)}
+:is(.dot,.live).on::before{content:"";position:absolute;inset:calc(-1*var(--pw));border-radius:50%;border:1.5px solid var(--pc);opacity:0;pointer-events:none;will-change:transform,opacity;animation:welle 2.6s cubic-bezier(.2,.7,.3,1) infinite}
+@keyframes welle{0%{transform:scale(.4);opacity:0}12%{opacity:.85}70%,100%{transform:scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){:is(.dot,.live)::before,:is(.dot,.live)::after{animation:none!important}}
 @media(max-width:720px){
   html{scroll-padding-top:16px}
@@ -175,9 +176,9 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 .sub{margin:4px 0 16px;color:var(--faint);font-size:13.5px}
 .tag{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);background:rgb(var(--we)/.04);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .tag:empty{display:none}
-.tag.on{color:var(--fg);border-color:rgba(61,240,122,.4);background:rgba(61,240,122,.1)}
-.tag.aus{color:var(--fg);border-color:rgba(255,59,71,.45);background:rgba(255,59,71,.1)}
-.tag .live{--pw:2.8;width:7px;height:7px;margin-right:7px;vertical-align:1px}
+/* Anzeige zum Datenstand: direkt neben dem Titel, neutrales Schild, nur der Punkt trägt Farbe */
+.tag:has(>.live){display:inline-flex;align-items:center;gap:10px;height:26px;padding:0 12px 0 11px;font-size:12.5px;font-weight:550;line-height:1;color:var(--fg);border-color:rgb(var(--we)/.16);background:rgb(var(--we)/.07)}
+.c-h>h3+.tag:has(>.live){margin-right:auto}
 .note{margin:12px 0 0;color:var(--faint);font-size:12px}
 .minis{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}
 .minis div{display:flex;flex-direction:column}
@@ -433,9 +434,6 @@ h1{font-weight:600;font-size:clamp(46px,5.9vw,92px);line-height:.95;letter-spaci
 /* Flüssigkeit: Körnung kommt aus dem Shader, Karten isoliert neu zeichnen */
 .gl .grain{display:none}
 .tag:empty{display:none}
-.tag.on{color:var(--fg);border-color:rgba(61,240,122,.4);background:rgba(61,240,122,.1)}
-.tag.aus{color:var(--fg);border-color:rgba(255,59,71,.45);background:rgba(255,59,71,.1)}
-.tag .live{--pw:2.8;width:7px;height:7px;margin-right:7px;vertical-align:1px}
 .note{margin:12px 0 0;color:var(--faint);font-size:12px}
 .minis{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}
 .minis div{display:flex;flex-direction:column}

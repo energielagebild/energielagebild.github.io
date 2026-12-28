@@ -7,6 +7,7 @@ eine fehl, bleiben ihre letzten Daten stehen. Nur Standardbibliothek.
 import json, math, os, re, sys, html, time
 import urllib.request, urllib.error, urllib.parse
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -271,33 +272,106 @@ def tag_unix(d):
     return int(datetime(d.year, d.month, d.day, tzinfo=BERLIN).timestamp())
 
 
-def smard_reihe(f, start, end):
-    """Viertelstundenreihe eines SMARD-Filters als {Unix-Sekunden: Wert}. SMARD legt je Woche eine Datei ab."""
+def smard_reihe(f, start, end, gebiet="DE"):
+    """Viertelstundenreihe eines SMARD-Filters als {Unix-Sekunden: Wert}. SMARD legt je Woche eine Datei ab.
+    None, wenn es die Reihe in diesem Netzgebiet nicht gibt (z. B. Wind auf See bei Amprion)."""
     S = "https://www.smard.de/app/chart_data"
-    idx = getjson(f"{S}/{f}/DE/index_quarterhour.json")["timestamps"]
+    try:
+        idx = getjson(f"{S}/{f}/{gebiet}/index_quarterhour.json")["timestamps"]
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and gebiet != "DE":
+            return None
+        raise
     first = [t for t in idx if t <= start * 1000]
     files = ([first[-1]] if first else []) + [t for t in idx if start * 1000 < t < end * 1000]
     m = {}
     for ts in files:
-        for ms, v in getjson(f"{S}/{f}/DE/{f}_DE_quarterhour_{ts}.json").get("series", []):
+        for ms, v in getjson(f"{S}/{f}/{gebiet}/{f}_{gebiet}_quarterhour_{ts}.json").get("series", []):
             t = ms // 1000
             if start <= t < end and v is not None:
                 m[t] = v
     return m
 
 
+# Meldet ein Übertragungsnetzbetreiber nichts, lässt SMARD die Summe für ganz Deutschland leer (28.12.2026: TenneT, alles ab 04:15 Uhr).
+# Dann werden die vier Netzgebiete einzeln addiert. Im fehlenden Gebiet gelten für Last, Wind und Solar die Prognosen vom Vortag, für alles
+# andere der letzte gemeldete Wert, höchstens einen Tag lang. Dieselbe Rechnung steht als ergaenzen() in assets/app.js.
+SMARD_ZONEN = ["50Hertz", "Amprion", "TenneT", "TransnetBW"]
+SMARD_PROG = {"Load": 411, "Wind onshore": 123, "Wind offshore": 3791, "Solar": 125}
+SMARD_KERN = ["Load", "Biomass", "Wind onshore", "Solar"]  # ohne diese vier ist eine Viertelstunde nicht vollständig
+SMARD_FRISCH = 3 * 3600
+
+
+def smard_ergaenzen(de, zonen, prog, ab):
+    """Füllt Lücken in de ab dem Zeitpunkt ab. Alle Angaben als {Name: {Unix-Sekunden: Wert}}, zonen und prog je Netzgebiet.
+    Gibt die geschätzten Stellen als {Gebiet: {Name: erster geschätzter Zeitpunkt}} zurück."""
+    ende = {z: min(max(m.get(n) or {0: 0}) for n in ("Load", "Biomass")) for z, m in zonen.items()}
+    aktiv = [e for e in ende.values() if e >= max(ende.values()) - SMARD_FRISCH and e > 0]
+    if len(aktiv) < 2:
+        return {}
+    bis, offen = min(aktiv), {}
+    for n in de:
+        for t in range(ab, bis + 1, 900):
+            if t in de[n]:
+                continue
+            summe, neu = 0.0, []
+            for z in zonen:
+                m = zonen[z].get(n)
+                if m is None:
+                    continue
+                v = m.get(t)
+                if v is None:
+                    neu.append(z)
+                    v = prog[z].get(n, {}).get(t) if n in SMARD_PROG else next((m[u] for u in range(t - 900, t - 86401, -900) if u in m), None)
+                if v is None:
+                    summe = None
+                    break
+                summe += v
+            if summe is None:
+                continue
+            de[n][t] = summe
+            for z in neu:
+                offen.setdefault(z, {}).setdefault(n, t)
+    return offen
+
+
+def smard_luecken(series, start, end):
+    """Prüft, ob in den letzten zwei Tagen etwas fehlt, und ergänzt es aus den Netzgebieten."""
+    ab = max(start, tag_unix(TODAY - timedelta(days=2)))
+    jetzt = min(end, int(NOW.timestamp()))
+    soll = range(ab, jetzt - SMARD_FRISCH, 900)
+    if all(t in series[n] for n in SMARD_KERN for t in soll):
+        return {}
+    # rund 130 kleine Dateien, deshalb acht gleichzeitig
+    with ThreadPoolExecutor(8) as pool:
+        hol = lambda reihen, von, z: {n: pool.submit(smard_reihe, f, von, end, z) for n, f in reihen}
+        ist = {z: hol([(n, f) for f, n in SMARD_F.items()], ab - 86400, z) for z in SMARD_ZONEN}
+        vor = {z: hol(SMARD_PROG.items(), ab, z) for z in SMARD_ZONEN}
+        zonen = {z: {n: a.result() for n, a in m.items()} for z, m in ist.items()}
+        prog = {z: {n: a.result() or {} for n, a in m.items()} for z, m in vor.items()}
+    return smard_ergaenzen(series, zonen, prog, ab)
+
+
 def smard_mix(start, end):
     """Strommix aus SMARD (Bundesnetzagentur) im Format von Energy-Charts; Werte MWh/15 min -> MW."""
-    series = {name: {t: v * 4 for t, v in smard_reihe(f, start, end).items()} for f, name in SMARD_F.items()}
+    series = {name: smard_reihe(f, start, end) for f, name in SMARD_F.items()}
+    offen = {}
+    try:
+        offen = smard_luecken(series, start, end)
+    except Exception as e:
+        fail("smard/netzgebiete", e)
+    series = {name: {t: v * 4 for t, v in m.items()} for name, m in series.items()}
     times = sorted({t for m in series.values() for t in m})
     pts = [{"name": n, "data": [m.get(t) for t in times]} for n, m in series.items()]
     load = series.get("Load", {})
     share = []
     for t in times:
+        # Ohne Wind oder Solar wäre der Anteil viel zu niedrig, dann lieber keiner
+        voll = all(series[n].get(t) is not None for n in SMARD_KERN)
         ee = [series[n].get(t) for n in SMARD_EE if series[n].get(t) is not None]
-        share.append(round(sum(ee) / load[t] * 100, 1) if load.get(t) and ee else None)
+        share.append(round(sum(ee) / load[t] * 100, 1) if voll and load.get(t) else None)
     pts.append({"name": "Renewable share of load", "data": share})
-    return {"unix_seconds": times, "production_types": pts}
+    return {"unix_seconds": times, "production_types": pts, "geschaetzt": offen}
 
 
 def last_load_t(pp):
@@ -306,6 +380,12 @@ def last_load_t(pp):
             ts = [t for t, v in zip(pp["unix_seconds"], p["data"]) if v is not None]
             return ts[-1] if ts else 0
     return 0
+
+
+def last_voll_t(pp):
+    """Letzter Zeitpunkt, bis zu dem Last, Biomasse, Wind und Solar vorliegen; 0, wenn eines davon ganz fehlt"""
+    by = {p["name"]: p["data"] for p in pp.get("production_types", [])}
+    return min(max((t for t, v in zip(pp["unix_seconds"], by.get(n, [])) if v is not None), default=0) for n in SMARD_KERN)
 
 
 SMARD_30 = None
@@ -360,12 +440,16 @@ def power_today(country):
         fail("smard/mix", e)
     if not cands:
         raise RuntimeError("keine Quelle für den Strommix")
-    pp, MIX_QUELLE = max(cands, key=lambda c: last_load_t(c[0]))
-    tl = last_load_t(pp)
+    ende = last_voll_t if country == "de" else last_load_t  # nicht jedes Land hat Solar oder Biomasse
+    pp, MIX_QUELLE = max(cands, key=lambda c: ende(c[0]))
+    tl = ende(pp)
+    if country == "de" and not tl:
+        raise ValueError("Strommix unvollständig: Last, Biomasse, Wind oder Solar fehlt")
     if tl:
         keep = [i for i, t in enumerate(pp["unix_seconds"]) if t <= tl]
         pp = {"unix_seconds": [pp["unix_seconds"][i] for i in keep],
-              "production_types": [{"name": p["name"], "data": [p["data"][i] for i in keep]} for p in pp["production_types"]]}
+              "production_types": [{"name": p["name"], "data": [p["data"][i] for i in keep]} for p in pp["production_types"]],
+              "geschaetzt": pp.get("geschaetzt") or {}}
     return pp
 
 
@@ -424,11 +508,12 @@ try:
     if mix:
         ts = pp["unix_seconds"]
         bis = datetime.fromtimestamp(ts[-1], BERLIN).strftime("%H:%M") if ts else ""
-        save("strommix", {"stand": stamp(), "zeitraum": f"heute 00:00–{bis} Uhr · {MIX_QUELLE.split(' (')[0]}", "rows": mix, "series": series, "quelle": MIX_QUELLE})
+        save("strommix", {"stand": stamp(), "zeitraum": f"heute 00:00–{bis} Uhr · {MIX_QUELLE.split(' (')[0]}", "rows": mix, "series": series, "quelle": MIX_QUELLE,
+                          "ende": ts[-1] if ts else None, "geschaetzt": pp.get("geschaetzt") or {}})
         if share is not None:
             setk("ee_heute", label="Erneuerbare an der Last heute", wert=round(share, 1), einheit="%",
                  kontext=f"Tagesmittel bis {bis} Uhr · zuletzt {de_num(share_now or share, 0)} %",
-                 bewertung="gut" if share >= 50 else "schlecht", quelle=MIX_QUELLE + ", live",
+                 bewertung="gut" if share >= 50 else "schlecht", quelle=MIX_QUELLE + (", teils geschätzt" if pp.get("geschaetzt") else ", live"),
                  link="https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE")
         ok("strommix " + MIX_QUELLE)
 except Exception as e:

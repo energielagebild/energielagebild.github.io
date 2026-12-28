@@ -88,7 +88,7 @@
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
-    if (v.strommix && !S.live.mix) S.mix = { rows: rows(v.strommix), series: vollstaendig(v.strommix.series), zeitraum: v.strommix.zeitraum || '', stand: v.strommix.stand };
+    if (v.strommix && !S.live.mix) S.mix = { rows: rows(v.strommix), series: vollstaendig(v.strommix.series), zeitraum: v.strommix.zeitraum || '', stand: v.strommix.stand, ende: v.strommix.ende || null, geschaetzt: v.strommix.geschaetzt || {} };
     if (v.dayahead && !S.live.preis) S.preis = { rows: rows(v.dayahead), datum: v.dayahead.datum || null };
     if (v.ee30) S.ee30 = rows(v.ee30);
     if (v.eejahr) S.jahr = rows(v.eejahr);
@@ -132,24 +132,66 @@
     Object.assign(r, { live, wert: Math.round(mean(ps) * 100) / 100, kontext: `Spanne ${nf(Math.min(...ps), 0)}–${nf(Math.max(...ps), 0)} €/MWh`, quelle: quelle + ', DE-LU' + (live ? ', live' : '') });
   }
 
+  /* Meldet ein Übertragungsnetzbetreiber nichts, lässt SMARD die Summe für ganz Deutschland leer (28.12.2026: TenneT, alles ab 04:15 Uhr).
+     Dann werden die vier Netzgebiete einzeln addiert. Im fehlenden Gebiet gelten für Last, Wind und Solar die Prognosen vom Vortag, für alles
+     andere der letzte gemeldete Wert, höchstens einen Tag lang. Dieselbe Rechnung steht als smard_ergaenzen() in scripts/update.py. */
+  const GEBIETE = ['50Hertz', 'Amprion', 'TenneT', 'TransnetBW'], MIX_PROG = new Set(['Load', 'Wind onshore', 'Wind offshore', 'Solar']), MIX_KERN = ['Load', 'Biomass', 'Wind onshore', 'Solar'], MIX_FRISCH = 3 * 3600;
+  const MIX_EE = ['Wind onshore', 'Wind offshore', 'Solar', 'Biomass', 'Hydro Run-of-River', 'Geothermal'];
+  const alsReihen = (pp) => Object.fromEntries(((pp && pp.production_types) || []).map((p) => [p.name, new Map(pp.unix_seconds.map((t, i) => [t, p.data[i]]).filter((x) => x[1] != null))]));
+  const letzterT = (m) => (m && m.size ? Math.max(...m.keys()) : 0);
+  function ergaenzen(de, zonen, ab) {
+    const ende = zonen.map((z) => Math.min(letzterT(z.m.Load), letzterT(z.m.Biomass))), neu = Math.max(...ende), aktiv = ende.filter((e) => e > 0 && e >= neu - MIX_FRISCH);
+    if (aktiv.length < 2) return null;
+    const bis = Math.min(...aktiv), offen = {}, times = d3.range(ab, bis + 1, 900), R = alsReihen(de);
+    const pts = [...new Set(zonen.flatMap((z) => Object.keys(z.m)))].filter((n) => !/^(Prognose|Renewable)/.test(n)).map((n) => ({ name: n, data: times.map((t) => {
+      if (R[n] && R[n].has(t)) return R[n].get(t);
+      let summe = 0; const g = [];
+      for (const z of zonen) {
+        const m = z.m[n]; if (!m) continue; let v = m.get(t);
+        if (v == null) {
+          g.push(z.n);
+          if (MIX_PROG.has(n)) v = (z.m['Prognose ' + n] || new Map()).get(t); else for (let u = t - 900; v == null && u >= t - 86400; u -= 900) v = m.get(u);
+        }
+        if (v == null) return null; summe += v;
+      }
+      g.forEach((z) => { (offen[z] ||= {})[n] ??= t; });
+      return summe;
+    }) }));
+    const by = Object.fromEntries(pts.map((p) => [p.name, p.data]));
+    pts.push({ name: 'Renewable share of load', data: times.map((t, i) => (by.Load[i] && MIX_KERN.every((n) => by[n][i] != null) ? Math.round(d3.sum(MIX_EE, (n) => by[n][i] || 0) / by.Load[i] * 1000) / 10 : null)) });
+    return { unix_seconds: times, production_types: pts, geschaetzt: offen };
+  }
+  async function ausGebieten(de, t0, t1) {
+    const zonen = await Promise.all(GEBIETE.map(async (n) => {
+      const pp = await j(`${LIVE}/smard/mix?start=${t0 - 86400}&end=${t1}&gebiet=${n}`); if (pp.gebiet !== n) throw new Error('Proxy kennt keine Netzgebiete');
+      return { n, m: alsReihen(pp) };
+    }));
+    return ergaenzen(de, zonen, t0);
+  }
+
   async function loadLive() {
     const d = berlinDay();
     /* Zwei Quellen: Energy-Charts (Fraunhofer ISE) und SMARD (Bundesnetzagentur). Genommen wird die,
        deren Lastwerte weiter reichen; fällt eine aus, springt die andere ein. */
     const t0 = dayStartBerlin(d), t1 = t0 + 86400;
-    const letzte = (pp, name) => { const L = (pp.production_types || []).find((p) => p.name === name); if (!L) return 0; for (let i = L.data.length - 1; i >= 0; i--) if (L.data[i] != null) return pp.unix_seconds[i]; return 0; };
-    /* Vollständig ist eine Viertelstunde erst mit Biomasse: SMARD liefert Last und Wind bis zu zwei Stunden früher als den Rest, Ökostrom-Anteil und CO₂ wären sonst zu niedrig */
-    const lastLoadT = (pp) => { const a = letzte(pp, 'Load'), b = letzte(pp, 'Biomass'); return a && b ? Math.min(a, b) : a; };
+    /* Vollständig ist eine Viertelstunde erst mit Last, Biomasse, Wind und Solar: SMARD liefert sie nicht gleichzeitig, Ökostrom-Anteil und CO₂ wären sonst falsch */
+    const vollBis = (pp) => { const R = alsReihen(pp); return Math.min(...MIX_KERN.map((n) => letzterT(R[n]))); };
     const [ec, sm] = await Promise.allSettled([
       j(`${ECL}/public_power?country=de&start=${d}&end=${d}`),
       LIVE ? j(`${LIVE}/smard/mix?start=${t0}&end=${t1}`) : Promise.reject(new Error('kein Proxy')),
     ]);
-    const cands = [[ec, 'Energy-Charts (Fraunhofer ISE)'], [sm, 'SMARD (Bundesnetzagentur)']].filter(([r]) => r.status === 'fulfilled' && r.value && Array.isArray(r.value.unix_seconds) && r.value.unix_seconds.length).map(([r, q]) => [r.value, q, lastLoadT(r.value)]).sort((x, y) => y[2] - x[2]);
+    const cands = [[ec, 'Energy-Charts (Fraunhofer ISE)'], [sm, 'SMARD (Bundesnetzagentur)']].filter(([r]) => r.status === 'fulfilled' && r.value && Array.isArray(r.value.unix_seconds) && r.value.unix_seconds.length).map(([r, q]) => [r.value, q, vollBis(r.value)]);
     try {
-      if (!cands.length) throw new Error('beide Quellen ohne Daten');
+      const jetzt = Date.now() / 1000, alt = (t) => jetzt - Math.max(t, t0) > MIX_FRISCH;
+      if (LIVE && cands.every((c) => alt(c[2]))) {
+        try { const pp = await ausGebieten(sm.status === 'fulfilled' ? sm.value : null, t0, t1); if (pp) cands.push([pp, 'SMARD (Bundesnetzagentur)', vollBis(pp)]); }
+        catch (e) { console.info('Netzgebiete nicht erreichbar.', e); }
+      }
+      cands.sort((x, y) => y[2] - x[2]);
+      if (!cands.length || !cands[0][2]) throw new Error('keine Quelle mit vollständigen Werten');
       const [pp0, quelle, tLast] = cands[0];
-      /* Viertelstunden nach dem letzten Lastwert abschneiden (dort fehlen meist noch Werte) */
-      const keep = pp0.unix_seconds.map((t, i) => (t <= tLast || !tLast ? i : -1)).filter((i) => i >= 0);
+      /* Viertelstunden nach dem letzten vollständigen Wert abschneiden */
+      const keep = pp0.unix_seconds.map((t, i) => (t <= tLast ? i : -1)).filter((i) => i >= 0);
       const pp = { unix_seconds: keep.map((i) => pp0.unix_seconds[i]), production_types: pp0.production_types.map((p) => ({ name: p.name, data: keep.map((i) => p.data[i]) })) };
       const agg = {}; let share = null, shareNow = null; const by = {};
       pp.production_types.forEach((p) => {
@@ -168,10 +210,10 @@
       const mix = Object.values(agg).filter((r) => r.gw >= 0.05);
       if (mix.length && series.length) {
         const bis = series[series.length - 1].t;
-        S.mix = { rows: mix, series, zeitraum: `heute 00:00–${bis} Uhr · ${quelle.split(' (')[0]}`, stand: new Date().toISOString(), quelle, by, unix: pp.unix_seconds }; S.live.mix = true;
+        S.mix = { rows: mix, series, zeitraum: `heute 00:00–${bis} Uhr · ${quelle.split(' (')[0]}`, stand: new Date().toISOString(), quelle, by, unix: pp.unix_seconds, ende: tLast, geschaetzt: pp0.geschaetzt || {} }; S.live.mix = !alt(tLast);
         if (share != null) {
           let r = kRow('ee_heute'); if (!r) { r = { id: 'ee_heute', label: 'Erneuerbare an der Last heute', einheit: '%' }; S.k.push(r); }
-          Object.assign(r, { live: true, wert: Math.round(share * 10) / 10, kontext: `Tagesmittel bis ${bis} Uhr · zuletzt ${nf(shareNow ?? share, 0)} %`, bewertung: share >= 50 ? 'gut' : 'schlecht', quelle: quelle + ', live' });
+          Object.assign(r, { live: S.live.mix, wert: Math.round(share * 10) / 10, kontext: `Tagesmittel bis ${bis} Uhr · zuletzt ${nf(shareNow ?? share, 0)} %`, bewertung: share >= 50 ? 'gut' : 'schlecht', quelle: quelle + (Object.keys(S.mix.geschaetzt).length ? ', teils geschätzt' : S.live.mix ? ', live' : '') });
         }
       }
     } catch (e) { console.info('Live-Strommix nicht erreichbar, nutze gespeicherte Daten.', e); }
@@ -474,6 +516,15 @@
     livePunkt($('#stand-dot'), live || (S.geprueft ? false : null));
     $('#stand').replaceChildren(live ? 'Live · ' : 'Stand · ', el('b', null, fmtDT.format(live ? new Date() : (up || new Date()))));
   }
+  /* Hinweis unter der Grafik, wenn ein Netzbetreiber nichts gemeldet hat: wer, was, seit wann */
+  function mixHinweis() {
+    const G = S.mix.geschaetzt || {}, KURZ = { Load: 'Last', 'Wind onshore': 'Wind', 'Wind offshore': 'Wind', Solar: 'Solar' }, t0 = dayStartBerlin(berlinDay());
+    const satz = Object.entries(G).map(([z, g]) => {
+      const ab = g.Biomass && Math.min(g.Biomass, g.Load || Infinity); if (ab) return `${z} seit ${ab <= t0 ? 'gestern' : hhmm(ab) + ' Uhr'}`;
+      const n = [...new Set(Object.keys(g).map((x) => KURZ[x]).filter(Boolean))]; return n.length ? `${z} bei ${n.join(' und ')}` : '';
+    }).filter(Boolean);
+    return satz.length ? `Bei SMARD fehlen Messwerte: ${satz.join(', ')}. Dort rechnet die Grafik bei Last, Wind und Solar mit der Prognose vom Vortag, sonst mit dem letzten gemeldeten Wert.` : '';
+  }
   function drawText() {
     $$('[data-k]').forEach((e, ix) => {
       const r = kRow(e.dataset.k); if (!r) { e.textContent = '–'; return; }
@@ -491,9 +542,10 @@
     }
     const z = S.welt.find((r) => r.kennzahl === 'Zuwachs Nachfrage'); $('#welt-zuwachs').textContent = z ? nf(+z.wert, 0) : '–';
     const ws = kRow('welt_solar'); if (ws) $('#welt-solar').replaceChildren(DASH.abw(fest(`Solarstrom weltweit: ${nf(+ws.wert, 0)} TWh ${(ws.kontext.match(/\(\+\d+ %\)/) || [''])[0]}`), 1));
-    if (S.mix) $('#mix-zeitraum').textContent = S.mix.zeitraum || 'heute';
+    if (S.mix) $('#mix-zeitraum').textContent = (S.mix.zeitraum || 'heute') + (mixHinweis() ? ', teils geschätzt' : '');
     /* ohne Live-Abruf: beim Strommix die letzte Viertelstunde, beim Preis nichts, denn die Preise für heute stehen seit gestern fest */
     const mixTag = S.mix && S.mix.stand ? berlinDay(new Date(S.mix.stand)) : null, mixEnde = S.mix && S.mix.series && S.mix.series.length ? S.mix.series[S.mix.series.length - 1].t : null;
+    const mixG = S.mix ? mixHinweis() : ''; let mixN = $('#mix-schaetz'); if (!mixN) { mixN = el('p', 'note'); mixN.id = 'mix-schaetz'; $('#stack-legend').after(mixN); } mixN.hidden = !mixG; mixN.textContent = mixG;
     liveMarke($('#live-mix'), S.live.mix ? 'Live' : S.geprueft && mixEnde ? `Stand ${mixTag && mixTag !== berlinDay() ? tagMonat(mixTag) + ' ' : ''}${mixEnde}` : '', !!S.live.mix);
     liveMarke($('#live-preis'), S.live.preis ? 'Live' : '', !!S.live.preis);
     /* Preise eines früheren Tages nie als heutige ausgeben */
@@ -506,7 +558,7 @@
     $('#m-wind').textContent = lr ? nf(lr.wind, 1) + ' GW' : (S.mix ? nf(sumBy((r) => /Wind/.test(r.quelle)), 1) + ' GW' : '–');
     $('#m-solar').textContent = lr ? nf(lr.solar, 1) + ' GW' : (S.mix ? nf(sumBy((r) => r.quelle === 'Solar'), 1) + ' GW' : '–');
     $('#m-last').textContent = lr && lr.last != null ? nf(lr.last, 1) + ' GW' : '–';
-    $('#m-ee').textContent = lr && lr.last ? nf(Math.min(100, (lr.wind + lr.solar + lr.bio) / lr.last * 100), 0) + ' %' : '–';
+    $('#m-ee').textContent = lr && lr.last ? nf((lr.wind + lr.solar + lr.bio) / lr.last * 100, 0) + ' %' : '–';
     if (S.preis && S.preis.rows.length) { const f = S.ct ? .1 : 1; const ps = S.preis.rows.map((r) => +r.preis * f); $('#p-min').textContent = nf(Math.min(...ps), S.ct ? 1 : 0); $('#p-max').textContent = nf(Math.max(...ps), S.ct ? 1 : 0); }
     if (S.vb) {
       const vb = S.vb;
@@ -2852,7 +2904,7 @@
   const fD = (iso) => { try { return new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(iso)); } catch (e) { return iso; } };
   const autoT = () => (S.meta && S.meta.updated ? fmtDT.format(new Date(S.meta.updated)) + ' Uhr' : '');
   const UPD = {
-    live15: () => [autoT(), 'alle 15 Minuten'],
+    live15: () => [S.mix && S.mix.ende ? fmtDT.format(new Date(S.mix.ende * 1000)) + ' Uhr' : autoT(), 'alle 15 Minuten'], /* letzter Messwert, nicht der letzte Datenlauf */
     std: () => [autoT(), 'stündlich automatisch'],
     kw: () => [autoT(), 'Leistung stündlich, Kraftwerksliste monatlich (Marktstammdatenregister)'],
     freq: () => [null, S.freq.quelle === 'nfm' ? 'live, alle 3 Sekunden' : 'live, jede Sekunde'],
