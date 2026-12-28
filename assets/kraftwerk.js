@@ -109,6 +109,7 @@ function mountPlant(A, host, zurueckZu) {
         <div class="pp-read"></div>
       </div>`;
   host.append(card);
+  if (window.LICHT) LICHT.knopf(card.querySelector('.c-h')); /* nur im Vollbild zu sehen, sonst gilt der Schalter der Technik-Seite */
   const ORDER = A.order;
   const stage = card.querySelector('.pp-stage'), info = card.querySelector('.pp-info'), dots = card.querySelector('.pp-dots');
   const tools = card.querySelector('.pp-tools'), load = card.querySelector('.pp-load');
@@ -405,14 +406,18 @@ function build(T, { card, stage, dots, onPick, A }) {
   /* ---------- Boden ---------- */
   {
     const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-    const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-    gr.addColorStop(0, 'rgba(20,22,30,.78)'); gr.addColorStop(0.55, 'rgba(14,15,22,.5)'); gr.addColorStop(1, 'rgba(10,10,15,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
-    g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
-    for (let r = 32; r < 256; r += 32) { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
+    const male = () => {
+      const hell = !!(window.LICHT && LICHT.hell), gr = g.createRadialGradient(256, 256, 0, 256, 256, 256); g.clearRect(0, 0, 512, 512);
+      (hell ? ['rgba(222,225,233,.9)', 'rgba(234,236,242,.6)', 'rgba(255,255,255,0)'] : ['rgba(20,22,30,.78)', 'rgba(14,15,22,.5)', 'rgba(10,10,15,0)']).forEach((c, i) => gr.addColorStop([0, 0.55, 1][i], c));
+      g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+      g.strokeStyle = hell ? 'rgba(14,15,24,.08)' : 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+      for (let r = 32; r < 256; r += 32) { g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke(); }
+    };
+    male();
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
     const ground = new T.Mesh(new T.CircleGeometry(300, 96).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
     ground.renderOrder = 2; ground.userData.leer = true; world.add(ground);
+    addEventListener('licht', () => { male(); tex.needsUpdate = true; kick(); });
   }
 
   /* Hilfen für sauberes Anordnen: Quader über ihre Grenzen anlegen (nichts „ineinander geschoben“),
@@ -1755,33 +1760,33 @@ const CHEV_R = '<path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,
 const TILES = [
   { A: WIND, ic: 'wind', col: '#1fc163', k: [['5,7', 'MW'], ['245', 'm hoch']], sub: 'Rotor, Getriebe, Generator und Trafo in 164 m Höhe.' },
   { A: PV, ic: 'solar-panel', col: '#c8f25a', k: [['6.760', 'Module'], ['3,9', 'MWp']], sub: 'Von der Zelle über Modul und Wechselrichter bis ins Netz.' },
-  { A: BATT, ic: 'battery-charging-vertical', col: '#eef1f6', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
+  { A: BATT, ic: 'battery-charging-vertical', col: 'var(--sym,#eef1f6)', k: [['238', 'MWh'], ['103,5', 'MW']], sub: 'Von der einzelnen Zelle bis zum Umspannwerk, mit Blick zwischen die Elektroden.' },
   { A: GAS, ic: 'flame', col: '#ff9a3d', k: [['595', 'MW'], ['61,5', '%']], sub: 'Gasturbine, Abhitzekessel und Dampfturbine auf einer Welle.' },
   { A: KOHLE, ic: 'factory', col: '#d42b3b', k: [['1.012', 'MW'], ['43', '%']], sub: 'Mühlen, Turmkessel, Dampfturbine, Rauchgasreinigung und Kühlturm.' },
-  { A: KERN, ic: 'radioaktiv', col: '#c9ced8', k: [['1.410', 'MW'], ['35,7', '%']], sub: 'Isar 2: Reaktor, Dampferzeuger, Turbine und Kühlturm, gezeigt im Betrieb bis 2023.' },
-  { A: ITER, ic: 'atom', col: '#c9ced8', k: [['500', 'MW Wärme'], ['150', 'Mio. °C']], sub: 'ITER in Südfrankreich: Forschungsanlage im Bau, noch ohne Stromerzeugung.' },
+  { A: KERN, ic: 'radioaktiv', col: 'var(--sym,#c9ced8)', k: [['1.410', 'MW'], ['35,7', '%']], sub: 'Isar 2: Reaktor, Dampferzeuger, Turbine und Kühlturm, gezeigt im Betrieb bis 2023.' },
+  { A: ITER, ic: 'atom', col: 'var(--sym,#c9ced8)', k: [['500', 'MW Wärme'], ['150', 'Mio. °C']], sub: 'ITER in Südfrankreich: Forschungsanlage im Bau, noch ohne Stromerzeugung.' },
   { soon: true, id: 'bhkw', name: 'Blockheizkraftwerk', ic: 'engine', col: '#ff9a3d', sub: 'Ein Gasmotor liefert Strom, seine Abwärme heizt Gebäude.' },
   { soon: true, id: 'offshore', name: 'Offshore-Windpark', ic: 'wind', col: '#1fc163', sub: 'Große Anlagen im Meer mit Umspannplattform und Seekabel.' },
   { soon: true, id: 'wasserkraft', name: 'Wasserkraftwerk', ic: 'drop', col: '#93f5c4', sub: 'Fließendes oder gestautes Wasser treibt eine Turbine an.' },
   { soon: true, id: 'geothermie', name: 'Geothermie', ic: 'thermometer-hot', col: '#5fe3a1', sub: 'Heißes Wasser aus der Tiefe für Wärme und Strom.' },
   { soon: true, id: 'biomasse', name: 'Biomasse', ic: 'plant', col: '#3aa56b', sub: 'Strom und Wärme aus Biogas und Holz.' },
-  { soon: true, id: 'pumpspeicher', name: 'Pumpspeicher', ic: 'waves', col: '#d3d8e0', sub: 'Zwei Wasserbecken, dazwischen Pumpe und Turbine.' },
+  { soon: true, id: 'pumpspeicher', name: 'Pumpspeicher', ic: 'waves', col: 'var(--sym,#d3d8e0)', sub: 'Zwei Wasserbecken, dazwischen Pumpe und Turbine.' },
   { soon: true, id: 'gasspeicher', name: 'Gasspeicher', ic: 'cylinder', col: '#ff9a3d', sub: 'Lagert Erdgas in Salzkavernen und porösem Gestein.' },
   { soon: true, id: 'lng', name: 'LNG-Terminal', ic: 'boat', col: '#ff9a3d', sub: 'Nimmt flüssiges Erdgas vom Schiff an und macht es wieder gasförmig.' },
-  { soon: true, id: 'trafo', name: 'Transformator', ic: 'wave-sine', col: '#e4e8ee', sub: 'Zwei Wicklungen auf einem Eisenkern ändern die Spannung.' },
-  { soon: true, id: 'umspannwerk', name: 'Umspannwerk', ic: 'circuitry', col: '#e4e8ee', sub: 'Sammelschienen, Leistungsschalter und Trennschalter verbinden die Netzebenen.' },
-  { soon: true, id: 'leitung', name: 'Freileitung und Erdkabel', ic: 'plugs-connected', col: '#d3d8e0', sub: 'Masten, Leiterseile und Isolatoren, daneben das Kabel im Boden.' },
-  { soon: true, id: 'ortsnetz', name: 'Ortsnetzstation', ic: 'house-line', col: '#e4e8ee', sub: 'Macht aus Mittelspannung die 400 Volt für die Häuser.' },
-  { soon: true, id: 'hgue', name: 'Hochspannungs-Gleichstrom-Übertragung', ic: 'arrows-left-right', col: '#d3d8e0', sub: 'Umrichter und Gleichstromkabel für große Entfernungen.' },
+  { soon: true, id: 'trafo', name: 'Transformator', ic: 'wave-sine', col: 'var(--sym,#e4e8ee)', sub: 'Zwei Wicklungen auf einem Eisenkern ändern die Spannung.' },
+  { soon: true, id: 'umspannwerk', name: 'Umspannwerk', ic: 'circuitry', col: 'var(--sym,#e4e8ee)', sub: 'Sammelschienen, Leistungsschalter und Trennschalter verbinden die Netzebenen.' },
+  { soon: true, id: 'leitung', name: 'Freileitung und Erdkabel', ic: 'plugs-connected', col: 'var(--sym,#d3d8e0)', sub: 'Masten, Leiterseile und Isolatoren, daneben das Kabel im Boden.' },
+  { soon: true, id: 'ortsnetz', name: 'Ortsnetzstation', ic: 'house-line', col: 'var(--sym,#e4e8ee)', sub: 'Macht aus Mittelspannung die 400 Volt für die Häuser.' },
+  { soon: true, id: 'hgue', name: 'Hochspannungs-Gleichstrom-Übertragung', ic: 'arrows-left-right', col: 'var(--sym,#d3d8e0)', sub: 'Umrichter und Gleichstromkabel für große Entfernungen.' },
   { soon: true, id: 'waermepumpe', name: 'Wärmepumpe', ic: 'fan', col: '#5fe3a1', sub: 'Holt Wärme aus Luft, Erde oder Wasser und hebt sie auf Heiztemperatur.' },
   { A: ELY, ic: 'atom', col: '#5fe3a1', k: [['20', 'MW'], ['335', 'kg/h Wasserstoff']], sub: 'Spaltet Wasser mit Strom, mit Blick in die einzelne Zelle.' },
 ];
 /* Bereiche der Technik-Seite: kurz = Name in der Leiste oben, tiles = Kennungen aus TILES in Anzeigereihenfolge. Neue Anlage: Kachel in TILES, Kennung hier eintragen */
 const AREAS = [
-  { id: 'kraftwerke', name: 'Kraftwerke', kurz: 'Kraftwerke', ic: 'lightning', col: '#d3d8e0', sub: 'Strom aus Gas, Kohle und Kernspaltung, unabhängig vom Wetter. Dazu ein Blick auf die Kernfusion.', tiles: ['gas', 'kohle', 'kern', 'iter'] },
+  { id: 'kraftwerke', name: 'Kraftwerke', kurz: 'Kraftwerke', ic: 'lightning', col: 'var(--sym,#d3d8e0)', sub: 'Strom aus Gas, Kohle und Kernspaltung, unabhängig vom Wetter. Dazu ein Blick auf die Kernfusion.', tiles: ['gas', 'kohle', 'kern', 'iter'] },
   { id: 'erneuerbare', name: 'Erneuerbare Energien', kurz: 'Erneuerbare', ic: 'leaf', col: '#1fc163', sub: 'Strom und Wärme aus Wind, Sonne, Wasser, Erde und Biomasse.', tiles: ['wind', 'pv', 'offshore', 'wasserkraft', 'geothermie', 'biomasse'] },
-  { id: 'speicher', name: 'Speicher', kurz: 'Speicher', ic: 'battery-high', col: '#d3d8e0', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
-  { id: 'netz', name: 'Stromnetz', kurz: 'Stromnetz', ic: 'share-network', col: '#e4e8ee', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
+  { id: 'speicher', name: 'Speicher', kurz: 'Speicher', ic: 'battery-high', col: 'var(--sym,#d3d8e0)', sub: 'Halten Strom und Gas vorrätig, bis sie gebraucht werden.', tiles: ['batt', 'pumpspeicher', 'gasspeicher', 'lng'] },
+  { id: 'netz', name: 'Stromnetz', kurz: 'Stromnetz', ic: 'share-network', col: 'var(--sym,#e4e8ee)', sub: 'Bringt den Strom vom Kraftwerk bis zur Steckdose.', tiles: ['trafo', 'umspannwerk', 'leitung', 'ortsnetz', 'hgue'] },
   { id: 'waerme', name: 'Wärme und Wasserstoff', kurz: 'Wärme & H₂', ic: 'fire-simple', col: '#ff9a3d', sub: 'Anlagen, die Heizwärme oder Wasserstoff erzeugen.', tiles: ['elektrolyseur', 'waermepumpe', 'bhkw'] },
 ];
 const tileId = (t) => (t.soon ? t.id : t.A.id);
@@ -1845,6 +1850,8 @@ function page() {
         <div class="tk-view" hidden></div>
       </div>
     </div>`;
+  /* Light Mode: Schalter im Kopf der Karte, am PC in der Leiste, sobald sie da ist */
+  if (window.LICHT) { LICHT.knopf(pg.querySelector('.tk-h'), pg.querySelector('.tk-sw'), 'tk-lh'); LICHT.knopf(pg.querySelector('.tk-bar'), null, 'tk-lb'); }
   document.body.appendChild(pg);
   const hubs = [...pg.querySelectorAll('.tk-hub')], vw = pg.querySelector('.tk-view'), back = pg.querySelector('.tk-back'), body = pg.querySelector('.tk-body');
   const titleB = pg.querySelector('.tk-t b'), titleS = pg.querySelector('.tk-t small');

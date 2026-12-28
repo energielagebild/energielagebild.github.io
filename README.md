@@ -50,6 +50,14 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 - `assets/bg.js` zeichnet den animierten Wärmebild-Hintergrund (WebGL, ohne Bibliothek). Die „Temperatur“ wechselt je Abschnitt; oben folgt sie dem heutigen Börsenstrompreis. Ohne WebGL oder bei „Animationen aus“ bleibt ein ruhiges Bild.
 - Der Europa-Globus nutzt `assets/geo.json` (Ländergrenzen aus Natural Earth über `world-atlas`). Neu erzeugen: `npm install` und `npm run geo`.
 
+## Dark Mode und Light Mode
+
+Dunkel ist die Grundform. Der Schalter mit Mond und Sonne (in der Leiste, auf der Technik-Seite, in den Spielen, auf der Passwortseite und als Kästchen in der Fußzeile) setzt die Klasse `hell` am `html`, gemerkt in `localStorage` (`lagebild-licht`). `assets/licht.js` baut den Schalter und den fließenden Wechsel, `assets/licht.css` enthält die hellen Farben. Regeln für neue Teile:
+
+- In CSS kein festes Weiß oder Schwarz, sondern `rgb(var(--we)/.2)` (Weiß, hell Schwarz), `var(--weiss,#fff)`, `rgb(var(--pl,10 10 16)/.7)` (dunkle Platte), `var(--auf,#000)` (Schrift auf voller Fläche) und `rgb(var(--hof)/.6)` (Hof um Schrift).
+- In `app.js` `WS(a)`, `PL(a)`, `SH(a)` für Unbuntes, `FB('#…')` für eine einzelne Datenfarbe und `je(…)` um jede Farbtabelle.
+- Nach dem Wechsel feuert `window` das Ereignis `licht`, darauf zeichnet `app.js` alles neu. Wer sein Bild zwischenspeichert, muss es dann verwerfen.
+
 ## Benachrichtigungen
 
 `assets/melder.js` meldet Ereignisse mit kurzen Tönen, solange die Seite offen ist (Glocke oben rechts): Netzfrequenz unter 49,90 oder über 50,10 Hz, wichtige und neue Nachrichten, Börsenstrompreis, Ökostrom-Anteil, Gasspeicher und weitere Zahlen. `app.js` übergibt die Daten nach jeder Aktualisierung. Schwellen stehen bei den Auslösern in `melder.js`, die Stichwörter für „wichtig“ in `istWichtig`. Einstellungen und Verlauf bleiben im Browser.

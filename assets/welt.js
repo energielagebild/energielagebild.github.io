@@ -6,7 +6,7 @@ window.WELTKARTEN = (H) => {
   const { S, C, $, el, sv, nf, ET, wert, hitze, tankFig, nid, svgIn, yGrid, showTip, tip, segInit, legendSet, hrows, first } = H;
   Object.assign(S, { prLand: 'welt', prArt: 'ges', mixWahl: ['EU', 'Frankreich', 'Norwegen', 'USA', 'China', 'Indien', 'Welt'], zuArt: 'solar', coArt: 'heute', rzArt: 'welt', woArt: 'sommer', h2Vol: 50 });
   /* Veränderungen: Grün ist die günstige Richtung, Rot die ungünstige (Toms Wunsch, 27.12.2026) */
-  const GUT = '#3ddc74', SCHLECHT = '#ff5a62';
+  const GUT = () => H.FB('#3ddc74'), SCHLECHT = () => C.rot;
   const summe = (a) => a.reduce((x, y) => x + (y || 0), 0);
   const schmal = (box) => box.clientWidth < 560;
   const vz = (v, d = 0) => `${v < 0 ? '−' : '+'}${nf(Math.abs(v), d)}`;
@@ -31,40 +31,40 @@ window.WELTKARTEN = (H) => {
   const gestreift = (c) => `repeating-linear-gradient(135deg, ${c} 0 2px, transparent 2px 4px)`;
 
   /* 1 Womit die Welt läuft */
-  const PK = [['kohle', 'Kohle', ET.kohle], ['oel', 'Öl', ET.oel], ['gas', 'Gas', ET.gas], ['kern', 'Kernenergie', ET.kern], ['ee', 'Erneuerbare', ET.ee]];
+  const PK = () => [['kohle', 'Kohle', ET.kohle], ['oel', 'Öl', ET.oel], ['gas', 'Gas', ET.gas], ['kern', 'Kernenergie', ET.kern], ['ee', 'Erneuerbare', ET.ee]];
   function drawPrim() {
     const box = $('#c-prim'), roh = S.wd && S.wd.primaer && S.wd.primaer[S.prLand]; if (!box || !roh) return;
     segInit('#pr-land', 'prLand', drawPrim); segInit('#pr-art', 'prArt', drawPrim);
     const kopf = S.prArt === 'kopf', f = (v, r) => (kopf ? v * 1000 / r[6] / 365 : v * .0036), u = kopf ? 'kWh' : 'EJ';
-    const D = roh.map((r) => ({ y: r[0], ...Object.fromEntries(PK.map(([k], i) => [k, f(r[i + 1], r)])) })); const tot = (d) => summe(PK.map(([k]) => d[k])); const fos = (d) => (d.kohle + d.oel + d.gas) / tot(d) * 100;
+    const D = roh.map((r) => ({ y: r[0], ...Object.fromEntries(PK().map(([k], i) => [k, f(r[i + 1], r)])) })); const tot = (d) => summe(PK().map(([k]) => d[k])); const fos = (d) => (d.kohle + d.oel + d.gas) / tot(d) * 100;
     const e = D[D.length - 1], a = D[0]; const st = (v) => nf(v, v < 20 ? 1 : 0);
     minis('#pr-minis', [[`Kohle, Öl und Gas ${e.y}`, nf(fos(e), 0), '%'], [kopf ? 'Pro Person und Tag' : 'Energie im Jahr', st(tot(e)), u], [`Gegenüber ${a.y}`, tot(e) / tot(a) >= 2 ? nf(tot(e) / tot(a), 1) + '-fach' : vz((tot(e) / tot(a) - 1) * 100) + '\u00a0%', null, null, tot(e) > tot(a) ? 'schlecht' : 'gut']]);
     const s = schmal(box), H0 = s ? 270 : 300, m = { t: 46, r: 8, b: 24, l: 36 }; const [svg, W] = svgIn(box, H0);
     const x = d3.scaleLinear([a.y, e.y], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(D, tot) * 1.02], [H0 - m.b, m.t]).nice();
     yGrid(svg, y, m, W, (v) => nf(v, 0), 4); T(svg, 0, 11, kopf ? 'kWh pro Person und Tag' : 'Exajoule pro Jahr'); jahre(svg, x, H0, m, s ? [1970, 1990, 2010] : [1970, 1980, 1990, 2000, 2010, 2020]);
     const g = svg.append('g'); auflaufen(svg, g, 'prim', m.l, W, H0);
-    d3.stack().keys(PK.map((p) => p[0]))(D).forEach((z, i) => g.append('path').attr('fill', PK[i][2]).attr('stroke', C.surface).attr('stroke-width', .7).attr('d', d3.area().x((d) => x(d.data.y)).y0((d) => y(d[0])).y1((d) => y(d[1])).curve(d3.curveMonotoneX)(z)));
+    d3.stack().keys(PK().map((p) => p[0]))(D).forEach((z, i) => g.append('path').attr('fill', PK()[i][2]).attr('stroke', C.surface).attr('stroke-width', .7).attr('d', d3.area().x((d) => x(d.data.y)).y0((d) => y(d[0])).y1((d) => y(d[1])).curve(d3.curveMonotoneX)(z)));
     /* Marken in zwei Zeilen über der Fläche, damit sie sich nirgends treffen */
     [[1973, '1. Ölkrise', 0], [1979, '2. Ölkrise', 1], [2009, 'Finanzkrise', 0], [2020, 'Corona', 1]].forEach(([j, t, z]) => {
       const d = D.find((q) => q.y === j); if (!d) return; const yy = 26 + z * 15, re = j > 2000; svg.append('line').attr('x1', x(j)).attr('x2', x(j)).attr('y1', yy - 9).attr('y2', y(tot(d))).attr('stroke', C.faint).attr('stroke-dasharray', '2 3'); T(svg, x(j) + (re ? -6 : 6), yy, t, re ? 'end' : 'start', 'ann'); });
-    legendSet('#pr-legend', PK.map(([k, n, c]) => [c, `${n} ${nf(e[k] / tot(e) * 100, 0)} %`]));
-    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n: D.length, px: (i) => x(D[i].y), zeilen: (i) => { const d = D[i]; return [[String(d.y), `· ${st(tot(d))} ${u}, ${nf(fos(d), 0)} % fossil`], ...PK.slice().reverse().filter(([k]) => d[k] > tot(d) * .001).map(([k, n, c]) => [n, `${st(d[k])} ${u}`, c])]; } });
+    legendSet('#pr-legend', PK().map(([k, n, c]) => [c, `${n} ${nf(e[k] / tot(e) * 100, 0)} %`]));
+    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n: D.length, px: (i) => x(D[i].y), zeilen: (i) => { const d = D[i]; return [[String(d.y), `· ${st(tot(d))} ${u}, ${nf(fos(d), 0)} % fossil`], ...PK().slice().reverse().filter(([k]) => d[k] > tot(d) * .001).map(([k, n, c]) => [n, `${st(d[k])} ${u}`, c])]; } });
   }
 
   /* 2 Strommix der Welt: dieselben Balken wie „Strommix im Vergleich“. Zahl = Stelle in den Daten */
-  const MK = [['Kohle', ET.kohle, 0], ['Öl', ET.oel, 1], ['Gas', ET.gas, 2], ['Kernenergie', ET.kern, 3], ['Biomasse und Sonstige', ET.bio, 7], ['Wasser', ET.wasser, 4], ['Wind', ET.wind, 5], ['Solar', ET.solar, 6]];
+  const MK = () => [['Kohle', ET.kohle, 0], ['Öl', ET.oel, 1], ['Gas', ET.gas, 2], ['Kernenergie', ET.kern, 3], ['Biomasse und Sonstige', ET.bio, 7], ['Wasser', ET.wasser, 4], ['Wind', ET.wind, 5], ['Solar', ET.solar, 6]];
   function drawMix() {
     const box = $('#c-mix'), mix = S.wd && S.wd.mix; if (!box || !mix || !mix.Deutschland) return;
     const oeko = (l) => summe(mix[l].a.slice(4)); const zeig = ['Deutschland', ...S.mixWahl.filter((l) => mix[l]).sort((p, q) => oeko(q) - oeko(p))];
     const alt = tip(box), kopf = el('div', 'vgl-h'), ul = el('ul', 'vgl'); kopf.append(el('span', null, ''), el('span', null, 'Anteil an der Stromerzeugung'), el('span', null, 'Ökostrom'));
     zeig.forEach((l, ri) => {
-      const li = el('li'), bar = el('div', 'vbar'), a = mix[l].a; bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${l}: ${MK.map(([n, , k]) => `${n} ${nf(a[k], 0)} Prozent`).join(', ')}`);
-      MK.forEach(([, c, k], i) => { if (a[k] < .05) return; const q = el('i'); q.style.flexGrow = a[k]; q.style.background = c; q.style.transitionDelay = ri * 50 + i * 25 + 'ms'; bar.append(q); });
-      const zeile = (ev) => showTip(box, alt, [[l, `· ${mix[l].jahr}`], ...MK.slice().reverse().filter(([, , k]) => a[k] >= .1).map(([n, c, k]) => [n, nf(a[k], 1) + ' %', c])], ev.clientX - box.getBoundingClientRect().left, 0);
+      const li = el('li'), bar = el('div', 'vbar'), a = mix[l].a; bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', `${l}: ${MK().map(([n, , k]) => `${n} ${nf(a[k], 0)} Prozent`).join(', ')}`);
+      MK().forEach(([, c, k], i) => { if (a[k] < .05) return; const q = el('i'); q.style.flexGrow = a[k]; q.style.background = c; q.style.transitionDelay = ri * 50 + i * 25 + 'ms'; bar.append(q); });
+      const zeile = (ev) => showTip(box, alt, [[l, `· ${mix[l].jahr}`], ...MK().slice().reverse().filter(([, , k]) => a[k] >= .1).map(([n, c, k]) => [n, nf(a[k], 1) + ' %', c])], ev.clientX - box.getBoundingClientRect().left, 0);
       bar.addEventListener('pointermove', zeile); bar.addEventListener('pointerdown', zeile); ['pointerleave', 'mouseleave'].forEach((e) => bar.addEventListener(e, () => { alt.style.opacity = 0; }));
       li.append(el('span', 'l', l), bar, el('span', 'e', nf(oeko(l), 0) + ' %')); ul.append(li);
     });
-    box.replaceChildren(alt, kopf, ul); legendSet('#mix-legend', MK.slice().reverse().map(([n, c]) => [c, n]));
+    box.replaceChildren(alt, kopf, ul); legendSet('#mix-legend', MK().slice().reverse().map(([n, c]) => [c, n]));
     const w = $('#mix-wahl'); if (w) {
       w.replaceChildren(...Object.keys(mix).filter((l) => l !== 'Deutschland').sort((p, q) => p.localeCompare(q, 'de')).map((l) => { const b = el('button', 'kw-b', l); b.type = 'button'; const an = S.mixWahl.includes(l); b.setAttribute('aria-pressed', String(an));
         /* höchstens neun Länder neben Deutschland, das am längsten gewählte weicht */
@@ -73,16 +73,16 @@ window.WELTKARTEN = (H) => {
   }
 
   /* 3 Kohle gegen Erneuerbare */
-  const KG = [['Erneuerbare', ET.ee, 2], ['Kohle', ET.kohle, 1], ['Gas', ET.gas, 3], ['Kernenergie', ET.kern, 4]];
+  const KG = () => [['Erneuerbare', ET.ee, 2], ['Kohle', ET.kohle, 1], ['Gas', ET.gas, 3], ['Kernenergie', ET.kern, 4]];
   function drawKohle() {
     const box = $('#c-kohle'), D = S.wd && S.wd.strom; if (!box || !D) return;
     const s = schmal(box), H0 = 260, m = { t: 26, r: 8, b: 24, l: 44 }; const [svg, W] = svgIn(box, H0); const e = D[D.length - 1];
-    minis('#kohle-minis', KG.map(([n, c, i]) => [`${n} ${e[0]}`, nf(e[i] / e[5] * 100, i < 3 ? 1 : 0), '%', c]));
+    minis('#kohle-minis', KG().map(([n, c, i]) => [`${n} ${e[0]}`, nf(e[i] / e[5] * 100, i < 3 ? 1 : 0), '%', c]));
     const x = d3.scaleLinear([D[0][0], e[0]], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(D, (r) => Math.max(...r.slice(1, 5)))], [H0 - m.b, m.t]).nice();
     yGrid(svg, y, m, W, (v) => nf(v, 0), 4); T(svg, 0, 11, 'Terawattstunden pro Jahr'); jahre(svg, x, H0, m, [2000, 2005, 2010, 2015, 2020, 2025].filter((v) => v <= e[0] && (!s || v % 10 === 0)));
-    const g = svg.append('g'); auflaufen(svg, g, 'kohle', m.l, W + 8, H0); KG.slice().reverse().forEach(([, c, i]) => linie(g, D, (r) => x(r[0]), (r) => y(r[i]), c));
+    const g = svg.append('g'); auflaufen(svg, g, 'kohle', m.l, W + 8, H0); KG().slice().reverse().forEach(([, c, i]) => linie(g, D, (r) => x(r[0]), (r) => y(r[i]), c));
     const kr = D.findIndex((r) => r[2] > r[1]); if (kr > 0) { const r = D[kr]; T(svg, x(r[0]) - 12, y(Math.max(r[1], r[2])) - 9, `${r[0]} überholt`, 'end', 'ann'); }
-    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n: D.length, px: (i) => x(D[i][0]), zeilen: (i) => [[String(D[i][0])], ...KG.map(([n, c, k]) => [n, `${nf(D[i][k], 0)} TWh, ${nf(D[i][k] / D[i][5] * 100, 1)} %`, c])] });
+    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n: D.length, px: (i) => x(D[i][0]), zeilen: (i) => [[String(D[i][0])], ...KG().map(([n, c, k]) => [n, `${nf(D[i][k], 0)} TWh, ${nf(D[i][k] / D[i][5] * 100, 1)} %`, c])] });
   }
 
   /* 4 Solar und Wind heben ab */
@@ -142,9 +142,9 @@ window.WELTKARTEN = (H) => {
     const g = svg.append('g'); auflaufen(svg, g, 'co2w', m.l, W + 8, H0); g.append('path').attr('fill', `url(#${id})`).attr('opacity', .2).attr('d', d3.area().x(mx).y0(K).y1((d) => y(d.v)).curve(d3.curveMonotoneX)(D));
     g.append('path').attr('fill', 'none').attr('stroke', `url(#${id})`).attr('stroke-width', 2.6).attr('d', d3.line().x(mx).y((d) => y(d.v)).curve(d3.curveMonotoneX)(D)); g.append('circle').attr('cx', mx(e)).attr('cy', y(e.v)).attr('r', 3.5).attr('fill', wert(0));
     T(svg, 0, K + 38, 'Veränderung zum Vorjahr');
-    D.forEach((d) => svg.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', Math.min(z(0), z(d.d))).attr('height', Math.max(1, Math.abs(z(d.d) - z(0)))).attr('rx', 1).attr('fill', d.d < 0 ? GUT : SCHLECHT));
+    D.forEach((d) => svg.append('rect').attr('x', x(d.y)).attr('width', x.bandwidth()).attr('y', Math.min(z(0), z(d.d))).attr('height', Math.max(1, Math.abs(z(d.d) - z(0)))).attr('rx', 1).attr('fill', d.d < 0 ? GUT() : SCHLECHT()));
     [[2009, 'Finanzkrise'], [2020, 'Corona']].forEach(([j, t]) => { const d = D.find((q) => q.y === j); if (d) T(svg, mx(d) - 7, Math.min(H0 - 6, Math.max(z(0) + 24, z(d.d))), t, 'end', 'ann'); });
-    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0, n: D.length, px: (i) => mx(D[i]), zeilen: (i) => [[String(D[i].y), `· ${nf(D[i].v, 1)} Mrd. t`], ['Zum Vorjahr', `${vz(D[i].d * 1000)} Mio. t`, D[i].d < 0 ? GUT : SCHLECHT]] });
+    lesen(box, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0, n: D.length, px: (i) => mx(D[i]), zeilen: (i) => [[String(D[i].y), `· ${nf(D[i].v, 1)} Mrd. t`], ['Zum Vorjahr', `${vz(D[i].d * 1000)} Mio. t`, D[i].d < 0 ? GUT() : SCHLECHT()]] });
     const i = { heute: 0, kopf: 1, seit: 2 }[S.coArt], kopf = i === 1; $('#co-h').textContent = [`Anteil am weltweiten Ausstoß ${c.jahr}`, `Tonnen pro Person ${c.jahr}`, 'Anteil an allem CO₂ seit 1750'][i];
     const R = Object.entries(c.laender).map(([n, v]) => ({ label: n, v: v[i], n })); if (kopf) R.push({ label: 'Weltmittel', v: c.welt_kopf }); const gr2 = Math.max(...R.map((r) => r.v)); R.forEach((r) => { r.col = kopf ? wert(1 - r.v / 15) : hitze(r.v / gr2); });
     hrows($('#co-rang'), R.sort((a, b) => b.v - a.v), { fmt: (v) => (kopf ? nf(v, 1) + ' t' : nf(v, 1) + ' %'), hi: 'Deutschland' });
@@ -153,7 +153,7 @@ window.WELTKARTEN = (H) => {
   /* 7 Batteriespeicher in Deutschland: eine große Batterie wie bei „Wie viel Ökostrom im Verkehr steckt“, Speicher überall türkis */
   function drawSpeicher() {
     const box = $('#c-speicher'), d = S.ab && S.ab.speicher; if (!box || !d) return; $('#sp-tag').textContent = d.stand;
-    const T3 = [['Privathäuser', d.haus, ET.batt], ['Gewerbe', d.gewerbe, '#d5fbf8'], ['Großspeicher', d.gross, ET.pump]], ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
+    const T3 = [['Privathäuser', d.haus, ET.batt], ['Gewerbe', d.gewerbe, H.FB('#d5fbf8')], ['Großspeicher', d.gross, ET.pump]], ist = summe(T3.map((t) => t[1])), alles = ist + d.geplant;
     const bt = el('div', 'gr-bt wk-bat'), f = el('div', 'wk-lade'); T3.forEach(([, v, c]) => { const i = el('i'); i.style.flexGrow = v; i.style.background = c; f.append(i); }); f.style.setProperty('--w', ist / alles * 100 + '%');
     const p = el('div', 'wk-plan'); p.style.setProperty('--w', d.geplant / alles * 100 + '%'); bt.append(f, p); box.replaceChildren(bt);
     minis('#sp-minis', [...T3.map(([n, v, c]) => [n, nf(v, 1), 'GWh', c]), ['Großspeicher geplant', nf(d.geplant, 1), 'GWh', gestreift(ET.pump)]]);
@@ -175,13 +175,13 @@ window.WELTKARTEN = (H) => {
   }
 
   /* 9 Eine Woche Strom, damals und heute */
-  const WK = [['kern', 'Kernenergie', ET.kern], ['bk', 'Braunkohle', ET.bk], ['sk', 'Steinkohle', ET.sk], ['gas', 'Gas', ET.gas], ['sonst', 'Übrige', ET.sonst], ['bio', 'Biomasse', ET.bio], ['wasser', 'Wasser', ET.wasser], ['wind', 'Wind', ET.wind], ['solar', 'Solar', ET.solar]];
+  const WK = () => [['kern', 'Kernenergie', ET.kern], ['bk', 'Braunkohle', ET.bk], ['sk', 'Steinkohle', ET.sk], ['gas', 'Gas', ET.gas], ['sonst', 'Übrige', ET.sonst], ['bio', 'Biomasse', ET.bio], ['wasser', 'Wasser', ET.wasser], ['wind', 'Wind', ET.wind], ['solar', 'Solar', ET.solar]];
   function drawWoche() {
     const box = $('#c-woche'), w = S.wo; if (!box || !w || !w.sommer_alt || !w.winter_neu) return; segInit('#wo-seg', 'woArt', drawWoche);
-    const som = S.woArt === 'sommer', P = [w[S.woArt + '_alt'], w[S.woArt + '_neu']]; const tot = (d, i) => summe(WK.map(([k]) => d[k][i])); const ymax = Math.max(...P.map((d) => Math.max(...d.last, ...d.last.map((_, i) => tot(d, i)))));
+    const som = S.woArt === 'sommer', P = [w[S.woArt + '_alt'], w[S.woArt + '_neu']]; const tot = (d, i) => summe(WK().map(([k]) => d[k][i])); const ymax = Math.max(...P.map((d) => Math.max(...d.last, ...d.last.map((_, i) => tot(d, i)))));
     $('#wo-sub').textContent = som ? `Stromerzeugung in Deutschland, Stunde für Stunde, beide Male in Kalenderwoche ${P[0].kw}.` : 'Stromerzeugung in Deutschland, Stunde für Stunde, jeweils in der Winterwoche mit dem wenigsten Wind- und Solarstrom: einmal aus dem Jahr 2015, einmal aus den letzten zwölf Monaten.';
     if (box.childElementCount !== 2) box.replaceChildren(el('div', 'wk-w'), el('div', 'wk-w'));
-    const ant = (d, ks) => summe(ks.map((k) => summe(d[k]))) / summe(WK.map(([k]) => summe(d[k]))) * 100, GR = [['Wind und Solar', ['wind', 'solar'], 1], ['Kohle', ['bk', 'sk'], -1]];
+    const ant = (d, ks) => summe(ks.map((k) => summe(d[k]))) / summe(WK().map(([k]) => summe(d[k]))) * 100, GR = [['Wind und Solar', ['wind', 'solar'], 1], ['Kohle', ['bk', 'sk'], -1]];
     P.forEach((d, pi) => {
       const t = box.children[pi]; if (!t.childElementCount) t.append(el('h4'), el('div', 'minis'), el('div', 'chart')); const c = t.lastElementChild, n = d.last.length;
       const mo = new Date(d.montag + 'T12:00:00Z'), so = new Date(+mo + 6 * 864e5), tag = (q, o) => new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', ...o }).format(q), gleich = mo.getUTCMonth() === so.getUTCMonth();
@@ -190,12 +190,12 @@ window.WELTKARTEN = (H) => {
       const H0 = 250, m = { t: 22, r: 2, b: 24, l: 28 }; const [svg, W] = svgIn(c, H0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Gestapelte Stromerzeugung ${d.jahr}, ${nf(ant(d, ['wind', 'solar']), 0)} Prozent aus Wind und Solar`);
       const x = d3.scaleLinear([0, n - 1], [m.l, W - m.r]), y = d3.scaleLinear([0, ymax], [H0 - m.b, m.t]).nice(); yGrid(svg, y, m, W, (v) => v, 4); T(svg, 0, 11, 'Gigawatt');
       const g = svg.append('g'); auflaufen(svg, g, 'woche' + pi, m.l, W, H0);
-      d3.stack().keys(WK.map((k) => k[0]))(d.last.map((_, i) => Object.fromEntries(WK.map(([k]) => [k, d[k][i]])))).forEach((z, i) => g.append('path').attr('fill', WK[i][2]).attr('stroke', C.surface).attr('stroke-width', .5).attr('d', d3.area().x((_, k) => x(k)).y0((q) => y(q[0])).y1((q) => y(q[1])).curve(d3.curveMonotoneX)(z)));
+      d3.stack().keys(WK().map((k) => k[0]))(d.last.map((_, i) => Object.fromEntries(WK().map(([k]) => [k, d[k][i]])))).forEach((z, i) => g.append('path').attr('fill', WK()[i][2]).attr('stroke', C.surface).attr('stroke-width', .5).attr('d', d3.area().x((_, k) => x(k)).y0((q) => y(q[0])).y1((q) => y(q[1])).curve(d3.curveMonotoneX)(z)));
       g.append('path').attr('d', d3.line().x((_, i) => x(i)).y((v) => y(v)).curve(d3.curveMonotoneX)(d.last)).attr('fill', 'none').attr('stroke', C.fg).attr('stroke-width', 1.4).attr('stroke-dasharray', '4 3');
       ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((q, i) => T(svg, x(i * 24 + 12), H0 - 6, q, 'middle'));
-      lesen(c, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n, px: x, zeilen: (i) => [[`${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][Math.min(6, Math.floor(i / 24))]}, ${String(i % 24).padStart(2, '0')} Uhr`], ...WK.slice().reverse().filter(([k]) => d[k][i] >= .1).map(([k, a, f]) => [a, nf(d[k][i], 1) + ' GW', f]), ['Verbrauch', nf(d.last[i], 1) + ' GW']] });
+      lesen(c, svg, { x0: m.l, x1: W - m.r, y0: m.t, y1: H0 - m.b, n, px: x, zeilen: (i) => [[`${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][Math.min(6, Math.floor(i / 24))]}, ${String(i % 24).padStart(2, '0')} Uhr`], ...WK().slice().reverse().filter(([k]) => d[k][i] >= .1).map(([k, a, f]) => [a, nf(d[k][i], 1) + ' GW', f]), ['Verbrauch', nf(d.last[i], 1) + ' GW']] });
     });
-    legendSet('#wo-legend', [...WK.slice().reverse().map(([, n, c]) => [c, n]), [C.fg, 'Verbrauch', 'dashed']]);
+    legendSet('#wo-legend', [...WK().slice().reverse().map(([, n, c]) => [c, n]), [C.fg, 'Verbrauch', 'dashed']]);
   }
 
   /* 10 Leistung ist nicht Strommenge */
@@ -219,7 +219,7 @@ window.WELTKARTEN = (H) => {
     const lot = svg.append('line').attr('stroke', C.faint).attr('stroke-dasharray', '2 3'), pt = svg.append('circle').attr('r', 5).attr('fill', C.surface).attr('stroke', C.fg).attr('stroke-width', 1.5), tx = T(svg, 0, 0, '', 'start', 'v');
     r._zeig = () => {
       const p = S.h2Vol, e = spart(p); r.setAttribute('aria-valuetext', `${p} Prozent Wasserstoff, ${nf(e, 0)} Prozent weniger CO₂`); $('#h2b-v').textContent = p + '\u00a0%';
-      const rohr = tank([[100 - p, ET.gas, 'Erdgas'], [p, '#8ff0c0', 'H₂']], 'Wasserstoff', `Im Rohr ${p} Prozent Wasserstoff`, 0), luft = tank([[100 - e, wert(e / 100)]], 'CO₂ im Abgas', `CO₂ im Abgas: noch ${nf(100 - e, 0)} Prozent`, 1); rohr.querySelector('.top b').firstChild.textContent = p;
+      const rohr = tank([[100 - p, ET.gas, 'Erdgas'], [p, H.FB('#8ff0c0'), 'H₂']], 'Wasserstoff', `Im Rohr ${p} Prozent Wasserstoff`, 0), luft = tank([[100 - e, wert(e / 100)]], 'CO₂ im Abgas', `CO₂ im Abgas: noch ${nf(100 - e, 0)} Prozent`, 1); rohr.querySelector('.top b').firstChild.textContent = p;
       /* die Wellen laufen beim Ziehen weiter, statt jedes Mal neu zu beginnen */
       [rohr, luft].forEach((t) => t.querySelectorAll('.wv').forEach((q) => { q.style.animationDelay = `-${Math.round(performance.now() % 44000)}ms`; })); $('#h2b-tanks').replaceChildren(rohr, luft);
       lot.attr('x1', x(p)).attr('x2', x(p)).attr('y1', y(0)).attr('y2', y(e)); pt.attr('cx', x(p)).attr('cy', y(e)); const li = p > 78; tx.attr('x', x(p) + (li ? -12 : 10)).attr('y', y(e) + (li ? 0 : 17)).attr('text-anchor', li ? 'end' : 'start').text(nf(e, 0) + '\u00a0%');
