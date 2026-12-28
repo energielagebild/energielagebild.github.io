@@ -12,9 +12,9 @@
  {
   "id": "ee_heute",
   "label": "Erneuerbare an der Last heute",
-  "wert": 105.5,
+  "wert": 105.2,
   "einheit": "%",
-  "kontext": "Tagesmittel bis 18:00 Uhr · zuletzt 85 %",
+  "kontext": "Tagesmittel bis 18:15 Uhr · zuletzt 86 %",
   "bewertung": "gut",
   "quelle": "SMARD (Bundesnetzagentur), teils geschätzt",
   "link": "https://www.energy-charts.info/charts/power/chart.htm?l=de&c=DE"
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 87.63,
+  "wert": 87.67,
   "einheit": "$/bbl",
   "kontext": "-8,4 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 28.12.2026 18:29",
+  "quelle": "ICE Future via Yahoo Finance, 28.12.2026 18:45",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {

@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-28T17:37:28Z",
+ "stand": "2026-12-28T17:53:13Z",
  "rows": [
   {
    "datum": "2026-12-28",
@@ -151,6 +151,15 @@
   },
   {
    "datum": "2026-12-27",
+   "ts": "2026-12-27T18:46:23+00:00",
+   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-27",
    "ts": "2026-12-27T13:59:27+00:00",
    "titel": "Konjunkturumfrage: Jeder vierte Industriebetrieb streicht Stellen",
    "region": "Deutschland",
@@ -166,16 +175,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
-  },
-  {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T19:20:00+00:00",
-   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
-   "teaser": "",
-   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
    "datum": "2026-12-26",
