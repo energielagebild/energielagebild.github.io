@@ -38,7 +38,7 @@ und http://localhost:8000 öffnen.
 
 Energy-Charts erlaubt Abfragen aus dem Browser nur von der eigenen Domain. Für den Live-Graphen im Sekundentakt läuft deshalb ein kleiner, kostenloser Cloudflare Worker als Vermittler (`worker/live-proxy.js`). Er speichert nichts und braucht keine Schlüssel.
 
-Meldet ein Übertragungsnetzbetreiber nichts an SMARD, bleibt dort die Summe für ganz Deutschland leer. Dann addieren Website (`ergaenzen()` in `assets/app.js`) und Datenlauf (`smard_ergaenzen()` in `scripts/update.py`) die vier Netzgebiete einzeln. Im fehlenden Gebiet gelten für Last, Wind und Solar die Prognosen vom Vortag, sonst der letzte gemeldete Wert. Die Karte nennt das Gebiet und schreibt „teils geschätzt“. „Live“ steht nur bei Werten, die höchstens drei Stunden alt sind.
+Meldet ein Übertragungsnetzbetreiber nichts an SMARD, bleibt dort die Summe für ganz Deutschland leer. Dann addieren Website (`ergaenzen()` in `assets/app.js`) und Datenlauf (`smard_ergaenzen()` in `scripts/update.py`) die vier Netzgebiete einzeln. Im fehlenden Gebiet gelten für Last, Wind und Solar die Prognosen vom Vortag, sonst der letzte gemeldete Wert. Die Karte nennt das Gebiet und schreibt „teils geschätzt“. Unter Wind, Solar und Last steht, wie viel GW davon geschätzt sind (`g` je Viertelstunde in `data/strommix.json`). „Live“ steht nur bei Werten, die höchstens drei Stunden alt sind.
 
 Ist Energy-Charts gestört oder sind dessen Werte älter als 5 Minuten, holt der Worker die Frequenz von [netzfrequenzmessung.de](https://www.netzfrequenzmessung.de/aktuelles.htm) (alle 3 Sekunden ein Wert, nur für private Nutzung). Die Karte nennt immer die Quelle, die gerade läuft. Sobald Energy-Charts wieder frische Werte hat, schaltet er von selbst zurück.
 
