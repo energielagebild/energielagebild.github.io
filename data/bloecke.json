@@ -1,0 +1,16 @@
+{
+ "stand": "2026-12-28T17:37:28Z",
+ "quelle": "SMARD (Bundesnetzagentur)",
+ "bloecke": {
+  "gas": {
+   "von": 1798065900,
+   "bis": 1798066800,
+   "mw": 0.2
+  },
+  "kohle": {
+   "von": 1798065900,
+   "bis": 1798066800,
+   "mw": 369.3
+  }
+ }
+}

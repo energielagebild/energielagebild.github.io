@@ -1,6 +1,69 @@
 {
- "stand": "2026-12-28T14:26:18Z",
+ "stand": "2026-12-28T17:37:28Z",
  "rows": [
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T17:30:00+00:00",
+   "titel": "Grid Constraints Threaten UK Truck and Bus Electrification Goals",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Grid-Constraints-Threaten-UK-Truck-and-Bus-Electrification-Goals.html",
+   "teaser": "Delays to connecting to the grid are stifling the UK’s push to boost heavy transport electrification as transport companies lament years of wait times for grid connections and call on the government to give truck and bus fleet operators priority status on par with other energy-intensive industries.",
+   "titel_de": "Netzengpässe gefährden die Elektrifizierungsziele für Lkw und Busse im Vereinigten Königreich",
+   "teaser_de": "Verzögerungen beim Anschluss an das Stromnetz bremsen die Bemühungen des Vereinigten Königreichs, die Elektrifizierung des Schwerverkehrs voranzutreiben, da Transportunternehmen über jahrelange Wartezeiten für den Anschluss an das Stromnetz klagen und die Regierung auffordern, Betreibern von Lkw- und Busflotten den gleichen Vorrang einzuräumen wie anderen energieintensiven Branchen."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T16:30:00+00:00",
+   "titel": "Nigeria and Algeria Advance $13 Billion Trans-Saharan Gas Pipeline",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Nigeria-and-Algeria-Advance-13-Billion-Trans-Saharan-Gas-Pipeline.html",
+   "teaser": "The state energy firms of Nigeria and Algeria are progressing work to reach a final investment decision in 2027 on a proposed major Trans-Saharan Gas Pipeline expected to cost $13 billion.",
+   "titel_de": "Nigeria und Algerien treiben die 13 Milliarden US-Dollar teure transsaharische Gaspipeline voran",
+   "teaser_de": "Die staatlichen Energieunternehmen Nigerias und Algeriens arbeiten daran, im Jahr 2027 eine endgültige Investitionsentscheidung über die geplante transsaharische Gaspipeline zu treffen, deren Kosten auf 13 Milliarden US-Dollar geschätzt werden."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T15:40:19+00:00",
+   "titel": "Bundesnetzagentur hält an Februar-Ausschreibungen fest – EU-Genehmigung steht aus",
+   "region": "Industrie",
+   "quelle": "BEE",
+   "url": "https://www.presseportal.de/pm/51135/6417455",
+   "teaser": "Die Bundesnetzagentur (BNetzA) hat die Ausschreibungsrunde für Windenergie an Land und Gebäude-Photovoltaik am 1. Februar 2027 ...",
+   "art": "presse"
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T15:30:00+00:00",
+   "titel": "U.S. Oil Reserve Sinks to 255.7 Million Barrels, Lowest Since 1982",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Oil-Reserve-Sinks-to-2557-Million-Barrels-Lowest-Since-1982.html",
+   "teaser": "The U.S. has drained its emergency oil reserve to the lowest level in more than four decades, and the companies that borrowed the crude may not have to return most of it until 2028 or later. The Strategic Petroleum Reserve (SPR) held 255.7 million barrels as of December 25, according to the Department of Energy, the lowest in weekly records dating back to 1982.",
+   "titel_de": "Die US-Ölreserven sinken auf 255,7 Millionen Barrel, den niedrigsten Stand seit 1982",
+   "teaser_de": "Die USA haben ihre Ölnotreserven auf den niedrigsten Stand seit mehr als vier Jahrzehnten reduziert, und die Unternehmen, die sich das Rohöl geliehen haben, müssen den größten Teil davon möglicherweise erst 2028 oder später zurückgeben. Laut Angaben des US-Energieministeriums befanden sich zum 25. Dezember 255,7 Millionen Barrel in der Strategischen Erdölreserve (SPR), der niedrigste Stand in den wöchentlichen Aufzeichnungen seit 1982."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T15:08:00+00:00",
+   "titel": "Jahresrückblick 2026: Befragung im Elektrohandwerk zu Netzanschlussverfahren ergibt reichlich Verbesserungsbedarf",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-befragung-im-elektrohandwerk-zu-netzanschlussverfahren-ergibt-reichlich-verbesserungsbedarf/",
+   "teaser": "Der ZVEH hat Handwerksbetriebe nach ihren Erfahrungen mit Verteilnetzbetreibern bei Netzanschluss- und Inbetriebnahmeprozessen befragt. Bemängelt wurden unter anderem ein unnötig hoher bürokratischer Aufwand, komplizierte Verfahren und vor allem schlechte Kommunikation. Dieser Artikel wurde erstmals am 6. 11. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T15:00:00+00:00",
+   "titel": "The 10 Biggest Energy Stories of 2026",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/The-10-Biggest-Energy-Stories-of-2026.html",
+   "teaser": "Few years have demonstrated the complexities of the global energy system quite like 2026. In January, the U.S. Energy Information Administration (EIA) forecast that Brent crude oil would average $56 per barrel this year. By December, that estimate had increased to $96 per barrel, reflecting one of the most severe energy supply disruptions in modern history.",
+   "titel_de": "Die 10 wichtigsten Energie-Themen des Jahres 2026",
+   "teaser_de": "Nur wenige Jahre haben die Komplexität des globalen Energiesystems so deutlich aufgezeigt wie das Jahr 2026. Im Januar prognostizierte die US Energy Information Administration (EIA), dass der Preis für Brent-Rohöl in diesem Jahr durchschnittlich 56 US-Dollar pro Barrel betragen würde. Im Dezember war diese Schätzung auf 96 US-Dollar pro Barrel gestiegen, was eine der schwerwiegendsten Störungen der Energieversorgung in der jüngeren Geschichte widerspiegelt."
+  },
   {
    "datum": "2026-12-28",
    "ts": "2026-12-28T14:00:00+00:00",
@@ -43,45 +106,12 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-28T10:31:00+00:00",
-   "titel": "Trump Attacks Cuba After Nearly a Year of Oil Blockade",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Trump-Attacks-Cuba-After-Nearly-a-Year-of-Oil-Blockade.html",
-   "teaser": "President Donald Trump launched military strikes on Cuba early Monday, nearly a year after Washington cut off the island's access to Venezuelan oil and began pressuring other countries to halt fuel shipments in an effort to force political change in Havana.",
-   "titel_de": "Trump greift Kuba nach fast einem Jahr Ölblockade an",
-   "teaser_de": "Präsident Donald Trump startete am frühen Montag Militärschläge gegen Kuba, fast ein Jahr nachdem Washington der Insel den Zugang zu venezolanischem Öl abgeschnitten und begonnen hatte, andere Länder unter Druck zu setzen, die Treibstofflieferungen einzustellen, um einen politischen Wandel in Havanna zu erzwingen."
-  },
-  {
-   "datum": "2026-12-28",
    "ts": "2026-12-28T10:30:29+00:00",
    "titel": "Fragen und Antworten zur Lage in Kuba",
    "region": "Deutschland",
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/ausland/amerika/hintergrund-kuba-100.html",
    "teaser": "Eine massive Wirtschaftskrise, Versorgungs- und Energieprobleme sowie der Verlust von wichtigen Verbündeten - auch vor dem US-Angriff befand sich Kuba in einer äußerst schwierigen Lange. Die wichtigsten Fragen und Antworten."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T10:25:00+00:00",
-   "titel": "Iran Steps Up Attacks on Ships in the Middle East",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Iran-Steps-Up-Attacks-on-Ships-in-the-Middle-East.html",
-   "teaser": "A total of seven vessels have come under attack in the Persian Gulf, the Strait of Hormuz, and the Gulf of Oman since December 24, as Iran continues to target oil shipments from the Middle East, keeping the market on alert about potential large supply disruptions.",
-   "titel_de": "Iran verstärkt Angriffe auf Schiffe im Nahen Osten",
-   "teaser_de": "Seit dem 24. Dezember wurden im Persischen Golf, in der Straße von Hormus und im Golf von Oman insgesamt sieben Schiffe angegriffen, da der Iran weiterhin Öllieferungen aus dem Nahen Osten ins Visier nimmt und den Markt vor möglichen großen Versorgungsunterbrechungen auf der Hut hält."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T10:00:00+00:00",
-   "titel": "$80 Oil Could Be the New Normal in 2027",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/80-Oil-Could-Be-the-New-Normal-in-2027.html",
-   "teaser": "Brent Crude prices could remain in the $80 to $90 per barrel range in 2027 if the tense stalemate in the Iran war continues through most of next year, Vandana Hari, founder of Vanda Insights, told CNBC on Monday.",
-   "titel_de": "80-Dollar-Öl könnte im Jahr 2027 die neue Normalität sein",
-   "teaser_de": "Die Preise für Brent-Rohöl könnten im Jahr 2027 im Bereich von 80 bis 90 US-Dollar pro Barrel bleiben, wenn die angespannte Pattsituation im Iran-Krieg den größten Teil des nächsten Jahres anhält, sagte Vandana Hari, Gründerin von Vanda Insights, am Montag gegenüber CNBC."
   },
   {
    "datum": "2026-12-28",
@@ -100,17 +130,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/c-t-Webinar-Photovoltaik-fuer-Einsteiger-11559652.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Module, Wechselrichter, Speicher: Im Webinar lernen Einsteiger, wie sie ihre Photovoltaikanlage richtig planen und wirtschaftlich bewerten."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T08:50:25+00:00",
-   "titel": "Iraq Shifts the Risks of Hormuz Oil Shipments to Buyers",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iraq-Shifts-the-Risks-of-Hormuz-Oil-Shipments-to-Buyers.html",
-   "teaser": "Iraq has changed its oil marketing approach to get its oil to buyers, adopting a port-delivery approach that places more responsibility for the transportation of the fuel on the buyer.",
-   "titel_de": "Der Irak verlagert die Risiken der Öllieferungen aus Hormuz auf die Käufer",
-   "teaser_de": "Der Irak hat seinen Ansatz bei der Ölvermarktung geändert, um sein Öl zu den Käufern zu bringen, und hat einen Hafenlieferungsansatz übernommen, der dem Käufer mehr Verantwortung für den Transport des Kraftstoffs auferlegt."
   },
   {
    "datum": "2026-12-28",
@@ -168,24 +187,6 @@
    "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
   },
   {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T16:27:00+00:00",
-   "titel": "Kleinsterzeugungsanlagen: 10 Kilowatt als Steckersolar?",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/25/kleinsterzeugungsanlagen-mehr-als-steckersolar/",
-   "teaser": "pv+: Mit der VDE-AR-N 4105 gibt es eine neue Klasse von Anlagen, deren Leistung am Netzanschluss auf 800 Watt begrenzt ist, doch hinter dem Wechselrichter keine Leistungsbegrenzung vorsieht. Wie sinnvoll ist es für Haushalte, mit Einspeisebegrenzung Anlagen mit beispielsweise zehn Kilowatt Photovoltaik und zehn Kilowattstunden Speicher zu versehen, und was haben Handwerker von diesem Modell?"
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T08:37:00+00:00",
-   "titel": "Jahresrückblick 2026: Ausfall des Umspannwerks von Amprion verursacht Preisspitzen",
-   "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNa3N2QUl0dXJVWDZjMVNfdUpjd3NoUkxuZnk4cVRkUUw4YUZGaGViTk5EQ05XUWI3c2l0Ty1yMFpITmZFU1NBOU1OeWt6T2oxNmg0bklKV3gyOHZBXzlEZ2I0eVhESWlRZ2FjRjhwSTlmamtYejRUSzBBdWk5SUV4Wkc4bnVfeHFBYmtvSmFGUWRtbldkS3UzS3FvcThvc05ic21kLVd1bldjY005N3lOVFp5WFV1QnV6RWV2NF9R?oc=5",
-   "teaser": ""
-  },
-  {
    "datum": "2026-12-24",
    "ts": "2026-12-24T15:58:00+00:00",
    "titel": "Top 10: Speicher für Balkonkraftwerk im Test – ohne Cloud, lokal steuerbar",
@@ -224,6 +225,15 @@
    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPbGhLeVBqLWZyNDNodXozZENWOFI2Vlp0VURlRTdYNU9vWDhxQ3pCN3lHdmZVZ2ZockpxZms4WFZ5M25kZWVaY0JJX0YyWEc5eWJLVjZsdkVlV3k1SmlpMXRNMGdYZEJndkllSnNJV2xQS1c4LUE3RkpnSjNoU2ZXMGNsQ0NMZlRaU25rLWhadjJYcGg4VkMyVTcwdVZ6ZnlfeE5IRHhqVFBFa3RxSXBxWXJR?oc=5",
    "teaser": "",
    "titel_de": "Shell verlässt Silicon Ranch und schließt Sprng Energy-Verkauf ab"
+  },
+  {
+   "datum": "2026-12-23",
+   "ts": "2026-12-23T13:54:00+00:00",
+   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie - RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
+   "region": "Industrie",
+   "quelle": "pv magazine Deutschland",
+   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-23",
@@ -389,16 +399,6 @@
    "region": "Deutschland",
    "quelle": "Bundesnetzagentur",
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261222_Solar.html",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-19",
-   "ts": "2026-12-19T09:00:00+00:00",
-   "titel": "Deutschland knackt Marke von drei Millionen Batteriespeichern",
-   "region": "Industrie",
-   "quelle": "BSW-Solar",
-   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONVMzUGMxY2x2bVUtcERKSjNkazdoWjVKVzBGZGN4eUowdDI1RmxERzFvUGJEVVJuMDlNa3BzcDV0bFBuekdkd3gtekNoMUItbGtzdzNYeFBvQkFoT1EtVkxGSGdXVzlGaG1FSlg3TWtEWVhhODY2aS01UmVuMDBMZWMwcHlwTTVpejlJRlRXNUJZbGlYNTRSZENWendQa2pVR0dVeTFIcw?oc=5",
    "teaser": "",
    "art": "presse"
   },

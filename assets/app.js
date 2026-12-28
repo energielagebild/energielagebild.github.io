@@ -141,24 +141,24 @@
   function ergaenzen(de, zonen, ab) {
     const ende = zonen.map((z) => Math.min(letzterT(z.m.Load), letzterT(z.m.Biomass))), neu = Math.max(...ende), aktiv = ende.filter((e) => e > 0 && e >= neu - MIX_FRISCH);
     if (aktiv.length < 2) return null;
-    const bis = Math.min(...aktiv), offen = {}, times = d3.range(ab, bis + 1, 900), R = alsReihen(de);
+    const bis = Math.min(...aktiv), offen = {}, teil = {}, times = d3.range(ab, bis + 1, 900), R = alsReihen(de); // teil: geschätzter Anteil am Wert in MW
     const pts = [...new Set(zonen.flatMap((z) => Object.keys(z.m)))].filter((n) => !/^(Prognose|Renewable)/.test(n)).map((n) => ({ name: n, data: times.map((t) => {
       if (R[n] && R[n].has(t)) return R[n].get(t);
-      let summe = 0; const g = [];
+      let summe = 0, gs = 0; const g = [];
       for (const z of zonen) {
         const m = z.m[n]; if (!m) continue; let v = m.get(t);
         if (v == null) {
           g.push(z.n);
           if (MIX_PROG.has(n)) v = (z.m['Prognose ' + n] || new Map()).get(t); else for (let u = t - 900; v == null && u >= t - 86400; u -= 900) v = m.get(u);
         }
-        if (v == null) return null; summe += v;
+        if (v == null) return null; summe += v; if (g.at(-1) === z.n) gs += Math.max(0, v);
       }
-      g.forEach((z) => { (offen[z] ||= {})[n] ??= t; });
+      g.forEach((z) => { (offen[z] ||= {})[n] ??= t; }); if (g.length) (teil[n] ||= {})[t] = gs;
       return summe;
     }) }));
     const by = Object.fromEntries(pts.map((p) => [p.name, p.data]));
     pts.push({ name: 'Renewable share of load', data: times.map((t, i) => (by.Load[i] && MIX_KERN.every((n) => by[n][i] != null) ? Math.round(d3.sum(MIX_EE, (n) => by[n][i] || 0) / by.Load[i] * 1000) / 10 : null)) });
-    return { unix_seconds: times, production_types: pts, geschaetzt: offen };
+    return { unix_seconds: times, production_types: pts, geschaetzt: offen, teil };
   }
   async function ausGebieten(de, t0, t1) {
     const zonen = await Promise.all(GEBIETE.map(async (n) => {
@@ -204,6 +204,7 @@
         const r = { t: hhmm(t), wind: 0, solar: 0, bio: 0, gas: 0, kohle: 0, rest: 0, bk: 0, sk: 0, oel: 0, pump: 0, last: null }; let any = false;
         for (const [name, data] of Object.entries(by)) { const m = MIX[name]; const v = data[i]; if (name === 'Hydro pumped storage' && v != null && v < 0) r.pump += v / 1000; if (m && v != null && v > 0) { r[m[2]] += v / 1000; any = true; const sub = SUBK[name]; if (sub) r[sub] += v / 1000; } }
         if (by.Load && by.Load[i] != null) r.last = by.Load[i] / 1000;
+        for (const [name, m] of Object.entries(pp0.teil || {})) { const k = name === 'Load' ? 'last' : MIX[name] && MIX[name][2]; if (k && m[t] > 0) (r.g ||= {})[k] = (r.g[k] || 0) + m[t] / 1000; } // g: davon geschätzt, wie build_series() in update.py
         if (any) series.push(r);
       });
       const mix = Object.values(agg).filter((r) => r.gw >= 0.05);
@@ -561,6 +562,11 @@
     $('#m-solar').textContent = lr ? nf(lr.solar, 1) + ' GW' : (S.mix ? nf(sumBy((r) => r.quelle === 'Solar'), 1) + ' GW' : '–');
     $('#m-last').textContent = lr && lr.last != null ? nf(lr.last, 1) + ' GW' : '–';
     $('#m-ee').textContent = lr && lr.last ? nf((lr.wind + lr.solar + lr.bio) / lr.last * 100, 0) + ' %' : '–';
+    /* unter jeder Zahl, wie viel davon geschätzt ist; nichts, wenn alles gemessen ist */
+    const lg = (lr && lr.g) || {}, davon = (k) => (lg[k] >= .05 ? `davon ${nf(lg[k], 1)} GW geschätzt` : '');
+    [['wind', davon('wind')], ['solar', davon('solar')], ['last', davon('last')], ['ee', ['wind', 'solar', 'bio', 'last'].some(davon) ? 'teils geschätzt' : '']].forEach(([k, txt]) => {
+      const b = $('#m-' + k); let e = b.nextElementSibling; if (!e) { if (!txt) return; b.after(e = el('em')); } e.textContent = txt; e.hidden = !txt;
+    });
     if (S.preis && S.preis.rows.length) { const f = S.ct ? .1 : 1; const ps = S.preis.rows.map((r) => +r.preis * f); $('#p-min').textContent = nf(Math.min(...ps), S.ct ? 1 : 0); $('#p-max').textContent = nf(Math.max(...ps), S.ct ? 1 : 0); }
     if (S.vb) {
       const vb = S.vb;
@@ -827,7 +833,7 @@
         const [px] = d3.pointer(ev); const i = Math.max(0, Math.min(li, Math.round(x.invert(px)))); const r = ser[i];
         vl.attr('x1', x(i)).attr('x2', x(i)).style('opacity', 1);
         const tot = keys.reduce((a, k) => a + r[k], 0); const ee = r.wind + r.solar + r.bio;
-        showTip(box, t, [[r.t + ' Uhr', `· ${nf(ee / tot * 100, 0)} % erneuerbar`], ...keys.slice().reverse().filter((k) => r[k] > .05).map((k) => [GNAME[k], nf(r[k], 1) + ' GW', COLS[k]]), ...(r.last != null ? [['Last', nf(r.last, 1) + ' GW']] : [])], x(i), 30);
+        showTip(box, t, [[r.t + ' Uhr', `· ${nf(ee / tot * 100, 0)} % erneuerbar`], ...keys.slice().reverse().filter((k) => r[k] > .05).map((k) => [GNAME[k], nf(r[k], 1) + ' GW', COLS[k]]), ...(r.last != null ? [['Last', nf(r.last, 1) + ' GW']] : []), ...(r.g && r.g.last >= .05 ? [['davon geschätzt', nf(r.g.last, 1) + ' GW']] : [])], x(i), 30);
       })
       .on('pointerleave mouseleave', () => { t.style.opacity = 0; vl.style('opacity', 0); });
     leg.replaceChildren(...keys.map((k) => { const s = el('span'); const i = el('i'); i.style.background = COLS[k]; s.append(i, GNAME[k]); return s; }), (() => { const s = el('span'); s.append(el('i', 'ln'), 'Verbrauch (Last)'); return s; })());

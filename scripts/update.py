@@ -315,17 +315,17 @@ SMARD_FRISCH = 3 * 3600
 
 def smard_ergaenzen(de, zonen, prog, ab):
     """Füllt Lücken in de ab dem Zeitpunkt ab. Alle Angaben als {Name: {Unix-Sekunden: Wert}}, zonen und prog je Netzgebiet.
-    Gibt die geschätzten Stellen als {Gebiet: {Name: erster geschätzter Zeitpunkt}} zurück."""
+    Gibt die geschätzten Stellen als {Gebiet: {Name: erster geschätzter Zeitpunkt}} und den geschätzten Anteil am Wert als {Name: {Unix-Sekunden: Wert}} zurück."""
     ende = {z: min(max(m.get(n) or {0: 0}) for n in ("Load", "Biomass")) for z, m in zonen.items()}
     aktiv = [e for e in ende.values() if e >= max(ende.values()) - SMARD_FRISCH and e > 0]
     if len(aktiv) < 2:
-        return {}
-    bis, offen = min(aktiv), {}
+        return {}, {}
+    bis, offen, teil = min(aktiv), {}, {}
     for n in de:
         for t in range(ab, bis + 1, 900):
             if t in de[n]:
                 continue
-            summe, neu = 0.0, []
+            summe, gs, neu = 0.0, 0.0, []
             for z in zonen:
                 m = zonen[z].get(n)
                 if m is None:
@@ -338,12 +338,16 @@ def smard_ergaenzen(de, zonen, prog, ab):
                     summe = None
                     break
                 summe += v
+                if z in neu:
+                    gs += max(0, v)
             if summe is None:
                 continue
             de[n][t] = summe
             for z in neu:
                 offen.setdefault(z, {}).setdefault(n, t)
-    return offen
+            if neu:
+                teil.setdefault(n, {})[t] = gs
+    return offen, teil
 
 
 def smard_luecken(series, start, end):
@@ -352,7 +356,7 @@ def smard_luecken(series, start, end):
     jetzt = min(end, int(NOW.timestamp()))
     soll = range(ab, jetzt - SMARD_FRISCH, 900)
     if all(t in series[n] for n in SMARD_KERN for t in soll):
-        return {}
+        return {}, {}
     zonen, prog = smard_gebiete()
     return smard_ergaenzen(series, zonen, prog, ab)
 
@@ -378,9 +382,9 @@ def smard_mix(start, end):
     """Strommix aus SMARD (Bundesnetzagentur) im Format von Energy-Charts; Werte MWh/15 min -> MW."""
     with ThreadPoolExecutor(6) as pool:
         series = {name: a.result() for name, a in [(name, pool.submit(smard_reihe, f, start, end)) for f, name in SMARD_F.items()]}
-    offen = {}
+    offen, teil = {}, {}
     try:
-        offen = smard_luecken(series, start, end)
+        offen, teil = smard_luecken(series, start, end)
     except Exception as e:
         fail("smard/netzgebiete", e)
     series = {name: {t: v * 4 for t, v in m.items()} for name, m in series.items()}
@@ -394,7 +398,8 @@ def smard_mix(start, end):
         ee = [series[n].get(t) for n in SMARD_EE if series[n].get(t) is not None]
         share.append(round(sum(ee) / load[t] * 100, 1) if voll and load.get(t) else None)
     pts.append({"name": "Renewable share of load", "data": share})
-    return {"unix_seconds": times, "production_types": pts, "geschaetzt": offen}
+    return {"unix_seconds": times, "production_types": pts, "geschaetzt": offen,
+            "teil": {n: {t: v * 4 for t, v in m.items()} for n, m in teil.items()}}
 
 
 def last_load_t(pp):
@@ -472,7 +477,7 @@ def power_today(country):
         keep = [i for i, t in enumerate(pp["unix_seconds"]) if t <= tl]
         pp = {"unix_seconds": [pp["unix_seconds"][i] for i in keep],
               "production_types": [{"name": p["name"], "data": [p["data"][i] for i in keep]} for p in pp["production_types"]],
-              "geschaetzt": pp.get("geschaetzt") or {}}
+              "geschaetzt": pp.get("geschaetzt") or {}, "teil": pp.get("teil") or {}}
     return pp
 
 
@@ -505,6 +510,11 @@ def build_series(pp):
             row[g] = round(s / 1000, 2)
         lv = by.get("Load", [None] * (i + 1))[i]
         row["last"] = round(lv / 1000, 2) if lv is not None else None
+        # g: davon geschätzt, weil ein Netzbetreiber nichts gemeldet hat
+        gs = {g: sum(pp.get("teil", {}).get(n, {}).get(t, 0) for n in names) for g, names in {**{k: GROUPS[k] for k in ("wind", "solar", "bio", "gas", "kohle", "rest")}, "last": ["Load"]}.items()}
+        gs = {g: round(v / 1000, 2) for g, v in gs.items() if v >= 5}
+        if gs:
+            row["g"] = gs
         if anyv:
             out.append(row)
     return out
@@ -593,6 +603,23 @@ try:
     log.append(f"  Day-Ahead {DA_QUELLE}: {len(DA)} Werte, heute {len(rows)}, morgen {len(morgen)}")
 except Exception as e:
     log.append(f"FAIL Day-Ahead: {e}")
+
+# 2b) Gemessene Leistung einzelner Kraftwerksblöcke für den Knopf „Aktuelle Last“ (assets/kraftwerk-last.js). Betreiber müssen sie erst
+# fünf Tage nach dem Betrieb melden. Ob der Wert noch als aktuell gilt, entscheidet die Seite. Nummern: productionId je Block aus
+# https://www.smard.de/app/power_plant_data/power_plant_metadata.json, Name dort = Block in kraftwerk-last.js (BLOECKE)
+SMARD_BLOECKE = {"gas": 4030, "kohle": 970}  # Lausward Block Fortuna, Niederaußem Block K, beide im Netzgebiet Amprion
+try:
+    bl = {}
+    for name, f in SMARD_BLOECKE.items():
+        m = smard_reihe(f, tag_unix(TODAY - timedelta(days=14)), tag_unix(TODAY + timedelta(days=1)), "Amprion")
+        if not m:
+            raise ValueError(f"keine Messwerte für {name}")
+        t = max(m)
+        bl[name] = {"von": t, "bis": t + 900, "mw": round(m[t] * 4, 1)}  # MWh je Viertelstunde -> MW
+    save("bloecke", {"stand": stamp(), "quelle": "SMARD (Bundesnetzagentur)", "bloecke": bl})
+    ok("smard/bloecke")
+except Exception as e:
+    fail("smard/bloecke", e)
 
 # 3) EE-Anteil, letzte 30 Tage
 try:
