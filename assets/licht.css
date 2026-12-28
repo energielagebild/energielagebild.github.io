@@ -1,0 +1,53 @@
+/* Energie-Lagebild – Light Mode (licht.js setzt die Klasse „hell“ am html). Dunkel ist die Grundform und steht in den übrigen Dateien.
+   Dort heißen die unbunten Farben rgb(var(--we)/Deckkraft) für Weiß auf Schwarz, var(--weiss,…) für volles Weiß, rgb(var(--pl,…)/…) für dunkle Platten
+   und var(--grund,…), var(--fl1,…) bis var(--fl5,…) für deckende Flächen; hier stehen ihre Gegenstücke. Datenfarben: readColors() in app.js. */
+:root.hell{
+  --we:14 15 24; --weiss:#0b0b0f; --hof:255 255 255; --sa:.26;
+  --pl:255 255 255; --pl2:226 228 235; --auf:#fff; --grund:#fff;
+  --fl1:#e4e5eb; --fl2:#dcdde5; --fl3:#d3d5de; --fl4:#b9bdc9; --fl5:#a9acb6; --text2:#3d3e49; --silber:#4b5362;
+  --bg:#fff; --surface:rgba(255,255,255,.8); --raise:rgba(14,15,24,.06); --line:rgba(14,15,24,.11); --line2:rgba(14,15,24,.2); --hair:rgba(14,15,24,.34);
+  --sym:#3f4653; --fg:#0b0b0f; --mute:#474852; --faint:#62636f;
+  --glass:rgba(250,250,252,.9); --glass-hi:rgba(255,255,255,.7);
+  --t0:#eef0f3; --t1:#d9dce2; --t2:#b3b9c3; --t3:#858d9a; --t4:#5f6773; --t5:#3a404a; --t6:#16181d; --t7:#000;
+  --akzent:linear-gradient(90deg,#0b0b0f,rgba(14,15,24,.7) 22%,rgba(14,15,24,.14) 62%);
+  --heat:linear-gradient(90deg,#d91f30,#f04c2a,#f08524,#e6b21f,#97c22c,#3fb350,#12a657); --wert:var(--heat); --heat-hot:linear-gradient(90deg,#f04c2a,#e6b21f);
+  --o:#0b0b0f; --o3:#0b0b0f; --y:#0b0b0f; --o-bg:rgba(14,15,24,.09); --y-bg:rgba(14,15,24,.07);
+  --red:#d91f30; --cool:#12994c; --cyan:#c58a00; --green:#0b8442; --rot:#cc1c31;
+  --g1:#6a7280; --g2:#979eab; --g3:#bfc4cd; --g4:#dcdfe5;
+  --lv-b:#0b0b0f; --lv-e:#0b8442; --lv-i:#6a7280;
+  --phev:#d9a000; --gb:#23b55f}
+.hell .bg-fallback{filter:brightness(.75) invert(1)}
+.hell .grain{opacity:.04}
+
+/* ---------- Schalter ---------- */
+.lichts{all:unset;box-sizing:border-box;position:relative;flex:none;display:grid;place-items:center;width:58px;height:40px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lichts i{position:relative;display:block;width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:background .35s,box-shadow .35s}
+.lichts i::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#f5f5f7;transition:transform .45s cubic-bezier(.22,1,.36,1),background .35s}
+.lichts svg{position:absolute;top:6.5px;width:15px;height:15px;transition:color .35s}
+.lichts svg:first-child{left:6.5px;color:#0b0b0f}.lichts svg:last-child{right:6.5px;color:#b2b2bd}
+.hell .lichts i{background:rgba(14,15,24,.07);box-shadow:inset 0 0 0 1px rgba(14,15,24,.2)}
+.hell .lichts i::before{background:#0b0b0f;transform:translateX(22px)}
+.hell .lichts svg:first-child{color:#62636f}.hell .lichts svg:last-child{color:#fff}
+@media(hover:hover){.lichts:hover i{background:rgba(255,255,255,.18)}.hell .lichts:hover i{background:rgba(14,15,24,.13)}}
+.lichts:active i{transform:scale(.95)}
+.lichts:focus-visible{outline:2px solid var(--fg,currentColor);outline-offset:0;border-radius:99px}
+
+/* ---------- fließender Wechsel ---------- */
+.licht-welle::view-transition-old(root),.licht-welle::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.licht-welle::view-transition-new(root){-webkit-mask:radial-gradient(closest-side,#000 55%,rgba(0,0,0,.74) 66%,rgba(0,0,0,.3) 82%,transparent) no-repeat 0 0/0 0;mask:radial-gradient(closest-side,#000 55%,rgba(0,0,0,.74) 66%,rgba(0,0,0,.3) 82%,transparent) no-repeat 0 0/0 0}
+.licht-weich,.licht-weich :not(canvas){transition:background-color .9s,color .9s,border-color .9s,fill .9s,stroke .9s,box-shadow .9s!important}
+@media(prefers-reduced-motion:reduce){.lichts *,.lichts i::before{transition:none}}
+
+/* ---------- Light Mode: einzelne Stellen ---------- */
+.hell .ow-w{color:#1c2533} /* Wind auf der Mini-Wetterkarte, das Skript liest color */
+.hell :is(.tk-ic,.tk-sw) .ph{color:color-mix(in oklab,var(--c) 74%,#0b0b0f)}
+.hell .play-btn.tk-edge .ph{color:#0b8a5c}
+.nbar .lichts{margin-left:auto}.nbar .lichts~.ml-btn{margin-left:0}
+.hell .stz{background-color:rgba(255,255,255,.6)}
+.hell .stz[style*="--glut"]{background:radial-gradient(120% 125% at 100% 108%,color-mix(in srgb,var(--glut) 44%,transparent),color-mix(in srgb,var(--glut) 13%,transparent) 58%,transparent),rgba(255,255,255,.6)}
+.hell .gm-card{--c1:#0b0b0f;--c2:#6a7280;background:rgba(255,255,255,.6)}
+.hell .tk-tile{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.5))}
+.hell .h2-more .sw{box-shadow:0 0 0 1px rgba(14,15,24,.22)}
+.hell :is(.sec-h,.start-h,.sk){text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 9px #fff,0 0 16px #fff,0 0 28px #fff,0 0 44px #fff}
+.hell .sec-h p{color:#2c2d36;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fff,0 0 9px #fff,0 0 16px #fff}
+.hell .bg-note{color:#3a3b45;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px #fff,0 0 10px #fff}

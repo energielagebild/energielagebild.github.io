@@ -17,7 +17,7 @@ void main(){gl_FragColor=vec4(scene(gl_FragCoord.xy+uO),1.);}`;
 const LENS = `precision highp float;
 varying vec2 vP;
 uniform sampler2D uTex;
-uniform vec2 uC,uM;uniform vec4 uB;uniform float uRad,uW,uA,uTint,uPx,uG,uBl;
+uniform vec2 uC,uM;uniform vec4 uB;uniform float uRad,uW,uA,uTint,uPx,uG,uBl,uHell;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* Abstand zum Rand eines Rechtecks mit runden Ecken, innen negativ */
 float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
@@ -27,12 +27,12 @@ void main(){
   vec2 b=uB.zw*.5,p=vP-uB.xy-b;
   float sd=box(p,b,uRad),cover=clamp(.5-sd/uPx,0.,1.);
   /* Die Scheibe liegt vor dem Hintergrund: weicher Schatten, nach unten versetzt */
-  float schatten=.62*exp(-max(0.,box(p-vec2(0.,uW*.16),b,uRad))/(uW*.26))*(1.-smoothstep(uW*.5,uW*.72,sd));
+  float schatten=mix(.62,.16,uHell)*exp(-max(0.,box(p-vec2(0.,uW*.16),b,uRad))/(uW*.26))*(1.-smoothstep(uW*.5,uW*.72,sd));
   if(cover<=0.){gl_FragColor=vec4(0.,0.,0.,schatten*uA);return;}
   /* Schliff: für die Brechung mindestens so rund wie der Rand breit ist, sonst entstehen Knicke in den Ecken */
   float R=min(max(uRad,uW*1.12),min(b.x,b.y));
   float d=max(0.,-box(p,b,R)),u=1.-clamp(d/uW,0.,1.);
-  vec3 ink=vec3(.03,.03,.034),col=ink;
+  vec3 ink=mix(vec3(.03,.03,.034),vec3(.014,.014,.01),uHell),col=ink;
   /* Zur Mitte hin geht die Linse in reine Tönung über, dort scheint der Hintergrund selbst durch */
   float w=smoothstep(0.,.3,u);
   if(u>0.){
@@ -71,6 +71,8 @@ void main(){
   col=1.-exp(-col*1.18);col*=1.18;
   col+=(hash(gl_FragCoord.xy+7.)-.5)*(2./255.);
   vec4 glas=mix(vec4(ink,1.)*uTint,vec4(clamp(col,0.,1.),1.),w);
+  /* Light Mode: dieselbe Scheibe, Schwarz und Weiß getauscht (Farben sind mit der Deckkraft malgenommen) */
+  glas.rgb=mix(glas.rgb,glas.a-glas.rgb,uHell);
   gl_FragColor=(glas*cover+vec4(0.,0.,0.,schatten*(1.-cover)))*uA;
 }`;
 
@@ -87,7 +89,7 @@ function layer(cv, opt) {
   };
   const scene = program('attribute vec2 p;void main(){gl_Position=vec4(p*2.-1.,0.,1.);}', SC.src + SCENE_MAIN, ['uR', 'uK', 'uT', 'uX', 'uP', 'uO', 'uZ', 'uF', 'uL', 'uE', 'uImg', 'uTakt']);
   gl.useProgram(scene.pr); gl.uniform1i(scene.u.uImg, 0); gl.uniform1i(scene.u.uTakt, 1);
-  const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG', 'uBl']);
+  const lens = program(VS, LENS, ['uQ', 'uC', 'uM', 'uB', 'uRad', 'uW', 'uA', 'uTint', 'uPx', 'uG', 'uBl', 'uHell']);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -144,7 +146,7 @@ function layer(cv, opt) {
       const L = lens.u;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.useProgram(lens.pr); gl.uniform2f(L.uC, w, h); gl.uniform1f(L.uPx, 1 / dpr);
-      gl.uniform2f(L.uM, ptr.x - o.left, ptr.y - o.top); gl.uniform1f(L.uG, ptr.on); gl.uniform1f(L.uBl, Math.max(0, SC.E[0], ...SC.F) - .14);
+      gl.uniform2f(L.uM, ptr.x - o.left, ptr.y - o.top); gl.uniform1f(L.uG, ptr.on); gl.uniform1f(L.uHell, SC.hell); gl.uniform1f(L.uBl, Math.max(0, SC.E[0], ...SC.F) - .14);
       for (const [x, y, bw, bh, a, e] of list) {
         const m = Math.min(bw, bh), rad = Math.min(e.r, m / 2), W = Math.max(10, Math.min(44, m * .3)), R = Math.min(Math.max(rad, W * 1.12), m / 2);
         /* Teuer ist nur der geschliffene Rand: vier Streifen. Die Mitte ist reine Tönung und wird als Fläche gefüllt. */
@@ -156,7 +158,7 @@ function layer(cv, opt) {
           if (qr <= qx || qb <= qy) continue; gl.uniform4f(L.uQ, qx, qy, qr - qx, qb - qy); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }
         if (x1 > x0 && y1 > y0) {
-          const k = e.tint * a; gl.enable(gl.SCISSOR_TEST); gl.clearColor(.03 * k, .03 * k, .034 * k, k);
+          const k = e.tint * a, t = (x, y) => (x + (1 - y - x) * SC.hell) * k; gl.enable(gl.SCISSOR_TEST); gl.clearColor(t(.03, .014), t(.03, .014), t(.034, .01), k);
           gl.scissor(Math.round(x0 * dpr), cv.height - Math.round(y1 * dpr), Math.round((x1 - x0) * dpr), Math.round((y1 - y0) * dpr)); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
         }
       }

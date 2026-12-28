@@ -37,11 +37,12 @@ vec3 scene(vec2 fc){
   return vec3(b*k+hell*.80*pow(b,.8));
 }
 `;
-  const fs = sceneSrc + `void main(){
+  const fs = sceneSrc + `uniform float uHell;void main(){
   vec3 col=scene(gl_FragCoord.xy);
   /* Dithering gegen Stufen im weichen Leuchten */
   col+=(h(gl_FragCoord.xy+fract(uT*.37)*91.)-.5)*(1.4/255.)*step(.004,col.r);
-  gl_FragColor=vec4(col,1.);
+  /* Light Mode: schwarze Blitze auf Weiß, etwas zurückgenommen, damit dunkle Schrift darauf lesbar bleibt */
+  gl_FragColor=vec4(mix(col,1.-col*.86,uHell),1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
   try {
@@ -53,7 +54,7 @@ vec3 scene(vec2 fc){
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ['uR', 'uK', 'uT', 'uP', 'uX', 'uZ', 'uF', 'uL', 'uE', 'uImg', 'uTakt'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+    const U = {}; ['uR', 'uK', 'uT', 'uP', 'uX', 'uZ', 'uF', 'uL', 'uE', 'uImg', 'uTakt', 'uHell'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
 
     /* Q: Anteil der vollen Bildschirmauflösung. Feine Blitze brauchen echte Pixel, darum höchstens 2 je CSS-Pixel und nie unter 1.
        Bleibt die Bildrate unter der des Monitors, wird die Auflösung gesenkt, ist Luft, wieder erhöht (120/144 Hz). */
@@ -126,7 +127,9 @@ vec3 scene(vec2 fc){
       F[schlag.nr] += h;
     };
     /* Schnittstelle zum Glas: gleiche Szene, gleicher Moment, gleicher Frame */
-    const SC = window.bgScene = { src: sceneSrc, img: tafel, takt: null, F: vier(F), L: vier(L), E, v: 0, z: Z, t: 0, x: 0, P, q: Q, reduce, draw: null };
+    const SC = window.bgScene = { src: sceneSrc, img: tafel, takt: null, F: vier(F), L: vier(L), E, v: 0, z: Z, t: 0, x: 0, P, q: Q, reduce, hell: 0, draw: null };
+    /* hell: 0 = Dark Mode, 1 = Light Mode; ohne View Transitions (licht.js) wandert der Wert weich */
+    let hell = root.classList.contains('hell') ? 1 : 0;
     const frame = (now) => {
       if (!document.hidden && version) {
         const ms = last ? now - last : 16; const dt = Math.min(.1, ms / 1000); last = now; if (ms < 100 && now - camT0 > camMs + 300) adapt(ms); /* während des Kameraschwenks keine Auflösungssprünge */
@@ -142,6 +145,7 @@ vec3 scene(vec2 fc){
         gl.uniform1f(U.uX, cam);
         if (reduce) F.fill(.25); else blitze((now - t0) / 1000);
         gl.uniform4fv(U.uF, vier(F)); gl.uniform4fv(U.uL, vier(L)); E[0] = F[4]; E[1] = L[4]; gl.uniform2fv(U.uE, E);
+        { const z = root.classList.contains('hell') ? 1 : 0; hell = root.classList.contains('licht-weich') ? hell + (z - hell) * (1 - Math.exp(-dt * 5)) : z; SC.hell = hell; gl.uniform1f(U.uHell, hell); }
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         SC.q = Q; SC.t = (now - t0) / 1000; SC.v = version; SC.x = cam; if (SC.draw) SC.draw(now);
         if (!cv.classList.contains('on')) { cv.classList.add('on'); root.classList.add('gl'); }
@@ -150,6 +154,7 @@ vec3 scene(vec2 fc){
     };
     /* erst zeichnen, wenn das Bild da ist; bis dahin steht dasselbe Bild als .bg-fallback. Ohne Bewegung genügt ein Standbild. */
     setze().then(() => { if (reduce) frame(performance.now()); else requestAnimationFrame(frame); }, (e) => console.info('Hintergrundbild fehlt.', e));
+    if (reduce) addEventListener('licht', () => frame(performance.now()));
     addEventListener('resize', () => { size(); setze().then(() => { if (reduce) frame(performance.now()); }, () => {}); });
   } catch (e) { console.info('Hintergrund ohne WebGL.', e); }
 }

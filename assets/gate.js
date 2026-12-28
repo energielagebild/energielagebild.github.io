@@ -25,6 +25,7 @@
     return Promise.race([Promise.all(alle), new Promise((r) => setTimeout(r, 2500))]);
   }
   async function show(html) { await abgleichen(html); document.open(); document.write(html); document.close(); }
+  if (window.LICHT) LICHT.knopf(document.body, null, 'gate-l');
   const f = document.getElementById('f'), pw = document.getElementById('pw'), err = document.getElementById('err');
   let saved = null; try { saved = localStorage.getItem(K); } catch (x) { /* privat */ }
   if (saved) open(saved).then(show).catch(() => { try { localStorage.removeItem(K); } catch (x) { /* */ } });

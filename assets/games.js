@@ -130,6 +130,7 @@
     </div>
     <canvas class="gm-fx" aria-hidden="true"></canvas>
     <div class="gm-toast" role="status" aria-live="polite"></div>`;
+  if (window.LICHT) LICHT.knopf(dlg.querySelector('.gm-h'), dlg.querySelector('.gm-x'));
   document.body.appendChild(dlg);
   const body = dlg.querySelector('.gm-body');
   const titleB = dlg.querySelector('.gm-t b'), titleS = dlg.querySelector('.gm-t small');
@@ -346,7 +347,7 @@
     }
     return `<span class="a-schaetz"><svg viewBox="0 0 120 70"><defs><linearGradient id="gmg" x1="0" x2="1"><stop offset="0" stop-color="#ec2b3a"/><stop offset=".35" stop-color="#ff983c"/><stop offset=".6" stop-color="#f3c94a"/><stop offset="1" stop-color="#1fcf6b"/></linearGradient></defs>
       <path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="url(#gmg)" stroke-width="9" stroke-linecap="round"/>
-      <g class="nd"><line x1="60" y1="62" x2="60" y2="22" stroke="#f5f5f7" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="62" r="5" fill="#f5f5f7"/></svg></span>`;
+      <g class="nd"><line x1="60" y1="62" x2="60" y2="22" stroke="var(--weiss,#f5f5f7)" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="62" r="5" fill="var(--weiss,#f5f5f7)"/></svg></span>`;
   }
 
   /* Bildschirmtastatur für Stromwort und Kreuzworträtsel; gibt die Buchstabentasten zurück */
