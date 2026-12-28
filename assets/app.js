@@ -626,7 +626,7 @@
     const ul = $('#srcs'); ul.replaceChildren();
     const L = [['Strommix & Preis live', S.live.mix && S.live.preis, S.live.mix ? new Date() : null], ['Netzfrequenz live', S.freq.live, S.freq.live ? new Date() : null]];
     /* Bei zwei Quellen (mit | getrennt) zählt die, die zuletzt geliefert hat */
-    const names = { 'smard/mix|energy-charts/public_power': 'Strommix (stündlich)', 'smard/price|energy-charts/price': 'Börsenpreis', 'energy-charts/ren_share_daily_avg|smard/ee30': 'Ökostrom 30 Tage', 'energy-charts/europa': 'Europa-Vergleich', agsi: 'Gasspeicher (GIE AGSI+)', 'yahoo/BZ=F': 'Brent', 'yahoo/TTF=F': 'TTF Gas', news: 'Nachrichten', wetter: 'Wetterkarte (DWD ICON)', 'yahoo/aktien': 'Aktienkurse' };
+    const names = { 'boerse-frankfurt/verzeichnis': 'Verzeichnis der Aktiensuche', 'smard/mix|energy-charts/public_power': 'Strommix (stündlich)', 'smard/price|energy-charts/price': 'Börsenpreis', 'energy-charts/ren_share_daily_avg|smard/ee30': 'Ökostrom 30 Tage', 'energy-charts/europa': 'Europa-Vergleich', agsi: 'Gasspeicher (GIE AGSI+)', 'yahoo/BZ=F': 'Brent', 'yahoo/TTF=F': 'TTF Gas', news: 'Nachrichten', wetter: 'Wetterkarte (DWD ICON)', 'yahoo/aktien': 'Aktienkurse' };
     const src = (S.meta && S.meta.sources) || {};
     Object.entries(names).forEach(([k, n]) => { const s = k.split('|').map((q) => src[q]).filter(Boolean).sort((x, y) => (y.ok - x.ok) || String(y.at || '').localeCompare(x.at || ''))[0]; L.push([n, s ? s.ok : null, s && (s.at || s.tried) ? new Date(s.at || s.tried) : null]); });
     L.forEach(([n, ok, at]) => { const li = el('li'); li.append(el('span', 'dot' + (ok ? ' on' : ok === false ? ' bad' : '')), el('span', null, n), el('span', 't', at ? fmtDT.format(at) : ok === false ? 'nicht erreichbar' : '–')); ul.append(li); });
@@ -2354,8 +2354,11 @@
   /* ---------------- Aktienkurse ----------------
      data/aktien_liste.json: Kurs und Vergleichskurse aller Firmen, damit Liste, Suche, Startseite und Laufband sofort da sind.
      data/kurse/<Kürzel>.json: Verläufe einer Firma, lädt erst nahe der Karte und nur für die gewählte Firma.
-     Der Live-Proxy liefert den laufenden Handelstag nach; ohne ihn bleibt der Stand des letzten Datenlaufs. */
-  Object.assign(S, { ak: null, akL: null, akStd: {}, akV: {}, akMode: 'tag', akWer: 'RWE.DE', akQ: '', akAuf: false });
+     Der Live-Proxy liefert den laufenden Handelstag nach; ohne ihn bleibt der Stand des letzten Datenlaufs.
+     data/aktien_suche.json: Verzeichnis aller an Xetra und in Frankfurt gehandelten Aktien, lädt erst mit der Suche. Kurse und Verläufe dazu kommen
+     einzeln vom Live-Proxy (S.akT: Kurse der Treffer, S.akX: geöffnete Aktien).
+     data/aktien_ohne.json: bekannte Energieunternehmen ohne eigene Aktie und wem sie gehören. */
+  Object.assign(S, { ak: null, akL: null, akStd: {}, akV: {}, akMode: 'tag', akWer: 'RWE.DE', akQ: '', akAuf: false, akX: {}, akT: {}, akHin: null, akVz: null, akOhne: [] });
   const TAGMS = 864e5;
   const akPunkte = (q, ms) => { let z = q.t0; return q.dt.map((d, i) => ({ t: (z += d) * ms, k: q.k[i] })); };
   /* Den Tag aus dem Live-Abruf an die gespeicherten Vortage hängen */
@@ -2365,7 +2368,7 @@
   }
   async function ladeAktien() {
     if (!LIVE || !S.ak) return;
-    try { const r = await j(`${LIVE}/aktien`); S.akL = Object.fromEntries(r.firmen.map((f) => [f.sym, f])); akLive(); await ladeStunde(); } catch (e) { console.info('Live-Kurse nicht erreichbar, nutze gespeicherte Daten.', e); }
+    try { const r = await j(`${LIVE}/aktien`); S.akL = Object.fromEntries(r.firmen.map((f) => [f.sym, f])); akLive(); const x = S.akX[S.akWer]; if (x && Date.now() - x.um > 1e5) await ladeFremd(x).catch(() => {}); await ladeStunde(); } catch (e) { console.info('Live-Kurse nicht erreichbar, nutze gespeicherte Daten.', e); }
   }
   async function ladeStunde() {
     if (!LIVE || !S.akL || S.akMode !== 'std') return; const s = S.akWer;
@@ -2373,11 +2376,38 @@
   }
   /* Verläufe der gewählten Firma holen, nach jedem Datenlauf neu. Bis dahin gilt der vorige Stand. */
   async function ladeVerlauf(sym) {
+    if (S.akX[sym]) return;
     const da = S.akV[sym], stand = S.ak.stand; if (da && (da.stand === stand || da.laedt)) return;
     S.akV[sym] = { ...da, laedt: true };
     try { S.akV[sym] = { ...await j(`data/kurse/${encodeURIComponent(sym)}.json?v=${Date.parse(stand)}`), stand }; }
     catch (e) { S.akV[sym] = { ...da, stand, fehlt: !(da && da.kurz) }; console.info('Kursverlauf nicht erreichbar.', sym, e); }
     if (S.akWer === sym) drawAktien();
+  }
+  const akFinde = (sym) => S.ak.firmen.find((f) => f.sym === sym) || S.akX[sym];
+  /* Verzeichnis für die Suche. ISIN-Land als Name. */
+  const akLandName = new Intl.DisplayNames(['de'], { type: 'region' });
+  const akLand = (c) => { try { return akLandName.of(c); } catch (e) { return ''; } };
+  async function ladeVerzeichnis() {
+    if (S.akVz) return; S.akVz = { laedt: true };
+    const [v, o] = await Promise.allSettled([j('data/aktien_suche.json'), j('data/aktien_ohne.json')]);
+    if (o.status === 'fulfilled') S.akOhne = o.value.firmen;
+    S.akVz = v.status === 'fulfilled' ? { a: v.value.firmen.map(([sym, name, land, auch]) => ({ sym, name, land: akLand(land), art: sym.endsWith('.DE') ? 'Xetra' : 'Börse Frankfurt', gruppe: 'x', such: ' ' + akGlatt(`${name} ${auch || ''} ${sym.split('.')[0]}`).replace(/[-/&]/g, ' ') })) } : null;
+    if (S.akQ.trim()) { akListe(); ladeTreffer(); }
+  }
+  /* Kurse der sichtbaren Treffer, erst wenn beim Tippen eine Pause ist */
+  let akUhr = 0;
+  function ladeTreffer() {
+    clearTimeout(akUhr); if (!LIVE || !S.akQ.trim() || !S.akVz || !S.akVz.a) return;
+    akUhr = setTimeout(async () => {
+      const q = S.akQ, fehlt = akWeitere(q).map((x) => x.sym).filter((s) => !S.akT[s] || Date.now() - S.akT[s].um > 12e4); if (!fehlt.length) return;
+      try { const r = await j(`${LIVE}/aktien?liste=${fehlt.map(encodeURIComponent).join(',')}`), da = Object.fromEntries(r.firmen.map((f) => [f.sym, f])); fehlt.forEach((s) => { S.akT[s] = { um: Date.now(), f: da[s] || null }; }); } catch (e) { console.info('Kurse zur Suche nicht erreichbar.', e); return; }
+      if (S.akQ === q) akListe();
+    }, 400);
+  }
+  /* Eine Aktie außerhalb der Liste mit Kurs und Verläufen öffnen oder auffrischen */
+  async function ladeFremd(x) {
+    const r = await j(`${LIVE}/aktien/firma?s=${encodeURIComponent(x.sym)}`);
+    S.akX[x.sym] = { ...r.firma, name: x.name, land: x.land, art: x.art, gruppe: 'x', um: Date.now() }; S.akV[x.sym] = r.verlauf;
   }
   /* Vergleichskurs für die Liste, ohne den ganzen Verlauf. Regeln wie in akReihe(). */
   function akBasis(f, mode) {
@@ -2431,30 +2461,62 @@
     const rang = (f) => (akGlatt(f.name).startsWith(w[0]) ? 0 : w.every((x) => akHat(f.name, x)) ? 1 : 2);
     return S.ak.firmen.filter((f) => w.every((x) => akHat(alles(f), x))).sort((a, b) => rang(a) - rang(b));
   }
-  function waehleAktie(sym) { S.akWer = sym; drawAktien(); akInSicht(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
+  /* Treffer unter allen Börsenfirmen: Der Suchtext muss am Wortanfang stehen, ganze Namen und Xetra zuerst */
+  function akWeitere(q) {
+    const w = akGlatt(q).split(/[\s\-/&]+/).filter(Boolean); if (!S.akVz || !S.akVz.a || w.join('').length < 2) return [];
+    const voll = w.join(' '), rang = (x) => (x.such === ' ' + voll || x.such.startsWith(` ${voll} `) ? 0 : x.such.includes(` ${voll} `) ? 1 : x.such.startsWith(' ' + voll) ? 2 : 3) + (x.art === 'Xetra' ? 0 : .5);
+    return S.akVz.a.filter((x) => w.every((y) => x.such.includes(' ' + y))).map((x) => [rang(x), x]).sort((a, b) => a[0] - b[0] || a[1].name.length - b[1].name.length).slice(0, 15).map(([, x]) => x);
+  }
+  /* Unternehmen ohne eigene Aktie */
+  function akOhne(q) { const w = akGlatt(q).split(/[\s\-/]+/).filter(Boolean); return w.join('').length < 2 ? [] : S.akOhne.filter((o) => { const t = ' ' + akGlatt(`${o.name} ${o.auch || ''}`).replace(/[-/]/g, ' '); return w.every((x) => t.includes(' ' + x)); }).slice(0, 8); }
+  const AKWIE = { zu: 'gehört zu', mehr: 'gehört mehrheitlich zu', teil: 'keine eigene Aktie, beteiligt ist' };
+  function waehleAktie(sym) { if (S.akHin && S.akHin.sym !== sym) S.akHin = null; S.akWer = sym; drawAktien(); akInSicht(); if (S.akMode === 'std') ladeStunde().then(drawAktien); }
   /* Die gewählte Firma im rollbaren Teil der Liste zeigen */
   function akInSicht() { const l = $('#ak-liste'), b = l && l.querySelector('[aria-pressed=true]'); if (!b || l.scrollHeight <= l.clientHeight) return; const o = b.getBoundingClientRect().top - l.getBoundingClientRect().top; if (o < 0 || o > l.clientHeight - 60) l.scrollTop += o - l.clientHeight / 3; }
   function akListe() {
     const F = S.ak.firmen, q = S.akQ.trim(), such = !!akGlatt(q), treffer = such ? akSuche(q) : F, mode = S.akMode, liste = $('#ak-liste'), hatte = liste.contains(document.activeElement);
+    const hin = () => { const k = $('.ak-v').getBoundingClientRect(); if (k.bottom < innerHeight * .4 || k.top < -k.height * .4) window.fahreZu($('#card-aktien')); };
     const zeile = (x) => {
-      const an = x.sym === S.akWer, r = an && akReihe(x, mode), bas = r ? r.basis : akBasis(x, mode), v = bas ? akProz(x.kurs, bas) : null, b = el('button', x.haupt || such ? '' : 'neben'); b.type = 'button'; b.setAttribute('aria-pressed', String(an));
+      const an = x.sym === S.akWer, r = an && akReihe(x, mode), bas = r ? r.basis : x.b ? akBasis(x, mode) : mode === 'tag' ? x.vortag : null, v = bas ? akProz(x.kurs, bas) : null, b = el('button', x.haupt || such ? '' : 'neben'); b.type = 'button'; b.setAttribute('aria-pressed', String(an));
       const n = el('span', 'n', x.name); n.append(el('small', null, x.gruppe === 'de' ? x.art : `${x.land} · ${x.art}`));
-      b.append(n, el('span', 'k', akGeld(x.kurs, x)), el('span', 'v ' + (v == null ? 'null' : akCls(v)), v == null ? '–' : akPz(v, Math.abs(v) >= 100 ? 0 : 2)));
-      b.onclick = () => { waehleAktie(x.sym); const k = $('.ak-v').getBoundingClientRect(); if (k.bottom < innerHeight * .4 || k.top < -k.height * .4) window.fahreZu($('#card-aktien')); };
+      b.append(n, el('span', 'k', x.kurs ? akGeld(x.kurs, x) : ''), el('span', 'v ' + (v == null ? 'null' : akCls(v)), v == null ? '–' : akPz(v, Math.abs(v) >= 100 ? 0 : 2)));
+      b.onclick = async () => {
+        if (x.gruppe === 'x' && !S.akX[x.sym]) {
+          if (b.dataset.laedt) return; b.dataset.laedt = '1'; b.lastChild.className = 'v null'; b.lastChild.textContent = 'lädt';
+          const q = S.akQ; try { await ladeFremd(x); } catch (e) { delete b.dataset.laedt; b.lastChild.textContent = 'kein Kurs'; console.info('Aktie nicht erreichbar.', x.sym, e); return; }
+          if (S.akQ !== q) return;
+        }
+        waehleAktie(x.sym); hin();
+      };
       if (an && hatte) requestAnimationFrame(() => b.focus({ preventScroll: true })); return b;
     };
-    const teil = (titel, a) => { const u = el('div', 'ak-gr'); u.append(el('h4', null, titel), ...a.map(zeile)); return u; };
-    liste.replaceChildren(...(such ? [treffer.length ? teil(`${treffer.length} Treffer`, treffer) : el('p', 'ak-leer', `Zu „${q}“ ist kein Unternehmen dabei. Suchen lässt sich nach Name, Land oder Bereich, zum Beispiel Solar oder Spanien.`)] : AKG.map(([g, n]) => teil(n, F.filter((x) => x.gruppe === g))).filter((u) => u.children.length > 1)));
+    /* Ohne eigene Aktie: Der Tipp führt zur Mutter an der Börse, sonst steht nur da, wem das Unternehmen gehört */
+    const ohne = (o) => {
+      const f = o.sym && akFinde(o.sym), b = el(f ? 'button' : 'div', 'ohne'), n = el('span', 'n', o.name); if (f) b.type = 'button';
+      n.append(el('small', null, f ? `${AKWIE[o.wie]} ${f.name}` : `Eigentümer: ${o.eigner || '–'}`)); b.append(n, el('span', 'z', f ? `Aktie von ${f.name}` : 'keine Aktie'));
+      if (f) b.onclick = () => { S.akHin = o; waehleAktie(o.sym); hin(); }; return b;
+    };
+    const teil = (titel, a) => { const u = el('div', 'ak-gr'); u.append(el('h4', null, titel), ...a.map((x) => (x instanceof Node ? x : zeile(x)))); return u; };
+    if (such) {
+      const o = akOhne(q).map(ohne), w = akWeitere(q).map((x) => S.akX[x.sym] || { ...x, ...(S.akT[x.sym] && S.akT[x.sym].f) }).filter((x) => S.akX[x.sym] || !S.akT[x.sym] || S.akT[x.sym].f), t = [];
+      if (treffer.length) t.push(teil('Energiebranche', treffer)); if (o.length) t.push(teil('Ohne eigene Aktie', o)); if (w.length) t.push(teil('Alle Branchen', w));
+      if (!t.length) t.push(el('p', 'ak-leer', S.akVz && S.akVz.laedt ? 'Die Suche lädt noch.' : `Zu „${q}“ gibt es keine Aktie, die in Frankfurt oder an Xetra gehandelt wird. Viele Stadtwerke und Netzbetreiber sind nicht an der Börse.`));
+      liste.replaceChildren(...t);
+    } else {
+      const x = Object.values(S.akX);
+      liste.replaceChildren(...[...(x.length ? [teil('Aus der Suche', x)] : []), ...AKG.map(([g, n]) => teil(n, F.filter((f) => f.gruppe === g))).filter((u) => u.children.length > 1)]);
+    }
     liste.classList.toggle('knapp', !such && !S.akAuf);
     const m = $('#ak-mehr'); m.hidden = such; m.textContent = S.akAuf ? 'Weniger zeigen' : `Alle ${F.length} Unternehmen zeigen`; m.setAttribute('aria-expanded', String(S.akAuf));
   }
   function drawAktien() {
     const card = $('#card-aktien'); if (!card) return; card.hidden = !(S.ak && S.ak.firmen.length); if (card.hidden) return;
     segInit('#ak-seg', 'akMode', () => { drawAktien(); if (S.akMode === 'std') ladeStunde().then(drawAktien); });
-    const F = S.ak.firmen, f = F.find((x) => x.sym === S.akWer) || F[0], qi = $('#ak-q'); S.akWer = f.sym;
+    const F = S.ak.firmen, f = akFinde(S.akWer) || F[0], qi = $('#ak-q'); S.akWer = f.sym;
     if (!card._init) {
-      card._init = true; qi.placeholder = `${F.length} Unternehmen durchsuchen`;
-      qi.addEventListener('input', () => { S.akQ = qi.value; $('#ak-liste').scrollTop = 0; akListe(); });
+      card._init = true; qi.placeholder = 'Alle Unternehmen durchsuchen';
+      qi.addEventListener('focus', ladeVerzeichnis);
+      qi.addEventListener('input', () => { S.akQ = qi.value; ladeVerzeichnis(); $('#ak-liste').scrollTop = 0; akListe(); ladeTreffer(); });
       qi.addEventListener('keydown', (e) => { if (e.key === 'Enter' && S.akQ.trim()) { const b = $('#ak-liste button'); if (b) { qi.blur(); b.click(); } } else if (e.key === 'Escape' && qi.value) { e.preventDefault(); qi.value = S.akQ = ''; akListe(); } });
       $('#ak-mehr').onclick = () => { S.akAuf = !S.akAuf; akListe(); };
       nzNear(card, () => { card._nah = true; ladeVerlauf(S.akWer); });
@@ -2462,7 +2524,7 @@
     const mode = S.akMode, [satz, wann, [gruppe, text]] = AK[mode];
     akListe();
     /* Kopf */
-    const r = akReihe(f, mode), box = $('#c-aktie'); $('#ak-name').replaceChildren(f.name, el('span', null, `${f.art}, ${f.land}`)); $('#ak-kurs').textContent = akGeld(f.kurs, f);
+    const r = akReihe(f, mode), box = $('#c-aktie'); $('#ak-name').replaceChildren(f.name, el('span', null, `${f.art}, ${f.land}`)); { const h = $('#ak-hin'), o = S.akHin; if (h) { h.hidden = !o; h.textContent = o ? (o.wie === 'teil' ? `${o.name} hat keine eigene Aktie. ${f.name} ist beteiligt, deshalb steht hier deren Kurs.` : `${o.name} hat keine eigene Aktie und ${AKWIE[o.wie]} ${f.name}. Hier steht deshalb der Kurs von ${f.name}.`) : ''; } } $('#ak-kurs').textContent = akGeld(f.kurs, f);
     const pz = $('#ak-proz'), mi = $('#ak-minis'); if (!r) { pz.textContent = ''; $('#ak-satz').textContent = (S.akV[f.sym] || {}).fehlt ? 'Der Verlauf ist gerade nicht erreichbar.' : 'Der Verlauf lädt noch.'; mi.replaceChildren(); svgIn(box, 300); return; }
     const v = akProz(f.kurs, r.basis), P = r.p, cls = akCls(v); pz.textContent = `${cls === 'auf' ? '▲ ' : cls === 'ab' ? '▼ ' : ''}${akPz(v)}`; pz.className = cls;
     const jung = mode === 'alle' || r.seit && Date.now() - r.seit < 9.8 * 365.25 * TAGMS;
@@ -3003,6 +3065,7 @@
     oil: ['EU-Kommission, Weekly Oil Bulletin', 'https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en', 'CC BY 4.0', 'ec'],
     ice: ['ICE-Futures (über Yahoo Finance)', 'https://finance.yahoo.com/', 'zitiert', 'ice'],
     yahoo: ['Yahoo Finance (Kurse der Heimatbörsen)', 'https://finance.yahoo.com/', 'zitiert'],
+    dboerse: ['Deutsche Börse (Verzeichnis der handelbaren Aktien)', 'https://www.cashmarket.deutsche-boerse.com/cash-en/trading/Tradable-Instruments-Xetra/Downloads', 'zitiert'],
     co2: ['ICE EUA-Future (über GMK Center)', 'https://gmk.center/', 'zitiert', 'gmk'],
     kba: ['Kraftfahrt-Bundesamt', 'https://www.kba.de/', 'zitiert'],
     db: ['Deutsche Bahn', 'https://ir.deutschebahn.com/', 'zitiert', 'db'],
@@ -3042,7 +3105,7 @@
   const SRCK = {
     live15: ['smard', 'ec'], std: ['ec'], kw: ['mastr', 'opsd', 'ec'], freq: ['ec'], wx: ['dwd', 'om'], fst: ['fnn', 'entsoe'], da: ['smard', 'ec'],
     bdew_ev: ['bdew'], ageb_eev: ['ageb'], ageb_anw: ['ageb'], heiz: ['bdew'], pev: ['ageb', 'bdew'], spa: ['bdew', 'bmwe'], gasimp: ['bnetza'],
-    thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'], aktien: ['yahoo'],
+    thg: ['uba'], bdew_ee: ['bdew'], uba_ee: ['uba'], agsi: ['agsi'], ntp: ['ntp'], mw: ['ntp'], oil: ['oil'], aktien: ['yahoo', 'dboerse'],
     netz: ['osm', 'bnetza'], gasnetz: ['osm', 'fnbg', 'lkd', 'gascade', 'bnetza', 'enbw', 'regionetz', 'europipe'], h2netz: ['bnetza', 'fnb', 'bdew'], h2: ['bdew', 'breg'], h2c: ['ec', 'ice', 'co2', 'iea'], modi: ['kba', 'db', 'breg', 'eu'], kba_neu: ['kba'], kba_best: ['kba'],
     km100: ['oil', 'bdew', 'bnetza'], lade: ['bnetza'], gruen: ['isi', 'uba', 'db', 'ec'], ember: ['ember'], w_prim: ['owid'], w_strom: ['ember', 'owid'], w_zubau: ['irena', 'owid'], w_co2: ['owidc'], w_kosten: ['irena'], w_speicher: ['bc'], w_rz: ['iea', 'bitkom', 'bdew'], w_woche: ['smard'], w_last: ['bnetza', 'ise', 'nea'], recht: ['bgbl', 'breg', 'rat', 'unfccc'], wea: ['nordex'], 'tile:std': ['ec'],
   };

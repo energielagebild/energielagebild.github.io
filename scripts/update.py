@@ -1732,6 +1732,25 @@ AKTIEN = [
     ("EKT.DE", "Energiekontor", "de", "Deutschland", "Wind und Solar", False),
     ("PNE3.DE", "PNE", "de", "Deutschland", "Wind und Solar", False),
     ("HRPK.DE", "7C Solarparken", "de", "Deutschland", "Wind und Solar", False),
+    ("LEC.F", "Lechwerke", "de", "Deutschland", "Versorger", False),
+    ("MNV6.F", "Mainova", "de", "Deutschland", "Versorger", False),
+    ("WWG.F", "Gelsenwasser", "de", "Deutschland", "Versorger", False),
+    ("AB9.DE", "ABO Energy", "de", "Deutschland", "Wind und Solar", False),
+    ("ABO.DE", "Clearvise", "de", "Deutschland", "Wind und Solar", False),
+    ("H2O.DE", "Enapter", "de", "Deutschland", "Wasserstoff", False),
+    ("H2A.DE", "H2Apex", "de", "Deutschland", "Wasserstoff", False),
+    ("PFS0.DE", "Pfisterer", "de", "Deutschland", "Netztechnik", False),
+    ("GBF.DE", "Bilfinger", "de", "Deutschland", "Kraftwerksservice", False),
+    ("KSB3.DE", "KSB", "de", "Deutschland", "Pumpen", False),
+    ("DEZ.DE", "Deutz", "de", "Deutschland", "Motoren", False),
+    ("IFX.DE", "Infineon", "de", "Deutschland", "Leistungshalbleiter", False),
+    ("WCH.DE", "Wacker Chemie", "de", "Deutschland", "Solarsilizium", False),
+    ("NDA.DE", "Aurubis", "de", "Deutschland", "Kupfer", False),
+    ("SGL.DE", "SGL Carbon", "de", "Deutschland", "Graphit", False),
+    ("IBU.DE", "IBU-tec", "de", "Deutschland", "Batteriematerial", False),
+    ("4DS.DE", "Daldrup & Söhne", "de", "Deutschland", "Geothermie", False),
+    ("DR0.DE", "Deutsche Rohstoff", "de", "Deutschland", "Öl und Gas", False),
+    ("HMU.DE", "HMS Bergbau", "de", "Deutschland", "Kohlehandel", False),
     # Europa
     ("ENEL.MI", "Enel", "eu", "Italien", "Versorger", True),
     ("IBE.MC", "Iberdrola", "eu", "Spanien", "Versorger", True),
@@ -1765,6 +1784,7 @@ AKTIEN = [
     ("VER.VI", "Verbund", "eu", "Österreich", "Versorger", False),
     ("EVN.VI", "EVN", "eu", "Österreich", "Versorger", False),
     ("BKW.SW", "BKW", "eu", "Schweiz", "Versorger", False),
+    ("NEAG.SW", "Naturenergie", "eu", "Schweiz", "Versorger", False),
     ("CEZ.PR", "ČEZ", "eu", "Tschechien", "Versorger", False),
     ("PGE.WA", "PGE", "eu", "Polen", "Versorger", False),
     ("FORTUM.HE", "Fortum", "eu", "Finnland", "Versorger", False),
@@ -1850,6 +1870,8 @@ KORREKTUR = {
 # Erst ab diesem Tag gehören die Kurse zum heutigen Unternehmen. Davor stand unter demselben Kürzel eine andere Firma oder es gab noch keinen regulären Handel.
 BEGINN = {
     "F3C.DE": "2007-05-24",  # Börsengang
+    "H2O.DE": "2020-10-12",  # vorher die Mantelgesellschaft S&O Beteiligungen
+    "H2A.DE": "2024-02-01",  # vorher der Elektronikhersteller exceet
     "HRPK.DE": "2014-12-01",  # vorher Colexon Energy
     "NEL.OL": "2014-11-01",  # vorher das Biotechunternehmen DiaGenic
     "OKLO": "2024-05-10",  # vorher die Mantelgesellschaft AltC
@@ -1978,6 +2000,20 @@ if fehler:
     fail("yahoo/aktien", "; ".join(fehler[:5]))
 else:
     ok("yahoo/aktien")
+
+# 18b) Verzeichnis aller in Frankfurt und auf Xetra gehandelten Aktien für die Suche, einmal in der Woche (scripts/aktien_suche.py)
+try:
+    try:
+        alt = datetime.fromisoformat(load("aktien_suche")["stand"].replace("Z", "+00:00"))
+    except Exception:
+        alt = None
+    if not alt or (NOW - alt).days >= 7:
+        import aktien_suche
+        n = aktien_suche.lauf(get, [(a[0], a[1]) for a in AKTIEN], os.path.join(DATA, "aktien_suche.json"), stamp())
+        ok("boerse-frankfurt/verzeichnis")
+        log.append(f"     {n} Aktien im Verzeichnis")
+except Exception as e:
+    fail("boerse-frankfurt/verzeichnis", e)
 
 # 19) Energie der Welt: Primärenergie, Strommix und CO₂ (Our World in Data), Zubau von Solar und Wind (IRENA über Our World in Data).
 #     Die Quellen ändern sich nur ein paar Mal im Jahr, daher höchstens einmal in der Woche laden. Fällt eine aus, bleibt ihr letzter Stand stehen.
