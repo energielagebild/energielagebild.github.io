@@ -38,6 +38,8 @@
 .stz[style*="--glut"]{background:radial-gradient(120% 125% at 100% 108%,color-mix(in srgb,var(--glut) 44%,transparent),color-mix(in srgb,var(--glut) 13%,transparent) 58%,transparent),rgb(var(--we)/.045);box-shadow:inset 0 -3px 0 -1px var(--glut)}
 .stz-n{font:500 14px/1.25 var(--sans);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stz-n .live{margin-left:8px;vertical-align:1px}.stz-n:has(.live){overflow:visible}
 .stz-v{white-space:nowrap}.stz-v b{font-size:clamp(28px,2.6vw,38px);font-weight:600;line-height:1;letter-spacing:-.05em}.stz-v small{margin-left:6px;font-size:13px;color:var(--mute)}
+/* zweiter Wert rechts neben der Zahl (Jahresmittel bei CO₂), zwei kleine Zeilen, die die Kachel nicht höher machen */
+.stz-v:has(.stz-j){display:flex;align-items:baseline}.stz-j{display:grid;margin:-8px 0 -8px auto;align-self:center;text-align:right;font-size:13px;line-height:1.2;color:var(--mute)}.stz-j span+span{color:var(--fg)}
 .stz-s{font-size:13px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em}
 .stz.alt .stz-v b{color:var(--mute)}.stz.alt .stz-s{color:var(--t6)}
 @media(hover:hover){.stz:hover,.st-z:is(button):hover{background-color:rgb(var(--we)/.1)}}
@@ -139,7 +141,7 @@
   .tabs{top:auto;bottom:0;left:0;right:0;transform:none;gap:0;height:var(--tabs);padding:0 4px env(safe-area-inset-bottom);box-sizing:border-box;align-items:stretch;background:var(--grund,#060607);border-top:1px solid rgb(var(--we)/.1)}
   .tabs a{position:relative;flex:1 1 0;min-width:0;height:auto;flex-direction:column;justify-content:center;gap:3px;padding:0;border-radius:0;font-size:11px;letter-spacing:0;color:var(--text2,#a3a3b0)}
   .tabs .ph{display:block;width:25px;height:25px}
-  @media(max-width:380px){.st-kz b{font-size:20px}.tabs{padding-inline:2px}.tabs a{font-size:10.5px;letter-spacing:-.02em}.ow{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}.ow-t{font-size:13px}.ow-t :is(td,th)+:is(td,th){padding-left:5px}.stz{padding-inline:10px}.stz-s{font-size:12.5px;letter-spacing:-.01em}}
+  @media(max-width:380px){.st-kz b{font-size:20px}.tabs{padding-inline:2px}.tabs a{font-size:10.5px;letter-spacing:-.02em}.ow{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}.ow-t{font-size:13px}.ow-t :is(td,th)+:is(td,th){padding-left:5px}.stz{padding-inline:10px}.stz-s{font-size:12.5px;letter-spacing:-.01em}.stz-j{font-size:11.5px;letter-spacing:-.02em}}
   .tabs a.on{color:var(--fg);background:none}.tabs a.on .ph path[opacity]{opacity:.6}
   .tabs a.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;border-radius:2px;background:var(--weiss,#fff)}
   .tabs a:active .ph{transform:scale(.9)}

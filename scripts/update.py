@@ -636,6 +636,43 @@ except Exception as e:
     except Exception as e2:
         fail("smard/ee30", e2)
 
+# 3b) Stromerzeugung des Jahres je Gruppe aus den Tageswerten von SMARD, für das Jahresmittel der CO₂-Uhr. Die Emissionsfaktoren stehen in app.js (EF).
+#     Bis Anfang Februar gilt noch das Vorjahr, ein Mittel aus wenigen Wintertagen sagt nichts über ein Jahr. Höchstens einmal am Tag geladen.
+def strom_jahr(jahr):
+    keys = {n: g for g in ("wind", "solar", "bio", "gas", "kohle", "rest") for n in GROUPS[g]}
+    filter_ = {f: n for f, n in SMARD_F.items() if n != "Load"}
+    ms = tag_unix(datetime(jahr, 1, 1)) * 1000
+    tage = {}
+    for f in filter_:
+        for t, v in getjson(f"https://www.smard.de/app/chart_data/{f}/DE/{f}_DE_day_{ms}.json")["series"]:
+            d = datetime.fromtimestamp(t / 1000, BERLIN).date()
+            if v is not None and d.year == jahr and d < TODAY:
+                tage.setdefault(d, {})[f] = v
+    voll = sorted(d for d, w in tage.items() if len(w) == len(filter_))
+    soll = min(TODAY, datetime(jahr + 1, 1, 1).date()) - datetime(jahr, 1, 1).date()
+    if len(voll) < soll.days * .95:  # einzelne Tage dürfen fehlen, wenn ein Netzbetreiber nichts meldet
+        raise ValueError(f"nur {len(voll)} von {soll.days} Tagen vollständig")
+    twh = dict.fromkeys([*dict.fromkeys(keys.values()), "bk", "sk"], 0.0)
+    for d in voll:
+        for f, n in filter_.items():
+            v = tage[d][f] / 1e6
+            twh[keys[n]] += v
+            if n in GROUPS["bk"] + GROUPS["sk"]:
+                twh["bk" if n in GROUPS["bk"] else "sk"] += v
+    return {"jahr": jahr, "bis": voll[-1].isoformat(), "tage": len(voll), "twh": {k: round(v, 3) for k, v in twh.items()}}
+
+
+try:
+    try:
+        alt = load("stromjahr")
+    except Exception:
+        alt = {}
+    if alt.get("geprueft") != TODAY.isoformat():
+        save("stromjahr", {"geprueft": TODAY.isoformat(), "quelle": "SMARD (Bundesnetzagentur)", **strom_jahr((TODAY - timedelta(days=32)).year)})
+    ok("smard/stromjahr")
+except Exception as e:
+    fail("smard/stromjahr", e)
+
 # 4) Europa live: EE-Anteil an der Last heute je Land
 EU = [("de", "Deutschland"), ("fr", "Frankreich"), ("es", "Spanien"), ("it", "Italien"), ("pl", "Polen"),
       ("nl", "Niederlande"), ("at", "Österreich"), ("se", "Schweden"), ("no", "Norwegen"),

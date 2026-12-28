@@ -83,7 +83,7 @@
   /* unvollständige Viertelstunden am Ende abschneiden (dort fehlt noch alles außer Wind und Last) */
   const vollstaendig = (a) => { let n = (a || []).length; while (n && !(a[n - 1].bio > 0)) n--; return n ? a.slice(0, n) : a || null; };
   async function loadLocal() {
-    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'startwetter', 'aktien_liste', 'weltdaten', 'wochen', 'ausblick'];
+    const names = ['kennzahlen', 'mixvergleich', 'kraftwerke', 'strommix', 'dayahead', 'ee30', 'eejahr', 'erzeugung2026', 'welt', 'europa', 'news', 'meta', 'verbrauch', 'frequenz', 'heat_preis', 'heat_ee', 'markt_ntp', 'kraftstoff', 'zukunft', 'grenzfluss', 'wetter', 'startwetter', 'aktien_liste', 'weltdaten', 'wochen', 'ausblick', 'stromjahr'];
     const res = await Promise.allSettled(names.map((n) => j(`data/${n}.json?v=${Math.floor(Date.now() / 6e4)}`)));
     const v = Object.fromEntries(names.map((n, i) => [n, res[i].status === 'fulfilled' ? res[i].value : null]));
     if (v.kennzahlen) { const live = S.k.filter((r) => r.live); S.k = rows(v.kennzahlen).map((r) => ({ ...r })); live.forEach((r) => { const i = S.k.findIndex((x) => x.id === r.id); if (i >= 0) S.k[i] = r; else S.k.push(r); }); }
@@ -98,7 +98,7 @@
     if (v.verbrauch) S.vb = v.verbrauch;
     if (v.mixvergleich) S.vgl = v.mixvergleich;
     if (v.kraftwerke) S.kw = v.kraftwerke;
-    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter; S.sw = v.startwetter; S.wd = v.weltdaten; S.wo = v.wochen; S.ab = v.ausblick;
+    S.ntp = v.markt_ntp; S.ks = v.kraftstoff; S.zk = v.zukunft; S.gf = v.grenzfluss; S.wx = v.wetter; S.sw = v.startwetter; S.wd = v.weltdaten; S.wo = v.wochen; S.ab = v.ausblick; if (v.stromjahr) S.sj = v.stromjahr;
     if (v.aktien_liste) { S.ak = v.aktien_liste; akLive(); }
     S.hp = v.heat_preis; S.he = v.heat_ee;
     if (v.ee30) { S.ee30Q = v.ee30.quelle; S.ee30S = v.ee30.stand; }
@@ -1538,6 +1538,8 @@
   const EF = { bk: 1.09, sk: .83, kohle: .95, gas: .40, oel: .75, rest: .25 }; /* t CO₂ je MWh Strom */
   let CO2T = 0;
   function co2Of(r) { const coal = (r.bk || 0) + (r.sk || 0) > .05 ? (r.bk || 0) * EF.bk + (r.sk || 0) * EF.sk : (r.kohle || 0) * EF.kohle; return coal + (r.gas || 0) * EF.gas + Math.max(0, (r.rest || 0) - (r.oel || 0)) * EF.rest + (r.oel || 0) * EF.oel; } /* GW × t/MWh = kt/h */
+  /* Jahresmittel in g/kWh: gesamter Ausstoß geteilt durch gesamte Erzeugung, gleiche Rechnung wie für den Tag */
+  function co2Jahr() { const r = S.sj && S.sj.twh; return r ? { jahr: S.sj.jahr, bis: S.sj.bis, g: co2Of(r) / (r.wind + r.solar + r.bio + r.gas + r.kohle + r.rest) * 1000 } : null; }
   function drawCO2() {
     const box = $('#co2'); const s = S.mix && S.mix.series; if (!box || !s || !s.length) return;
     const rows2 = s.filter((r) => (r.wind + r.solar + r.bio + r.gas + r.kohle + r.rest) > 1);
@@ -1554,11 +1556,12 @@
     const iv = inten(lr); const nd = sv('g', { class: 'co2-nd' }, svg); sv('path', { d: `M${cx - 4},${cy} L${cx},${cy - R + 18} L${cx + 4},${cy} Z`, fill: C.fg }, nd); sv('circle', { cx, cy, r: 7, fill: C.fg }, nd);
     nd.style.transform = `rotate(${-90}deg)`; nd.style.transformOrigin = `${cx}px ${cy}px`; requestAnimationFrame(() => requestAnimationFrame(() => { nd.style.transform = `rotate(${(90 - A(iv) * 180 / Math.PI)}deg)`; }));
     const gv = el('div', 'co2-gv'); const gb = el('b', null, nf(iv, 0)); gb.append(el('small', null, 'g/kWh')); gv.append(gb, el('span', null, `Strom gerade · Tagesmittel ${nf(d3.mean(rows2, inten), 0)} g/kWh`));
+    const cj = co2Jahr(); if (cj) gv.append(el('span', null, `Jahresmittel ${cj.jahr}: ${nf(cj.g, 0)} g/kWh`));
     g.append(gv);
     const eq = el('div', 'co2-eq'); box.append(ctr, sub, g, eq); fluss(g, { weich: 7, weite: 13, glimmen: .22, mass: 40 });
     const tick = () => { if (!num.isConnected) return; const now = Date.now(); const v = tot + Math.max(0, (now - tEnd) / 3.6e6) * rate; num.textContent = nf(Math.floor(v), 0); eq.textContent = `So viel wie ${nf(Math.round(v / .0154 / 1000) * 1000, 0)} Autofahrten mit einem Benziner über je 100 km.`; };
     tick(); clearInterval(CO2T); let zuletzt = Date.now(); CO2T = setInterval(() => { if (!MOTION && Date.now() - zuletzt < 6e4) return; zuletzt = Date.now(); if (!document.hidden && box.closest('.sec') && !box.closest('.sec').classList.contains('idle')) tick(); }, 120);
-    const nt = $('#co2-note'); if (nt) nt.textContent = `Gerechnet aus dem Strommix bis ${lr.t} Uhr, danach mit der letzten Rate fortgeschrieben. Emissionsfaktoren: Braunkohle 1,09, Steinkohle 0,83, Erdgas 0,40 t CO₂ je MWh. Biomasse zählt als klimaneutral.`;
+    const nt = $('#co2-note'); if (nt) nt.textContent = `Gerechnet aus dem Strommix bis ${lr.t} Uhr, danach mit der letzten Rate fortgeschrieben. Emissionsfaktoren: Braunkohle 1,09, Steinkohle 0,83, Erdgas 0,40 t CO₂ je MWh. Biomasse zählt als klimaneutral.${cj ? ` Jahresmittel: gesamter CO₂-Ausstoß geteilt durch die gesamte Stromerzeugung vom 1. Januar bis ${tagMonat(cj.bis)}${cj.jahr}.` : ''}`;
   }
 
   /* Der Tag im Zeitraffer */
@@ -2522,6 +2525,7 @@
     } else setze('ee');
     const gen = (r) => r.wind + r.solar + r.bio + r.gas + r.kohle + r.rest, voll = (ser || []).filter((r) => gen(r) > 1), co = (r) => co2Of(r) / gen(r) * 1000;
     if (voll.length) { const c = co(voll[voll.length - 1]); setze('co2', nf(c, 0), mixAlt ? 'Stand ' + tagKurz(mixTag) : pfeil(c - voll.reduce((a, r) => a + co(r), 0) / voll.length, 0, 'g zum Tagesmittel', -1), mixAlt); glut('co2', 1 - c / 600); } else setze('co2');
+    { const cj = co2Jahr(), v = $('#st-co2').parentNode; let k = $('#st-co2-j'); if (cj) { if (!k) { k = el('span', 'stz-j'); k.id = 'st-co2-j'; v.append(k); } k.replaceChildren(el('span', null, cj.jahr === +heute.slice(0, 4) ? 'Jahresmittel' : `Mittel ${cj.jahr}`), el('span', null, `${nf(cj.g, 0)} g`)); } }
 
     /* Börsenpreis: Tageswert, Säulen je Stunde und die günstigste Zeit, die noch kommt */
     const pr = (v, dez) => nf(v, dez).replace('-', '−'), f = S.ct ? .1 : 1, u = S.ct ? 'ct/kWh' : '€/MWh', d = S.ct ? 1 : 0, tage = heatData('preis').filter((r) => r.h.some((v) => v != null)), pt = tage.find((r) => r.datum === heute) || tage[tage.length - 1];
