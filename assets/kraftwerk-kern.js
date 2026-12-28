@@ -8,7 +8,7 @@ import { kernBetrieb } from './kraftwerk-kern-inhalt.js';
 export { KERN, KERN_QUELLEN } from './kraftwerk-kern-inhalt.js';
 
 export function modelKern(c) {
-  const { T, M, world, V3, MOTION, flow, renderer } = c;
+  const { T, M, world, V3, flow, renderer } = c;
   const TAU = Math.PI * 2, RAD = Math.PI / 180, UP = V3(0, 1, 0), q0 = new T.Quaternion();
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const canvasTex = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -547,13 +547,13 @@ export function modelKern(c) {
     },
     tick(dt) {
       const an = { immer: 1, primaer: st.on ? 1 : 0.12, dampf: st.on ? 0.15 + 0.85 * st.dampf / 2200 : 0, kuehl: st.on ? 0.4 + 0.6 * st.x : 0.1, strom: st.on ? 0.4 + 0.6 * st.x : 0, erd: wahl === 'kuehlturm' || wahl === 'kondensator' ? 1 : offenX * (wahl ? 0 : 0.8), welle: st.on ? 1 : 0 }; for (const k in an) lauf[k] += (an[k] - lauf[k]) * Math.min(1, dt * 2.5);
-      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (MOTION) u.uPh.value = (u.uPh.value + dt * tempo * Math.min(1, a)) % 1000; u.uA.value = Math.min(1, a * 4); }
+      for (const [u, tempo, r] of FL) { const a = lauf[r]; if (c.MOTION) u.uPh.value = (u.uPh.value + dt * tempo * Math.min(1, a)) % 1000; u.uA.value = Math.min(1, a * 4); }
       const zt = [st.on ? 0.03 : 1, st.on ? 0.03 + (1 - st.x) * 0.9 : 1]; let bew = false; zt.forEach((z, i) => { const d = z - tief[i]; if (Math.abs(d) > 0.0005) { tief[i] += Math.sign(d) * Math.min(Math.abs(d), dt * (st.on ? 0.25 : 0.7)); bew = true; } }); if (bew) stelle();
       kernM.emissiveIntensity += ((st.on ? 0.35 + 0.65 * st.x : 0.12) - kernM.emissiveIntensity) * Math.min(1, dt * 2);
-      if (MOTION) { uhr += dt; rotor.rotation.x -= dt * 1.1 * lauf.welle; const p = tropfen.g.attributes.position; if (offenX > 0.3) { for (let i = 0; i < tropfen.n; i++) { let y = p.getY(i) - dt * 5; if (y < 1) y += 10.4; p.setY(i, y); } p.needsUpdate = true; } } tropfen.m.opacity = 0.7 * offenX * Math.min(1, lauf.kuehl * 1.5);
+      if (c.MOTION) { uhr += dt; rotor.rotation.x -= dt * 1.1 * lauf.welle; const p = tropfen.g.attributes.position; if (offenX > 0.3) { for (let i = 0; i < tropfen.n; i++) { let y = p.getY(i) - dt * 5; if (y < 1) y += 10.4; p.setY(i, y); } p.needsUpdate = true; } } tropfen.m.opacity = 0.7 * offenX * Math.min(1, lauf.kuehl * 1.5);
       const pl = Math.max(0, lauf.kuehl - 0.1) / 0.9; for (const s of schwaden) { const d = s.userData, f = (d.f + uhr * 0.012) % 1, y = 90 + f * 215, o = Math.max(0, y - KH), sp = y < KH ? 0.7 : 1 + o / 130; s.position.set(TX + Math.cos(d.a) * d.r * sp + o * o * 0.0036, y, TZ + Math.sin(d.a) * d.r * sp - o * 0.15); s.scale.setScalar(40 + o * 0.6); s.material.opacity = 0.34 * pl * Math.min(1, f * 6) * Math.pow(1 - f, 1.1); s.visible = s.material.opacity > 0.004; }
       const ziel = wahl === 'spaltung' ? 1 : 0; sicht += (ziel - sicht) * Math.min(1, dt * (ziel ? 3 : 7)); if (!ziel && sicht < 0.02) sicht = 0; lupe.visible = sicht > 0; if (!lupe.visible) { N.zeit = 0; return; }
-      const f = Math.min(1.5, seite()); for (const q of tafeln) q.scale.copy(q.userData.gr).multiplyScalar(f); buehne.scale.setScalar(Math.max(0.001, sicht)); if (!MOTION) N.zeit = 0.75; else if (sicht > 0.8) N.zeit = (N.zeit + dt / 7) % 1; spaltung();
+      const f = Math.min(1.5, seite()); for (const q of tafeln) q.scale.copy(q.userData.gr).multiplyScalar(f); buehne.scale.setScalar(Math.max(0.001, sicht)); if (!c.MOTION) N.zeit = 0.75; else if (sicht > 0.8) N.zeit = (N.zeit + dt / 7) % 1; spaltung();
     },
   };
 }

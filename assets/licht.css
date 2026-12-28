@@ -45,14 +45,20 @@
 .hell .ow-w{color:#1c2533} /* Wind auf der Mini-Wetterkarte, das Skript liest color */
 .hell :is(.tk-ic,.tk-sw) .ph{color:color-mix(in oklab,var(--c) 74%,#0b0b0f)}
 .hell .play-btn.tk-edge .ph{color:#0b8a5c}
-.nbar .lichts{margin-left:auto}.nbar .lichts~.ml-btn{margin-left:0}
-.tk-bar .tk-lb{position:absolute;right:clamp(12px,2vw,28px);top:8px}.pp.pp-max>.c-h .lichts{margin-left:auto}
-@media(max-width:720px){.tk-bar .tk-lb{display:none}.pp.pp-max .pp-out span{display:none}}
+.nbar .ruhe-k{margin-left:auto}.nbar .ruhe-k~.ml-btn{margin-left:0}
+.tk-bar :is(.tk-lb,.tk-rb){position:absolute;right:clamp(12px,2vw,28px);top:8px}.tk-bar .tk-rb{margin-right:62px}.pp.pp-max>.c-h .ruhe-k{margin-left:auto}
+@media(max-width:720px){.tk-bar :is(.tk-lb,.tk-rb){display:none}.pp.pp-max .pp-out span{display:none}}
 @media(min-width:721px){.tk-bar:not([hidden])~.tk-panel .tk-lh{display:none}}
-/* Handy: Name, Schalter, Glocke und Netzfrequenz in einer Zeile, ab 360 px Breite */
-@media(max-width:414px){.nbar{gap:3px}.nbar .brand{font-size:13px;gap:7px;padding:0 2px 0 0}.nbar .logo{width:24px;height:24px}.nbar .lichts{width:46px}.nbar .lichts i{width:44px;height:26px}
+/* Handy: Name, Animationen, Schalter, Glocke und Netzfrequenz in einer Zeile, ab 360 px Breite */
+@media(max-width:460px){.nbar{gap:3px;padding:0 8px 0 12px}.nbar .brand{font-size:13px;gap:7px;padding:0 2px 0 0}.nbar .logo{width:24px;height:24px}.nbar .lichts{width:46px}.nbar .lichts i{width:44px;height:26px}
   .nbar .lichts i::before{width:20px;height:20px}.nbar .lichts[aria-checked=true] i::before{transform:translateX(18px)}.nbar .lichts svg{top:6px;width:14px;height:14px}.nbar .lichts svg:first-child{left:6px}.nbar .lichts svg:last-child{right:6px}
   .nbar .ml-btn{width:38px}.nbar .hz{gap:4px;padding:0 8px;font-size:12.5px}}
+@media(max-width:380px){.nbar .logo{display:none}}
+/* Rechts stehen mehr Knöpfe als links: Die Reiter rücken in die Mitte des freien Platzes */
+@media(min-width:721px) and (max-width:1430px){.tabs{left:calc(50% - 68px)}}
+@media(min-width:721px) and (max-width:800px){.tabs a{padding:0 9px}}
+/* Technik-Übersicht am Handy: Knöpfe neben dem Titel, die Beschreibung darunter in voller Breite */
+@media(max-width:560px){.tk:not(.tk-nav) .tk-h{row-gap:4px}.tk:not(.tk-nav) .tk-t{display:contents}.tk:not(.tk-nav) .tk-t b{flex:1 1 0;min-width:0}.tk:not(.tk-nav) .tk-t small{order:9;flex:1 0 100%}}
 .hell .stz{background-color:rgba(255,255,255,.6)}
 .hell .stz[style*="--glut"]{background:radial-gradient(120% 125% at 100% 108%,color-mix(in srgb,var(--glut) 44%,transparent),color-mix(in srgb,var(--glut) 13%,transparent) 58%,transparent),rgba(255,255,255,.6)}
 .hell .gm-card{--c1:#0b0b0f;--c2:#6a7280;background:rgba(255,255,255,.6)}

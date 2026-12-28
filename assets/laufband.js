@@ -77,18 +77,22 @@ export function frequenz(txt) { if (streifen) streifen.querySelectorAll('[data-h
 
 function ziehen() {
   let x0 = 0, zeit0 = 0, id = null, weit = false;
-  sicht.addEventListener('pointerdown', (e) => { if (e.button) return; id = e.pointerId; x0 = e.clientX; weit = false; clearTimeout(ruhe); halt('finger'); zeit0 = lauf ? lauf.currentTime || 0 : 0; });
+  sicht.addEventListener('pointerdown', (e) => { if (e.button) return; id = e.pointerId; x0 = e.clientX; weit = false; clearTimeout(ruhe); halt('finger'); zeit0 = lauf ? lauf.currentTime || 0 : sicht.scrollLeft; });
   addEventListener('pointermove', (e) => {
-    if (e.pointerId !== id || !lauf) return; const dx = e.clientX - x0; if (!weit && Math.abs(dx) < 7) return; weit = true;
+    if (e.pointerId !== id || (!lauf && e.pointerType !== 'mouse')) return; const dx = e.clientX - x0; if (!weit && Math.abs(dx) < 7) return; weit = true;
+    if (!lauf) { sicht.scrollLeft = zeit0 - dx; return; }
     const d = lauf.effect.getTiming().duration; lauf.currentTime = (((zeit0 - dx / TEMPO * 1000) % d) + d) % d;
   });
   const los = (e) => { if (e.pointerId !== id) return; id = null; clearTimeout(ruhe); /* nach dem Loslassen kurz stehen lassen, zum Lesen */ ruhe = setTimeout(() => weiter('finger'), e.pointerType === 'mouse' ? 0 : 2500); };
   addEventListener('pointerup', los); addEventListener('pointercancel', los);
   sicht.addEventListener('click', (e) => { const b = e.target.closest('.lb-e'); if (!b || weit) { weit = false; return; } if (b._los) hin(b._los); });
   sicht.addEventListener('mousedown', (e) => e.preventDefault()); /* Fokus bleibt, wo er war: Beim Stromwort soll die Eingabetaste weiter dem Spiel gehören */
+  sicht.addEventListener('wheel', (e) => { if (lauf || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); sicht.scrollLeft += e.deltaY; }, { passive: false });
   sicht.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
+/* Animationen aus: Das Band steht und lässt sich mit Finger, Rad oder Maus schieben */
+export function still(x) { if (opt.still === x) return; opt.still = x; if (!sicht) return; sicht.scrollLeft = 0; if (!box.hidden) baue(); }
 export function start(o) {
   opt = o;
   const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('laufband.css', import.meta.url).href; css.onload = () => { if (gruppen.length) baue(); }; document.head.append(css);
@@ -96,7 +100,7 @@ export function start(o) {
   sicht = el('div', 'lb-s'); streifen = el('div', 'lb-b'); sicht.append(streifen);
   box.append(sicht); document.body.append(box);
   sicht.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') halt('maus'); }); sicht.addEventListener('pointerleave', () => weiter('maus'));
-  sicht.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; halt('taste'); zeigeFokus(e.target); }); sicht.addEventListener('focusout', () => { sicht.scrollLeft = 0; weiter('taste'); });
+  sicht.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; halt('taste'); zeigeFokus(e.target); }); sicht.addEventListener('focusout', () => { if (lauf) sicht.scrollLeft = 0; weiter('taste'); });
   /* Wischen am Band wechselt nicht die Seite, Tasten am Band bedienen kein Spiel */
   ['touchstart', 'touchend'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });

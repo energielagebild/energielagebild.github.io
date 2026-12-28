@@ -47,7 +47,7 @@ Ohne Eintrag nutzt die Seite weiter die stündlichen Daten.
 
 ## Hintergrund und Globus
 
-- `assets/bg.js` zeichnet den animierten Wärmebild-Hintergrund (WebGL, ohne Bibliothek). Die „Temperatur“ wechselt je Abschnitt; oben folgt sie dem heutigen Börsenstrompreis. Ohne WebGL oder bei „Animationen aus“ bleibt ein ruhiges Bild.
+- `assets/bg.js` zeichnet den animierten Wärmebild-Hintergrund (WebGL, ohne Bibliothek). Die „Temperatur“ wechselt je Abschnitt; oben folgt sie dem heutigen Börsenstrompreis. Ohne WebGL bleibt ein ruhiges Bild.
 - Der Europa-Globus nutzt `assets/geo.json` (Ländergrenzen aus Natural Earth über `world-atlas`). Neu erzeugen: `npm install` und `npm run geo`.
 
 ## Dark Mode und Light Mode
@@ -57,6 +57,17 @@ Dunkel ist die Grundform. Der Schalter mit Mond und Sonne (in der Leiste, auf de
 - In CSS kein festes Weiß oder Schwarz, sondern `rgb(var(--we)/.2)` (Weiß, hell Schwarz), `var(--weiss,#fff)`, `rgb(var(--pl,10 10 16)/.7)` (dunkle Platte), `var(--auf,#000)` (Schrift auf voller Fläche) und `rgb(var(--hof)/.6)` (Hof um Schrift).
 - In `app.js` `WS(a)`, `PL(a)`, `SH(a)` für Unbuntes, `FB('#…')` für eine einzelne Datenfarbe und `je(…)` um jede Farbtabelle.
 - Nach dem Wechsel feuert `window` das Ereignis `licht`, darauf zeichnet `app.js` alles neu. Wer sein Bild zwischenspeichert, muss es dann verwerfen.
+
+## Animationen aus
+
+Der Knopf mit Pause und Abspielen (in der Leiste, auf der Technik-Seite, im 3D-Vollbild, in den Spielen und als Kästchen in der Fußzeile) hält alles an, was sich bewegt, ohne neu zu laden. Gemerkt in `localStorage` (`lagebild-motion`, `on` oder `off`). Ohne eigene Wahl gilt „Bewegung reduzieren“ am Gerät. `assets/ruhe.js` setzt die Klasse `still` am `html`, `assets/ruhe.css` schaltet damit alle CSS-Animationen und Übergänge ab. Regeln für neue Teile:
+
+- CSS-Animationen brauchen nichts Eigenes, müssen aber ohne Animation fertig aussehen. Kein eigenes `prefers-reduced-motion`, das würde die Wahl am Knopf übergehen (Ausnahme: die Passwortseite, dort läuft `ruhe.js` nicht).
+- Skripte fragen `RUHE.an` (`true` heißt: Animationen aus) und hören am `window` auf das Ereignis `ruhe`.
+- 3D-Modelle fragen in `tick` immer `c.MOTION`. Im Aus-Zustand kommt `dt = 20`, damit jede Stellung sofort erreicht ist. Uhren und Drehungen dürfen dann nicht weiterzählen.
+- Zahlen bleiben live, aber ruhig: Die Frequenzkurve rückt alle 30 s nach, der CO₂-Zähler jede Minute.
+
+Die scharfen Blitze (`assets/blitz-quer-scharf.webp`, `assets/blitz-hoch-scharf.webp`) sind dieselben Blitze wie in `blitz-quer.webp` und `blitz-hoch.webp` ohne Leuchten: gleiches Zeichenskript, Startwert 8, nur die Ebene `kern`. Wer die Blitze neu zeichnet, muss beide Fassungen neu erzeugen.
 
 ## Benachrichtigungen
 

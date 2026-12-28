@@ -55,7 +55,7 @@ window.DASH = (() => {
     n.querySelectorAll('a').forEach((a) => {
       const on = a.hash === '#' + id; if (on === a.classList.contains('on')) return;
       a.classList.toggle('on', on); if (!on) { a.removeAttribute('aria-current'); return; }
-      a.setAttribute('aria-current', 'true'); n.scrollTo({ left: a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+      a.setAttribute('aria-current', 'true'); n.scrollTo({ left: a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: RUHE.an ? 'auto' : 'smooth' });
     });
   };
   const teilPruefen = () => {
