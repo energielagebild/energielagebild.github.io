@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-28T17:29:25Z",
+ "stand": "2026-12-28T17:37:28Z",
  "quelle": "Netztransparenz.de (Übertragungsnetzbetreiber)",
  "intraday": [
   {
@@ -2505,6 +2505,12 @@
    "nrv": 688.534,
    "srl_pos": 0.556,
    "srl_neg": 13.747
+  },
+  {
+   "t": 1798478100,
+   "nrv": 444.67,
+   "srl_pos": 0.567,
+   "srl_neg": 8.985
   }
  ],
  "marktwerte": [
