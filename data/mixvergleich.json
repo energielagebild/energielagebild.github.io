@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-29T03:39:03Z",
+ "stand": "2026-12-29T11:46:05Z",
  "quelle": "SMARD (Bundesnetzagentur), Nettostromerzeugung; Jahre: Energy-Charts (Fraunhofer ISE)",
  "tage7": {
   "twh": 8.8,
@@ -8,9 +8,9 @@
    "Steinkohle": 5.9,
    "Erdgas": 11.8,
    "Kernkraft": 0.0,
-   "Wind": 54.1,
+   "Wind": 54.0,
    "Solar": 2.7,
-   "Biomasse": 8.2,
+   "Biomasse": 8.3,
    "Wasser": 2.7,
    "Sonstige": 4.7
   }

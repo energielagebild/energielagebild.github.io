@@ -1,6 +1,95 @@
 {
- "stand": "2026-12-29T03:39:03Z",
+ "stand": "2026-12-29T11:46:05Z",
  "rows": [
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T11:15:00+00:00",
+   "titel": "Jahresrückblick 2026: Wie werden flexible Netzanschlussvereinbarungen fair für alle? – pv magazine Podcast",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-wie-werden-flexible-netzanschlussvereinbarungen-fair-fuer-alle-pv-magazine-podcast/",
+   "teaser": "In diesem Podcast diskutieren wir mit Allgäu Netz und Green Flexibility über erste Erkenntnisse aus einem Jahr Betrieb eines Großspeichers im Verteilnetz mit einer flexiblen Anschlussvereinbarung, Ideen für die Skalierung des Zubaus und die Frage, wie viel Regulierung die Branche braucht. Dieser Podcast wurde erstmals am 23.7.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T10:37:00+00:00",
+   "titel": "Jahresrückblick 2026: VW startet Angebot für Vehicle-to-Grid-Laden",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-vw-startet-angebot-fuer-vehicle-to-grid-laden/",
+   "teaser": "Die VW-Konzerntochter Elli bündelt im V2G-Angebot eine bidirektionale Wallbox, einen Strom- und einen Einspeisetarif und digitale Services. Kunden bekommen einen Bonus von 24 Cent für jede Stunde, in der das Auto mit der Wallbox verbunden ist. Elli arbeitet dabei mit The Mobility House zusammen. Dieser Artikel wurde erstmals am 25.11.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T09:45:00+00:00",
+   "titel": "Experts Question Trump’s Claim That Cuba Threatened U.S. Oil Refineries",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Experts-Question-Trumps-Claim-That-Cuba-Threatened-US-Oil-Refineries.html",
+   "teaser": "Experts are questioning the Trump Administration’s rationale behind Monday’s strikes on Cuba, while Democrats vow to restrict the war powers of the American President when they take control of Congress next week. The White House said that Monday’s early precision strike on Havana was aimed at crippling Cuba’s military capabilities that were directly endangering the United States.",
+   "titel_de": "Experten stellen Trumps Behauptung in Frage, Kuba habe US-Ölraffinerien bedroht",
+   "teaser_de": "Experten stellen die Gründe der Trump-Regierung für die Angriffe auf Kuba am Montag infrage, während die Demokraten geloben, die Kriegsführungsbefugnisse des amerikanischen Präsidenten einzuschränken, wenn sie nächste Woche die Kontrolle über den Kongress übernehmen. Das Weiße Haus erklärte, der frühe Präzisionsschlag vom Montag auf Havanna habe zum Ziel gehabt, die militärischen Fähigkeiten Kubas zu lähmen, die die Vereinigten Staaten direkt gefährdeten."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T09:36:16+00:00",
+   "titel": "Marktübersicht elektrische Heizstäbe",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/29/marktuebersicht-elektrische-heizstaebe-2/",
+   "teaser": "Elektrische Heizstäbe können helfen, Photovoltaik-Strom im Gebäude besser zu nutzen. Entscheidend ist, ob Heizstab, Leistungssteller, Speicher und Energiemanagement zusammenpassen. Bei der Auswahl hilft die pv magazine Marktübersicht. Außerdem diskutieren wir, wie sie zusammen mit Wärmepumpen eingesetzt werden können und was der Einspareffekt ist."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T08:43:00+00:00",
+   "titel": "Jahresrückblick 2026: Was hinter den Preisspitzen an der Strombörse steckt",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-was-hinter-den-preisspitzen-an-der-stromboerse-steckt/",
+   "teaser": "Die Einspeisung der Photovoltaik-Anlagen drückt tagsüber die Strompreise, während am Abend immer häufiger Knappheitspreise von mehreren hundert Euro pro Megawattstunde auftreten. Im Interview erläutert Leonhard Gandhi von Energy-Charts am Fraunhofer ISE, wie Gasmarkt, Wetter, Speicher und europäische Stromflüsse die aktuelle Preisentwicklung bestimmen. Dieser Artikel wurde erstmals am 16.09.2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T08:30:00+00:00",
+   "titel": "Argentina Set to Resume Oil Imports Despite Record Production",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Argentina-Set-to-Resume-Oil-Imports-Despite-Record-Production.html",
+   "teaser": "An Argentinian refinery will receive a 350,000-barrel cargo of Brazilian Sergipano heavy crude in February in what appears to be a restart of heavy oil imports amid declining domestic production, Bloomberg has reported, citing unnamed sources. The cargo was purchased by Mercuria, which acquired the Dock Sud refinery earlier this year.",
+   "titel_de": "Argentinien wird trotz Rekordproduktion wieder Öl importieren",
+   "teaser_de": "Eine argentinische Raffinerie wird im Februar eine Ladung von 350.000 Barrel brasilianischen schweren Sergipano-Rohöls erhalten, was, wie Bloomberg unter Berufung auf ungenannte Quellen berichtet, eine Wiederaufnahme der Einfuhren von schwerem Öl angesichts der rückläufigen heimischen Produktion zu sein scheint. Die Ladung wurde von Mercuria gekauft, die Anfang dieses Jahres die Raffinerie Dock Sud erworben hat."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T07:30:00+00:00",
+   "titel": "Another Qatari LNG Carrier Hit in the Strait of Hormuz",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Another-Qatari-LNG-Carrier-Hit-in-the-Strait-of-Hormuz.html",
+   "teaser": "A Qatari LNG carrier has become the latest vessel to suffer damage in the Strait of Hormuz, with media reporting that the Bu Samra was hit by multiple unidentified objects, as confirmed by Qatar Gas Transport Company, the Peninsula reported. The company said the tanker was damaged, but the extent of the damage was yet to be assessed. None of the crew on board was injured, Qatar Gas Transport Company also said.",
+   "titel_de": "Ein weiterer katarischer LNG-Tanker im Golf von Hormus getroffen",
+   "teaser_de": "Ein katarischer LNG-Tanker ist das jüngste Schiff, das in der Straße von Hormus beschädigt wurde. Medienberichten zufolge wurde die „Bu Samra“ von mehreren nicht identifizierten Objekten getroffen, wie die Qatar Gas Transport Company bestätigte, so die Zeitung The Peninsula. Das Unternehmen gab an, dass der Tanker beschädigt wurde, das Ausmaß des Schadens jedoch noch nicht beurteilt werden konnte. Außerdem gab die Qatar Gas Transport Company an, dass keines der Besatzungsmitglieder an Bord verletzt wurde."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T07:00:00+00:00",
+   "titel": "Jahresrückblick 2026: Batteriespeicher werden Gaskraftwerke bis 2035 nicht vollständig ersetzen können",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-batteriespeicher-werden-gaskraftwerke-bis-2035-nicht-vollstaendig-ersetzen-koennen/",
+   "teaser": "Die Analysten von Thema gehen davon aus, dass die Systemsicherheit mit Batteriespeichern allein nicht zu gewährleisten sein wird. Allerdings kann der Zubau von Speichern den künftigen Gasverbrauch und die CO2-Emissionen reduzieren. Dieser Artikel wurde erstmals am 27. März 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T06:30:00+00:00",
+   "titel": "Oil Prices Rise as Fresh Tanker Attacks Rock the Strait of Hormuz",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Rise-as-Fresh-Tanker-Attacks-Rock-the-Strait-of-Hormuz.html",
+   "teaser": "Crude oil prices moved higher today after two new attacks on tankers in the Strait of Hormuz and a report of an Iranian naval drone that was destroyed by U.S. forces on suspicion of attempting to lay mines in the strait. At the time of writing, Brent crude was trading at $91.21 per barrel, and West Texas Intermediate was trading at $80.88 per barrel, with both set to end the year with sizable, double-digit gains.",
+   "titel_de": "Ölpreise steigen, da neue Tankerangriffe die Straße von Hormus erschüttern",
+   "teaser_de": "Die Rohölpreise sind heute nach zwei neuen Angriffen auf Tanker in der Straße von Hormus und einem Bericht über eine iranische Marine-Drohne, die von US-Streitkräften zerstört wurde, weil sie im Verdacht stand, versucht zu haben, Minen in der Straße zu verlegen, gestiegen. Zum Zeitpunkt der Erstellung dieses Artikels wurde Brent-Rohöl zu 91,21 US-Dollar pro Barrel und West Texas Intermediate zu 80,88 US-Dollar pro Barrel gehandelt, wobei beide das Jahr mit erheblichen, zweistelligen Gewinnen abschließen dürften."
+  },
   {
    "datum": "2026-12-29",
    "ts": "2026-12-29T00:00:00+00:00",
@@ -25,50 +114,6 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-28T22:00:00+00:00",
-   "titel": "Europe’s Russian LNG Ban Arrives With Gas Storage at Five-Year Low",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Europes-Russian-LNG-Ban-Arrives-With-Gas-Storage-at-Five-Year-Low.html",
-   "teaser": "The last two cargoes of liquefied natural gas from Novatek’s Yamal LNG facility have left Russia and are en route to the European Union in what would be the last deliveries of Russian LNG to the bloc before a ban enters into effect on Friday. The timing could not have been worse.",
-   "titel_de": "Das russische LNG-Verbot in Europa kommt und die Gasspeicherung liegt auf dem tiefsten Stand seit fünf Jahren",
-   "teaser_de": "Die letzten beiden Ladungen Flüssigerdgas aus der LNG-Anlage von Novatek in Jamal haben Russland verlassen und sind auf dem Weg in die Europäische Union. Dies wären die letzten Lieferungen russischen LNGs an die Union, bevor am Freitag ein Verbot in Kraft tritt. Der Zeitpunkt hätte nicht schlechter sein können."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T20:00:00+00:00",
-   "titel": "Patagonia Wants a Share of Argentina’s $51 Billion LNG Boom",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/Patagonia-Wants-a-Share-of-Argentinas-51-Billion-LNG-Boom.html",
-   "teaser": "Residents in South America’s southernmost region, Patagonia, hope that the megaproject to bring natural gas from Argentina’s giant Vaca Muerta shale play to international markets will benefit local industry and infrastructure, too.",
-   "titel_de": "Patagonien will einen Anteil am 51 Milliarden US-Dollar schweren LNG-Boom in Argentinien",
-   "teaser_de": "Die Einwohner der südlichsten Region Südamerikas, Patagonien, hoffen, dass das Megaprojekt, mit dem Erdgas aus dem riesigen argentinischen Schiefergasfeld Vaca Muerta auf die internationalen Märkte gebracht werden soll, auch der lokalen Industrie und Infrastruktur zugutekommen wird."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T19:30:00+00:00",
-   "titel": "U.S. Goods Trade Deficit Hits Record as Gulf Coast Crude Exports Slump",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Goods-Trade-Deficit-Hits-Record-as-Gulf-Coast-Crude-Exports-Slump.html",
-   "teaser": "The U.S. goods trade deficit hit an all-time high of $162.7 billion in November, the same month crude exports from the Gulf Coast slumped as high tanker rates drove away Asian buyers. The gap between the goods the U.S. imports and those it exports widened by $13 billion from October, according to an advance estimate the Census Bureau released Monday. Exports fell by $6.6 billion, and imports rose by $6.5 billion.",
-   "titel_de": "Das US-Handelsdefizit bei Waren erreicht einen Rekordwert, da die Rohölexporte an der Golfküste einbrechen",
-   "teaser_de": "Das US-Handelsdefizit bei Waren erreichte im November mit 162,7 Mrd. USD einen historischen Höchststand. Im selben Monat brachen die Rohölexporte von der Golfküste ein, da die hohen Tankerraten asiatische Käufer abschreckten. Die Kluft zwischen den Waren, die die USA importieren, und denen, die sie exportieren, hat sich laut einer am Montag vom Census Bureau veröffentlichten vorläufigen Schätzung gegenüber Oktober um 13 Mrd. USD vergrößert. Die Exporte gingen um 6,6 Mrd. USD zurück, während die Importe um 6,5 Mrd. USD zunahmen."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T18:30:00+00:00",
-   "titel": "India Adds Record Renewable Energy Capacity in 2026",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/India-Adds-Record-Renewable-Energy-Capacity-in-2026.html",
-   "teaser": "India has installed a record-high renewable energy capacity in 2026, led by solar power additions, the Indian Ministry of New and Renewable Energy said in its Year-End Review 2026. India added 51.69 gigawatts (GW) of renewable energy between January and November, up from 44.58 GW renewable power capacity added in the same period of 2025, according to data from the ministry.",
-   "titel_de": "Indien baut 2026 seine Kapazitäten für erneuerbare Energien auf einen Rekordwert aus",
-   "teaser_de": "Indien hat im Jahr 2026 eine Rekordkapazität an erneuerbaren Energien installiert, angeführt von den zusätzlichen Kapazitäten im Bereich der Solarenergie, so das indische Ministerium für neue und erneuerbare Energien in seinem Jahresrückblick 2026. Nach Angaben des Ministeriums hat Indien zwischen Januar und November 51,69 Gigawatt (GW) an erneuerbarer Energie hinzugefügt, verglichen mit 44,58 GW an erneuerbarer Energiekapazität, die im gleichen Zeitraum des Jahres 2025 hinzugefügt wurden."
-  },
-  {
-   "datum": "2026-12-28",
    "ts": "2026-12-28T15:40:19+00:00",
    "titel": "Bundesnetzagentur hält an Februar-Ausschreibungen fest – EU-Genehmigung steht aus",
    "region": "Industrie",
@@ -88,39 +133,12 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-28T13:36:00+00:00",
-   "titel": "Jahresrückblick 2026: Singulus erhält SpaceX-Auftrag über mehr als 60 Millionen Euro für HJT-Solarzellenproduktion",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-singulus-erhaelt-spacex-auftrag-ueber-mehr-als-60-millionen-euro-fuer-hjt-solarzellenproduktion/",
-   "teaser": "Der Photovoltaik-Anlagenbauer wird eine schlüsselfertige Produktionslinie für Heterojunction-Solarzellen liefern. Die Auslieferung ist für das erste Halbjahr 2027 geplant. Im Rahmen einer strategischen Partnerschaft sind weitere Produktionslinien vorgesehen. Dieser Artikel wurde erstmals am 12. 11. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T11:41:00+00:00",
-   "titel": "Jahresrückblick 2026: Erste Energy Sharing-Projekte in Deutschland umgesetzt",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-erste-energy-sharing-projekte-in-deutschland-umgesetzt/",
-   "teaser": "Drei Photovoltaik-Projekte, eines davon verteilnetzübergreifend, setzen erstmals das Energy Sharing nach Paragraf 42 c des Energiewirtschaftsgesetzes um. Genutzt wird nicht das von der Bundesnetzagentur präferierte Dienstleistungsmodell, sondern das virtuelle Bilanzierungsgebiet von Decarbon1ze. Dieser Artikel wurde erstmals am 3. 12. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-28",
    "ts": "2026-12-28T10:30:29+00:00",
    "titel": "Fragen und Antworten zur Lage in Kuba",
    "region": "Deutschland",
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/ausland/amerika/hintergrund-kuba-100.html",
    "teaser": "Eine massive Wirtschaftskrise, Versorgungs- und Energieprobleme sowie der Verlust von wichtigen Verbündeten - auch vor dem US-Angriff befand sich Kuba in einer äußerst schwierigen Lange. Die wichtigsten Fragen und Antworten."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T09:43:00+00:00",
-   "titel": "Jahresrückblick 2026: Maxsolar und Energy2market schließen Hybrid-PPA mit garantiertem Mindesterlös ab",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-maxsolar-und-energy2market-schliessen-hybrid-ppa-mit-garantiertem-mindesterloes-ab/",
-   "teaser": "Die Laufzeit der Vereinbarung beträgt sieben Jahre. Es handelt sich um einen kombinierten Stromabnahmevertrag für eine 45 Megawatt Photovoltaik-Anlage sowie einen 40 Megawattstunden Speicher in Mecklenburg-Vorpommern. Es ist das vierte Co-Location-Projekt von Maxsolar mit dem vierten Vermarktungskonzept. Dieser Artikel wurde erstmals am 8. Oktober 2026 veröffentlicht."
   },
   {
    "datum": "2026-12-28",
@@ -133,21 +151,12 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-28T08:20:00+00:00",
-   "titel": "Jahresrückblick 2026: Stimmen der Energiewende – Bundesnetzagentur-Vize Barbie Haller über steigende Netzkosten und Prosumer-Beiträge",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-stimmen-der-energiewende-bundesnetzagentur-vize-barbie-haller-ueber-steigende-netzkosten-und-prosumer-beitraege/",
-   "teaser": "Wir diskutieren mit Barbie Haller, Vizepräsidentin der Bundesnetzagentur, wie sich die steigenden Netzkosten senken und besser auf die Nutzer des Stromnetzes verteilen lassen. Außerdem spechen wir mit ihr über die Frage, wie flexible Netzanschlussvereinbarungen für Batteriespeicher standardisiert werden können. Dieser Podcast wurde erstmals am 10.06.2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T07:08:00+00:00",
-   "titel": "Jahresrückblick 2026: Änderungen im EEG und Netzanschlusspaket im Detail",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/28/jahresrueckblick-2026-aenderungen-im-eeg-und-netzanschlusspaket-im-detail/",
-   "teaser": "Die Formulierungshilfe mit den Änderungswünschen der Regierungsfraktion an den ursprünglichen Gesetzentwürfen ist nun verfügbar. In Nuancen sind Union und SPD dabei der Bundeswirtschaftsministerin Katherina Reiche nochmal entgegengekommen. Am Donnerstag entscheidet der Bundestag."
+   "ts": "2026-12-27T23:00:00+00:00",
+   "titel": "Das Wasser steht finanziell bis zum Hals: Karlsruhe will zwei Millionen EnBW-Aktien verkaufen",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQczQzYTFyemw3dEdoWVZaMnlqNno3dW9ib1Q1cDNZMFQ4ZGdWelBmX0JjNkRZNkhUbkJ3V0RsU1lWNVVXWExfUXBzSTdmX3pNRF94ZEhVLUxxc2tWU1hhMVZ3cmZ2bTNCUW92UVd2WWpMSk1DUGlxb0JJbTBRNl9zVF96SW1vV256RXhOZ1hKN2RrcjQ0Y2pOeXlJRzJXLUZIQmR4eThHaTlkY09tOVVmUmpVU1Q?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-27",
@@ -160,22 +169,22 @@
   },
   {
    "datum": "2026-12-27",
+   "ts": "2026-12-27T12:15:34+00:00",
+   "titel": "From data centers to Venezuelan oil deals: 10 Houston energy companies that dominated 2026",
+   "region": "Industrie",
+   "quelle": "Houston Chronicle",
+   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOYnViYk5NWmVpWkNQdTRiV3Y3ejFXMVhUX2tmRHBQeEFDajdyX0VNQU5tY0piVnBDWDdpeDhjQmQ0OXAzaGFFTlZzeUlWLXZjY0dPZ2F3OVl3Uld4OE90ajNMbFZBdDNZbk4xVXNDZ0ZCcE1vSUxvVGh2LWd4TE84dnVCVFJXS0xiZFBCS0lXLTFYdmNVUE93VEFhaENMYVI2V0hFMENPRkNmMzhuN3ZLLVRB?oc=5",
+   "teaser": "",
+   "titel_de": "Von Rechenzentren bis zu Ölgeschäften mit Venezuela: 10 Energieunternehmen aus Houston, die 2026 dominierten"
+  },
+  {
+   "datum": "2026-12-27",
    "ts": "2026-12-27T06:41:00+00:00",
    "titel": "Missing Link: Smart Meter eingebaut, Daten gesperrt – Transparenz Fehlanzeige",
    "region": "Deutschland",
    "quelle": "heise",
    "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
-  },
-  {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T19:20:00+00:00",
-   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
-   "teaser": "",
-   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist 2027 der bessere Kauf?"
   },
   {
    "datum": "2026-12-26",
@@ -284,16 +293,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T03:41:23+00:00",
-   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
-   "region": "Industrie",
-   "quelle": "The Maritime Executive",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": "",
-   "titel_de": "BP nutzt unerwartete Gewinne aus hohen Energiepreisen zur Finanzierung der Entschädigungszahlungen für die Deepwater Horizon"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -311,6 +310,26 @@
    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
    "teaser": "",
    "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T18:31:57+00:00",
+   "titel": "Shell reshapes power portfolio with two divestments",
+   "region": "Industrie",
+   "quelle": "Oil & Gas Journal",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdjYzcG5aNGlRdEhfNWZvNkJPQW1LRlhhU0ZsN0lwSFE4ZlJYeXVvR3E1TnhCWEtwTUlqbVp4WmRPVUFORzVkNjhWY3RTVjlubzk3cG82cVpKUFIwYUNGdkthSEhZZHZ1aGNsb1ZBblRveFBndkV2UVBPaGMyZGs4R1JoOXNLM2lyTC10X0VRY1draEJwYmlKZ1V3UW0teVhiYThFSU5B?oc=5",
+   "teaser": "",
+   "titel_de": "Shell gestaltet sein Energieportfolio mit zwei Veräußerungen neu"
+  },
+  {
+   "datum": "2026-12-22",
+   "ts": "2026-12-22T17:39:06+00:00",
+   "titel": "Siemens Energy Aktie: Hunderte Millionen extra in Sicht!",
+   "region": "Industrie",
+   "quelle": "Finanztrends",
+   "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNUjJWZ21DUXRkekhRN1JuT01ON0dIcWxkMkk3S3RkNUUwb2xJamlUOU42UU43SEstbzYwd3BfY0dhYnM0MVRNWXplNEo2aklFUkR2WjVGYVFaMlpIaEZCRzNYdE5fcHg3dGRLWVlkRzI0b0tScFpDUXJ4Q2pZVW81akRxbm1tb24xNlRvY2lCUlRMUQ?oc=5",
+   "teaser": "",
+   "titel_de": "Siemens Energy Aktie: Hunderte Millionen extra in Sicht!"
   },
   {
    "datum": "2026-12-22",
@@ -341,15 +360,6 @@
    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T13:05:06+00:00",
-   "titel": "Bekanntmachung der TenneT TSO GmbH Energiewende-Leitung ChemDelta",
-   "region": "Industrie",
-   "quelle": "Stadt Burghausen",
-   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxObFlrMGVMcjBaVTRBdElMQmFlRHdMQ2xhMVNIMlRlUy1RZGwxQ1BGdm8xV0FhMWp1TTRQdnVQMVVqMWxUWXViRzhjZlJJa2w1dFlNbjN6QU5xeTRwY1B2c2cyeGdodGE2TC1ySGJMZmVuMG85dXh1YVQwUW5mWWcweWtlRTM4X3pLREdSWDdRODlTSFRTd2xqc2tKWkllc2ZCZEwtWHdTWkd1RGRRMmxkdDBOM3pHWnlfSVE?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-22",
@@ -384,15 +394,6 @@
   },
   {
    "datum": "2026-12-22",
-   "ts": "2026-12-22T08:50:12+00:00",
-   "titel": "Siemens Energy-Aktie: Das muss es nicht gewesen sein!",
-   "region": "Industrie",
-   "quelle": "Finanztrends",
-   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNOEhpc3ctY20wcVNUUjFLVDBkeVFvN0dUNS1TcUljV3V0MkZBR2txVkw1Z0pRTldYdVlKYWtVNzBQS2dHTHFpcER3R2dmeGpkLUNoaTlDU0VHMzktOEUyaU1sYzlhQUY5VFpXM0RDbUJLR3pOS1cxZHVWVWR2UWpYNzNrbFE?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-22",
    "ts": "2026-12-21T23:00:00+00:00",
    "titel": "Hohes Wettbewerbsniveau bei der Ausschreibung für PV-Freiflächenanlagen zum Gebotstermin 1. Dezember 2026",
    "region": "Deutschland",
@@ -413,7 +414,7 @@
   },
   {
    "datum": "2026-12-09",
-   "ts": "2026-12-09T08:00:00+00:00",
+   "ts": "2026-12-09T12:01:34+00:00",
    "titel": "Verbesserung der kommunalen Wärmeplanung: Handlungsoptionen von Öko-Institut, Fraunhofer ISE und EWI Köln",
    "region": "Deutschland",
    "quelle": "Fraunhofer ISE",

@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-29T03:39:03Z",
+ "stand": "2026-12-29T11:46:05Z",
  "quelle": "SMARD (Bundesnetzagentur)",
  "rows": [
   {
@@ -120,7 +120,7 @@
   },
   {
    "datum": "2026-12-28",
-   "anteil": 103.5
+   "anteil": 106.8
   }
  ]
 }
