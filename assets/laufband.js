@@ -8,8 +8,13 @@ let box, sicht, streifen, lauf = null, opt = {}, gruppen = [], stand = '', ruhe 
 const gruende = new Set(); // was das Band gerade anhält: Maus, Finger, Tastatur
 
 const takt = () => { if (lauf) { if (gruende.size) lauf.pause(); else lauf.play(); } };
-const halt = (g) => { gruende.add(g); takt(); };
-const weiter = (g) => { gruende.delete(g); takt(); };
+const halt = (g) => { if (!gruende.has(g)) { gruende.add(g); takt(); } };
+const weiter = (g) => { if (gruende.delete(g)) takt(); };
+/* Toms Wunsch (29.12.2026): Das Band steht nur, solange der Zeiger darauf ist. Browser melden das Verlassen nicht immer,
+   deshalb wird, solange es wegen der Maus steht, zusätzlich nachgesehen, ob der Zeiger wirklich noch darauf ist. */
+let blick = 0;
+const mausWeg = () => { clearInterval(blick); blick = 0; weiter('maus'); };
+const mausDa = () => { halt('maus'); if (!blick) blick = setInterval(() => { if (!sicht.matches(':hover')) mausWeg(); }, 300); };
 
 function eintrag(x, kopie) {
   const b = el('button', 'lb-e'); b.type = 'button'; b.tabIndex = kopie ? -1 : 0; b._los = x.los;
@@ -81,12 +86,13 @@ function ziehen() {
   let x0 = 0, zeit0 = 0, id = null, weit = false;
   sicht.addEventListener('pointerdown', (e) => { if (e.button) return; id = e.pointerId; x0 = e.clientX; weit = false; clearTimeout(ruhe); halt('finger'); zeit0 = lauf ? lauf.currentTime || 0 : 0; });
   addEventListener('pointermove', (e) => {
-    if (e.pointerId !== id || !lauf) return; const dx = e.clientX - x0; if (!weit && Math.abs(dx) < 7) return; weit = true;
+    if (e.pointerId !== id) return; if (e.pointerType === 'mouse' && !e.buttons) { los(e); return; } /* Loslassen wurde nicht gemeldet, etwa wegen eines Kontextmenüs */
+    if (!lauf) return; const dx = e.clientX - x0; if (!weit && Math.abs(dx) < 7) return; weit = true;
     const d = lauf.effect.getTiming().duration; lauf.currentTime = (((zeit0 - dx / TEMPO * 1000) % d) + d) % d;
   });
   const los = (e) => { if (e.pointerId !== id) return; id = null; clearTimeout(ruhe); /* nach dem Loslassen kurz stehen lassen, zum Lesen */ ruhe = setTimeout(() => weiter('finger'), e.pointerType === 'mouse' ? 0 : 2500); };
   addEventListener('pointerup', los); addEventListener('pointercancel', los);
-  sicht.addEventListener('click', (e) => { const b = e.target.closest('.lb-e'); if (!b || weit) { weit = false; return; } if (b._los) hin(b._los); });
+  sicht.addEventListener('click', (e) => { const b = e.target.closest('.lb-e'); if (!b || weit) { weit = false; return; } if (!e.detail) weiter('taste'); /* mit der Eingabetaste gewählt */ if (b._los) hin(b._los); });
   sicht.addEventListener('mousedown', (e) => e.preventDefault()); /* Fokus bleibt, wo er war: Beim Stromwort soll die Eingabetaste weiter dem Spiel gehören */
   sicht.addEventListener('dragstart', (e) => e.preventDefault());
 }
@@ -95,7 +101,7 @@ export function still(x) {
   if (!!opt.still === x) return; opt.still = x; if (!box) return;
   if (fahrt) { const { a } = fahrt; fahrt = null; a.cancel(); }
   if (sichtbar()) { baue(); return; }
-  if (lauf) { lauf.cancel(); lauf = null; } stand = ''; gruende.clear(); clearTimeout(ruhe);
+  if (lauf) { lauf.cancel(); lauf = null; } stand = ''; mausWeg(); gruende.clear(); clearTimeout(ruhe);
 }
 export function start(o) {
   opt = o;
@@ -103,7 +109,9 @@ export function start(o) {
   box = el('aside', 'lb'); box.id = 'laufband'; box.hidden = true; box.setAttribute('aria-label', 'Laufband mit Live-Werten, Aktienkursen und Schlagzeilen');
   sicht = el('div', 'lb-s'); streifen = el('div', 'lb-b'); sicht.append(streifen);
   box.append(sicht); document.body.append(box);
-  sicht.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') halt('maus'); }); sicht.addEventListener('pointerleave', () => weiter('maus'));
+  ['pointerenter', 'pointermove'].forEach((t) => sicht.addEventListener(t, (e) => { if (e.pointerType === 'mouse') mausDa(); })); ['pointerleave', 'mouseleave'].forEach((t) => sicht.addEventListener(t, mausWeg));
+  /* Bewegt sich die Maus woanders, hält auch ein mit der Tastatur angesteuerter Eintrag das Band nicht mehr an */
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !box.contains(e.target)) { mausWeg(); weiter('taste'); } }, { passive: true, capture: true });
   sicht.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; halt('taste'); zeigeFokus(e.target); }); sicht.addEventListener('focusout', () => { sicht.scrollLeft = 0; weiter('taste'); });
   /* Wischen am Band wechselt nicht die Seite, Tasten am Band bedienen kein Spiel */
   ['touchstart', 'touchend'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
