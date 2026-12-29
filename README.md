@@ -87,7 +87,7 @@ Das Lagebild beginnt mit der Startseite, die alles Aktuelle auf einen Blick zeig
 
 Liefert ein 3D-Modell `anflug: { von: [x, y, z], ms }` (bisher nur Lausward in `assets/kraftwerk.js`), fliegt die Kamera beim ersten Öffnen je Seitenaufruf von dort im Bogen zur Gesamtansicht `HOME`. Überspringbar per Knopf oder Druck aufs Bild, bei reduzierter Bewegung entfällt er.
 
-`assets/laufband.js` zeigt am unteren Rand (am Handy oben) laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Maus oder Finger halten es an, ziehen verschiebt es. Einzeln ausblenden lässt es sich nicht (Toms Wunsch, 27.12.2026), bei „Animationen aus“ verschwindet es ganz und gibt seinen Platz frei (28.12.2026). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild halten Abstand zum Band (`--band`, `--oben`).
+`assets/laufband.js` zeigt am unteren Rand (am Handy oben) laufend Netzwerte, Marktpreise, Aktienkurse und Schlagzeilen. Den Inhalt stellt `drawBand()` in `app.js` zusammen. Es steht nur, solange der Mauszeiger darauf ist oder ein Finger es hält, danach läuft es weiter (Toms Wunsch, 29.12.2026). Ziehen verschiebt es. Einzeln ausblenden lässt es sich nicht (Toms Wunsch, 27.12.2026), bei „Animationen aus“ verschwindet es ganz und gibt seinen Platz frei (28.12.2026). Es ist ein durchgehender Streifen über Technik-Seite, Lagebild und Spiele-Seite: Beim Seitenwechsel fährt die Kamera an ihm entlang (`window.bandCam`), neu aufgebaut wird es dabei nicht. Technik, Spiele und das 3D-Vollbild halten Abstand zum Band (`--band`, `--oben`).
 
 ## Spiele
 
