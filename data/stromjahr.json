@@ -1,12 +1,12 @@
 {
- "geprueft": "2026-12-29",
+ "geprueft": "2026-12-30",
  "quelle": "SMARD (Bundesnetzagentur)",
  "jahr": 2026,
  "bis": "2026-12-26",
  "tage": 360,
  "twh": {
   "wind": 139.003,
-  "solar": 83.974,
+  "solar": 83.973,
   "bio": 46.984,
   "gas": 62.945,
   "kohle": 99.994,

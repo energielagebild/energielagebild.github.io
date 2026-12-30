@@ -1,16 +1,89 @@
 {
- "stand": "2026-12-29T19:15:04Z",
+ "stand": "2026-12-30T00:51:17Z",
  "rows": [
   {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T19:00:00+00:00",
-   "titel": "What Comes Next for Cuba After the U.S. Strikes on Havana?",
+   "datum": "2026-12-30",
+   "ts": "2026-12-29T23:05:20+00:00",
+   "titel": "NABU verleiht Negativpreis für Energiepolitik der Bundesregierung",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wissen/klima/dino-des-jahres-nabu-100.html",
+   "teaser": "Seit 1993 verleiht der NABU einen Preis für \"rückschrittliches Engagement\" beim Umweltschutz. In diesem Jahr geht er an Wirtschaftsministerin Reiche - stellvertretend für die Energiepolitik der Bundesregierung. Von S. Henn."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-29T23:00:00+00:00",
+   "titel": "Why India Just Joined Trump’s Secretive 100-Year Venezuela Oil Power Play",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/International/What-Comes-Next-for-Cuba-After-the-US-Strikes-on-Havana.html",
-   "teaser": "Washington has spent all year choking off Cuba's fuel, and over the past couple of weeks things really started heating up. The U.S. rolled out new sanctions, including on companies bringing solar panels to the island, then on Christmas Eve President Donald Trump was calling Cuba a failed nation, and two days after that the Dominican Republic, with American help, grabbed a load of diesel headed its way.",
-   "titel_de": "Was kommt als nächstes für Kuba nach den US-Angriffen auf Havanna?",
-   "teaser_de": "Washington hat das ganze Jahr damit verbracht, Kubas Treibstoff abzuwürgen, und in den letzten paar Wochen hat sich die Lage richtig erhitzt. Die USA verhängten neue Sanktionen, unter anderem gegen Unternehmen, die Solarpaneele auf die Insel bringen, dann nannte Präsident Donald Trump am Heiligabend Kuba eine gescheiterte Nation, und zwei Tage später schnappte sich die Dominikanische Republik mit amerikanischer Hilfe eine Ladung Diesel und machte sich auf den Weg."
+   "url": "https://oilprice.com/Energy/Crude-Oil/Why-India-Just-Joined-Trumps-Secretive-100-Year-Venezuela-Oil-Power-Play.html",
+   "teaser": "Following the 3 January removal of President Nicolás Maduro, the resuscitation of Venezuela’s oil and gas sector has stood front and centre in U.S. President Donald Trump’s vision of an ‘Americas’ bloc that operates directly under Washington’s influence. This, in turn, forms one part of his reimagining of the world into three blocs, as analysed in full in my brand-new book on the great oil market reset.",
+   "titel_de": "Warum sich Indien gerade Trumps geheimem 100-jährigen Ölmachtspiel in Venezuela angeschlossen hat",
+   "teaser_de": "Nach der Absetzung von Präsident Nicolás Maduro am 3. Januar stand die Wiederbelebung des venezolanischen Öl- und Gassektors im Mittelpunkt der Vision von US-Präsident Donald Trump eines „Amerika“-Blocks, der direkt unter dem Einfluss Washingtons operiert. Dies wiederum bildet einen Teil seiner Neuvorstellung der Welt in drei Blöcke, wie sie in meinem brandneuen Buch über den großen Neustart des Ölmarkts ausführlich analysiert wird."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T22:19:00+00:00",
+   "titel": "API Sees US Crude Inventories Surging",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/API-See-US-Crude-Inventories-Surging.html",
+   "teaser": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States jumped by 8.5 million barrels in the week ending December 25. In the week prior, US crude oil inventories rose 2.484 million barrels.",
+   "titel_de": "API sieht einen Anstieg der US-Rohölbestände",
+   "teaser_de": "Das American Petroleum Institute (API) schätzte, dass die Rohölvorräte in den Vereinigten Staaten in der Woche bis zum 25. Dezember um 8,5 Millionen Barrel gestiegen sind. In der Woche davor stiegen die Rohölvorräte in den USA um 2,484 Millionen Barrel."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T22:00:00+00:00",
+   "titel": "Analysts Question Cuba's Threat to U.S. Oil and LNG Exports",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Analysts-Question-Cubas-Threat-to-US-Oil-and-LNG-Exports.html",
+   "teaser": "The U.S. strikes on Cuba this Monday prompted a brief spike in oil prices due to the potential for escalation. According to President Trump himself, the strikes aimed at eliminating Cuban drone capabilities without presenting proof of those. According to U.S. Ambassador to the UN Mike Waltz, Cuba presented a threat to U.S. Gulf Coast refineries and export terminals.",
+   "titel_de": "Analysten stellen die Bedrohung der US-amerikanischen Öl- und LNG-Exporte durch Kuba in Frage",
+   "teaser_de": "Die US-Angriffe auf Kuba an diesem Montag führten aufgrund der Möglichkeit einer Eskalation zu einem kurzen Anstieg der Ölpreise. Nach Angaben von Präsident Trump selbst zielten die Angriffe auf die Zerstörung der kubanischen Drohnenfähigkeiten ab, ohne dafür Beweise vorzulegen. Laut dem US-Botschafter bei den Vereinten Nationen, Mike Waltz, stellte Kuba eine Bedrohung für Raffinerien und Exportterminals an der US-Golfküste dar."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T21:00:00+00:00",
+   "titel": "Wars Cost Energy Importers $680 Billion in Extra Fuel Costs",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Wars-Cost-Energy-Importers-680-Billion-in-Extra-Fuel-Costs.html",
+   "teaser": "Energy importers have paid $680 billion more on buying crude oil, natural gas, and fuels this year as the Iran war and the crippled Russian refining capacity hiked benchmark oil and gas prices to 2022 highs and fuel prices to record highs in many countries.",
+   "titel_de": "Kriege kosteten Energieimporteure 680 Milliarden US-Dollar an zusätzlichen Treibstoffkosten",
+   "teaser_de": "Energieimporteure haben in diesem Jahr 680 Milliarden US-Dollar mehr für den Kauf von Rohöl, Erdgas und Kraftstoffen gezahlt, da der Iran-Krieg und die lahmgelegten russischen Raffineriekapazitäten die Benchmark-Öl- und Gaspreise auf 2022-Höchststände und die Kraftstoffpreise in vielen Ländern auf Rekordhöhen ansteigen ließen."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T20:39:00+00:00",
+   "titel": "Houthis: Saudi Airstrike Kills at Least 35 in Red Sea Port City",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Saudi-Airstrike-Kills-at-Least-35-in-Red-Sea-Port-City.html",
+   "teaser": "Yemen's Houthis announced Tuesday that Saudi coalition forces carried out a mass casualty strike on a key Red Sea port Monday evening. The casualty toll has soared throughout the day amid a large local emergency response. A Houthi spokesman said at least 35 people were killed, and another 12 wounded, when an airstrike hit Mocha.",
+   "titel_de": "Houthis: Saudischer Luftangriff tötet mindestens 35 Menschen in der Hafenstadt am Roten Meer",
+   "teaser_de": "Jemens Huthis gaben am Dienstag bekannt, dass saudische Koalitionstruppen am Montagabend einen Massenangriff auf einen wichtigen Hafen am Roten Meer durchgeführt hätten. Die Zahl der Opfer ist im Laufe des Tages im Zuge einer großen örtlichen Notfalleinsätze sprunghaft angestiegen. Ein Huthi-Sprecher sagte, bei einem Luftangriff auf Mocha seien mindestens 35 Menschen getötet und weitere zwölf verletzt worden."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T20:30:00+00:00",
+   "titel": "Colombia Turns to More Imported LNG as Domestic Production Falls",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Colombia-Turns-to-More-Imported-LNG-as-Domestic-Production-Falls.html",
+   "teaser": "Frontera Energy and Excelerate Energy finalized agreements Tuesday to bring a floating LNG import vessel to Colombia's Puerto Bahía terminal, with commercial operations expected to begin in February 2027. Colombia is increasingly turning to imported natural gas as its own production declines, with another dry season threatening to push gas demand even higher.",
+   "titel_de": "Kolumbien setzt auf mehr importiertes LNG, da die inländische Produktion zurückgeht",
+   "teaser_de": "Frontera Energy und Excelerate Energy haben am Dienstag Vereinbarungen über den Transport eines schwimmenden LNG-Importschiffs zum kolumbianischen Terminal Puerto Bahía abgeschlossen. Der kommerzielle Betrieb soll voraussichtlich im Februar 2027 beginnen. Kolumbien greift zunehmend auf importiertes Erdgas zurück, da seine eigene Produktion zurückgeht und eine weitere Trockenzeit die Gasnachfrage noch weiter in die Höhe treiben könnte."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T19:31:00+00:00",
+   "titel": "Durchbruch für Balkonkraftwerke in den USA",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Das-Zeitalter-der-Balkonkraftwerke-bricht-auch-in-den-USA-an-11572057.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Ab Jahreswechsel sind Balkonkraftwerke in neun US-Staaten legal. Die Vorschriftenvarianz macht es schwierig."
   },
   {
    "datum": "2026-12-29",
@@ -23,67 +96,22 @@
   },
   {
    "datum": "2026-12-29",
-   "ts": "2026-12-29T18:00:00+00:00",
-   "titel": "The Trillion-Dollar Race to Fix the World’s Power Grids",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/The-Trillion-Dollar-Race-to-Fix-the-Worlds-Power-Grids.html",
-   "teaser": "Electrical grids around the globe continue to suffer from transmission losses due to inefficiencies and underinvestment in upgrades, resulting in significant power losses during delivery. Transmission losses are the electrical energy lost, mostly as heat, as power travels across the grid.",
-   "titel_de": "Der Billionen-Dollar-Wettlauf um die Reparatur der Stromnetze der Welt",
-   "teaser_de": "Stromnetze auf der ganzen Welt leiden weiterhin unter Übertragungsverlusten aufgrund von Ineffizienz und unzureichenden Investitionen in Modernisierungen, was zu erheblichen Leistungsverlusten während der Lieferung führt. Übertragungsverluste sind elektrische Energieverluste, meist in Form von Wärme, während der Strom durch das Netz fließt."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T17:30:00+00:00",
-   "titel": "Brent Near $90, Russian Oil Below $50 as Discounts Hit Records",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Brent-Near-90-Russian-Oil-Below-50-as-Discounts-Hit-Records.html",
-   "teaser": "Some Russian crude is now selling for less than $50 a barrel, despite Brent trading near $90, putting more pressure on Moscow's ability to finance its war in Ukraine. Oil and gas revenues are already headed for their lowest level since 2020. With these low prices, how much longer can Russia maintain its military spending without further straining an economy already struggling to cover the government's bills?",
-   "titel_de": "Brent nähert sich der 90-Dollar-Marke, russisches Öl unter 50 Dollar, da die Preisnachlässe Rekorde erreichen",
-   "teaser_de": "Ein Teil des russischen Rohöls wird jetzt für weniger als 50 US-Dollar pro Barrel verkauft, obwohl Brent bei etwa 90 US-Dollar gehandelt wird, was die Fähigkeit Moskaus, seinen Krieg in der Ukraine zu finanzieren, stärker unter Druck setzt. Die Öl- und Gaseinnahmen steuern bereits auf den niedrigsten Stand seit 2020 zu. Wie lange kann Russland bei diesen niedrigen Preisen noch seine Militärausgaben aufrechterhalten, ohne eine Wirtschaft, die bereits Schwierigkeiten hat, die Rechnungen der Regierung zu decken, noch weiter zu belasten?"
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T16:30:00+00:00",
-   "titel": "Dangote Refinery Increasingly Relies on Domestic Nigerian Crude",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Dangote-Refinery-Increasingly-Relies-on-Domestic-Nigerian-Crude.html",
-   "teaser": "The Dangote refinery in Nigeria, Africa’s newest and largest by capacity, is increasingly relying on domestically sourced crude oil, the latest data by the Nigerian Midstream and Downstream Petroleum Regulatory Authority (NMDPRA) showed. Crude oil receipts by all active domestic refineries inched down to 732,000 barrels per day (bpd) in November, down by 0.5% from October.",
-   "titel_de": "Die Dangote-Raffinerie ist zunehmend auf einheimisches nigerianisches Rohöl angewiesen",
-   "teaser_de": "Die Dangote-Raffinerie in Nigeria, die jüngste und kapazitätsmäßig größte Raffinerie Afrikas, verlässt sich zunehmend auf Rohöl aus dem Inland, wie die neuesten Daten der nigerianischen Midstream- und Downstream-Petroleum-Regulierungsbehörde (NMDPRA) zeigen. Die Rohöleinnahmen aller aktiven inländischen Raffinerien gingen im November leicht auf 732.000 Barrel pro Tag (bpd) zurück, was einem Rückgang von 0,5 % gegenüber Oktober entspricht."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T16:15:00+00:00",
-   "titel": "Hormuz Tensions Keep Brent Above $90 Into Year-End",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Hormuz-Tensions-Keep-Brent-Above-90-Into-Year-End.html",
-   "teaser": "Persistent drone strikes in the Strait of Hormuz limited Brent’s downside in thin holiday trading as oil markets largely shrugged off Trump’s attack on Cuba.",
-   "titel_de": "Die Spannungen in Hormuz halten Brent bis zum Jahresende über 90 US-Dollar",
-   "teaser_de": "Anhaltende Drohnenangriffe in der Straße von Hormus begrenzten das Abwärtspotenzial von Brent im schwachen Feiertagshandel, da die Ölmärkte Trumps Angriff auf Kuba weitgehend ignorierten."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T15:30:00+00:00",
-   "titel": "UAE’s Economy to Surge 9.4% in 2027 as Oil Output Jumps",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/UAEs-Economy-to-Surge-94-in-2027-as-Oil-Output-Jumps.html",
-   "teaser": "The economy of the United Arab Emirates (UAE) is set to grow by 9.4% in 2027, rebounding from expected real GDP growth of 1.3% in 2026, amid rising oil production and strengthening non-oil activity, the central bank CBUAE said in its Quarterly Economic Review.",
-   "titel_de": "Die Wirtschaft der VAE wird im Jahr 2027 um 9,4 % wachsen, da die Ölproduktion steigt",
-   "teaser_de": "Die Wirtschaft der Vereinigten Arabischen Emirate (VAE) soll im Jahr 2027 um 9,4 % wachsen und sich damit von dem erwarteten realen BIP-Wachstum von 1,3 % im Jahr 2026 erholen, vor dem Hintergrund steigender Ölproduktion und zunehmender Aktivitäten außerhalb des Ölsektors, sagte die Zentralbank CBUAE in ihrem vierteljährlichen Wirtschaftsbericht."
-  },
-  {
-   "datum": "2026-12-29",
    "ts": "2026-12-29T15:27:00+00:00",
    "titel": "Jahresrückblick 2026: FCA-Rechner – je nach Modell sinken Batteriespeicher-Erlöse bis zu 29 Prozent",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-fca-rechner-je-nach-modell-sinken-batteriespeicher-erloese-bis-zu-29-prozent/",
    "teaser": "Die Plattform „Regelleistung Online“ hat verschiedene Modelle flexibler Netzanschlussvereinbarungen und ihre Auswirkungen auf die Erlöse für Batteriespeicher berechnet. Bei 2-Stunden-Speichern können die Erlöse um 15 bis 29 Prozent niedriger ausfallen; bei 4-Stunden-Speichern sind es aktuell eher zwischen 11 und 20 Prozent. Bis 2030 wird sich der Erlösmix jedoch generell verändern."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T13:50:10+00:00",
+   "titel": "ConocoPhillips Joins BP in Iraq as Baghdad Seeks More US Energy Investment",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOVGtXMmtNWFJ0azJ5cGN1N1pycEJuMmN0aFFkOU9FU2tqamN2VGoxcXVlVUxXeWxCanlTSEE3M0dJenItME5BczctT0pYTng4aGNIUlJPWUJxend3NXJoLVd5XzJ5bGRsT0F2MVlVaTJmLVZnb1RrR0I5bmxXTzN3UHFJTGpNbzlEaUx3cWdTa3VkdFA5OVhVVWMyWjZ6dGdWVUZyX01DbTc?oc=5",
+   "teaser": "",
+   "titel_de": "ConocoPhillips schließt sich BP im Irak an, da Bagdad mehr US-Energieinvestitionen anstrebt"
   },
   {
    "datum": "2026-12-29",
@@ -160,11 +188,11 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-27T23:00:00+00:00",
-   "titel": "Strom für 100.000 Haushalte: EnBW plant einen der größten Batteriespeicher in Deutschland",
+   "ts": "2026-12-28T06:30:00+00:00",
+   "titel": "Klimaklage RWE: Neue Klage aus Huaraz | Sustainability",
    "region": "Industrie",
-   "quelle": "SWR",
-   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQVUJzaU5JRUxkOFVQOXZnTHRWcC12SmVWRTF0bS1KRlE5YmRtRTRBZXZoRGpUVFNOZUhOaGlYN3lrTlEtSmhMcDY3aUhtN2hJeDRjZG9ZQnM4WGVYVzd1TS1NLVdiZTFERzBoRW5LU3lhQWd1QV93Y0NucVd0OUJxVFRNYnYtWk1meHM3TE13RTZfVWhMSzBnM0dvZkJ1azEyUzNvbHV3LW55Y1JjLWVxNTZnUVBsQQ?oc=5",
+   "quelle": "Haufe",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxONHJBbHp0MjBjc0dxV0tBeVphdzRLYkpGX2loNW81SDNQLXU5aFBrX3hZQlBDRW1WcWgxc3JtejQ5UTBCa2sxWjM2MXE1ZkVzMUQ4Vmo2VUVfVW42UEdRLU9xYWgtWF8wSVBCMDlCdmpFMUdvUVVKQTAxYVpScU1ROUlaX1prZFpfdnpRZl9haFB2MUNQci1tTkZCbXA1cG8?oc=5",
    "teaser": ""
   },
   {
@@ -246,13 +274,13 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T16:02:38+00:00",
-   "titel": "Chevron Announces Senior Leadership Changes - Energy News, Top Headlines, Commentaries, Features & Events",
+   "ts": "2026-12-23T17:39:16+00:00",
+   "titel": "YPF, Shell apply for Argentina's RIGI program for $23B of energy projects (YPF:NYSE)",
    "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQTW5uYXJWQjdqekRCNzNsYUFyNWpNajRfV21SRHB6TFZhQnNpNU1uRV95ME10R19yb2VUcHJMdEtGei1HSXdaeEZNdzVUNEtpdmJUXzJ2VjRZU2x6M1NReXJrNkhyelJoRmhEaVhhU3VnWmFIOW8wSXI2cnhWT3dONVlB?oc=5",
+   "quelle": "Seeking Alpha",
+   "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOWWtfVGFENU44LVViSUhHYlVGSHVHZE5UWWtZeDZ4MXBNRFZtSnF5cWt5aU1ycmtSWF94NmxnQ0xpV3BkTWc1T0FCNW5idE95UjliUHFNOC10OGJTWnpSelA3VHVvRk9EY2RjY2M1LU5SM2JkN0ZwSUVxLTdZZ2hQTXpHWUEzQ1BDWGVKaXlBd1djd3QxSW5ZcGQ1MXo5NnBxNG8tbzJVLWY2TUIw?oc=5",
    "teaser": "",
-   "titel_de": "Chevron gibt Veränderungen in der Führungsspitze bekannt – Energienachrichten, Top-Schlagzeilen, Kommentare, Features und Veranstaltungen"
+   "titel_de": "YPF und Shell beantragen argentinisches RIGI-Programm für Energieprojekte im Wert von 23 Milliarden US-Dollar (YPF:NYSE)"
   },
   {
    "datum": "2026-12-23",
@@ -271,15 +299,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Forschungsteam-entwickelt-Salzbatterie-ohne-Nickel-11570735.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Ein deutsch-schweizerisches Team will die bewährten Salzbatterien verbessern, indem es einen kritischen Rohstoff ersetzt."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T10:40:00+00:00",
-   "titel": "Verkor im Verzug: Renault muss weiter Akkus von LG aus Polen kaufen",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Verkor-im-Verzug-Renault-erhaelt-nur-Testakkus-statt-vereinbarter-Grossserie-11570417.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Eines der Vorzeigeprojekte der europäischen Batteriestrategie, Verkor, ist im Verzug: Renault bekam lediglich Testakkus und muss vorerst weiter bei LG kaufen."
   },
   {
    "datum": "2026-12-23",
@@ -312,6 +331,16 @@
   },
   {
    "datum": "2026-12-23",
+   "ts": "2026-12-23T08:32:28+00:00",
+   "titel": "Shell pockets USD 1.6bn in cash from Srng Energy sale",
+   "region": "Industrie",
+   "quelle": "Renewables Now",
+   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTlIxOHNqSEpsb3c0THYwc2hQdU8zWENFbHVKczdETHJ0VExPWm9YX29WX3hMbHB3dFRzZHJnOG9RUC1YbnM4NDdtQVZadDcwdVlza1Rta2NIdTZoQm9EeDlGSkczOElMcmFNQVBvelFkZE41R1BQWGJWRnJlci1Od2U5cjZfQ09GWkFLNWhCTi1CdGt1dWUyUw?oc=5",
+   "teaser": "",
+   "titel_de": "Shell kassiert 1,6 Milliarden US-Dollar in bar aus dem Verkauf von Srng Energy"
+  },
+  {
+   "datum": "2026-12-23",
    "ts": "2026-12-23T03:41:23+00:00",
    "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
    "region": "Industrie",
@@ -329,26 +358,6 @@
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T22:27:57+00:00",
-   "titel": "Argentina's YPF, Shell apply for investment scheme for $23 billion energy projects",
-   "region": "Industrie",
-   "quelle": "Reuters",
-   "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPZjRjMkNWelpfcDk2Mm16dVhtS3RWX0VxQ1JyMk1rR0hodGpRNlcwTFZpRHVRZU1lUUY1TE5mSTVJRkwtdnB2QmZ3WWFVMzhlRGVPeDRqSEFVeUItelVDb2x0Z1hfaWF4b3NCVk5BR2ZOUzRFdURTTV9EakpVNXlOMVM0dkxmWXY0M2gxR1NGemJhMC1vWHV5aTU3MGg3ZGpWSWU0UUNFcjJyUDVvTUNidzN1amhDVUkwMjlubQ?oc=5",
-   "teaser": "",
-   "titel_de": "Die argentinische YPF und Shell beantragen ein Investitionsprogramm für Energieprojekte im Wert von 23 Milliarden US-Dollar"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T22:00:41+00:00",
-   "titel": "SLB Grows Role in Venezuela’s Oilfield Revival as Shell Targets Production",
-   "region": "Industrie",
-   "quelle": "Hart Energy",
-   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNWmJJTVBBcnlJVmVaVjZEYjNONzNpYmZGY05vOWZyaEZfaTk4MWxzQzQ4a0dTOFlxZHRWQ1JoTGRDZ0lMcGd6ekc2cEQ0aUNQc3VPN0xPTjd1bTdPS21hc29Fc1VoVVpNLWNPdkdpRlpJR0Rtam85aW5EVkRKZmVzS3NiYU9sbkFuOGZJUURDQTRNZmFrekNF?oc=5",
-   "teaser": "",
-   "titel_de": "SLB baut seine Rolle bei der Wiederbelebung des venezolanischen Ölfelds aus, da Shell die Produktion ins Visier nimmt"
   },
   {
    "datum": "2026-12-22",
@@ -403,7 +412,7 @@
   },
   {
    "datum": "2026-12-10",
-   "ts": "2026-12-10T09:33:10+00:00",
+   "ts": "2026-12-10T08:00:00+00:00",
    "titel": "Effizientere Wärmepumpen reduzieren den Stromnetzausbau",
    "region": "Deutschland",
    "quelle": "Fraunhofer ISE",

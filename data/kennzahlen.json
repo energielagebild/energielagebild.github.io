@@ -22,19 +22,19 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 46.06,
+  "wert": 78.57,
   "einheit": "€/MWh",
-  "kontext": "Spanne 13–88 €/MWh",
+  "kontext": "Spanne 0–158 €/MWh",
   "bewertung": "neutral",
-  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 29.12.2026",
+  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 30.12.2026",
   "link": "https://www.smard.de/home/marktdaten"
  },
  {
   "id": "gas_de",
   "label": "Gasspeicher Deutschland",
-  "wert": 45.91,
+  "wert": 45.9,
   "einheit": "%",
-  "kontext": "Tagesveränderung +0,20 Pp.",
+  "kontext": "Tagesveränderung +0,19 Pp.",
   "bewertung": "schlecht",
   "quelle": "GIE AGSI+, Gastag 28.12.2026",
   "link": "https://agsi.gie.eu/"
@@ -72,11 +72,11 @@
  {
   "id": "brent",
   "label": "Ölpreis Brent",
-  "wert": 87.12,
+  "wert": 86.93,
   "einheit": "$/bbl",
-  "kontext": "-8,9 % in 30 Tagen",
+  "kontext": "-9,1 % in 30 Tagen",
   "bewertung": "gut",
-  "quelle": "ICE Future via Yahoo Finance, 29.12.2026 20:08",
+  "quelle": "ICE Future via Yahoo Finance, 30.12.2026 01:33",
   "link": "https://finance.yahoo.com/quote/BZ=F"
  },
  {
