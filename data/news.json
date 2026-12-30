@@ -1,6 +1,46 @@
 {
- "stand": "2026-12-30T00:51:17Z",
+ "stand": "2026-12-30T07:36:03Z",
  "rows": [
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T07:15:00+00:00",
+   "titel": "India’s Oil Refiners Could Derail the Rupee’s Recovery",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-Oil-Refiners-Could-Derail-the-Rupees-Recovery.html",
+   "teaser": "The Indian central bank has granted state oil refiners greater access to the open foreign exchange market, covering most of their U.S. dollar needs, Reuters reported today, citing unnamed sources familiar with the matter. The move, according to the report, aims to reduce dollar draws from the central bank’s reserves, but it will spur more demand for the U.S.",
+   "titel_de": "Indiens Ölraffinerien könnten die Erholung der Rupie zum Scheitern bringen",
+   "teaser_de": "Die indische Zentralbank hat staatlichen Ölraffinerien einen umfassenderen Zugang zum offenen Devisenmarkt gewährt, wodurch der Großteil ihres Bedarfs an US-Dollar gedeckt wird, berichtete Reuters heute unter Berufung auf namentlich nicht genannte, mit der Angelegenheit vertraute Quellen. Laut dem Bericht zielt dieser Schritt darauf ab, die Dollarabflüsse aus den Reserven der Zentralbank zu reduzieren, wird aber die Nachfrage nach US-Dollar erhöhen."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T07:04:00+00:00",
+   "titel": "Jahresrückblick 2026: Diskussion um Photovoltaik-Zubau: „Der Solarstrom versickert im Ortsnetz“",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-diskussion-um-photovoltaik-zubau-der-solarstrom-versickert-im-ortsnetz/",
+   "teaser": "E3/DC-Geschäftsführer Andreas Piepenbrink widerspricht der These, dass vor allem Photovoltaik-Dachanlagen die Netze überlasten. Im Interview erklärt er, warum die Spannungsmessungen in 110.000 Anlagen zeigen, dass die Debatte über Einspeisevergütung und Direktvermarktung falsch geführt wird und welche Chancen er im Energy Sharing sieht. Dieser Artikel wurde erstmals am 15.6.2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T06:30:35+00:00",
+   "titel": "Marktbericht: Wenig Energie für den Endspurt",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-endspurt-100.html",
+   "teaser": "Fast sieht es so aus, als könnte dem DAX zum Jahresende die Puste ausgehen. Die neuen US-Gesetze gegen KI-Ausfuhren nach China und der US-Angriff auf Kuba lasten auf der Stimmung."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T06:00:00+00:00",
+   "titel": "Oil Prices Slip as Massive U.S. Crude Build Overshadows Houthi Attacks",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slip-as-Massive-US-Crude-Build-Overshadows-Houthi-Attacks.html",
+   "teaser": "Crude oil prices ticked lower today, following the latest weekly inventory estimate by the American Petroleum Institute, which showed on Tuesday a sizable build of 8.5 million barrels, trumping continued attacks on tankers in the Persian Gulf.",
+   "titel_de": "Ölpreise fallen, da massive US-Rohölreserven die Angriffe der Huthi überschatten",
+   "teaser_de": "Die Rohölpreise sind heute nach der jüngsten wöchentlichen Schätzung der Lagerbestände durch das American Petroleum Institute, die am Dienstag einen erheblichen Anstieg von 8,5 Millionen Barrel ergab, gesunken und haben damit die anhaltenden Angriffe auf Tanker im Persischen Golf übertroffen."
+  },
   {
    "datum": "2026-12-30",
    "ts": "2026-12-29T23:05:20+00:00",
@@ -53,28 +93,6 @@
    "teaser": "Energy importers have paid $680 billion more on buying crude oil, natural gas, and fuels this year as the Iran war and the crippled Russian refining capacity hiked benchmark oil and gas prices to 2022 highs and fuel prices to record highs in many countries.",
    "titel_de": "Kriege kosteten Energieimporteure 680 Milliarden US-Dollar an zusätzlichen Treibstoffkosten",
    "teaser_de": "Energieimporteure haben in diesem Jahr 680 Milliarden US-Dollar mehr für den Kauf von Rohöl, Erdgas und Kraftstoffen gezahlt, da der Iran-Krieg und die lahmgelegten russischen Raffineriekapazitäten die Benchmark-Öl- und Gaspreise auf 2022-Höchststände und die Kraftstoffpreise in vielen Ländern auf Rekordhöhen ansteigen ließen."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T20:39:00+00:00",
-   "titel": "Houthis: Saudi Airstrike Kills at Least 35 in Red Sea Port City",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Saudi-Airstrike-Kills-at-Least-35-in-Red-Sea-Port-City.html",
-   "teaser": "Yemen's Houthis announced Tuesday that Saudi coalition forces carried out a mass casualty strike on a key Red Sea port Monday evening. The casualty toll has soared throughout the day amid a large local emergency response. A Houthi spokesman said at least 35 people were killed, and another 12 wounded, when an airstrike hit Mocha.",
-   "titel_de": "Houthis: Saudischer Luftangriff tötet mindestens 35 Menschen in der Hafenstadt am Roten Meer",
-   "teaser_de": "Jemens Huthis gaben am Dienstag bekannt, dass saudische Koalitionstruppen am Montagabend einen Massenangriff auf einen wichtigen Hafen am Roten Meer durchgeführt hätten. Die Zahl der Opfer ist im Laufe des Tages im Zuge einer großen örtlichen Notfalleinsätze sprunghaft angestiegen. Ein Huthi-Sprecher sagte, bei einem Luftangriff auf Mocha seien mindestens 35 Menschen getötet und weitere zwölf verletzt worden."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T20:30:00+00:00",
-   "titel": "Colombia Turns to More Imported LNG as Domestic Production Falls",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Colombia-Turns-to-More-Imported-LNG-as-Domestic-Production-Falls.html",
-   "teaser": "Frontera Energy and Excelerate Energy finalized agreements Tuesday to bring a floating LNG import vessel to Colombia's Puerto Bahía terminal, with commercial operations expected to begin in February 2027. Colombia is increasingly turning to imported natural gas as its own production declines, with another dry season threatening to push gas demand even higher.",
-   "titel_de": "Kolumbien setzt auf mehr importiertes LNG, da die inländische Produktion zurückgeht",
-   "teaser_de": "Frontera Energy und Excelerate Energy haben am Dienstag Vereinbarungen über den Transport eines schwimmenden LNG-Importschiffs zum kolumbianischen Terminal Puerto Bahía abgeschlossen. Der kommerzielle Betrieb soll voraussichtlich im Februar 2027 beginnen. Kolumbien greift zunehmend auf importiertes Erdgas zurück, da seine eigene Produktion zurückgeht und eine weitere Trockenzeit die Gasnachfrage noch weiter in die Höhe treiben könnte."
   },
   {
    "datum": "2026-12-29",
@@ -142,21 +160,22 @@
   },
   {
    "datum": "2026-12-29",
-   "ts": "2026-12-29T10:37:00+00:00",
-   "titel": "Jahresrückblick 2026: VW startet Angebot für Vehicle-to-Grid-Laden",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-vw-startet-angebot-fuer-vehicle-to-grid-laden/",
-   "teaser": "Die VW-Konzerntochter Elli bündelt im V2G-Angebot eine bidirektionale Wallbox, einen Strom- und einen Einspeisetarif und digitale Services. Kunden bekommen einen Bonus von 24 Cent für jede Stunde, in der das Auto mit der Wallbox verbunden ist. Elli arbeitet dabei mit The Mobility House zusammen. Dieser Artikel wurde erstmals am 25.11.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-29",
    "ts": "2026-12-29T07:00:00+00:00",
    "titel": "RWE warnte 1987 vor Klimafolgen und kaufte Tankstellen",
    "region": "Industrie",
    "quelle": "Cleanthinking",
    "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBtSEtXR0pjckxGbVVzQmd5XzhPYlVHNzdaUl8yeFhlMmh3LTlIQzJhMlFMRnpPTTI5MnYtOGZPQV9TYUtCdFU0LUtkQWhrRWJUVFN2YWpwVjFHN08xRWNzVE55bHBaUGZJMGdXdUt4RQ?oc=5",
    "teaser": ""
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T19:37:25+00:00",
+   "titel": "Equinor awards FEED contract for subsea tie-back development",
+   "region": "Industrie",
+   "quelle": "Oil & Gas Journal",
+   "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNV3J6TXgzYkpUTjdiT19lWHpLUkpITTh3YmFLT2xBYi1nWUJVVWpZdGRlbFFtZlYteHdqbGZTZUxaX1o0TzFXOG54cUdjRGlsR2dIRkcxZnNRT0VSMTRYVVZlb05xWVBkWWlPcVNtNGdDMnFPRU9BRi1pcTc5MlV3MTJCcHN1Y1daSzVWUHFDNUR4WjlCSi1SbGk4cWxueXBKTDRIeDNjWUZ3NVp5cmFGQXV3aktYRFhMRFE?oc=5",
+   "teaser": "",
+   "titel_de": "Equinor vergibt FEED-Vertrag für die Entwicklung von Subsea-Tie-Backs"
   },
   {
    "datum": "2026-12-28",
@@ -338,16 +357,6 @@
    "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTlIxOHNqSEpsb3c0THYwc2hQdU8zWENFbHVKczdETHJ0VExPWm9YX29WX3hMbHB3dFRzZHJnOG9RUC1YbnM4NDdtQVZadDcwdVlza1Rta2NIdTZoQm9EeDlGSkczOElMcmFNQVBvelFkZE41R1BQWGJWRnJlci1Od2U5cjZfQ09GWkFLNWhCTi1CdGt1dWUyUw?oc=5",
    "teaser": "",
    "titel_de": "Shell kassiert 1,6 Milliarden US-Dollar in bar aus dem Verkauf von Srng Energy"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T03:41:23+00:00",
-   "titel": "BP Uses Windfall From High Energy Prices to Fund Deepwater Horizon Payout",
-   "region": "Industrie",
-   "quelle": "The Maritime Executive",
-   "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNcE5teFh3dThkeHc0QVZYTVczR3hJamswVDFld295c0owcFBhNUdpWDBrT1NzOHVibXNoQ2t6bHowZkV6ZGdJNVNjQ2xPU2VzTEpNSFd1VHJTcTdKTHg0cm5yMlNJYnBMaHA1V1d4S1VwT3dCVl84cUZpRkRRWTdSMVFkdi1TclR0dVNpWmlKNXRobFE2THBKa2dBWWp5SXcwT1ZFblFxTUdCVHdrY0RXNXhR?oc=5",
-   "teaser": "",
-   "titel_de": "BP nutzt den Gewinn aus hohen Energiepreisen, um die Auszahlung von Deepwater Horizon zu finanzieren"
   },
   {
    "datum": "2026-12-23",
