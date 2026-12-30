@@ -1,45 +1,125 @@
 {
- "stand": "2026-12-30T07:36:03Z",
+ "stand": "2026-12-30T15:34:35Z",
  "rows": [
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T07:15:00+00:00",
-   "titel": "India’s Oil Refiners Could Derail the Rupee’s Recovery",
+   "ts": "2026-12-30T15:30:00+00:00",
+   "titel": "Nigeria Boosts Oil Production as It Targets 2 Million Bpd Next Year",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-Oil-Refiners-Could-Derail-the-Rupees-Recovery.html",
-   "teaser": "The Indian central bank has granted state oil refiners greater access to the open foreign exchange market, covering most of their U.S. dollar needs, Reuters reported today, citing unnamed sources familiar with the matter. The move, according to the report, aims to reduce dollar draws from the central bank’s reserves, but it will spur more demand for the U.S.",
-   "titel_de": "Indiens Ölraffinerien könnten die Erholung der Rupie zum Scheitern bringen",
-   "teaser_de": "Die indische Zentralbank hat staatlichen Ölraffinerien einen umfassenderen Zugang zum offenen Devisenmarkt gewährt, wodurch der Großteil ihres Bedarfs an US-Dollar gedeckt wird, berichtete Reuters heute unter Berufung auf namentlich nicht genannte, mit der Angelegenheit vertraute Quellen. Laut dem Bericht zielt dieser Schritt darauf ab, die Dollarabflüsse aus den Reserven der Zentralbank zu reduzieren, wird aber die Nachfrage nach US-Dollar erhöhen."
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Nigeria-Boosts-Oil-Production-as-It-Targets-2-Million-Bpd-Next-Year.html",
+   "teaser": "Nigeria’s crude oil and condensate production has increased by 1% over the past year, averaging 1.66 million barrels per day (bpd) year to date, the Nigerian Upstream Petroleum Regulatory Commission (NUPRC) said in its one-year performance overview.",
+   "titel_de": "Nigeria steigert die Ölproduktion und strebt nächstes Jahr 2 Millionen Bpd an",
+   "teaser_de": "Nigerias Rohöl- und Kondensatproduktion ist im vergangenen Jahr um 1 % gestiegen und liegt im bisherigen Jahresverlauf bei durchschnittlich 1,66 Millionen Barrel pro Tag (bpd), wie die Nigerian Upstream Petroleum Regulatory Commission (NUPRC) in ihrem einjährigen Leistungsüberblick erklärte."
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T07:04:00+00:00",
-   "titel": "Jahresrückblick 2026: Diskussion um Photovoltaik-Zubau: „Der Solarstrom versickert im Ortsnetz“",
+   "ts": "2026-12-30T15:29:00+00:00",
+   "titel": "Jahresrückblick 2026: Energiewende-Monitoringbericht stellt Stromampel auf Gelb",
    "region": "Deutschland",
    "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-diskussion-um-photovoltaik-zubau-der-solarstrom-versickert-im-ortsnetz/",
-   "teaser": "E3/DC-Geschäftsführer Andreas Piepenbrink widerspricht der These, dass vor allem Photovoltaik-Dachanlagen die Netze überlasten. Im Interview erklärt er, warum die Spannungsmessungen in 110.000 Anlagen zeigen, dass die Debatte über Einspeisevergütung und Direktvermarktung falsch geführt wird und welche Chancen er im Energy Sharing sieht. Dieser Artikel wurde erstmals am 15.6.2026 veröffentlicht."
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-energiewende-monitoringbericht-stellt-stromampel-auf-gelb/",
+   "teaser": "Er ist Teil des pv magazine-Jahresrückblicks 2026. Die Expertenkommission zum Energiewende-Monitoring hat ihren neuen Bericht an die Bundesregierung übergeben. Bei der Stromerzeugung aus Erneuerbaren attestiert sie Rückschritte, bei Netzausbau und Engpassmanagement nimmt sie optimistische Erwartungen zurück. Beim Anteil am Gesamtenergieverbrauch stellt die Kommission die Energiewende-Ampel gar auf Rot."
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T06:30:35+00:00",
-   "titel": "Marktbericht: Wenig Energie für den Endspurt",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/wirtschaft/finanzen/marktberichte/marktbericht-endspurt-100.html",
-   "teaser": "Fast sieht es so aus, als könnte dem DAX zum Jahresende die Puste ausgehen. Die neuen US-Gesetze gegen KI-Ausfuhren nach China und der US-Angriff auf Kuba lasten auf der Stimmung."
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-30T06:00:00+00:00",
-   "titel": "Oil Prices Slip as Massive U.S. Crude Build Overshadows Houthi Attacks",
+   "ts": "2026-12-30T15:00:00+00:00",
+   "titel": "Russia Pounds Ukraine’s Power Grid Hours Before New Year Cease-Fire",
    "region": "Welt",
    "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Slip-as-Massive-US-Crude-Build-Overshadows-Houthi-Attacks.html",
-   "teaser": "Crude oil prices ticked lower today, following the latest weekly inventory estimate by the American Petroleum Institute, which showed on Tuesday a sizable build of 8.5 million barrels, trumping continued attacks on tankers in the Persian Gulf.",
-   "titel_de": "Ölpreise fallen, da massive US-Rohölreserven die Angriffe der Huthi überschatten",
-   "teaser_de": "Die Rohölpreise sind heute nach der jüngsten wöchentlichen Schätzung der Lagerbestände durch das American Petroleum Institute, die am Dienstag einen erheblichen Anstieg von 8,5 Millionen Barrel ergab, gesunken und haben damit die anhaltenden Angriffe auf Tanker im Persischen Golf übertroffen."
+   "url": "https://oilprice.com/Energy/Energy-General/Russia-Pounds-Ukraines-Power-Grid-Hours-Before-New-Year-Cease-Fire.html",
+   "teaser": "Russia launched attacks on Ukraine overnight, including ballistic missiles targeting Kyiv, just hours before the second phase of an agreed cease-fire was due to begin and another prisoner-of-war (POW) exchange between the two countries was scheduled to take place.",
+   "titel_de": "Russland belastet das Stromnetz der Ukraine bereits wenige Stunden vor dem Waffenstillstand zu Neujahr",
+   "teaser_de": "Russland startete über Nacht Angriffe auf die Ukraine, darunter auch ballistische Raketen auf Kiew, nur wenige Stunden bevor die zweite Phase eines vereinbarten Waffenstillstands beginnen sollte und ein weiterer Austausch von Kriegsgefangenen zwischen den beiden Ländern stattfinden sollte."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T13:38:00+00:00",
+   "titel": "Jahresrückblick 2026: Langzeit-Batteriespeicher können günstiger als Gaskraftwerke zur Versorgungssicherheit beitragen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-langzeit-batteriespeicher-koennen-guenstiger-als-gaskraftwerke-zur-versorgungssicherheit-beitragen/",
+   "teaser": "LCP Delta hat in einer Studie analysiert, welchen Beitrag Langzeit-Batteriespeicher innerhalb der Kapazitätsausschreibungen zur Versorgungssicherheit leisten können. Dabei geht es auch um den wirtschaftlichen Vergleich mit Gaskraftwerken und letztendlich die entstehenden Kosten für die Allgemeinheit. Es geht den Autoren jedoch explizit nicht darum, komplett auf neue Gaskraftwerke zu verzichten."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T13:30:00+00:00",
+   "titel": "Europe's Gas Prices Sink to Their Lowest Level Since August",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Europes-Gas-Prices-Sink-to-Their-Lowest-Level-Since-August.html",
+   "teaser": "Europe’s benchmark natural gas prices on Wednesday fell to the lowest level since mid-August as forecasts of warmer weather with only a brief cold spell in the coming days combine with strong U.S. LNG inflows into European terminals to ease supply concerns.",
+   "titel_de": "Europas Gaspreise sinken auf den niedrigsten Stand seit August",
+   "teaser_de": "Europas Benchmark-Erdgaspreise fielen am Mittwoch auf den niedrigsten Stand seit Mitte August, da Prognosen für wärmeres Wetter mit nur einer kurzen Kälteperiode in den kommenden Tagen in Kombination mit starken LNG-Zuflüssen aus den USA in europäische Terminals die Versorgungssorgen zerstreuen."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T13:08:00+00:00",
+   "titel": "Jahresrückblich 2026: Wie sich die Solarbranche auf die Direktvermarktung einstellt – pv magazine Podcast",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblich-2026-wie-sich-die-solarbranche-auf-die-direktvermarktung-einstellt-pv-magazine-podcast/",
+   "teaser": "Trotz des Hin und Her bei der EEG-Novelle blicken die Gäste unseres Live-Podcasts von der Sustainable Solutions Düsseldorf optimistisch auf das kommende Jahr. Wir diskutieren über die Marktaussichten, die Direktvermarktung kleiner Photovoltaik-Anlagen, die Wirtschaftlichkeit von Gewerbespeichern und neue Geschäftsmöglichkeiten für das Handwerk und stellen den Gewinner des Innovationspreises der Messe vor."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T12:18:00+00:00",
+   "titel": "Jahresrückblick 2026: EU-Kommission genehmigt bis zu 35,2 Milliarden Euro für deutschen Kapazitätsmechanismus",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-eu-kommission-genehmigt-bis-zu-352-milliarden-euro-fuer-deutschen-kapazitaetsmechanismus/",
+   "teaser": "Zwischen 15,6 und 35,2 Milliarden Euro kann die Bundesregierung zur Gewährleistung einer sicheren Stromversorgung ausgeben. Die beihilferechtliche Genehmigung durch Brüssel erfolgte kurz vor der ersten geplanten Ausschreibung. Dieser Artikel wurde erstmals am 2.9.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T11:06:00+00:00",
+   "titel": "Jahresrückblick 2026: Experten auf dem pv magazine Focus: Direktvermarktung ja – Pflicht ab 2027 nein",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-experten-auf-dem-pv-magazine-focus-direktvermarktung-ja-pflicht-ab-2027-nein/",
+   "teaser": "Die Direktvermarktung gilt vielen als nächster Schritt, um kleinen Photovoltaik-Anlagen das richtige Signal zu geben, wann sie einspeisen sollen. Auf dem pv magazine Focus warnten Experten jedoch vor einem verpflichtenden Start bereits 2027. Der zentrale Einwand: Der Gesetzgeber würde vor allem Anlagenbetreiber unter Druck setzen, obwohl die eigentlichen Engpässe woanders liegen."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T10:45:00+00:00",
+   "titel": "Houthis Claim Attacks on Saudi Energy Facilities as Tanker Is Hit",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Saudi-Energy-Facilities-as-Tanker-Is-Hit.html",
+   "teaser": "The Iran-backed Houthis in Yemen have claimed attacks on energy facilities in Saudi Arabia and warned that all Saudi ports on the Red Sea could become a “theatre of military operations”, amid ongoing hostilities and threats to the Middle East’s oil supply.",
+   "titel_de": "Houthis behaupten Angriffe auf saudische Energieanlagen, nachdem Tanker getroffen wurde",
+   "teaser_de": "Die vom Iran unterstützten Houthis im Jemen haben Angriffe auf Energieanlagen in Saudi-Arabien behauptet und davor gewarnt, dass alle saudischen Häfen am Roten Meer angesichts der anhaltenden Feindseligkeiten und Bedrohungen der Ölversorgung des Nahen Ostens zu einem „Schauplatz militärischer Operationen“ werden könnten."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T09:37:00+00:00",
+   "titel": "Jahresrückblick 2026: Fraunhofer-Simulation zeigt, Batteriespeicher könnten EEG-Förderbedarf stark senken",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-fraunhofer-simulation-zeigt-batteriespeicher-koennten-eeg-foerderbedarf-stark-senken/",
+   "teaser": "Eine Simulation des Fraunhofer ISE zeigt, dass zusätzliche 20 Gigawatt Speicherleistung die Zahl der Stunden mit negativen Strompreisen verglichen mit 2025 mehr als halbieren würden. Der Marktwert Solar stiege um gut ein Drittel. In der Folge würde der EEG-Förderbedarf rechnerisch um bis zu 1,2 Milliarden Euro jährlich zurückgehen. Das Simulationstool der Fraunhofer-Forscher ist frei zugänglich."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T09:30:00+00:00",
+   "titel": "Iran Says Two More Oil Tankers Explode Near the Strait of Hormuz",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Says-Two-More-Oil-Tankers-Explode-Near-the-Strait-of-Hormuz.html",
+   "teaser": "Two oil tankers that had used a route through the Strait of Hormuz without authorization from Iran exploded early on Wednesday, local time, the Islamic Revolutionary Guard Corps (IRGC) Navy said. One of the tankers exploded near Oman’s Musandam Peninsula east of the Strait of Hormuz, while the other exploded west of the chokepoint, the IRGC Navy said in a statement carried by Iranian media today.",
+   "titel_de": "Nach Angaben des Iran explodieren zwei weitere Öltanker in der Nähe der Straße von Hormus",
+   "teaser_de": "Zwei Öltanker, die ohne Genehmigung des Iran eine Route durch die Straße von Hormus genutzt hatten, explodierten am frühen Mittwoch Ortszeit, teilte die Marine des Korps der Islamischen Revolutionsgarde (IRGC) mit. Einer der Tanker explodierte in der Nähe der Musandam-Halbinsel im Oman östlich der Straße von Hormus, während der andere westlich des Engpasses explodierte, teilte die IRGC-Marine heute in einer Erklärung iranischer Medien mit."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T08:15:00+00:00",
+   "titel": "LNG Tankers Change Course After Trump’s Strikes on Cuba",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/LNG-Tankers-Change-Course-After-Trumps-Strikes-on-Cuba.html",
+   "teaser": "Two liquefied natural gas carriers sailing to the Florida Straits changed course earlier this week, now en route to the Yucatan Channel, according to Kpler data cited by MarineTraffic. The re-routing took place after the United States’ attack on Cuba on Monday, with President Trump citing security concerns.",
+   "titel_de": "LNG-Tanker ändern nach Trumps Angriffen auf Kuba ihren Kurs",
+   "teaser_de": "Laut von MarineTraffic zitierten Kpler-Daten haben zwei Flüssigerdgas-Tanker, die zur Straße von Florida fuhren, Anfang dieser Woche ihren Kurs geändert und sind nun auf dem Weg zum Yucatan-Kanal. Die Umleitung erfolgte nach dem US-Angriff auf Kuba am Montag, wobei Präsident Trump Sicherheitsbedenken anführte."
   },
   {
    "datum": "2026-12-30",
@@ -49,50 +129,6 @@
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/wissen/klima/dino-des-jahres-nabu-100.html",
    "teaser": "Seit 1993 verleiht der NABU einen Preis für \"rückschrittliches Engagement\" beim Umweltschutz. In diesem Jahr geht er an Wirtschaftsministerin Reiche - stellvertretend für die Energiepolitik der Bundesregierung. Von S. Henn."
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-29T23:00:00+00:00",
-   "titel": "Why India Just Joined Trump’s Secretive 100-Year Venezuela Oil Power Play",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Why-India-Just-Joined-Trumps-Secretive-100-Year-Venezuela-Oil-Power-Play.html",
-   "teaser": "Following the 3 January removal of President Nicolás Maduro, the resuscitation of Venezuela’s oil and gas sector has stood front and centre in U.S. President Donald Trump’s vision of an ‘Americas’ bloc that operates directly under Washington’s influence. This, in turn, forms one part of his reimagining of the world into three blocs, as analysed in full in my brand-new book on the great oil market reset.",
-   "titel_de": "Warum sich Indien gerade Trumps geheimem 100-jährigen Ölmachtspiel in Venezuela angeschlossen hat",
-   "teaser_de": "Nach der Absetzung von Präsident Nicolás Maduro am 3. Januar stand die Wiederbelebung des venezolanischen Öl- und Gassektors im Mittelpunkt der Vision von US-Präsident Donald Trump eines „Amerika“-Blocks, der direkt unter dem Einfluss Washingtons operiert. Dies wiederum bildet einen Teil seiner Neuvorstellung der Welt in drei Blöcke, wie sie in meinem brandneuen Buch über den großen Neustart des Ölmarkts ausführlich analysiert wird."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T22:19:00+00:00",
-   "titel": "API Sees US Crude Inventories Surging",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/API-See-US-Crude-Inventories-Surging.html",
-   "teaser": "The American Petroleum Institute (API) estimated that crude oil inventories in the United States jumped by 8.5 million barrels in the week ending December 25. In the week prior, US crude oil inventories rose 2.484 million barrels.",
-   "titel_de": "API sieht einen Anstieg der US-Rohölbestände",
-   "teaser_de": "Das American Petroleum Institute (API) schätzte, dass die Rohölvorräte in den Vereinigten Staaten in der Woche bis zum 25. Dezember um 8,5 Millionen Barrel gestiegen sind. In der Woche davor stiegen die Rohölvorräte in den USA um 2,484 Millionen Barrel."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T22:00:00+00:00",
-   "titel": "Analysts Question Cuba's Threat to U.S. Oil and LNG Exports",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Analysts-Question-Cubas-Threat-to-US-Oil-and-LNG-Exports.html",
-   "teaser": "The U.S. strikes on Cuba this Monday prompted a brief spike in oil prices due to the potential for escalation. According to President Trump himself, the strikes aimed at eliminating Cuban drone capabilities without presenting proof of those. According to U.S. Ambassador to the UN Mike Waltz, Cuba presented a threat to U.S. Gulf Coast refineries and export terminals.",
-   "titel_de": "Analysten stellen die Bedrohung der US-amerikanischen Öl- und LNG-Exporte durch Kuba in Frage",
-   "teaser_de": "Die US-Angriffe auf Kuba an diesem Montag führten aufgrund der Möglichkeit einer Eskalation zu einem kurzen Anstieg der Ölpreise. Nach Angaben von Präsident Trump selbst zielten die Angriffe auf die Zerstörung der kubanischen Drohnenfähigkeiten ab, ohne dafür Beweise vorzulegen. Laut dem US-Botschafter bei den Vereinten Nationen, Mike Waltz, stellte Kuba eine Bedrohung für Raffinerien und Exportterminals an der US-Golfküste dar."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T21:00:00+00:00",
-   "titel": "Wars Cost Energy Importers $680 Billion in Extra Fuel Costs",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Wars-Cost-Energy-Importers-680-Billion-in-Extra-Fuel-Costs.html",
-   "teaser": "Energy importers have paid $680 billion more on buying crude oil, natural gas, and fuels this year as the Iran war and the crippled Russian refining capacity hiked benchmark oil and gas prices to 2022 highs and fuel prices to record highs in many countries.",
-   "titel_de": "Kriege kosteten Energieimporteure 680 Milliarden US-Dollar an zusätzlichen Treibstoffkosten",
-   "teaser_de": "Energieimporteure haben in diesem Jahr 680 Milliarden US-Dollar mehr für den Kauf von Rohöl, Erdgas und Kraftstoffen gezahlt, da der Iran-Krieg und die lahmgelegten russischen Raffineriekapazitäten die Benchmark-Öl- und Gaspreise auf 2022-Höchststände und die Kraftstoffpreise in vielen Ländern auf Rekordhöhen ansteigen ließen."
   },
   {
    "datum": "2026-12-29",
@@ -105,21 +141,12 @@
   },
   {
    "datum": "2026-12-29",
-   "ts": "2026-12-29T18:13:15+00:00",
-   "titel": "Marktübersicht Heimenergiemanagementsysteme: Sechs Kriterien, die bei der Auswahl zählen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/marktuebersicht-heimenergiemanagementsysteme-sechs-kriterien-die-bei-der-auswahl-zaehlen-2/",
-   "teaser": "Viele Heimenergiemanagementsysteme optimieren den Eigenverbrauch bereits gut. Wer aber dynamische Tarife, variable Netzentgelte, regulatorische Steuerbarkeit, breite Gerätekompatibilität oder Marktintegration nutzen will, muss genauer hinschauen. Die Marktübersicht zeigt, worauf es bei 76 Systemen ankommt."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T15:27:00+00:00",
-   "titel": "Jahresrückblick 2026: FCA-Rechner – je nach Modell sinken Batteriespeicher-Erlöse bis zu 29 Prozent",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-fca-rechner-je-nach-modell-sinken-batteriespeicher-erloese-bis-zu-29-prozent/",
-   "teaser": "Die Plattform „Regelleistung Online“ hat verschiedene Modelle flexibler Netzanschlussvereinbarungen und ihre Auswirkungen auf die Erlöse für Batteriespeicher berechnet. Bei 2-Stunden-Speichern können die Erlöse um 15 bis 29 Prozent niedriger ausfallen; bei 4-Stunden-Speichern sind es aktuell eher zwischen 11 und 20 Prozent. Bis 2030 wird sich der Erlösmix jedoch generell verändern."
+   "ts": "2026-12-29T15:38:05+00:00",
+   "titel": "EU verbietet Russlands LNG ab Januar: Berliner Gasimporteur Sefe setzt Yamal-Vertrag aus",
+   "region": "Industrie",
+   "quelle": "Berliner Zeitung",
+   "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajdLU3FqNmlDWkh3ZGlSOXVQQXQ5Q0Q2Ry1LUUlMQzQ3LW5VS05sMmlPUzc0R3JhTU1LQnhXMjdkTjI2dzYzRldwd2pBME0yQVdrNXJQWFRyODNsRVNuYXJ0dk9FNE1xenR4aVVwaHo3T1Y4VlpYR0xWODltZzU1Z2tESXlpQlRoOXpRU3B3ZzdLWmtneF95Q3NDRFBmSlRDVVpCYXM4NWVWR2VXam9TNEhERUo1TmFvcGU4aHBwWi1Yd1dCZXpPOUl4RTFiNFpFQWc?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-29",
@@ -130,33 +157,6 @@
    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOVGtXMmtNWFJ0azJ5cGN1N1pycEJuMmN0aFFkOU9FU2tqamN2VGoxcXVlVUxXeWxCanlTSEE3M0dJenItME5BczctT0pYTng4aGNIUlJPWUJxend3NXJoLVd5XzJ5bGRsT0F2MVlVaTJmLVZnb1RrR0I5bmxXTzN3UHFJTGpNbzlEaUx3cWdTa3VkdFA5OVhVVWMyWjZ6dGdWVUZyX01DbTc?oc=5",
    "teaser": "",
    "titel_de": "ConocoPhillips schließt sich BP im Irak an, da Bagdad mehr US-Energieinvestitionen anstrebt"
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T13:44:00+00:00",
-   "titel": "Jahresrückblick 2026: Schweizer Bundesrat erhöht die Photovoltaik-Einmalvergütung",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-schweizer-bundesrat-erhoeht-die-photovoltaik-einmalverguetung/",
-   "teaser": "Die Schweizer Regierung hat die Einmalvergütung für Anlagen bis 100 Kilowatt Leistung um 40 Franken pro Kilowatt Leistung erhöht. Auch der Ansatz für die hohe Einmalvergütung für Anlagen ohne Eigenverbrauch und weniger als 150 Kilowatt Leistung steigt. Zudem hat der Bundesrat weitere Energie-Verordnungen überarbeitet. Dieser Artikel wurde erstmals am 25. November 2026 veröffentlicht."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T12:01:00+00:00",
-   "titel": "Jahresrückblick 2026: Fraunhofer ISE vermeldet Rekordwirkungsgrad von 34,2 Prozent für Tandemmodul",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-fraunhofer-ise-vermeldet-rekordwirkungsgrad-von-342-prozent-fuer-tandemmodul/",
-   "teaser": "Neben dem Rekordmodul erreichten die Freiburger-Forscher bei einem weiteren Tandem-Modul mit einer anderen Kombination eine Effizienz von 31,3 Prozent. Auch dies stellt einen Rekord dar, wobei die kostengünstigere Silizium-Technologie eingesetzt wird. Dieser Artikel wurde erstmals am 17.2.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T11:15:00+00:00",
-   "titel": "Jahresrückblick 2026: Wie werden flexible Netzanschlussvereinbarungen fair für alle? – pv magazine Podcast",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/29/jahresrueckblick-2026-wie-werden-flexible-netzanschlussvereinbarungen-fair-fuer-alle-pv-magazine-podcast/",
-   "teaser": "In diesem Podcast diskutieren wir mit Allgäu Netz und Green Flexibility über erste Erkenntnisse aus einem Jahr Betrieb eines Großspeichers im Verteilnetz mit einer flexiblen Anschlussvereinbarung, Ideen für die Skalierung des Zubaus und die Frage, wie viel Regulierung die Branche braucht. Dieser Podcast wurde erstmals am 23.7.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
   },
   {
    "datum": "2026-12-29",
@@ -210,8 +210,17 @@
    "ts": "2026-12-28T06:30:00+00:00",
    "titel": "Klimaklage RWE: Neue Klage aus Huaraz | Sustainability",
    "region": "Industrie",
-   "quelle": "Haufe",
+   "quelle": "Haufe. Intelligenz, die bewegt.",
    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxONHJBbHp0MjBjc0dxV0tBeVphdzRLYkpGX2loNW81SDNQLXU5aFBrX3hZQlBDRW1WcWgxc3JtejQ5UTBCa2sxWjM2MXE1ZkVzMUQ4Vmo2VUVfVW42UEdRLU9xYWgtWF8wSVBCMDlCdmpFMUdvUVVKQTAxYVpScU1ROUlaX1prZFpfdnpRZl9haFB2MUNQci1tTkZCbXA1cG8?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-27T23:00:00+00:00",
+   "titel": "Strom für 100.000 Haushalte: EnBW plant einen der größten Batteriespeicher in Deutschland",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQVUJzaU5JRUxkOFVQOXZnTHRWcC12SmVWRTF0bS1KRlE5YmRtRTRBZXZoRGpUVFNOZUhOaGlYN3lrTlEtSmhMcDY3aUhtN2hJeDRjZG9ZQnM4WGVYVzd1TS1NLVdiZTFERzBoRW5LU3lhQWd1QV93Y0NucVd0OUJxVFRNYnYtWk1meHM3TE13RTZfVWhMSzBnM0dvZkJ1azEyUzNvbHV3LW55Y1JjLWVxNTZnUVBsQQ?oc=5",
    "teaser": ""
   },
   {
@@ -272,6 +281,16 @@
   },
   {
    "datum": "2026-12-24",
+   "ts": "2026-12-24T09:24:00+00:00",
+   "titel": "Shell Completes $1.6B Sprng Energy Exit, Refines Power Strategy",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRlN5OWFTV1lhYlRpMEJXOFB4eHI0OHJwVmhPdFdPZUx3WEVZRXJKTk9rYmt0X3VPak9wd3AxZFNCZGNTQmtKNFBza3hnSG9OMDI0RnRSaVJsYzRKblhXeHdBUk5neVBvSm9RMlMtSFRkZk9MaGxZb0gzRzdHYjN1MFpKaktVWllyeEhV?oc=5",
+   "teaser": "",
+   "titel_de": "Shell schließt den Ausstieg aus dem Energiesektor im Wert von 1,6 Milliarden US-Dollar ab und verfeinert seine Energiestrategie"
+  },
+  {
+   "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
    "titel": "Incident in the power system of Montenegro",
    "region": "Europa",
@@ -303,15 +322,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T13:54:00+00:00",
-   "titel": "Jahresrückblick 2026: Geheimpapier zur Kraftwerksstrategie - RWE drängte auf Hürden für Batteriespeicher und Privilegien für Gas",
-   "region": "Industrie",
-   "quelle": "pv magazine Deutschland",
-   "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPczhxREZiVkxia09hR1RYNjVpZWE3ejlEcGtHUEoya1VnZk93a3FEd3YyYVo3QVlqdkJPdnpyVmFXMmkxbXA0RWI4bVE0eHBlOXhMYmpVVkRTVVdUMDY5R3dhMmYwVkxoa1JyVHFNcFJUdnRSU3dsRGJ0RjRzYXFJRExsUTZQeklvMDRDYzl4QU9kTDg4TWwwdDM0djA3NUg5SGc3VjhJZF9vTDNjdmg1UWc5TzlsdFRZYUFnaUFOYm9CWGV4SERiekNWTUI5SlBpX3AyazFCX1NoNDh2X3RmcGNXa1RNMVo0b1JKdExVcUlfVDdGME5NYlBhNWluQQ?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T11:53:00+00:00",
    "titel": "Helmholtz-Forscher entwickeln Salzbatterie ohne kritische Rohstoffe",
    "region": "Deutschland",
@@ -331,15 +341,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T09:00:45+00:00",
-   "titel": "DAX 40-Papier Siemens Energy-Aktie: So viel hätte eine Investition in Siemens Energy von vor 5 Jahren abgeworfen",
-   "region": "Industrie",
-   "quelle": "Finanzen.net",
-   "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOblh6dUtLWWx4Q1dqX3Z1U2dBa0I2czVEcktHQ2tuWkpSWU1RQ3cyYVlwWjJCRG5Qam5fX3RlMnoxSEVBRVNGZThZVDBETFBLbzJ5U2w3M0M2NGlJTnZobjBqd3pUSzVlZHVFbEROejdIdkI2Wjh2SDRLWjhwRzdfd1djX0piYkVqeVR5ZTZNWC1qcFQwRGZMR2c2QzdCbW5JV2NrSWVjdDFWTmtoNWstYlJDdGpLaGpOckp6Z2NXeDJUZUJ1VG4wUjRtdV9OejY2NHgybkk2cm9XVnlXbG5Wbm9iejQ4T2lJV2RHeXd0OHRKc2k5LUE?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-23T08:50:00+00:00",
    "titel": "Netzentgeltreform veröffentlicht: Über 3 Millionen Solaranlagen-Betreiber betroffen – Branche erwartet Klagen",
    "region": "Industrie",
@@ -347,16 +348,6 @@
    "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOakFPX2Z5QXJOWFRWM0JEWFJ0MDlkaGZINTN0X2l4anFHbkJwalE3Vkk2XzFTT2tyZDhQTU12YXdGYWlqcUpuanJQbU1RaEREVGNrdUk2cmNfTWdrOWk3SDZNUnZFU2pyWVlSMXB5U1hjRk5ieTl1eE5WR3dXNWRSR3hJa0p6WHJKT2Q1SE9LZmJESUpSVFJnUFZMbjNPbzZscXVJRVRjbDI0cHJlZUl5d1p3RXpMX1pzNFNmN3NZQXVBdVRYUWt2Rkdjbk9kdWt4TDJkbXViOFFycU5KQW9HTE9yQm9ndw?oc=5",
    "teaser": "",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T08:32:28+00:00",
-   "titel": "Shell pockets USD 1.6bn in cash from Srng Energy sale",
-   "region": "Industrie",
-   "quelle": "Renewables Now",
-   "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTlIxOHNqSEpsb3c0THYwc2hQdU8zWENFbHVKczdETHJ0VExPWm9YX29WX3hMbHB3dFRzZHJnOG9RUC1YbnM4NDdtQVZadDcwdVlza1Rta2NIdTZoQm9EeDlGSkczOElMcmFNQVBvelFkZE41R1BQWGJWRnJlci1Od2U5cjZfQ09GWkFLNWhCTi1CdGt1dWUyUw?oc=5",
-   "teaser": "",
-   "titel_de": "Shell kassiert 1,6 Milliarden US-Dollar in bar aus dem Verkauf von Srng Energy"
   },
   {
    "datum": "2026-12-23",

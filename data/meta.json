@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-30T07:36:03Z",
+ "updated": "2026-12-30T15:34:35Z",
  "sources": {
   "energy-charts/public_power": {
    "ok": false,
    "at": "2026-12-20T09:19:45Z",
-   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
-   "tried": "2026-12-30T07:36:03Z"
+   "error": "HTTP Error 503: Service Unavailable",
+   "tried": "2026-12-30T15:34:35Z"
   },
   "energy-charts/price": {
    "ok": false,
@@ -16,30 +16,32 @@
   "energy-charts/ren_share_daily_avg": {
    "ok": false,
    "at": "2026-12-27T08:56:57Z",
-   "error": "The read operation timed out",
-   "tried": "2026-12-30T07:36:03Z"
+   "error": "HTTP Error 503: Service Unavailable",
+   "tried": "2026-12-30T15:34:35Z"
   },
   "energy-charts/europa": {
    "ok": false,
    "at": "2026-12-27T22:45:34Z",
    "error": "nur 1 Länder",
-   "tried": "2026-12-30T07:36:03Z"
+   "tried": "2026-12-30T15:34:35Z"
   },
   "agsi": {
-   "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "ok": false,
+   "at": "2026-12-30T07:36:03Z",
+   "error": "leere Antwort: {\"last_page\":0,\"total\":0,\"dataset\":\"storage ERROR\",\"error\":\"Try\\/Catch error\",\"message\":\"API key: ***\",\"data\":[]}",
+   "tried": "2026-12-30T15:34:35Z"
   },
   "yahoo/BZ=F": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "yahoo/TTF=F": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "news": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "energy-charts/heat_preis": {
    "ok": false,
@@ -50,14 +52,14 @@
   "energy-charts/heat_ee": {
    "ok": false,
    "at": "2026-12-27T14:20:08Z",
-   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
-   "tried": "2026-12-30T07:36:03Z"
+   "error": "HTTP Error 503: Service Unavailable",
+   "tried": "2026-12-30T15:34:35Z"
   },
   "energy-charts/frequency": {
    "ok": false,
    "at": "2026-12-28T20:58:24Z",
    "error": "keine Daten",
-   "tried": "2026-12-30T07:36:03Z"
+   "tried": "2026-12-30T15:34:35Z"
   },
   "live-proxy": {
    "ok": true,
@@ -65,29 +67,29 @@
   },
   "smard/mix": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "strommix SMARD (Bundesnetzagentur)": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "energy-charts/mixvergleich": {
    "ok": false,
    "at": "2026-12-27T14:20:08Z",
-   "error": "api.energy-charts.info antwortet nicht, in diesem Lauf übersprungen",
-   "tried": "2026-12-30T07:36:03Z"
+   "error": "HTTP Error 503: Service Unavailable",
+   "tried": "2026-12-30T15:34:35Z"
   },
   "kraftwerke": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "netztransparenz": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "oil-bulletin": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "grenzfluss": {
    "ok": false,
@@ -101,35 +103,35 @@
   },
   "wetter": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "aachen": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "yahoo/aktien": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/price": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/mixvergleich": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/grenzfluss": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/ee30": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/wochen": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "energy-charts/grenzfluss": {
    "ok": false,
@@ -140,11 +142,11 @@
    "ok": false,
    "at": "2026-12-30T00:51:17Z",
    "error": "<urlopen error _ssl.c:994: The handshake operation timed out>",
-   "tried": "2026-12-30T07:36:03Z"
+   "tried": "2026-12-30T15:34:35Z"
   },
   "smard/heat_ee": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "strommix Energy-Charts (Fraunhofer ISE)": {
    "ok": true,
@@ -152,11 +154,11 @@
   },
   "smard/bloecke": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "smard/stromjahr": {
    "ok": true,
-   "at": "2026-12-30T07:36:03Z"
+   "at": "2026-12-30T15:34:35Z"
   },
   "strommix": {
    "ok": false,
