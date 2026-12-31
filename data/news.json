@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-31T17:25:40Z",
+ "stand": "2026-12-31T22:50:25Z",
  "rows": [
   {
    "datum": "2026-12-31",
@@ -61,7 +61,7 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T10:36:03+00:00",
+   "ts": "2026-12-31T10:35:29+00:00",
    "titel": "Siemens Energy-Aktie: Warum JPMorgan für 2027 so optimistisch ist",
    "region": "Industrie",
    "quelle": "sharedeals.de",
@@ -159,15 +159,6 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T16:14:02+00:00",
-   "titel": "Siemens Energy-Aktie: Ohne Veränderung",
-   "region": "Industrie",
-   "quelle": "WELT",
-   "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQV241djhMUkhTUVdNUi1zck9CcmkxT2ZHTG0zZ2VUMnRGd3F5dFloQzJNX2o2MHpnY0R5R0VrbzN3RGdPSWtMZHdveUloX0NSM2JOZ1N4dlRrdHc0a214UHdCbGU2eXV3WU4ya3FKUnZ2dWNNTjRKbUNNbmZlaHFvekVLNUY4X1hiY0g3YVdvVzNrMGJXMFhCSWhkaDdhRElFMnZlSGJ3QW85SmpKQ1ZVRw?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-30",
    "ts": "2026-12-30T14:22:05+00:00",
    "titel": "Siemens Energy-Aktie: Eilig-Mitteilung!",
    "region": "Industrie",
@@ -195,6 +186,15 @@
    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
    "teaser": "",
    "titel_de": "ExxonMobil öffnet die Tür für eine Rückkehr nach Venezuela mit einer vorläufigen Vereinbarung mit PDVSA"
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-29T23:00:00+00:00",
+   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-29",
