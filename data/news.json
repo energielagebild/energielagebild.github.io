@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-30T21:40:07Z",
+ "stand": "2026-12-31T01:59:52Z",
  "rows": [
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T00:00:00+00:00",
+   "titel": "How Exxon and Chevron Could Rewrite Iraq’s Oil Future",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/How-Exxon-and-Chevron-Could-Rewrite-Iraqs-Oil-Future.html",
+   "teaser": "As Iraq pushes OPEC+ to raise its quota to 5.9 million barrels per day (bpd) while pursuing a long-term domestic capacity target of 10 million bpd by 2030–2032, Baghdad last week signed deals with U.S. majors ExxonMobil and Chevron to respectively develop the supergiant Majnoon and West Qurna 2 oilfields.",
+   "titel_de": "Wie Exxon und Chevron die Ölzukunft des Irak neu gestalten könnten",
+   "teaser_de": "Während der Irak die OPEC+ dazu drängt, seine Quote auf 5,9 Millionen Barrel pro Tag (bpd) zu erhöhen und gleichzeitig ein langfristiges inländisches Kapazitätsziel von 10 Millionen bpd bis 2030–2032 verfolgt, unterzeichnete Bagdad letzte Woche Verträge mit den US-Großkonzernen ExxonMobil und Chevron zur Erschließung der riesigen Ölfelder Majnoon und West Qurna 2."
+  },
   {
    "datum": "2026-12-30",
    "ts": "2026-12-30T18:37:32+00:00",
@@ -103,14 +114,13 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T13:30:00+00:00",
-   "titel": "Europe's Gas Prices Sink to Their Lowest Level Since August",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Europes-Gas-Prices-Sink-to-Their-Lowest-Level-Since-August.html",
-   "teaser": "Europe’s benchmark natural gas prices on Wednesday fell to the lowest level since mid-August as forecasts of warmer weather with only a brief cold spell in the coming days combine with strong U.S. LNG inflows into European terminals to ease supply concerns.",
-   "titel_de": "Europas Gaspreise sinken auf den niedrigsten Stand seit August",
-   "teaser_de": "Europas Benchmark-Erdgaspreise fielen am Mittwoch auf den niedrigsten Stand seit Mitte August, da Prognosen für wärmeres Wetter mit nur einer kurzen Kälteperiode in den kommenden Tagen in Kombination mit starken LNG-Zuflüssen aus den USA in europäische Terminals die Versorgungssorgen zerstreuen."
+   "ts": "2026-12-30T13:17:53+00:00",
+   "titel": "BP Eyes Devon Energy Asset Amid Renewed US M&A Ambitions, Sources Say",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWllfcFBiZGFhY0xKYS10RkMtakFwclY4OGJYOHIxTFZWMjJVaWhHSk41ZTVpS3lsN3Y5UF8zUDQyUWRuTHdGMDhtRWVRbG05RTlzNUs0NEVOd2dtdWlKenlXT3JTSUNpdEVPdzAzZTZ6MUJjMm1XRTVvb2k0MVdEbFRoNGhiVVJRcFRkbXcxZERZVU9sZHJWTFFKY2dFT2c?oc=5",
+   "teaser": "",
+   "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
   },
   {
    "datum": "2026-12-30",
@@ -129,6 +139,15 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-eu-kommission-genehmigt-bis-zu-352-milliarden-euro-fuer-deutschen-kapazitaetsmechanismus/",
    "teaser": "Zwischen 15,6 und 35,2 Milliarden Euro kann die Bundesregierung zur Gewährleistung einer sicheren Stromversorgung ausgeben. Die beihilferechtliche Genehmigung durch Brüssel erfolgte kurz vor der ersten geplanten Ausschreibung. Dieser Artikel wurde erstmals am 2.9.2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-30",
+   "ts": "2026-12-30T11:45:32+00:00",
+   "titel": "Vattenfall und Bolt starten Ladepilotprojekt für gewerbliche Fahrer",
+   "region": "Industrie",
+   "quelle": "ecomento.de",
+   "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNSjZtMDhlazJIMHdCR2tUeHJjdllteWRraVl2ajFJQXlUNExqcnRkRW9fdkF3UHV0NnpqaFRTWGZ2RWJIclVvT3hqdXRWcDNhNHJ3bmxnVXlqVlptclJERkJrb0U2OEl5eXNqc1MtNEduX3ZwdnFwUXFtVWU0S1Y0VXR6NnZNdm14Rmd3WVJGQ1JHc19RSFVBeldLWDZnd2xYa3c?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-30",
@@ -165,16 +184,6 @@
    "quelle": "Berliner Zeitung",
    "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajdLU3FqNmlDWkh3ZGlSOXVQQXQ5Q0Q2Ry1LUUlMQzQ3LW5VS05sMmlPUzc0R3JhTU1LQnhXMjdkTjI2dzYzRldwd2pBME0yQVdrNXJQWFRyODNsRVNuYXJ0dk9FNE1xenR4aVVwaHo3T1Y4VlpYR0xWODltZzU1Z2tESXlpQlRoOXpRU3B3ZzdLWmtneF95Q3NDRFBmSlRDVVpCYXM4NWVWR2VXam9TNEhERUo1TmFvcGU4aHBwWi1Yd1dCZXpPOUl4RTFiNFpFQWc?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T13:50:10+00:00",
-   "titel": "ConocoPhillips Joins BP in Iraq as Baghdad Seeks More US Energy Investment",
-   "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOVGtXMmtNWFJ0azJ5cGN1N1pycEJuMmN0aFFkOU9FU2tqamN2VGoxcXVlVUxXeWxCanlTSEE3M0dJenItME5BczctT0pYTng4aGNIUlJPWUJxend3NXJoLVd5XzJ5bGRsT0F2MVlVaTJmLVZnb1RrR0I5bmxXTzN3UHFJTGpNbzlEaUx3cWdTa3VkdFA5OVhVVWMyWjZ6dGdWVUZyX01DbTc?oc=5",
-   "teaser": "",
-   "titel_de": "ConocoPhillips schließt sich BP im Irak an, da Bagdad mehr US-Energieinvestitionen anstrebt"
   },
   {
    "datum": "2026-12-29",
@@ -280,6 +289,16 @@
    "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
   },
   {
+   "datum": "2026-12-25",
+   "ts": "2026-12-25T08:30:00+00:00",
+   "titel": "EIG’s MidOcean ups its stake in Chevron-operated Australian LNG project",
+   "region": "Industrie",
+   "quelle": "Offshore Energy",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNNXhqRVR3ZzgwdkVwSGFHNHhVZmNxelVjYTY2bXV1aksxSjkzN0RiRUpCaGtDZmpHM0NPSEdjX2xoTWdYOERqR0tqVUQtZDMyUmZpWXJZa2JMcHlUbkI1ZGxFWjdZNzJpbUQzYVhpeEVSZ0dEcHRfeGx0cjdpWGdGa2JyWXMzdVJ0S0xIelZsdGhDSHZSdnY5bWJkSTQ2ZWpkV1U1MHBqdzRkTTh4elc2MDUwTQ?oc=5",
+   "teaser": "",
+   "titel_de": "MidOcean von EIG erhöht seinen Anteil am von Chevron betriebenen australischen LNG-Projekt"
+  },
+  {
    "datum": "2026-12-24",
    "ts": "2026-12-24T15:58:00+00:00",
    "titel": "Top 10: Speicher für Balkonkraftwerk im Test – ohne Cloud, lokal steuerbar",
@@ -300,16 +319,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T09:24:00+00:00",
-   "titel": "Shell Completes $1.6B Sprng Energy Exit, Refines Power Strategy",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRlN5OWFTV1lhYlRpMEJXOFB4eHI0OHJwVmhPdFdPZUx3WEVZRXJKTk9rYmt0X3VPak9wd3AxZFNCZGNTQmtKNFBza3hnSG9OMDI0RnRSaVJsYzRKblhXeHdBUk5neVBvSm9RMlMtSFRkZk9MaGxZb0gzRzdHYjN1MFpKaktVWllyeEhV?oc=5",
-   "teaser": "",
-   "titel_de": "Shell schließt den Ausstieg aus dem Energiesektor im Wert von 1,6 Milliarden US-Dollar ab und verfeinert seine Energiestrategie"
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
    "titel": "Incident in the power system of Montenegro",
    "region": "Europa",
@@ -319,16 +328,6 @@
    "art": "presse",
    "titel_de": "Störung im Stromnetz von Montenegro",
    "teaser_de": "Am Morgen des 24. Dezember 2026 kam es im Stromnetz Montenegros zu einem schwerwiegenden Netzvorfall. Durch die vom Übertragungsnetzbetreiber (CGES) in Zusammenarbeit mit den benachbarten ÜNB ergriffenen Maßnahmen konnte die Stromversorgung im Übertragungsnetz innerhalb von weniger als einer Stunde vollständig wiederhergestellt werden. Der Rest des kontinentaleuropäischen Stromnetzes war von dem Vorfall nicht betroffen."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T21:55:00+00:00",
-   "titel": "A3LDC2 | EnBW International Finance BV-Anleihe: 3,500 % bis 24.07.2028",
-   "region": "Industrie",
-   "quelle": "Finanzen.net",
-   "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNWlZwdjF6RjZySG1RLWtMYW1VMnl2QW9RZU56V2M1MGsxM2R1cVBEOWZDY1FkNmpLaDc5OXdSLWpLOXJvVzk3eHY0YVlIbW9jbEJQVFp1Sk1WWmI4RmIxZERIcDBQRUl2Rm5BUGhnMnZEZVJ6TXYtVmRtM1oxYjdMbDZ2VDk?oc=5",
-   "teaser": "",
-   "titel_de": "A3LDC2 | EnBW International Finance BV-Anleihe: 3.500 % bis 24.07.2028"
   },
   {
    "datum": "2026-12-23",
