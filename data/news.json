@@ -1,6 +1,104 @@
 {
- "stand": "2026-12-31T09:19:02Z",
+ "stand": "2026-12-31T17:25:40Z",
  "rows": [
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T16:00:00+00:00",
+   "titel": "Central Asia Courts Global Investors as Its Energy Crisis Deepens",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Central-Asia-Courts-Global-Investors-as-Its-Energy-Crisis-Deepens.html",
+   "teaser": "Uzbekistan’s growing international profile stands in contrast to the economic hardships many of its citizens face at home.Throughout 2026, state television and social media feeds were saturated with images of President Shavkat Mirziyoev and his eldest daughter, Saida Mirziyoeva, courting global power brokers.In August, Mirziyoev met Chinese President Xi Jinping in Bishkek.",
+   "titel_de": "Zentralasien wirbt um globale Investoren, während sich die Energiekrise verschärft",
+   "teaser_de": "Das wachsende internationale Ansehen Usbekistans steht im Gegensatz zu den wirtschaftlichen Schwierigkeiten, mit denen viele seiner Bürger im Inland konfrontiert sind. Im gesamten Jahr 2026 waren das staatliche Fernsehen und die Social-Media-Feeds gesättigt mit Bildern von Präsident Schawkat Mirsijojew und seiner ältesten Tochter Saida Mirsijojewa, die sich um die Gunst globaler Machtbroker bemühten. Im August traf Mirsijojew den chinesischen Präsidenten Xi Jinping in Bischkek."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T15:16:00+00:00",
+   "titel": "Jahresrückblick 2026: Dunkelflaute lässt Strompreis auf Höchstwert von 994,19 Euro pro Megawattstunde steigen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-dunkelflaute-laesst-strompreis-auf-hoechstwert-von-99419-euro-pro-megawattstunde-steigen/",
+   "teaser": "Der Strompreis in den Spitzenlastzeiten lag am Donnerstag bei 786,69 Euro pro Megawattstunde, was Montel zufolge der höchste Wert seit Bestehen der deutsch-luxemburgischen Gebotszone ist. Der Durchschnittspreis für den ganzen Tag betrug 558,05 Euro pro Megawattstunde und erreicht damit das höchste Niveau seit dem Herbst 2022 in Deutschland."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T13:39:00+00:00",
+   "titel": "Jahresrückblick 2026: Österreich beschließt EAG-Reform und neues Fördermodell",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-oesterreich-beschliesst-eag-reform-und-neues-foerdermodell/",
+   "teaser": "Mit Hilfe der Grünen hat die Regierung in Wien ihre zentralen Energievorhaben auf den Weg bringen können. Sie spricht vom Start einer „Speicheroffensive“, was man beim PV&B Austria allerdings nicht teilt. Europäische Photovoltaik-Wechselrichter sollen Voraussetzung für die Speicherförderung bei Neuanlagen sein. Dieser Artikel wurde erstmals am 10. 12. 2026 veröffentlicht."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T12:01:00+00:00",
+   "titel": "Effizienzklasse A durch Wärmepumpen im Mehrfamilienhaus",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/31/effizienzklasse-a-durch-waermepumpen-im-mehrfamilienhaus/",
+   "teaser": "Die Heizungsumstellung auf Wärmepumpen bei Mehrfamilienhäusern ist oft komplizierter und dauert länger als bei Einfamilienhäusern. Aber die Zeit drängt. Die Heizungsförderung sinkt und die EEG-Novelle bedroht Mieterstromkonzepte. Glücklicherweise lassen sich viele Lösungen schnell umsetzen."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T11:26:00+00:00",
+   "titel": "Jahresrückblick 2026: Made in Europe: Sungrow baut seine erste europäische Fabrik in Polen",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-made-in-europe-sungrow-baut-seine-erste-europaeische-fabrik-in-polen/",
+   "teaser": "Sungrow investiert 230 Millionen Euro in seine erste europäische Fabrik. Im niederschlesischen Wałbrzych sollen Wechselrichter und Batteriespeicher produziert werden. Dieser Artikel wurde erstmals am 5. 2. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T11:12:00+00:00",
+   "titel": "Oil’s War Premium Returns With a Vengeance",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Oil-Prices/Oils-War-Premium-Returns-With-a-Vengeance.html",
+   "teaser": "Oil traders had several reasons to put a war premium into crude this week. Until Thursday, they had even more reason to take it back out. The U.S. strike on Cuba briefly brought in buyers, tanker attacks kept the Strait of Hormuz in focus, and Yemen’s Houthis claimed new strikes on Saudi energy facilities.",
+   "titel_de": "Die Kriegsprämie für Öl kehrt mit aller Macht zurück",
+   "teaser_de": "Ölhändler hatten diese Woche mehrere Gründe, einen Kriegsaufschlag auf Rohöl zu erheben. Bis Donnerstag hatten sie noch mehr Gründe, ihn wieder herauszunehmen. Der US-Angriff auf Kuba brachte kurzzeitig Käufer ins Spiel, die Angriffe auf Tanker hielten die Aufmerksamkeit auf die Straße von Hormus gerichtet, und die jemenitischen Huthi behaupteten, neue Angriffe auf saudische Energieanlagen durchgeführt zu haben."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T10:36:03+00:00",
+   "titel": "Siemens Energy-Aktie: Warum JPMorgan für 2027 so optimistisch ist",
+   "region": "Industrie",
+   "quelle": "sharedeals.de",
+   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOWWh5RmdOWUdHME1RenBBZHpfU3ZFbkxfRU1Eako0amRZRl9UU0s4aERnWXZ3SW5ldTdXa1R3WTNNZDZ0cEhMZzBvVmlGUWJWVU5hcUNELS1CYXBpMHBSQnRTZU00ajN0OVkzd2NKZm1aTDVCZENPLVhPWWMydDNISWJkY0FFeXg1TmdVaWRSUjhqQmZDekp3?oc=5",
+   "teaser": ""
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T10:13:00+00:00",
+   "titel": "Jahresrückblick 2026: Neue und mehr Testsieger bei der „Stromspeicher-Inspektion“ 2026: Fox ESS, SMA, SAX Power, Kostal und BYD überzeugen mit hoher Effizienz",
+   "region": "Deutschland",
+   "quelle": "pv magazine",
+   "url": "https://www.pv-magazine.de/2026/12/31/neue-und-mehr-testsieger-bei-der-stromspeicher-inspektion-2026-fox-ess-sma-sax-power-kostal-und-byd-ueberzeugen-mit-hoher-effizienz/",
+   "teaser": "Zwölf Photovoltaik-Speicher mit fünf oder zehn Kilowatt gingen in den Vergleich, darunter einige neue Produkte, die alle die Effizienzklasse A erreichten. Die Bedeutung von effizienten Batteriespeichern unterstreicht eine neue Untersuchung, die auch die Wirkungsgradverluste beim Speichern von Netzstrom untersuchte. Die Forscher schauten sich zudem die Garantiebedingungen der Geräte genauer an."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T09:30:00+00:00",
+   "titel": "U.S. Rig Count Posts First Annual Gain Since 2022",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/US-Rig-Count-Holds-at-614-in-Final-Baker-Hughes-Report-of-2026.html",
+   "teaser": "The number of active drilling rigs for oil and gas in the United States remained the same during the latest reporting period, according to data that Baker Hughes published Wednesday in its final report of the year. The total rig count in the US held at 614, though it is up 68 from this same time last year. The year’s gain of about 12% breaks a three-year losing streak.",
+   "titel_de": "US-Bohrinseln verzeichnen ersten jährlichen Zuwachs seit 2022",
+   "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten blieb im letzten Berichtszeitraum gleich, wie aus neuen Daten hervorgeht, die Baker Hughes am Mittwoch in seinem Abschlussbericht des Jahres veröffentlichte. Die Gesamtzahl der Bohrinseln in den USA beträgt immer noch 614, 68 mehr als zum gleichen Zeitpunkt des Vorjahres. Der Jahresgewinn von etwa 12 % beendet eine Pechsträhne."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T09:28:00+00:00",
+   "titel": "Oil Prices Jump 5.7% as Trump Weighs New Iran Strikes",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html",
+   "teaser": "Oil prices climbed more than 5% on Thursday, the last trading day of 2026, after reports that President Donald Trump is considering a return to major military strikes on Iran. Brent crude rose $4.70, or 5.57%, to $89.02 a barrel, while West Texas Intermediate gained $4.38, or 5.74%, to $80.74. The rebound comes a day after a heavy selloff that left WTI down 3.3% at Wednesday's close.",
+   "titel_de": "Ölpreise steigen um 4,5 %, da Trump neue Angriffe im Iran abwägt",
+   "teaser_de": "Die Ölpreise stiegen am Donnerstag, dem letzten Handelstag des Jahres 2026, um mehr als 4 %, nachdem berichtet wurde, dass Präsident Donald Trump eine Rückkehr zu größeren Militärschlägen gegen den Iran erwägt. Brent-Rohöl stieg um 3,57 $ oder 4,23 % auf 87,89 $ pro Barrel, während West Texas Intermediate um 3,41 $ oder 4,47 % auf 79,77 $ zulegte. Die Erholung erfolgt einen Tag nach einem heftigen Ausverkauf, der WTI zum Handelsschluss am Mittwoch um 3,3 % fallen ließ."
+  },
   {
    "datum": "2026-12-31",
    "ts": "2026-12-31T09:15:00+00:00",
@@ -9,15 +107,6 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-bundesnetzagentur-leitet-77-verfahren-wegen-versaeumnissen-beim-smart-meter-rollout-ein/",
    "teaser": "Die betroffenen Unternehmen haben bislang noch gar nicht mit dem Einbau intelligenter Messsysteme begonnen. Ihnen drohen nun Zwangsgelder. Die Bundesnetzagentur kündigte zudem bereits weitere Verfahren gegen Unternehmen an, die 20 Prozent der Pflichteinbaufälle noch nicht erreicht haben. Dieser Artikel wurde erstmals am 27. 3. 2026 veröffentlicht. Er ist Teil des pv magazine-Jahresrückblicks 2026."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T08:38:00+00:00",
-   "titel": "Jahresrückblick 2026: Neue Photovoltaik-Anlagen, Windräder und Wärmepumpen könnten EU-Erdgasbedarf bis 2030 um ein Viertel senken",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-neue-photovoltaik-anlagen-windraeder-und-waermepumpen-koennten-eu-erdgasbedarf-bis-2030-um-ein-viertel-senken/",
-   "teaser": "Nach Berechnungen des Institute for Energy Economics and Financial Analysis (IEEFA) hat die EU ihren Erdgasbedarf von 2021 bis 2024 um 20 Prozent reduziert – vor allem durch den Erneuerbare-Energien- und Wärmepumpen-Zubau sowie durch Einsparmaßnahmen. Werden die EU-Zubauziele für 2030 erreicht, sinkt die Abhängigkeit von LNG-Importen etwa aus Katar stark. Dieser Artikel wurde erstmals am 28. 7. 2026 veröffentlicht."
   },
   {
    "datum": "2026-12-31",
@@ -30,54 +119,12 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T07:53:00+00:00",
-   "titel": "U.S. Rig Count Posts First Annual Gain Since 2022",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/US-Rig-Count-Holds-at-614-in-Final-Baker-Hughes-Report-of-2026.html",
-   "teaser": "The total number of active drilling rigs for oil and gas in the United States stayed the same during the latest reporting period, according to new data that Baker Hughes published Wednesday in its final report of the year. The total rig count in the US is still 614, up 68 from this same time last year. The year’s gain of about 12% breaks a losing streak.",
-   "titel_de": "US-Bohrinseln verzeichnen ersten jährlichen Zuwachs seit 2022",
-   "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten blieb im letzten Berichtszeitraum gleich, wie aus neuen Daten hervorgeht, die Baker Hughes am Mittwoch in seinem Abschlussbericht des Jahres veröffentlichte. Die Gesamtzahl der Bohrinseln in den USA beträgt immer noch 614, 68 mehr als zum gleichen Zeitpunkt des Vorjahres. Der Jahresgewinn von etwa 12 % beendet eine Pechsträhne."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T07:47:19+00:00",
-   "titel": "Oil Prices Jump 4.5% as Trump Weighs New Iran Strikes",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html",
-   "teaser": "Oil prices climbed more than 4% on Thursday, the last trading day of 2026, after reports that President Donald Trump is considering a return to major military strikes on Iran. Brent crude rose $3.57, or 4.23%, to $87.89 a barrel, while West Texas Intermediate gained $3.41, or 4.47%, to $79.77. The rebound comes a day after a heavy selloff that left WTI down 3.3% at Wednesday's close.",
-   "titel_de": "Ölpreise steigen um 4,5 %, da Trump neue Angriffe im Iran abwägt",
-   "teaser_de": "Die Ölpreise stiegen am Donnerstag, dem letzten Handelstag des Jahres 2026, um mehr als 4 %, nachdem berichtet wurde, dass Präsident Donald Trump eine Rückkehr zu größeren Militärschlägen gegen den Iran erwägt. Brent-Rohöl stieg um 3,57 $ oder 4,23 % auf 87,89 $ pro Barrel, während West Texas Intermediate um 3,41 $ oder 4,47 % auf 79,77 $ zulegte. Die Erholung erfolgt einen Tag nach einem heftigen Ausverkauf, der WTI zum Handelsschluss am Mittwoch um 3,3 % fallen ließ."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T07:33:00+00:00",
-   "titel": "Jahresrückblick 2026: Natrium-Ionen-Batteriezellen nähern sich der Kostenparität mit Lithium-Eisenphosphat",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/31/jahresrueckblick-2026-natrium-ionen-batteriezellen-naehern-sich-der-kostenparitaet-mit-lithium-eisenphosphat/",
-   "teaser": "Auf Zellenebene haben Natrium-Ionen-Batteriespeicher die Kostenparität mit der Lithium-Eisenphosphat-Technologie fast erreicht, wobei weltweit Lieferverträge über 70 Gigawattstunden abgeschlossen wurden. Trotz höherer Anschaffungskosten könnten sie laut Wood Mackenzie über einen Zeitraum von 20 Jahren um 21 Prozent niedrigere Gesamtbetriebskosten bieten. Dieser Artikel wurde erstmals am 9."
-  },
-  {
-   "datum": "2026-12-31",
    "ts": "2026-12-31T02:44:43+00:00",
    "titel": "Kalifornien kämpft mit Sturzfluten und Sturmböen",
    "region": "Deutschland",
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/ausland/amerika/kalifornien-sturm-102.html",
    "teaser": "Ein Wintersturm mit heftigem Regen und Schneefall zieht über den US-Bundesstaat Kalifornien. Haushalte sind ohne Strom, einige Viertel wurden evakuiert. In Pasadena wurde die traditionsreiche Neujahrsparade verschoben."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T00:00:00+00:00",
-   "titel": "How Exxon and Chevron Could Rewrite Iraq’s Oil Future",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/How-Exxon-and-Chevron-Could-Rewrite-Iraqs-Oil-Future.html",
-   "teaser": "As Iraq pushes OPEC+ to raise its quota to 5.9 million barrels per day (bpd) while pursuing a long-term domestic capacity target of 10 million bpd by 2030–2032, Baghdad last week signed deals with U.S. majors ExxonMobil and Chevron to respectively develop the supergiant Majnoon and West Qurna 2 oilfields.",
-   "titel_de": "Wie Exxon und Chevron die Ölzukunft des Irak neu gestalten könnten",
-   "teaser_de": "Während der Irak die OPEC+ dazu drängt, seine Quote auf 5,9 Millionen Barrel pro Tag (bpd) zu erhöhen und gleichzeitig ein langfristiges inländisches Kapazitätsziel von 10 Millionen bpd bis 2030–2032 verfolgt, unterzeichnete Bagdad letzte Woche Verträge mit den US-Großkonzernen ExxonMobil und Chevron zur Erschließung der riesigen Ölfelder Majnoon und West Qurna 2."
   },
   {
    "datum": "2026-12-30",
@@ -121,35 +168,6 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T16:05:00+00:00",
-   "titel": "„Ein Mindestanspruch kann nicht in eine Zahlungspflicht umschlagen“",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/30/ein-mindestanspruch-kann-nicht-in-eine-zahlungspflicht-umschlagen/",
-   "teaser": "Die Neuregelung zu Redispatch im EnWG führt dazu, dass Anlagenbetreiber statt Gutschriften auch Rechnungen von Netzbetreibern für Ausfallarbeit bekommen können. Ab kommenden Jahr wird es eine neue Festlegung von der Bundesnetzagentur geben, der negative BDEW-Mischpreise ab 2027 zum verbindlichen Maßstab erklären könnte."
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-30T15:56:00+00:00",
-   "titel": "US Petroleum Inventories See Major Growth As Year Ends",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/US-Petroleum-Inventories-See-Major-Growth-As-Year-Ends.html",
-   "teaser": "Crude oil inventories in the United States saw an increase of 5 million barrels during the week ending December 25, according to new data from the U.S. Energy Information Administration (EIA) released on Wednesday. The increase brings commercial stockpiles to 428.3 million barrels, according to government data, which is 1% above the five-year average for this time of year.",
-   "titel_de": "Die US-Erdölvorräte verzeichnen zum Jahresende ein starkes Wachstum",
-   "teaser_de": "Die Rohölvorräte in den Vereinigten Staaten verzeichneten in der Woche bis zum 25. Dezember einen Anstieg um 5 Millionen Barrel, wie aus neuen Daten der U.S. Energy Information Administration (EIA) hervorgeht, die am Mittwoch veröffentlicht wurden. Nach Angaben der Regierung belaufen sich die kommerziellen Vorräte durch die Erhöhung auf 428,3 Millionen Barrel, was 1 % über dem Fünfjahresdurchschnitt für diese Jahreszeit liegt."
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-30T15:29:00+00:00",
-   "titel": "Jahresrückblick 2026: Energiewende-Monitoringbericht stellt Stromampel auf Gelb",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-energiewende-monitoringbericht-stellt-stromampel-auf-gelb/",
-   "teaser": "Er ist Teil des pv magazine-Jahresrückblicks 2026. Die Expertenkommission zum Energiewende-Monitoring hat ihren neuen Bericht an die Bundesregierung übergeben. Bei der Stromerzeugung aus Erneuerbaren attestiert sie Rückschritte, bei Netzausbau und Engpassmanagement nimmt sie optimistische Erwartungen zurück. Beim Anteil am Gesamtenergieverbrauch stellt die Kommission die Energiewende-Ampel gar auf Rot."
-  },
-  {
-   "datum": "2026-12-30",
    "ts": "2026-12-30T14:22:05+00:00",
    "titel": "Siemens Energy-Aktie: Eilig-Mitteilung!",
    "region": "Industrie",
@@ -157,15 +175,6 @@
    "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE80VFhrVG1rc2lEbXZnVktmRC1lNlRFODVVS0JnUmxBd1I4aUFIM1hNVzdEM3g5bjRMUFk0R1dqQ2NKdmVaMmREbXA0bGQ2MzhDS2FFQTlnallxbGp4di1XQ212LWMxalJNQkFTOHByVjZfZG9DdXY4RlBsWQ?oc=5",
    "teaser": "",
    "titel_de": "Siemens Energy-Aktie: Eilig-Mitteilung!"
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-30T13:38:00+00:00",
-   "titel": "Jahresrückblick 2026: Langzeit-Batteriespeicher können günstiger als Gaskraftwerke zur Versorgungssicherheit beitragen",
-   "region": "Deutschland",
-   "quelle": "pv magazine",
-   "url": "https://www.pv-magazine.de/2026/12/30/jahresrueckblick-2026-langzeit-batteriespeicher-koennen-guenstiger-als-gaskraftwerke-zur-versorgungssicherheit-beitragen/",
-   "teaser": "LCP Delta hat in einer Studie analysiert, welchen Beitrag Langzeit-Batteriespeicher innerhalb der Kapazitätsausschreibungen zur Versorgungssicherheit leisten können. Dabei geht es auch um den wirtschaftlichen Vergleich mit Gaskraftwerken und letztendlich die entstehenden Kosten für die Allgemeinheit. Es geht den Autoren jedoch explizit nicht darum, komplett auf neue Gaskraftwerke zu verzichten."
   },
   {
    "datum": "2026-12-30",
@@ -178,6 +187,16 @@
    "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
   },
   {
+   "datum": "2026-12-30",
+   "ts": "2026-12-29T23:02:30+00:00",
+   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
+   "teaser": "",
+   "titel_de": "ExxonMobil öffnet die Tür für eine Rückkehr nach Venezuela mit einer vorläufigen Vereinbarung mit PDVSA"
+  },
+  {
    "datum": "2026-12-29",
    "ts": "2026-12-29T19:31:00+00:00",
    "titel": "Durchbruch für Balkonkraftwerke in den USA",
@@ -188,12 +207,13 @@
   },
   {
    "datum": "2026-12-29",
-   "ts": "2026-12-29T15:38:05+00:00",
-   "titel": "EU verbietet Russlands LNG ab Januar: Berliner Gasimporteur Sefe setzt Yamal-Vertrag aus",
+   "ts": "2026-12-29T13:50:10+00:00",
+   "titel": "ConocoPhillips Joins BP in Iraq as Baghdad Seeks More US Energy Investment",
    "region": "Industrie",
-   "quelle": "Berliner Zeitung",
-   "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPajdLU3FqNmlDWkh3ZGlSOXVQQXQ5Q0Q2Ry1LUUlMQzQ3LW5VS05sMmlPUzc0R3JhTU1LQnhXMjdkTjI2dzYzRldwd2pBME0yQVdrNXJQWFRyODNsRVNuYXJ0dk9FNE1xenR4aVVwaHo3T1Y4VlpYR0xWODltZzU1Z2tESXlpQlRoOXpRU3B3ZzdLWmtneF95Q3NDRFBmSlRDVVpCYXM4NWVWR2VXam9TNEhERUo1TmFvcGU4aHBwWi1Yd1dCZXpPOUl4RTFiNFpFQWc?oc=5",
-   "teaser": ""
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOVGtXMmtNWFJ0azJ5cGN1N1pycEJuMmN0aFFkOU9FU2tqamN2VGoxcXVlVUxXeWxCanlTSEE3M0dJenItME5BczctT0pYTng4aGNIUlJPWUJxend3NXJoLVd5XzJ5bGRsT0F2MVlVaTJmLVZnb1RrR0I5bmxXTzN3UHFJTGpNbzlEaUx3cWdTa3VkdFA5OVhVVWMyWjZ6dGdWVUZyX01DbTc?oc=5",
+   "teaser": "",
+   "titel_de": "ConocoPhillips schließt sich BP im Irak an, während Bagdad um weitere US-Energieinvestitionen wirbt"
   },
   {
    "datum": "2026-12-29",
@@ -262,16 +282,6 @@
   },
   {
    "datum": "2026-12-27",
-   "ts": "2026-12-27T12:59:11+00:00",
-   "titel": "Syria, France’s TotalEnergies Move To Finalize Mediterranean Oil and Gas Exploration Deal",
-   "region": "Industrie",
-   "quelle": "The Media Line",
-   "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOZ3dJUVNKeXluZTJ4c0lPZ0RqMno0UlFYRWFqZzVkWHVFX2g3dzJjaFRqZkt3VVVjdW82UjNNVHdhazhreExLSHhZNlVqRjVwTTlWN0Rxeno1SXpVcTV3U2swRzdFbVZmX3lPYlJsNXBOUkZIaEhJM0FxTjhIejc1T1hUUHdLNXZqQ3BISWpLN0szQjY5UWUyUnZETGdfZ0R4aWtkQ0ZnYUZseExzeG1FVVh0cEItOHVUMU4wbjRxWTI?oc=5",
-   "teaser": "",
-   "titel_de": "Syrien und Frankreichs TotalEnergies wollen Abkommen über Öl- und Gasexploration im Mittelmeerraum abschließen"
-  },
-  {
-   "datum": "2026-12-27",
    "ts": "2026-12-27T06:41:00+00:00",
    "titel": "Missing Link: Smart Meter eingebaut, Daten gesperrt – Transparenz Fehlanzeige",
    "region": "Deutschland",
@@ -316,16 +326,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/bestenlisten/testsieger/top-10-speicher-fuer-balkonkraftwerk-im-test-ohne-cloud-lokal-steuerbar/9g7b03h?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Wir zeigen die besten Speicher für Balkonkraftwerke. Viele Modelle lassen sich inzwischen lokal über Home Assistant ansteuern."
-  },
-  {
-   "datum": "2026-12-24",
-   "ts": "2026-12-24T14:14:00+00:00",
-   "titel": "Why ExxonMobil's Low Debt Matters in a Volatile Energy Market",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNTlp0NE5Dcnl2UTdqNUU0TV8xN29yNDZiQmxSSm1wSHJ5LUFrTzZyNmR1ejBxeTkzS1YwS2JCbjN4QjBXWEprZHEycVNPZkljcGFULS16UXlBWk9DVzZtY3liMGtMQ0VZbG1UYnFqOEdQdjJvU0IxdnV4ODAyZ1dmdXlZSkxXcUg4MDkzal9EdmNfTDg?oc=5",
-   "teaser": "",
-   "titel_de": "Warum die niedrige Verschuldung von ExxonMobil in einem volatilen Energiemarkt wichtig ist"
   },
   {
    "datum": "2026-12-24",
