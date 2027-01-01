@@ -1,14 +1,50 @@
 {
- "stand": "2027-01-01T11:48:51Z",
+ "stand": "2027-01-01T19:14:45Z",
  "rows": [
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T19:00:49+00:00",
+   "titel": "Sturmtief: Stromausfälle in Frankreich - Unwetterwarnungen für Deutschland",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/inland/unwetter-warnung-sturm-100.html",
+   "teaser": "Ein schwerer Sturm hat Frankreich getroffen, 400.000 Haushalte waren zeitweise ohne Strom. Das Sturmtief zog weiter Richtung Süddeutschland. In den Alpen mussten Seilbahnen den Betrieb einstellen, auch die Vierschanzentournee war betroffen."
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T18:00:00+00:00",
+   "titel": "Mexico Bets Billions on Renewables After Years of Oil and Gas Dominance",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Renewable-Energy/Mexico-Bets-Billions-on-Renewables-After-Years-of-Oil-and-Gas-Dominance.html",
+   "teaser": "Mexico is getting on track to expand its renewable energy capacity, but after spending the last few years focusing mainly on oil and gas development, the Latin American country is now playing catch-up with several other states in clean energy."
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T17:18:00+00:00",
+   "titel": "Wie Deutschland 2026 seinen Strom erzeugte",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/Stromerzeugung-2026-Solar-ueberholt-Kohle-knapp-11574223.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Photovoltaikanlagen haben 2026 in Deutschland etwas mehr Strom erzeugt als Braun- und Steinkohlekraftwerke zusammen. Teures Gas trieb den Strompreis nach oben."
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T10:53:06+00:00",
+   "titel": "Siemens Energy Aktie: Bruch will die Industriesparte abgeben",
+   "region": "Industrie",
+   "quelle": "Finanztrends",
+   "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNYVpGNU9jSzk0d0poWHkwS010M1FDNVVNaFdPLU9OWHpnUEhoWUZQU0tkRGNSbzFSNkZPOExDWmNvWXJiSnEzd3ZTdHBHUFFGQ3pfZ1dTaTNBMmQwM1Zfa2FldzBKeHFTSldKTjQ5eHQtU0ZpRjRsNGlkQjJMV2Q3dFBOOURJcjJ4bERFTGxkX0R6RXM?oc=5",
+   "teaser": ""
+  },
   {
    "datum": "2027-01-01",
    "ts": "2027-01-01T08:26:28+00:00",
    "titel": "Verbot in Kraft: EU verbietet Importe von russischem Flüssiggas",
    "region": "Deutschland",
    "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/ausland/fluessiggas-eu-russland-100.html",
-   "teaser": "Die EU hat zum Jahreswechsel die Einfuhr von russischem Flüssiggas verboten. Damit will die EU ihre Energieabhängigkeit weiter reduzieren und Moskau Einnahmen zur Finanzierung seines Angriffskriegs gegen die Ukraine entziehen. ."
+   "url": "https://www.tagesschau.de/ausland/europa/fluessiggas-eu-russland-100.html",
+   "teaser": "Die EU hat zum Jahreswechsel die Einfuhr von russischem Flüssiggas verboten. Damit will die EU ihre Energieabhängigkeit weiter reduzieren und Moskau Einnahmen zur Finanzierung seines Angriffskriegs gegen die Ukraine entziehen."
   },
   {
    "datum": "2027-01-01",
@@ -30,6 +66,15 @@
    "teaser": "UK electricity demand rose for the third year in a row in 2026, after electric vehicle (EV) use surged, data…",
    "titel_de": "Analyse: Elektrofahrzeuge, Rechenzentren und Sommerhitze steigern den Stromverbrauch in Großbritannien im Jahr 2026 erneut",
    "teaser_de": "Die Stromnachfrage im Vereinigten Königreich stieg im Jahr 2026 zum dritten Mal in Folge, nachdem die Nutzung von Elektrofahrzeugen (EV) stark angestiegen war, Daten…"
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T05:45:23+00:00",
+   "titel": "Siemens Energy-Aktie: Lohnt sich jetzt der Einstieg?",
+   "region": "Industrie",
+   "quelle": "sharedeals.de",
+   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOekhWaXVTV3p3QkxqdXZra1JlZGVfQ2pqcFpibXdzVlk1UzhTZndwbHN1bWFMWVZQVmJXYVctWkpSZ3lqaWlYY0tXZnVrZjNpbGdlVU9VdTJyVHE2NW1kS2szQ20tOWhLQWhoNTl2SndELXBqUy1Iay1NSXlicU1oN0NMcw?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2027-01-01",
@@ -62,16 +107,6 @@
    "teaser": "Uzbekistan’s growing international profile stands in contrast to the economic hardships many of its citizens face at home.Throughout 2026, state television and social media feeds were saturated with images of President Shavkat Mirziyoev and his eldest daughter, Saida Mirziyoeva, courting global power brokers.In August, Mirziyoev met Chinese President Xi Jinping in Bishkek.",
    "titel_de": "Zentralasien wirbt um globale Investoren, während sich die Energiekrise verschärft",
    "teaser_de": "Das wachsende internationale Ansehen Usbekistans steht im Gegensatz zu den wirtschaftlichen Schwierigkeiten, mit denen viele seiner Bürger im Inland konfrontiert sind. Im gesamten Jahr 2026 waren das staatliche Fernsehen und die Social-Media-Feeds gesättigt mit Bildern von Präsident Schawkat Mirsijojew und seiner ältesten Tochter Saida Mirsijojewa, die sich um die Gunst globaler Machtbroker bemühten. Im August traf Mirsijojew den chinesischen Präsidenten Xi Jinping in Bischkek."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T15:36:31+00:00",
-   "titel": "Siemens Energy-Aktie: Es knallt!",
-   "region": "Industrie",
-   "quelle": "Finanztrends",
-   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFAwalNpWlQ5ekZkNnN2SVZacDNpeWt2T0dkVXltV3N6ZmNhbWlwcmF1cFFSQ0FMWW5tUHBackhfeElyWmsyN0wtMXR2VHZJdHg3MmdlNzR2TGlicWQ1M3hpUmpObXV6cTlOOVhSeDdhRFhvTWVL?oc=5",
-   "teaser": "",
-   "titel_de": "Siemens Energy-Aktie: Es knallt!"
   },
   {
    "datum": "2026-12-31",
@@ -131,15 +166,6 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T10:35:29+00:00",
-   "titel": "Siemens Energy-Aktie: Warum JPMorgan für 2027 so optimistisch ist",
-   "region": "Industrie",
-   "quelle": "sharedeals.de",
-   "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOWWh5RmdOWUdHME1RenBBZHpfU3ZFbkxfRU1Eako0amRZRl9UU0s4aERnWXZ3SW5ldTdXa1R3WTNNZDZ0cEhMZzBvVmlGUWJWVU5hcUNELS1CYXBpMHBSQnRTZU00ajN0OVkzd2NKZm1aTDVCZENPLVhPWWMydDNISWJkY0FFeXg1TmdVaWRSUjhqQmZDekp3?oc=5",
-   "teaser": ""
-  },
-  {
-   "datum": "2026-12-31",
    "ts": "2026-12-31T10:13:00+00:00",
    "titel": "Jahresrückblick 2026: Neue und mehr Testsieger bei der „Stromspeicher-Inspektion“ 2026: Fox ESS, SMA, SAX Power, Kostal und BYD überzeugen mit hoher Effizienz",
    "region": "Deutschland",
@@ -189,12 +215,12 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T02:44:43+00:00",
-   "titel": "Kalifornien kämpft mit Sturzfluten und Sturmböen",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/ausland/amerika/kalifornien-sturm-102.html",
-   "teaser": "Ein Wintersturm mit heftigem Regen und Schneefall zieht über den US-Bundesstaat Kalifornien. Haushalte sind ohne Strom, einige Viertel wurden evakuiert. In Pasadena wurde die traditionsreiche Neujahrsparade verschoben."
+   "ts": "2026-12-30T23:00:00+00:00",
+   "titel": "Das Wasser steht finanziell bis zum Hals: Karlsruhe will zwei Millionen EnBW-Aktien verkaufen",
+   "region": "Industrie",
+   "quelle": "SWR",
+   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQczQzYTFyemw3dEdoWVZaMnlqNno3dW9ib1Q1cDNZMFQ4ZGdWelBmX0JjNkRZNkhUbkJ3V0RsU1lWNVVXWExfUXBzSTdmX3pNRF94ZEhVLUxxc2tWU1hhMVZ3cmZ2bTNCUW92UVd2WWpMSk1DUGlxb0JJbTBRNl9zVF96SW1vV256RXhOZ1hKN2RrcjQ0Y2pOeXlJRzJXLUZIQmR4eThHaTlkY09tOVVmUmpVU1Q?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-30",
@@ -207,14 +233,12 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T18:00:00+00:00",
-   "titel": "Russia's Biggest Arctic LNG Plant Slows Before EU Ban",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/Russias-Biggest-Arctic-LNG-Plant-Slows-Before-EU-Ban.html",
-   "teaser": "Russia's largest Arctic LNG plant loaded a third fewer cargoes last week than a year earlier, days before the European Union shuts it out of its biggest market. Yamal LNG loaded four cargoes in the week to December 27, down from six in the same week last year, and none had been recorded since, German campaign group Urgewald said on Wednesday.",
-   "titel_de": "Russlands größte arktische LNG-Anlage verlangsamt sich vor EU-Verbot",
-   "teaser_de": "Russlands größte arktische LNG-Anlage hat letzte Woche ein Drittel weniger Ladungen verladen als ein Jahr zuvor, nur wenige Tage bevor die Europäische Union sie von ihrem größten Markt ausschließt. Yamal LNG hat in der Woche bis zum 27. Dezember vier Ladungen geladen, im Vergleich zu sechs in der gleichen Woche im Vorjahr, und seitdem sei keine mehr registriert worden, sagte die deutsche Kampagnengruppe Urgewald am Mittwoch."
+   "ts": "2026-12-30T15:58:08+00:00",
+   "titel": "Oman Inaugurates Three Renewable Energy Projects with Combined Capacity of 327MW",
+   "region": "Industrie",
+   "quelle": "TotalEnergies.com",
+   "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTHFWZER1VU5tRnE1d3hMZ2pndjk3aU55dHNxeTBBT0NxeHFrY2pyTlFoR0U1bGhOMTNOX3ZpblFwS0V4OXRHZFZDaTE4RkRoeDFlTEk1WkhRUktzc0MzaE9iS0kwMENNV2hHenFXUHZGbDdlR3V2MFZzZnIxNS01TWhpaEtnVmM0OTdYTXN0Y2xUUURzbnhIOGVqcUhBTzZ2M1Z1bGhmb3BGb3RzZG5UTG5qaHF6dkJ6Umk1Tl9QSHFqNzQ?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-30",
@@ -256,16 +280,6 @@
   },
   {
    "datum": "2026-12-28",
-   "ts": "2026-12-28T15:43:47+00:00",
-   "titel": "AES and TotalEnergies launch 552.4 MWh battery project in Dominican Republic",
-   "region": "Industrie",
-   "quelle": "ESS News",
-   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQWFIwWnA3NDlrSWU4ODBvQjNtS0YtMm91UnUzdGRRLTVoLXp1SjJoQ0c2OTdidmROZmsxaWNWcGtpM0w5SDZUZmxrQmNvZHRPY0U5RW5LMXpyZ1pHaW1sNnBfV3VnMlY2SnNyRUQtQ1UtNnJOSXVzbnhpaExaWl84ZVdLRVNrNXVCVHhPVjhWXzk4ckhHc1R5eWJvZmhfdzRhZ2dORlZ6SVdBLUNhVWt0OTFaYw?oc=5",
-   "teaser": "",
-   "titel_de": "AES und TotalEnergies starten 552,4-MWh-Batterieprojekt in der Dominikanischen Republik"
-  },
-  {
-   "datum": "2026-12-28",
    "ts": "2026-12-28T15:40:19+00:00",
    "titel": "Bundesnetzagentur hält an Februar-Ausschreibungen fest – EU-Genehmigung steht aus",
    "region": "Industrie",
@@ -273,15 +287,6 @@
    "url": "https://www.presseportal.de/pm/51135/6417455",
    "teaser": "Die Bundesnetzagentur (BNetzA) hat die Ausschreibungsrunde für Windenergie an Land und Gebäude-Photovoltaik am 1. Februar 2027 ...",
    "art": "presse"
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T10:15:00+00:00",
-   "titel": "FCC setzt auf Börek, Pasta bei RWE: Wie vegetarier- oder veganerfreundlich sind Thüringer Stadien?",
-   "region": "Industrie",
-   "quelle": "Thüringer Allgemeine",
-   "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxOR3FTU1pRMkEtdF9uY1lBNWN4YWd0RWxRa3R2YTlJRUxLTXJKMkhTMldkcHNVMEdkQzREZnVPb1BZLWFKQjRQZnFrY1hPYzNTSWNNNEY1V3plNXdWOEI1OHNBNHkxLWNwbGdjVmZOQm42eTJMVEdHSHl0RDhmWENzOWFuaTYyMGk5WlN5RWV5YXdaU2o1T1R3LUxLYzZYbG1QYUljMkxIek83S3Z6ZzJOb29YMXgwNmFzN3pxemIxZFBaX0hKLUFhdWtPUHhhVm40YzZpamZBamdNY1FXZFVWR2RJeEd2VkxtWGt6bDVnYmQzTUotc2Fnd3JxdUVHNkt1VUdjeFh0MUhrcllTVFQzNXNnYnJfcnVr?oc=5",
-   "teaser": ""
   },
   {
    "datum": "2026-12-28",
@@ -340,15 +345,6 @@
   },
   {
    "datum": "2026-12-24",
-   "ts": "2026-12-24T15:58:00+00:00",
-   "titel": "Top 10: Speicher für Balkonkraftwerk im Test – ohne Cloud, lokal steuerbar",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/bestenlisten/testsieger/top-10-speicher-fuer-balkonkraftwerk-im-test-ohne-cloud-lokal-steuerbar/9g7b03h?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Wir zeigen die besten Speicher für Balkonkraftwerke. Viele Modelle lassen sich inzwischen lokal über Home Assistant ansteuern."
-  },
-  {
-   "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
    "titel": "Incident in the power system of Montenegro",
    "region": "Europa",
@@ -377,36 +373,6 @@
    "quelle": "Bundesnetzagentur",
    "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
    "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T16:02:58+00:00",
-   "titel": "RWE erwirbt weitere Anteile an Amprion und hält insgesamt nun rund 59%",
-   "region": "Industrie",
-   "quelle": "RWE",
-   "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPMm1iMzhmM1hSUXo1c1Iwei1QN3pVZWh6Z0kxY2x5ZlY3Z09rWmdtWTJmWkNHOEwyX20wSTI0ejJram16NDNYNmlJZ1J3U3c4cDg2QzV5dW9KNHJKbnBPMzZNZEFGU2d4REx6Y3NmZzQtS3M1VEtHZTc4VUgxM1Etdm0tYXVIRW9vRnR0S2V6N2RhNFdWbTRmRDUzd0FjYUItRzEybXpmVDF3OWxNOW1KbUtSaXd3ZXFGRUdud1A5Y3UzZw?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T15:57:33+00:00",
-   "titel": "RWE erfolgreich in italienischer Auktion für Erneuerbare Energien (englische Version)",
-   "region": "Industrie",
-   "quelle": "RWE",
-   "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNbGJkbEF3VzNBZUlCZ2lfbmFEUEt2ZEJxQ28xM1IyMGhGb3dUZ0k0eVgxVFZfSEt2MWhpTEFuZHJ1RmlPZ0d3TnNQR1ZLRFdlUUF3TG42ZDRVcEU3b1ZhX2o3bkZMVFhnRkUwWVpXUEg0SW1pU3RhZjVCdmc2eDd6VVRjcFBjUWcyV0J1MUY5clZ5V3Q4WFVqdU1TUjljS0M0cC1Xa2QyVW83SmFTTnlUdFlwN00yQ1FVdjdta0xqcjN2T1VzSjBVRGVieEl1MHZlWnFn?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T12:08:32+00:00",
-   "titel": "Unambitionierter Vorschlag für Wasserstoffhochlauf muss nachgebessert werden",
-   "region": "Industrie",
-   "quelle": "BDEW",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWRhekJGajBoSGJtdi1KcDFRVTdnUWRtTEFPWDNLNGJoUUZSRHJ1RW1ZWHR6bEhoMjY1RFFQU2VFYlFjLVF4S3I1NUczSi00TWZtejFwbGpJaG9MVDAyVU1ydjBSNHRzS01lbkpOaTI0RkZWVVNyb0txelBpMGNiTGVPbExjTVU1VE9TVkVJaG1QTU5OemJYSzRreFpRaEJXUnBEVzZISTk?oc=5",
-   "teaser": "",
    "art": "presse"
   },
   {
