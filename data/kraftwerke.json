@@ -2306,13 +2306,13 @@
  "ohne_ort": 0,
  "version": 10,
  "installiert_gw": {
-  "braunkohle": 14.776,
-  "steinkohle": 15.063,
-  "gas": 35.314,
-  "oel": 3.535,
-  "pumpspeicher": 9.902,
-  "batterie": 24.211
+  "braunkohle": null,
+  "steinkohle": null,
+  "gas": null,
+  "oel": null,
+  "pumpspeicher": null,
+  "batterie": null
  },
  "live": null,
- "stand": "2026-12-31T22:50:25Z"
+ "stand": "2027-01-01T03:28:39Z"
 }

@@ -1,6 +1,17 @@
 {
- "stand": "2026-12-31T22:50:25Z",
+ "stand": "2027-01-01T03:28:39Z",
  "rows": [
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T00:00:00+00:00",
+   "titel": "Libya’s Oil Revival Faces a Crisis of Confidence",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Libyas-Oil-Revival-Faces-a-Crisis-of-Confidence.html",
+   "teaser": "With Africa’s largest proven crude reserves and vast areas still unexplored, Libya remains one of the continent’s most promising frontiers for oil and gas exploration. The February licensing round (launched in early 2025, the first one in 17 years), was a qualified success. Dozens of eligible companies sat out the auction and only 5 of the 20 blocks on offer found takers in the Sirte Basin.",
+   "titel_de": "Libyens Öl-Wiederbelebung steht vor einer Vertrauenskrise",
+   "teaser_de": "Mit Afrikas größten nachgewiesenen Rohölreserven und riesigen, noch unerforschten Gebieten bleibt Libyen eines der vielversprechendsten Gebiete des Kontinents für die Öl- und Gasexploration. Die Lizenzierungsrunde im Februar (gestartet Anfang 2025, die erste seit 17 Jahren) war ein voller Erfolg. Dutzende teilnahmeberechtigte Unternehmen nahmen an der Auktion teil und nur 5 der 20 angebotenen Blöcke fanden einen Abnehmer im Sirte-Becken."
+  },
   {
    "datum": "2026-12-31",
    "ts": "2026-12-31T16:00:00+00:00",
@@ -148,17 +159,6 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T16:30:00+00:00",
-   "titel": "Germany Faces Daily Attacks on Its Grids",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Germany-Faces-Daily-Attacks-on-Its-Grids.html",
-   "teaser": "German grid operators face attempts at cyber and physical attacks on their assets every day, which has become the new normal, the top executive of the biggest grid operator in Germany told the Financial Times, amid growing threats to the power and financial systems in many European countries.",
-   "titel_de": "Deutschland ist täglich mit Angriffen auf seine Netze konfrontiert",
-   "teaser_de": "Deutsche Netzbetreiber sehen sich täglich Cyberangriffen und physischen Angriffen auf ihre Vermögenswerte ausgesetzt, was zur neuen Normalität geworden sei, sagte der Topmanager des größten Netzbetreibers in Deutschland gegenüber der Financial Times, angesichts wachsender Bedrohungen für die Strom- und Finanzsysteme in vielen europäischen Ländern."
-  },
-  {
-   "datum": "2026-12-30",
    "ts": "2026-12-30T14:22:05+00:00",
    "titel": "Siemens Energy-Aktie: Eilig-Mitteilung!",
    "region": "Industrie",
@@ -176,16 +176,6 @@
    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWllfcFBiZGFhY0xKYS10RkMtakFwclY4OGJYOHIxTFZWMjJVaWhHSk41ZTVpS3lsN3Y5UF8zUDQyUWRuTHdGMDhtRWVRbG05RTlzNUs0NEVOd2dtdWlKenlXT3JTSUNpdEVPdzAzZTZ6MUJjMm1XRTVvb2k0MVdEbFRoNGhiVVJRcFRkbXcxZERZVU9sZHJWTFFKY2dFT2c?oc=5",
    "teaser": "",
    "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
-  },
-  {
-   "datum": "2026-12-30",
-   "ts": "2026-12-29T23:02:30+00:00",
-   "titel": "ExxonMobil Opens Door to Venezuela Return With Preliminary PDVSA Agreement",
-   "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPWXlfSmo2SFktbE5mVkhxWGlRc05GM1NZdjZERmpBS1VrQms3QnpsQkt2eGRBRHM3OFhIdzFOY2JON3lpbGVUd0RFRnd4dTZOT0hpeTRuZHRWM2l5ZU0tU0MyX1BHRVRod0F3WUNOVUZMNU1QcjlzNzhDTll1ZUNZclgzdEZPRGFnbWs3a2NudXZ6VWwzMkRaenNHblF5WDBqcUVGc0M3WHY?oc=5",
-   "teaser": "",
-   "titel_de": "ExxonMobil öffnet die Tür für eine Rückkehr nach Venezuela mit einer vorläufigen Vereinbarung mit PDVSA"
   },
   {
    "datum": "2026-12-30",
@@ -233,6 +223,16 @@
    "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNV3J6TXgzYkpUTjdiT19lWHpLUkpITTh3YmFLT2xBYi1nWUJVVWpZdGRlbFFtZlYteHdqbGZTZUxaX1o0TzFXOG54cUdjRGlsR2dIRkcxZnNRT0VSMTRYVVZlb05xWVBkWWlPcVNtNGdDMnFPRU9BRi1pcTc5MlV3MTJCcHN1Y1daSzVWUHFDNUR4WjlCSi1SbGk4cWxueXBKTDRIeDNjWUZ3NVp5cmFGQXV3aktYRFhMRFE?oc=5",
    "teaser": "",
    "titel_de": "Equinor vergibt FEED-Vertrag für die Entwicklung von Subsea-Tie-Backs"
+  },
+  {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T15:43:47+00:00",
+   "titel": "AES and TotalEnergies launch 552.4 MWh battery project in Dominican Republic",
+   "region": "Industrie",
+   "quelle": "ESS News",
+   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQWFIwWnA3NDlrSWU4ODBvQjNtS0YtMm91UnUzdGRRLTVoLXp1SjJoQ0c2OTdidmROZmsxaWNWcGtpM0w5SDZUZmxrQmNvZHRPY0U5RW5LMXpyZ1pHaW1sNnBfV3VnMlY2SnNyRUQtQ1UtNnJOSXVzbnhpaExaWl84ZVdLRVNrNXVCVHhPVjhWXzk4ckhHc1R5eWJvZmhfdzRhZ2dORlZ6SVdBLUNhVWt0OTFaYw?oc=5",
+   "teaser": "",
+   "titel_de": "AES und TotalEnergies starten 552,4-MWh-Batterieprojekt in der Dominikanischen Republik"
   },
   {
    "datum": "2026-12-28",
@@ -351,16 +351,6 @@
   },
   {
    "datum": "2026-12-23",
-   "ts": "2026-12-23T08:50:00+00:00",
-   "titel": "Netzentgeltreform veröffentlicht: Über 3 Millionen Solaranlagen-Betreiber betroffen – Branche erwartet Klagen",
-   "region": "Industrie",
-   "quelle": "BSW-Solar",
-   "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOakFPX2Z5QXJOWFRWM0JEWFJ0MDlkaGZINTN0X2l4anFHbkJwalE3Vkk2XzFTT2tyZDhQTU12YXdGYWlqcUpuanJQbU1RaEREVGNrdUk2cmNfTWdrOWk3SDZNUnZFU2pyWVlSMXB5U1hjRk5ieTl1eE5WR3dXNWRSR3hJa0p6WHJKT2Q1SE9LZmJESUpSVFJnUFZMbjNPbzZscXVJRVRjbDI0cHJlZUl5d1p3RXpMX1pzNFNmN3NZQXVBdVRYUWt2Rkdjbk9kdWt4TDJkbXViOFFycU5KQW9HTE9yQm9ndw?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-23",
    "ts": "2026-12-22T23:00:00+00:00",
    "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
    "region": "Deutschland",
@@ -396,27 +386,6 @@
    "region": "Industrie",
    "quelle": "BDEW",
    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOLWRhekJGajBoSGJtdi1KcDFRVTdnUWRtTEFPWDNLNGJoUUZSRHJ1RW1ZWHR6bEhoMjY1RFFQU2VFYlFjLVF4S3I1NUczSi00TWZtejFwbGpJaG9MVDAyVU1ydjBSNHRzS01lbkpOaTI0RkZWVVNyb0txelBpMGNiTGVPbExjTVU1VE9TVkVJaG1QTU5OemJYSzRreFpRaEJXUnBEVzZISTk?oc=5",
-   "teaser": "",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-22T09:40:00+00:00",
-   "titel": "Solarpark-Auktion erzielt niedrigsten durchschnittlichen Zuschlagswert seit fast acht Jahren",
-   "region": "Industrie",
-   "quelle": "BSW-Solar",
-   "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNdHhPdnNrZnFPeUQxX3JtNFJrekxfQTFhTkhYQ1ZCdTViaTZ4VDFQYXFCemhKSXRuSldsUnpocHNMcTh6d19qT2tRdTk4UkVFTVRabDdDRjRnNGpEWWZKVVZxOXZOTHIzODl5cFM4MVk4T3VkNnZKQWNPdy1DSzVIRUtBblRFblNWejdWalNIM3dxc2x4b3ZKTjlSTVRvMUZ4TkdxT3ZMM3pQTDRUUTVyRGZkNnNmUUtxVWxXa1ZRTWIzMTA4c1lkdG5lR2FKYjRL?oc=5",
-   "teaser": "",
-   "art": "presse",
-   "titel_de": "Solarpark-Auktion erzielt seit fast acht Jahren den günstigsten durchschnittlichen Zuschlagswert"
-  },
-  {
-   "datum": "2026-12-22",
-   "ts": "2026-12-21T23:00:00+00:00",
-   "titel": "Hohes Wettbewerbsniveau bei der Ausschreibung für PV-Freiflächenanlagen zum Gebotstermin 1. Dezember 2026",
-   "region": "Deutschland",
-   "quelle": "Bundesnetzagentur",
-   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261222_Solar.html",
    "teaser": "",
    "art": "presse"
   },

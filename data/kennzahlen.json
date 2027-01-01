@@ -22,11 +22,11 @@
  {
   "id": "boerse",
   "label": "Börsenstrompreis heute (Day-Ahead)",
-  "wert": 84.4,
+  "wert": 44.78,
   "einheit": "€/MWh",
-  "kontext": "Spanne 34–118 €/MWh",
+  "kontext": "Spanne 0–135 €/MWh",
   "bewertung": "neutral",
-  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 31.12.2026",
+  "quelle": "SMARD (Bundesnetzagentur), DE-LU, 01.01.2027",
   "link": "https://www.smard.de/home/marktdaten"
  },
  {
