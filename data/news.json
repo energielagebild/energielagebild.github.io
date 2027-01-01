@@ -1,6 +1,36 @@
 {
- "stand": "2027-01-01T03:28:39Z",
+ "stand": "2027-01-01T11:48:51Z",
  "rows": [
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T08:26:28+00:00",
+   "titel": "Verbot in Kraft: EU verbietet Importe von russischem Flüssiggas",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/ausland/fluessiggas-eu-russland-100.html",
+   "teaser": "Die EU hat zum Jahreswechsel die Einfuhr von russischem Flüssiggas verboten. Damit will die EU ihre Energieabhängigkeit weiter reduzieren und Moskau Einnahmen zur Finanzierung seines Angriffskriegs gegen die Ukraine entziehen. ."
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T06:19:00+00:00",
+   "titel": "TotalEnergies to invest another $166 million in JV with India's Adani Green",
+   "region": "Industrie",
+   "quelle": "Reuters",
+   "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQQlZ2SDRRMEo3OHo4dFV2N0N4MFZqLW0tUnhKclNPZ0w4bmMzT25MY0Jwd0xONTEtREJrTEhyM1J5bG1acmZHNTZnbzIyVUk4OTRNQXVYMk1aV2RRLTg2OU1NV2NiMVV3UnFFMHpYaHZ3c3owd0xmX0xkOE9KNFVrbEt6d0RLeHVjV1pyV0pCYUt4czBhMmN2aW9OdUV3TVR2d3BwTlFtS2JKaTNLa2xfSW1ZWHIxOFh4Y09n?oc=5",
+   "teaser": "",
+   "titel_de": "TotalEnergies investiert weitere 166 Millionen US-Dollar in ein Joint Venture mit dem indischen Unternehmen Adani Green"
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T06:00:00+00:00",
+   "titel": "Analysis: EVs, data centres and summer heat lifts UK electricity use again in 2026",
+   "region": "Welt",
+   "quelle": "Carbon Brief",
+   "url": "https://www.carbonbrief.org/analysis-evs-data-centres-and-summer-heat-lifts-uk-electricity-use-again-in-2026",
+   "teaser": "UK electricity demand rose for the third year in a row in 2026, after electric vehicle (EV) use surged, data…",
+   "titel_de": "Analyse: Elektrofahrzeuge, Rechenzentren und Sommerhitze steigern den Stromverbrauch in Großbritannien im Jahr 2026 erneut",
+   "teaser_de": "Die Stromnachfrage im Vereinigten Königreich stieg im Jahr 2026 zum dritten Mal in Folge, nachdem die Nutzung von Elektrofahrzeugen (EV) stark angestiegen war, Daten…"
+  },
   {
    "datum": "2027-01-01",
    "ts": "2027-01-01T00:00:00+00:00",
@@ -14,6 +44,16 @@
   },
   {
    "datum": "2026-12-31",
+   "ts": "2026-12-31T16:08:00+00:00",
+   "titel": "Can High Crude Prices and Exploration Successes Support BP's Growth?",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNVkJ1UjB0QVdsRHV0WmxNdDB3ZzhabVdpc1VZd3dvYURCdWZHdEY3ekVvTHJvQXg0a09QNFNuaGdid2RJSHhsWWdpenFNRmpqa29TRmZHZ1pMZVF5dmp2R3JiY2pueGtzdmltWERTUHk4Ti1JaUZ1bmxaazdJTV9rRHlUcWw3bjNucmRlRUoyUjJlbGFsX2hrNzFPTTg?oc=5",
+   "teaser": "",
+   "titel_de": "Können hohe Rohölpreise und Explorationserfolge das Wachstum von BP unterstützen?"
+  },
+  {
+   "datum": "2026-12-31",
    "ts": "2026-12-31T16:00:00+00:00",
    "titel": "Central Asia Courts Global Investors as Its Energy Crisis Deepens",
    "region": "Welt",
@@ -22,6 +62,16 @@
    "teaser": "Uzbekistan’s growing international profile stands in contrast to the economic hardships many of its citizens face at home.Throughout 2026, state television and social media feeds were saturated with images of President Shavkat Mirziyoev and his eldest daughter, Saida Mirziyoeva, courting global power brokers.In August, Mirziyoev met Chinese President Xi Jinping in Bishkek.",
    "titel_de": "Zentralasien wirbt um globale Investoren, während sich die Energiekrise verschärft",
    "teaser_de": "Das wachsende internationale Ansehen Usbekistans steht im Gegensatz zu den wirtschaftlichen Schwierigkeiten, mit denen viele seiner Bürger im Inland konfrontiert sind. Im gesamten Jahr 2026 waren das staatliche Fernsehen und die Social-Media-Feeds gesättigt mit Bildern von Präsident Schawkat Mirsijojew und seiner ältesten Tochter Saida Mirsijojewa, die sich um die Gunst globaler Machtbroker bemühten. Im August traf Mirsijojew den chinesischen Präsidenten Xi Jinping in Bischkek."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T15:36:31+00:00",
+   "titel": "Siemens Energy-Aktie: Es knallt!",
+   "region": "Industrie",
+   "quelle": "Finanztrends",
+   "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFAwalNpWlQ5ekZkNnN2SVZacDNpeWt2T0dkVXltV3N6ZmNhbWlwcmF1cFFSQ0FMWW5tUHBackhfeElyWmsyN0wtMXR2VHZJdHg3MmdlNzR2TGlicWQ1M3hpUmpObXV6cTlOOVhSeDdhRFhvTWVL?oc=5",
+   "teaser": "",
+   "titel_de": "Siemens Energy-Aktie: Es knallt!"
   },
   {
    "datum": "2026-12-31",
@@ -49,6 +99,15 @@
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/31/effizienzklasse-a-durch-waermepumpen-im-mehrfamilienhaus/",
    "teaser": "Die Heizungsumstellung auf Wärmepumpen bei Mehrfamilienhäusern ist oft komplizierter und dauert länger als bei Einfamilienhäusern. Aber die Zeit drängt. Die Heizungsförderung sinkt und die EEG-Novelle bedroht Mieterstromkonzepte. Glücklicherweise lassen sich viele Lösungen schnell umsetzen."
+  },
+  {
+   "datum": "2026-12-31",
+   "ts": "2026-12-31T11:29:00+00:00",
+   "titel": "So geht’s ab dem 4. Januar weiter",
+   "region": "Industrie",
+   "quelle": "Rot-Weiss Essen",
+   "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBjMm5IeWthSUdNTnhyZngzSEp1bloxeUtEcFBnbEk0R1UySjNBN2w3TWp2S1pEWXlVWjNOU1JKRERRcHJ3ajBORGY5UnhYdjU4MTI4Zm1ETmc3Sl9Nem9WZHJQRkppY19FV2RNTUhva3EwYm5ZZW1TcV9oMHJDSHc?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-31",
@@ -159,16 +218,6 @@
   },
   {
    "datum": "2026-12-30",
-   "ts": "2026-12-30T14:22:05+00:00",
-   "titel": "Siemens Energy-Aktie: Eilig-Mitteilung!",
-   "region": "Industrie",
-   "quelle": "Finanztrends",
-   "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE80VFhrVG1rc2lEbXZnVktmRC1lNlRFODVVS0JnUmxBd1I4aUFIM1hNVzdEM3g5bjRMUFk0R1dqQ2NKdmVaMmREbXA0bGQ2MzhDS2FFQTlnallxbGp4di1XQ212LWMxalJNQkFTOHByVjZfZG9DdXY4RlBsWQ?oc=5",
-   "teaser": "",
-   "titel_de": "Siemens Energy-Aktie: Eilig-Mitteilung!"
-  },
-  {
-   "datum": "2026-12-30",
    "ts": "2026-12-30T13:17:53+00:00",
    "titel": "BP Eyes Devon Energy Asset Amid Renewed US M&A Ambitions, Sources Say",
    "region": "Industrie",
@@ -178,15 +227,6 @@
    "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
   },
   {
-   "datum": "2026-12-30",
-   "ts": "2026-12-29T23:00:00+00:00",
-   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
-   "region": "Industrie",
-   "quelle": "SWR",
-   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
-   "teaser": ""
-  },
-  {
    "datum": "2026-12-29",
    "ts": "2026-12-29T19:31:00+00:00",
    "titel": "Durchbruch für Balkonkraftwerke in den USA",
@@ -194,16 +234,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Das-Zeitalter-der-Balkonkraftwerke-bricht-auch-in-den-USA-an-11572057.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Ab Jahreswechsel sind Balkonkraftwerke in neun US-Staaten legal. Die Vorschriftenvarianz macht es schwierig."
-  },
-  {
-   "datum": "2026-12-29",
-   "ts": "2026-12-29T13:50:10+00:00",
-   "titel": "ConocoPhillips Joins BP in Iraq as Baghdad Seeks More US Energy Investment",
-   "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOVGtXMmtNWFJ0azJ5cGN1N1pycEJuMmN0aFFkOU9FU2tqamN2VGoxcXVlVUxXeWxCanlTSEE3M0dJenItME5BczctT0pYTng4aGNIUlJPWUJxend3NXJoLVd5XzJ5bGRsT0F2MVlVaTJmLVZnb1RrR0I5bmxXTzN3UHFJTGpNbzlEaUx3cWdTa3VkdFA5OVhVVWMyWjZ6dGdWVUZyX01DbTc?oc=5",
-   "teaser": "",
-   "titel_de": "ConocoPhillips schließt sich BP im Irak an, während Bagdad um weitere US-Energieinvestitionen wirbt"
   },
   {
    "datum": "2026-12-29",
@@ -307,16 +337,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Guenstiger-heizen-Waermepumpen-Thermostate-und-mehr-c-t-uplink-11570471.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
-  },
-  {
-   "datum": "2026-12-25",
-   "ts": "2026-12-25T08:30:00+00:00",
-   "titel": "EIG’s MidOcean ups its stake in Chevron-operated Australian LNG project",
-   "region": "Industrie",
-   "quelle": "Offshore Energy",
-   "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNNXhqRVR3ZzgwdkVwSGFHNHhVZmNxelVjYTY2bXV1aksxSjkzN0RiRUpCaGtDZmpHM0NPSEdjX2xoTWdYOERqR0tqVUQtZDMyUmZpWXJZa2JMcHlUbkI1ZGxFWjdZNzJpbUQzYVhpeEVSZ0dEcHRfeGx0cjdpWGdGa2JyWXMzdVJ0S0xIelZsdGhDSHZSdnY5bWJkSTQ2ZWpkV1U1MHBqdzRkTTh4elc2MDUwTQ?oc=5",
-   "teaser": "",
-   "titel_de": "MidOcean von EIG erhöht seinen Anteil am von Chevron betriebenen australischen LNG-Projekt"
   },
   {
    "datum": "2026-12-24",
