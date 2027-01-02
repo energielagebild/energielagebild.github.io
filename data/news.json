@@ -1,6 +1,15 @@
 {
- "stand": "2027-01-02T00:49:52Z",
+ "stand": "2027-01-02T07:25:41Z",
  "rows": [
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T06:15:52+00:00",
+   "titel": "Das ändert sich 2027 in der Klimapolitik",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/inland/innenpolitik/klimapolitik-ausblick-2027-100.html",
+   "teaser": "Nach langem Streit hat die Bundesregierung wichtige Entscheidungen für 2027 getroffen: Die Stromsteuer soll sinken, Solaranlagen werden doch weiter gefördert. Wer seine Heizung austauschen möchte, muss einiges beachten. Von Lara Shehada."
+  },
   {
    "datum": "2027-01-02",
    "ts": "2027-01-01T23:00:00+00:00",
@@ -40,6 +49,16 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Stromerzeugung-2026-Solar-ueberholt-Kohle-knapp-11574223.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Photovoltaikanlagen haben 2026 in Deutschland etwas mehr Strom erzeugt als Braun- und Steinkohlekraftwerke zusammen. Teures Gas trieb den Strompreis nach oben."
+  },
+  {
+   "datum": "2027-01-01",
+   "ts": "2027-01-01T13:50:38+00:00",
+   "titel": "BP Eyes Devon Energy Asset Amid Renewed US M&A Ambitions, Sources Say",
+   "region": "Industrie",
+   "quelle": "EnergyNow.com",
+   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWllfcFBiZGFhY0xKYS10RkMtakFwclY4OGJYOHIxTFZWMjJVaWhHSk41ZTVpS3lsN3Y5UF8zUDQyUWRuTHdGMDhtRWVRbG05RTlzNUs0NEVOd2dtdWlKenlXT3JTSUNpdEVPdzAzZTZ6MUJjMm1XRTVvb2k0MVdEbFRoNGhiVVJRcFRkbXcxZERZVU9sZHJWTFFKY2dFT2c?oc=5",
+   "teaser": "",
+   "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
   },
   {
    "datum": "2027-01-01",
@@ -235,16 +254,6 @@
    "titel_de": "Oman weiht drei Projekte für erneuerbare Energien mit einer Gesamtkapazität von 327 MW ein"
   },
   {
-   "datum": "2026-12-30",
-   "ts": "2026-12-30T13:17:53+00:00",
-   "titel": "BP Eyes Devon Energy Asset Amid Renewed US M&A Ambitions, Sources Say",
-   "region": "Industrie",
-   "quelle": "EnergyNow.com",
-   "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNWllfcFBiZGFhY0xKYS10RkMtakFwclY4OGJYOHIxTFZWMjJVaWhHSk41ZTVpS3lsN3Y5UF8zUDQyUWRuTHdGMDhtRWVRbG05RTlzNUs0NEVOd2dtdWlKenlXT3JTSUNpdEVPdzAzZTZ6MUJjMm1XRTVvb2k0MVdEbFRoNGhiVVJRcFRkbXcxZERZVU9sZHJWTFFKY2dFT2c?oc=5",
-   "teaser": "",
-   "titel_de": "Quellen sagen, dass BP angesichts erneuter M&A-Ambitionen in den USA ein Devon-Energy-Asset im Auge hat"
-  },
-  {
    "datum": "2026-12-29",
    "ts": "2026-12-29T19:31:00+00:00",
    "titel": "Durchbruch für Balkonkraftwerke in den USA",
@@ -252,6 +261,15 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/Das-Zeitalter-der-Balkonkraftwerke-bricht-auch-in-den-USA-an-11572057.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Ab Jahreswechsel sind Balkonkraftwerke in neun US-Staaten legal. Die Vorschriftenvarianz macht es schwierig."
+  },
+  {
+   "datum": "2026-12-29",
+   "ts": "2026-12-29T14:55:00+00:00",
+   "titel": "Oil Prices Remain High: Will ExxonMobil's Upstream Business Gain?",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQTGM2bEQ3OC1ZRE9BTEJjY2Q4TGdra25HOWM3NXJVVFhXU01qQ3d5ZnhyV2ZFLWswRDdNOHNBcjRMWEtqUkNSS1hyYlpBQlk2TjhpWjBQS21iSEt3b0o4aEp5T3B0aEhBQnBnUWF1ek45QjlXSTlycEZhbG1JNjB0dkpLLUZJLVR6VDkzS2dZOTNzd2lxcEE?oc=5",
+   "teaser": ""
   },
   {
    "datum": "2026-12-29",
@@ -299,16 +317,6 @@
    "quelle": "Haufe. Intelligenz, die bewegt.",
    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxONHJBbHp0MjBjc0dxV0tBeVphdzRLYkpGX2loNW81SDNQLXU5aFBrX3hZQlBDRW1WcWgxc3JtejQ5UTBCa2sxWjM2MXE1ZkVzMUQ4Vmo2VUVfVW42UEdRLU9xYWgtWF8wSVBCMDlCdmpFMUdvUVVKQTAxYVpScU1ROUlaX1prZFpfdnpRZl9haFB2MUNQci1tTkZCbXA1cG8?oc=5",
    "teaser": ""
-  },
-  {
-   "datum": "2026-12-28",
-   "ts": "2026-12-28T06:10:00+00:00",
-   "titel": "Zacks Industry Outlook Highlights ExxonMobil, Chevron, BP and Shell",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSHJqYjdCS0lmU0JoczhNY25TUEpWNV93TjVCdlVyZ2psMFgyR0xyS3FxV3ZOUGxYLWJKODlvQTlQYV9XRS15RWFMRDN5d1NRLUZOSjdENUtCVXBjd2tXU2pZcTVVNE1WOEh3bUN1eHhqSHk4NVpzZzU1WDlXRjd0VFM2UDlLc2ZCa21nbjhIYk9pNy1RdWRXbHUycWN3b0JHOEpJ?oc=5",
-   "teaser": "",
-   "titel_de": "Zacks Industry Outlook hebt ExxonMobil, Chevron, BP und Shell hervor"
   },
   {
    "datum": "2026-12-27",
