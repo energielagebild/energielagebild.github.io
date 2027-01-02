@@ -1,14 +1,25 @@
 {
- "stand": "2027-01-01T19:14:45Z",
+ "stand": "2027-01-02T00:49:52Z",
  "rows": [
   {
+   "datum": "2027-01-02",
+   "ts": "2027-01-01T23:00:00+00:00",
+   "titel": "Cuba’s Critical Minerals Come Under Scrutiny After U.S. Strike",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Cubas-Critical-Minerals-Come-Under-Scrutiny-After-US-Strike.html",
+   "teaser": "The U.S. strike on Cuba has brought into sharp focus the Cuba-China trade in critical minerals and energy as analysts question whether Cuba’s cobalt and nickel deposits may have played a role in the Trump Administration’s decision to hit a naval shipyard and military facility in Havana.",
+   "titel_de": "Kubas kritische Mineralien stehen nach dem US-Schlag unter Beobachtung",
+   "teaser_de": "Der US-Angriff auf Kuba hat den Handel mit kritischen Mineralien und Energie zwischen Kuba und China in den Vordergrund gerückt, da Analysten die Frage aufwerfen, ob die Kobalt- und Nickelvorkommen Kubas eine Rolle bei der Entscheidung der Trump-Regierung gespielt haben könnten, eine Marinewerft und eine Militäreinrichtung in Havanna anzugreifen."
+  },
+  {
    "datum": "2027-01-01",
-   "ts": "2027-01-01T19:00:49+00:00",
+   "ts": "2027-01-01T19:52:14+00:00",
    "titel": "Sturmtief: Stromausfälle in Frankreich - Unwetterwarnungen für Deutschland",
    "region": "Deutschland",
    "quelle": "tagesschau",
    "url": "https://www.tagesschau.de/inland/unwetter-warnung-sturm-100.html",
-   "teaser": "Ein schwerer Sturm hat Frankreich getroffen, 400.000 Haushalte waren zeitweise ohne Strom. Das Sturmtief zog weiter Richtung Süddeutschland. In den Alpen mussten Seilbahnen den Betrieb einstellen, auch die Vierschanzentournee war betroffen."
+   "teaser": "Ein schwerer Sturm hat Frankreich getroffen, Hunderttausende Haushalte waren ohne Strom. Das Sturmtief zog weiter Richtung Süddeutschland. In den Alpen mussten Seilbahnen den Betrieb einstellen, auch die Vierschanzentournee war betroffen."
   },
   {
    "datum": "2027-01-01",
@@ -17,7 +28,9 @@
    "region": "Welt",
    "quelle": "OilPrice.com",
    "url": "https://oilprice.com/Alternative-Energy/Renewable-Energy/Mexico-Bets-Billions-on-Renewables-After-Years-of-Oil-and-Gas-Dominance.html",
-   "teaser": "Mexico is getting on track to expand its renewable energy capacity, but after spending the last few years focusing mainly on oil and gas development, the Latin American country is now playing catch-up with several other states in clean energy."
+   "teaser": "Mexico is getting on track to expand its renewable energy capacity, but after spending the last few years focusing mainly on oil and gas development, the Latin American country is now playing catch-up with several other states in clean energy.",
+   "titel_de": "Mexiko setzt nach jahrelanger Dominanz von Öl und Gas Milliarden auf erneuerbare Energien",
+   "teaser_de": "Mexiko ist auf dem besten Weg, seine Kapazitäten für erneuerbare Energien auszubauen. Nachdem sich das lateinamerikanische Land in den letzten Jahren hauptsächlich auf die Förderung von Öl und Gas konzentriert hat, muss es nun bei den erneuerbaren Energien mehrere andere Staaten einholen."
   },
   {
    "datum": "2027-01-01",
@@ -35,7 +48,8 @@
    "region": "Industrie",
    "quelle": "Finanztrends",
    "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNYVpGNU9jSzk0d0poWHkwS010M1FDNVVNaFdPLU9OWHpnUEhoWUZQU0tkRGNSbzFSNkZPOExDWmNvWXJiSnEzd3ZTdHBHUFFGQ3pfZ1dTaTNBMmQwM1Zfa2FldzBKeHFTSldKTjQ5eHQtU0ZpRjRsNGlkQjJMV2Q3dFBOOURJcjJ4bERFTGxkX0R6RXM?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "Siemens-Energy-Aktie: Bruch will die Industriesparte abgeben"
   },
   {
    "datum": "2027-01-01",
@@ -86,16 +100,6 @@
    "teaser": "With Africa’s largest proven crude reserves and vast areas still unexplored, Libya remains one of the continent’s most promising frontiers for oil and gas exploration. The February licensing round (launched in early 2025, the first one in 17 years), was a qualified success. Dozens of eligible companies sat out the auction and only 5 of the 20 blocks on offer found takers in the Sirte Basin.",
    "titel_de": "Libyens Öl-Wiederbelebung steht vor einer Vertrauenskrise",
    "teaser_de": "Mit Afrikas größten nachgewiesenen Rohölreserven und riesigen, noch unerforschten Gebieten bleibt Libyen eines der vielversprechendsten Gebiete des Kontinents für die Öl- und Gasexploration. Die Lizenzierungsrunde im Februar (gestartet Anfang 2025, die erste seit 17 Jahren) war ein voller Erfolg. Dutzende teilnahmeberechtigte Unternehmen nahmen an der Auktion teil und nur 5 der 20 angebotenen Blöcke fanden einen Abnehmer im Sirte-Becken."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T16:08:00+00:00",
-   "titel": "Can High Crude Prices and Exploration Successes Support BP's Growth?",
-   "region": "Industrie",
-   "quelle": "Yahoo Finance",
-   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNVkJ1UjB0QVdsRHV0WmxNdDB3ZzhabVdpc1VZd3dvYURCdWZHdEY3ekVvTHJvQXg0a09QNFNuaGdid2RJSHhsWWdpenFNRmpqa29TRmZHZ1pMZVF5dmp2R3JiY2pueGtzdmltWERTUHk4Ti1JaUZ1bmxaazdJTV9rRHlUcWw3bjNucmRlRUoyUjJlbGFsX2hrNzFPTTg?oc=5",
-   "teaser": "",
-   "titel_de": "Können hohe Rohölpreise und Explorationserfolge das Wachstum von BP unterstützen?"
   },
   {
    "datum": "2026-12-31",
@@ -186,17 +190,6 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T09:28:00+00:00",
-   "titel": "Oil Prices Jump 5.7% as Trump Weighs New Iran Strikes",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Jump-45-as-Trump-Weighs-New-Iran-Strikes.html",
-   "teaser": "Oil prices climbed more than 5% on Thursday, the last trading day of 2026, after reports that President Donald Trump is considering a return to major military strikes on Iran. Brent crude rose $4.70, or 5.57%, to $89.02 a barrel, while West Texas Intermediate gained $4.38, or 5.74%, to $80.74. The rebound comes a day after a heavy selloff that left WTI down 3.3% at Wednesday's close.",
-   "titel_de": "Ölpreise steigen um 4,5 %, da Trump neue Angriffe im Iran abwägt",
-   "teaser_de": "Die Ölpreise stiegen am Donnerstag, dem letzten Handelstag des Jahres 2026, um mehr als 4 %, nachdem berichtet wurde, dass Präsident Donald Trump eine Rückkehr zu größeren Militärschlägen gegen den Iran erwägt. Brent-Rohöl stieg um 3,57 $ oder 4,23 % auf 87,89 $ pro Barrel, während West Texas Intermediate um 3,41 $ oder 4,47 % auf 79,77 $ zulegte. Die Erholung erfolgt einen Tag nach einem heftigen Ausverkauf, der WTI zum Handelsschluss am Mittwoch um 3,3 % fallen ließ."
-  },
-  {
-   "datum": "2026-12-31",
    "ts": "2026-12-31T09:15:00+00:00",
    "titel": "Jahresrückblick 2026: Bundesnetzagentur leitet 77 Verfahren wegen Versäumnissen beim Smart-Meter-Rollout ein",
    "region": "Deutschland",
@@ -238,7 +231,8 @@
    "region": "Industrie",
    "quelle": "TotalEnergies.com",
    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOTHFWZER1VU5tRnE1d3hMZ2pndjk3aU55dHNxeTBBT0NxeHFrY2pyTlFoR0U1bGhOMTNOX3ZpblFwS0V4OXRHZFZDaTE4RkRoeDFlTEk1WkhRUktzc0MzaE9iS0kwMENNV2hHenFXUHZGbDdlR3V2MFZzZnIxNS01TWhpaEtnVmM0OTdYTXN0Y2xUUURzbnhIOGVqcUhBTzZ2M1Z1bGhmb3BGb3RzZG5UTG5qaHF6dkJ6Umk1Tl9QSHFqNzQ?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "Oman weiht drei Projekte für erneuerbare Energien mit einer Gesamtkapazität von 327 MW ein"
   },
   {
    "datum": "2026-12-30",
@@ -307,6 +301,16 @@
    "teaser": ""
   },
   {
+   "datum": "2026-12-28",
+   "ts": "2026-12-28T06:10:00+00:00",
+   "titel": "Zacks Industry Outlook Highlights ExxonMobil, Chevron, BP and Shell",
+   "region": "Industrie",
+   "quelle": "Yahoo Finance",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSHJqYjdCS0lmU0JoczhNY25TUEpWNV93TjVCdlVyZ2psMFgyR0xyS3FxV3ZOUGxYLWJKODlvQTlQYV9XRS15RWFMRDN5d1NRLUZOSjdENUtCVXBjd2tXU2pZcTVVNE1WOEh3bUN1eHhqSHk4NVpzZzU1WDlXRjd0VFM2UDlLc2ZCa21nbjhIYk9pNy1RdWRXbHUycWN3b0JHOEpJ?oc=5",
+   "teaser": "",
+   "titel_de": "Zacks Industry Outlook hebt ExxonMobil, Chevron, BP und Shell hervor"
+  },
+  {
    "datum": "2026-12-27",
    "ts": "2026-12-27T13:59:27+00:00",
    "titel": "Konjunkturumfrage: Jeder vierte Industriebetrieb streicht Stellen",
@@ -363,16 +367,6 @@
    "quelle": "BEE",
    "url": "https://www.presseportal.de/pm/51135/6415754",
    "teaser": "Mit der neuen Festlegung zur allgemeinen Netzentgeltsystematik Strom (AgNes) will die Bundesnetzagentur (BNetzA) die Finanzierung der Netze ...",
-   "art": "presse"
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-22T23:00:00+00:00",
-   "titel": "Bundesnetzagentur legt die Allgemeine Netzentgeltsystematik Strom („AgNes“) fest",
-   "region": "Deutschland",
-   "quelle": "Bundesnetzagentur",
-   "url": "https://www.bundesnetzagentur.de/SharedDocs/Pressemitteilungen/DE/2026/20261223_Agnes.html",
-   "teaser": "Präsident Müller: „Mit AgNes setzen wir einen wichtigen Baustein für die Hebung von Flexibilitäten und Effizienzen im Stromsystem.“",
    "art": "presse"
   },
   {
