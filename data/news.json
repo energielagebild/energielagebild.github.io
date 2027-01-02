@@ -1,6 +1,65 @@
 {
- "stand": "2027-01-02T07:25:41Z",
+ "stand": "2027-01-02T14:47:30Z",
  "rows": [
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T14:46:09+00:00",
+   "titel": "Liveblog: ++ Trump spricht von \"Narco-Regime\" in Iran ++",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/newsticker/liveblog-iran-108.html",
+   "teaser": "US-Präsident Trump hat die iranische Führung als \"fanatisch, krank und blutrünstig\" bezeichnet. Er sprach von einem \"Narco-Regime\". Experten warnen vor Folgen der Eskalation für den Ölpreis und die Wirtschaft."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T13:57:28+00:00",
+   "titel": "Iran War Triggers Widespread Disruptions Across Gulf Energy Ports",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-War-Triggers-Widespread-Disruptions-Across-Gulf-Energy-Ports.html",
+   "teaser": "Oil and gas export operations across the Middle East are facing renewed disruptions as the U.S.-Israeli war with Iran escalates, triggering emergency port closures, tanker evacuations and production shutdowns across several countries.",
+   "titel_de": "Der Iran-Krieg führt zu weitreichenden Störungen in den Energiehäfen am Golf",
+   "teaser_de": "Der Öl- und Gasexport im gesamten Nahen Osten ist mit erneuten Störungen konfrontiert, da der amerikanisch-israelische Krieg mit dem Iran eskaliert und in mehreren Ländern zu Notschließungen von Häfen, Evakuierungen von Tankern und Produktionsstillständen führt."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T13:30:00+00:00",
+   "titel": "heise-Angebot: c’t-Webinar: Wärmepumpentechnik für Einsteiger",
+   "region": "Deutschland",
+   "quelle": "heise",
+   "url": "https://www.heise.de/news/c-t-Webinar-Waermepumpentechnik-fuer-Einsteiger-11560067.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
+   "teaser": "Mehrere Angebote, verschiedene Effizienzangaben: Das Webinar vermittelt herstellerunabhängig benötigtes Wissen, um Wärmepumpen-Angebote fundiert zu prüfen."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T11:56:25+00:00",
+   "titel": "Neue Angriffe gegen Iran - Bundesregierung sehr besorgt",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/inland/innenpolitik/iran-usa-israel-deutschland-reaktionen-100.html",
+   "teaser": "Nach den Angriffen der USA und Israels auf den Iran zeigt sich die Bundesregierung besorgt. Parteien kritisieren die Eskalation und warnen vor Folgen für Sicherheit und Energiepreise."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T09:24:15+00:00",
+   "titel": "Investitionsunsicherheit: BEE fordert schnellen Abschluss des EU-Beihilfeverfahrens",
+   "region": "Industrie",
+   "quelle": "BEE",
+   "url": "https://www.presseportal.de/pm/51135/6419217",
+   "teaser": "Die beihilferechtliche Genehmigung der EU-Kommission für das neue EEG liegt nicht rechtzeitig zum Inkrafttreten des Gesetzes vor. Für die ...",
+   "art": "presse"
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T09:09:29+00:00",
+   "titel": "U.S. and Israel Reignite Iran War With Massive Wave of Strikes",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-and-Israel-Reignite-Iran-War-With-Massive-Wave-of-Strikes.html",
+   "teaser": "The United States and Israel have launched a major new offensive against Iran, ending months of military stalemate and plunging the Middle East into renewed conflict just as global energy markets were beginning to recover from the unprecedented supply shock of 2026. The operation, launched overnight on January 1–2, targeted Iran’s political and military leadership, nuclear infrastructure, and military capabilities.",
+   "titel_de": "Die USA und Israel entfachen mit einer massiven Angriffswelle den Iran-Krieg neu",
+   "teaser_de": "Die Vereinigten Staaten und Israel haben eine große neue Offensive gegen den Iran gestartet, die monatelange militärische Pattsituation beendet und den Nahen Osten in einen erneuten Konflikt gestürzt hat, gerade als sich die globalen Energiemärkte gerade von dem beispiellosen Versorgungsschock des Jahres 2026 zu erholen begannen. Die Operation, die über Nacht vom 1. auf den 2. Januar gestartet wurde, zielte auf die politische und militärische Führung, die nukleare Infrastruktur und die militärischen Fähigkeiten Irans ab."
+  },
   {
    "datum": "2027-01-02",
    "ts": "2027-01-02T06:15:52+00:00",
@@ -81,7 +140,7 @@
   },
   {
    "datum": "2027-01-01",
-   "ts": "2027-01-01T06:19:00+00:00",
+   "ts": "2027-01-01T06:17:00+00:00",
    "titel": "TotalEnergies to invest another $166 million in JV with India's Adani Green",
    "region": "Industrie",
    "quelle": "Reuters",
@@ -178,34 +237,12 @@
   },
   {
    "datum": "2026-12-31",
-   "ts": "2026-12-31T11:12:00+00:00",
-   "titel": "Oil’s War Premium Returns With a Vengeance",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Oil-Prices/Oils-War-Premium-Returns-With-a-Vengeance.html",
-   "teaser": "Oil traders had several reasons to put a war premium into crude this week. Until Thursday, they had even more reason to take it back out. The U.S. strike on Cuba briefly brought in buyers, tanker attacks kept the Strait of Hormuz in focus, and Yemen’s Houthis claimed new strikes on Saudi energy facilities.",
-   "titel_de": "Die Kriegsprämie für Öl kehrt mit aller Macht zurück",
-   "teaser_de": "Ölhändler hatten diese Woche mehrere Gründe, einen Kriegsaufschlag auf Rohöl zu erheben. Bis Donnerstag hatten sie noch mehr Gründe, ihn wieder herauszunehmen. Der US-Angriff auf Kuba brachte kurzzeitig Käufer ins Spiel, die Angriffe auf Tanker hielten die Aufmerksamkeit auf die Straße von Hormus gerichtet, und die jemenitischen Huthi behaupteten, neue Angriffe auf saudische Energieanlagen durchgeführt zu haben."
-  },
-  {
-   "datum": "2026-12-31",
    "ts": "2026-12-31T10:13:00+00:00",
    "titel": "Jahresrückblick 2026: Neue und mehr Testsieger bei der „Stromspeicher-Inspektion“ 2026: Fox ESS, SMA, SAX Power, Kostal und BYD überzeugen mit hoher Effizienz",
    "region": "Deutschland",
    "quelle": "pv magazine",
    "url": "https://www.pv-magazine.de/2026/12/31/neue-und-mehr-testsieger-bei-der-stromspeicher-inspektion-2026-fox-ess-sma-sax-power-kostal-und-byd-ueberzeugen-mit-hoher-effizienz/",
    "teaser": "Zwölf Photovoltaik-Speicher mit fünf oder zehn Kilowatt gingen in den Vergleich, darunter einige neue Produkte, die alle die Effizienzklasse A erreichten. Die Bedeutung von effizienten Batteriespeichern unterstreicht eine neue Untersuchung, die auch die Wirkungsgradverluste beim Speichern von Netzstrom untersuchte. Die Forscher schauten sich zudem die Garantiebedingungen der Geräte genauer an."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T09:30:00+00:00",
-   "titel": "U.S. Rig Count Posts First Annual Gain Since 2022",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/US-Rig-Count-Holds-at-614-in-Final-Baker-Hughes-Report-of-2026.html",
-   "teaser": "The number of active drilling rigs for oil and gas in the United States remained the same during the latest reporting period, according to data that Baker Hughes published Wednesday in its final report of the year. The total rig count in the US held at 614, though it is up 68 from this same time last year. The year’s gain of about 12% breaks a three-year losing streak.",
-   "titel_de": "US-Bohrinseln verzeichnen ersten jährlichen Zuwachs seit 2022",
-   "teaser_de": "Die Gesamtzahl der aktiven Bohrinseln für Öl und Gas in den Vereinigten Staaten blieb im letzten Berichtszeitraum gleich, wie aus neuen Daten hervorgeht, die Baker Hughes am Mittwoch in seinem Abschlussbericht des Jahres veröffentlichte. Die Gesamtzahl der Bohrinseln in den USA beträgt immer noch 614, 68 mehr als zum gleichen Zeitpunkt des Vorjahres. Der Jahresgewinn von etwa 12 % beendet eine Pechsträhne."
   },
   {
    "datum": "2026-12-31",
@@ -228,10 +265,10 @@
   {
    "datum": "2026-12-31",
    "ts": "2026-12-30T23:00:00+00:00",
-   "titel": "Das Wasser steht finanziell bis zum Hals: Karlsruhe will zwei Millionen EnBW-Aktien verkaufen",
+   "titel": "Schnellladepark der EnBW an der A7 in Giengen eröffnet - das soll er bringen.",
    "region": "Industrie",
    "quelle": "SWR",
-   "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQczQzYTFyemw3dEdoWVZaMnlqNno3dW9ib1Q1cDNZMFQ4ZGdWelBmX0JjNkRZNkhUbkJ3V0RsU1lWNVVXWExfUXBzSTdmX3pNRF94ZEhVLUxxc2tWU1hhMVZ3cmZ2bTNCUW92UVd2WWpMSk1DUGlxb0JJbTBRNl9zVF96SW1vV256RXhOZ1hKN2RrcjQ0Y2pOeXlJRzJXLUZIQmR4eThHaTlkY09tOVVmUmpVU1Q?oc=5",
+   "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQaGlnQjlPYlo2MFp5V2V0STZSUkQyZFRPdjBmVzZUc1A2dWxXZ3ptUm1ka0N2UnR1U0hSYnRIb09lQXJoYzVMT1JDZVNnc3pxVnFIc2c5OThBOEdtNEZxeHhuVnFESExleVE2MEVMUWUtSEZuQ3hsNEhtbl9pVDA4NzV6TnNHNG8za2RaSHNsdmt3LVRWUjBOTmpLZUNIdWUxWEhiQVBB?oc=5",
    "teaser": ""
   },
   {
@@ -269,7 +306,8 @@
    "region": "Industrie",
    "quelle": "Yahoo Finance",
    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQTGM2bEQ3OC1ZRE9BTEJjY2Q4TGdra25HOWM3NXJVVFhXU01qQ3d5ZnhyV2ZFLWswRDdNOHNBcjRMWEtqUkNSS1hyYlpBQlk2TjhpWjBQS21iSEt3b0o4aEp5T3B0aEhBQnBnUWF1ek45QjlXSTlycEZhbG1JNjB0dkpLLUZJLVR6VDkzS2dZOTNzd2lxcEE?oc=5",
-   "teaser": ""
+   "teaser": "",
+   "titel_de": "Ölpreise bleiben hoch: Wird das Upstream-Geschäft von ExxonMobil zulegen?"
   },
   {
    "datum": "2026-12-29",
@@ -347,15 +385,6 @@
    "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T05:30:00+00:00",
-   "titel": "Günstiger heizen: Wärmepumpen, Thermostate und mehr | c’t uplink",
-   "region": "Deutschland",
-   "quelle": "heise",
-   "url": "https://www.heise.de/news/Guenstiger-heizen-Waermepumpen-Thermostate-und-mehr-c-t-uplink-11570471.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
-   "teaser": "Knackig kalte Winter, knackig hohe Gaspreise: Wir diskutieren überholte Vorbehalte gegen Wärmepumpen und den Nutzen von smarten Heizungsthermostaten."
-  },
-  {
    "datum": "2026-12-24",
    "ts": "2026-12-23T23:00:00+00:00",
    "titel": "Incident in the power system of Montenegro",
@@ -366,16 +395,6 @@
    "art": "presse",
    "titel_de": "Störung im Stromnetz von Montenegro",
    "teaser_de": "Am Morgen des 24. Dezember 2026 kam es im Stromnetz Montenegros zu einem schwerwiegenden Netzvorfall. Durch die vom Übertragungsnetzbetreiber (CGES) in Zusammenarbeit mit den benachbarten ÜNB ergriffenen Maßnahmen konnte die Stromversorgung im Übertragungsnetz innerhalb von weniger als einer Stunde vollständig wiederhergestellt werden. Der Rest des kontinentaleuropäischen Stromnetzes war von dem Vorfall nicht betroffen."
-  },
-  {
-   "datum": "2026-12-23",
-   "ts": "2026-12-23T10:34:20+00:00",
-   "titel": "AgNes-Festlegung bringt Fortschritte – weitere Anpassungen bleiben notwendig",
-   "region": "Industrie",
-   "quelle": "BEE",
-   "url": "https://www.presseportal.de/pm/51135/6415754",
-   "teaser": "Mit der neuen Festlegung zur allgemeinen Netzentgeltsystematik Strom (AgNes) will die Bundesnetzagentur (BNetzA) die Finanzierung der Netze ...",
-   "art": "presse"
   },
   {
    "datum": "2026-12-10",
