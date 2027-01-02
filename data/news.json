@@ -1,14 +1,45 @@
 {
- "stand": "2027-01-02T14:47:30Z",
+ "stand": "2027-01-02T19:43:57Z",
  "rows": [
   {
    "datum": "2027-01-02",
-   "ts": "2027-01-02T14:46:09+00:00",
-   "titel": "Liveblog: ++ Trump spricht von \"Narco-Regime\" in Iran ++",
+   "ts": "2027-01-02T19:00:00+00:00",
+   "titel": "Iran’s Winter Energy Crisis Is Forcing Factories to Shut Down",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Irans-Winter-Energy-Crisis-Is-Forcing-Factories-to-Shut-Down.html",
+   "teaser": "Power and gas cuts in Iran are forcing small manufacturers to close and pushing workers onto unemployment benefits, labor and industry representatives say, as a winter energy crisis deepens the strain on an economy already battered by war and inflation.",
+   "titel_de": "Die winterliche Energiekrise im Iran zwingt Fabriken zur Schließung",
+   "teaser_de": "Strom- und Gasausfälle im Iran zwingen kleine Hersteller zur Schließung und drängen Arbeitnehmer auf Arbeitslosengeld, sagen Arbeitnehmer- und Industrievertreter, während eine Energiekrise im Winter den Druck auf eine ohnehin schon von Krieg und Inflation gebeutelte Wirtschaft verschärft."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T16:00:00+00:00",
+   "titel": "Europe Is Buying EVs While America Slams the Brakes",
+   "region": "Welt",
+   "quelle": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Europe-Is-Buying-EVs-While-America-Slams-the-Brakes.html",
+   "teaser": "As energy prices continue to increase, consumer interest in electric vehicles (EVs) is also rising. In several parts of the world, uptake has increased since the outbreak of the war in Iran and subsequent disruptions to energy supply chains, which have driven up fuel prices.",
+   "titel_de": "Europa kauft Elektrofahrzeuge, während Amerika auf die Bremse tritt",
+   "teaser_de": "Da die Energiepreise weiter steigen, steigt auch das Interesse der Verbraucher an Elektrofahrzeugen (EVs). In mehreren Teilen der Welt hat die Nutzung seit Ausbruch des Krieges im Iran und den darauf folgenden Unterbrechungen der Energieversorgungsketten zugenommen, was zu einem Anstieg der Kraftstoffpreise geführt hat."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T15:12:04+00:00",
+   "titel": "Neue Angriffe gegen Iran - Bundesregierung sehr besorgt",
    "region": "Deutschland",
    "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/newsticker/liveblog-iran-108.html",
-   "teaser": "US-Präsident Trump hat die iranische Führung als \"fanatisch, krank und blutrünstig\" bezeichnet. Er sprach von einem \"Narco-Regime\". Experten warnen vor Folgen der Eskalation für den Ölpreis und die Wirtschaft."
+   "url": "https://www.tagesschau.de/inland/innenpolitik/iran-usa-israel-deutschland-reaktionen-100.html",
+   "teaser": "Nach den Angriffen der USA und Israels auf den Iran zeigt sich die Bundesregierung besorgt. Parteien kritisieren die Eskalation und warnen vor Folgen für Sicherheit und Energiepreise."
+  },
+  {
+   "datum": "2027-01-02",
+   "ts": "2027-01-02T15:09:03+00:00",
+   "titel": "Sorge vor hohen Energiepreisen - Reiche will sich auf EU-Ebene absprechen",
+   "region": "Deutschland",
+   "quelle": "tagesschau",
+   "url": "https://www.tagesschau.de/wirtschaft/verbraucher/iran-usa-israel-energiepreise-sorge-100.html",
+   "teaser": "Nach den Angriffen auf Iran gibt es Warnungen vor einem erneuten Energiepreisschock und weiter steigenden Kraftstoffpreisen. Ministerin Reiche will sich schnell mit den EU-Partnern beraten."
   },
   {
    "datum": "2027-01-02",
@@ -29,15 +60,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/news/c-t-Webinar-Waermepumpentechnik-fuer-Einsteiger-11560067.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Mehrere Angebote, verschiedene Effizienzangaben: Das Webinar vermittelt herstellerunabhängig benötigtes Wissen, um Wärmepumpen-Angebote fundiert zu prüfen."
-  },
-  {
-   "datum": "2027-01-02",
-   "ts": "2027-01-02T11:56:25+00:00",
-   "titel": "Neue Angriffe gegen Iran - Bundesregierung sehr besorgt",
-   "region": "Deutschland",
-   "quelle": "tagesschau",
-   "url": "https://www.tagesschau.de/inland/innenpolitik/iran-usa-israel-deutschland-reaktionen-100.html",
-   "teaser": "Nach den Angriffen der USA und Israels auf den Iran zeigt sich die Bundesregierung besorgt. Parteien kritisieren die Eskalation und warnen vor Folgen für Sicherheit und Energiepreise."
   },
   {
    "datum": "2027-01-02",
@@ -169,28 +191,6 @@
    "teaser": ""
   },
   {
-   "datum": "2027-01-01",
-   "ts": "2027-01-01T00:00:00+00:00",
-   "titel": "Libya’s Oil Revival Faces a Crisis of Confidence",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Libyas-Oil-Revival-Faces-a-Crisis-of-Confidence.html",
-   "teaser": "With Africa’s largest proven crude reserves and vast areas still unexplored, Libya remains one of the continent’s most promising frontiers for oil and gas exploration. The February licensing round (launched in early 2025, the first one in 17 years), was a qualified success. Dozens of eligible companies sat out the auction and only 5 of the 20 blocks on offer found takers in the Sirte Basin.",
-   "titel_de": "Libyens Öl-Wiederbelebung steht vor einer Vertrauenskrise",
-   "teaser_de": "Mit Afrikas größten nachgewiesenen Rohölreserven und riesigen, noch unerforschten Gebieten bleibt Libyen eines der vielversprechendsten Gebiete des Kontinents für die Öl- und Gasexploration. Die Lizenzierungsrunde im Februar (gestartet Anfang 2025, die erste seit 17 Jahren) war ein voller Erfolg. Dutzende teilnahmeberechtigte Unternehmen nahmen an der Auktion teil und nur 5 der 20 angebotenen Blöcke fanden einen Abnehmer im Sirte-Becken."
-  },
-  {
-   "datum": "2026-12-31",
-   "ts": "2026-12-31T16:00:00+00:00",
-   "titel": "Central Asia Courts Global Investors as Its Energy Crisis Deepens",
-   "region": "Welt",
-   "quelle": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Central-Asia-Courts-Global-Investors-as-Its-Energy-Crisis-Deepens.html",
-   "teaser": "Uzbekistan’s growing international profile stands in contrast to the economic hardships many of its citizens face at home.Throughout 2026, state television and social media feeds were saturated with images of President Shavkat Mirziyoev and his eldest daughter, Saida Mirziyoeva, courting global power brokers.In August, Mirziyoev met Chinese President Xi Jinping in Bishkek.",
-   "titel_de": "Zentralasien wirbt um globale Investoren, während sich die Energiekrise verschärft",
-   "teaser_de": "Das wachsende internationale Ansehen Usbekistans steht im Gegensatz zu den wirtschaftlichen Schwierigkeiten, mit denen viele seiner Bürger im Inland konfrontiert sind. Im gesamten Jahr 2026 waren das staatliche Fernsehen und die Social-Media-Feeds gesättigt mit Bildern von Präsident Schawkat Mirsijojew und seiner ältesten Tochter Saida Mirsijojewa, die sich um die Gunst globaler Machtbroker bemühten. Im August traf Mirsijojew den chinesischen Präsidenten Xi Jinping in Bischkek."
-  },
-  {
    "datum": "2026-12-31",
    "ts": "2026-12-31T15:16:00+00:00",
    "titel": "Jahresrückblick 2026: Dunkelflaute lässt Strompreis auf Höchstwert von 994,19 Euro pro Megawattstunde steigen",
@@ -311,6 +311,16 @@
   },
   {
    "datum": "2026-12-29",
+   "ts": "2026-12-29T12:02:00+00:00",
+   "titel": "5 Energy Stocks That Stood Out With Share Buybacks in 2026",
+   "region": "Industrie",
+   "quelle": "Nasdaq",
+   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOU0FoaVU3UjFNZk05d2VMY0pKajAySjRPNUxocFJxd2JJc004ZmN6bFRuSlBnZGJPYmdjSUhURkVEMjdlTzhyMEZnQ1dPQWdvdDRrNThRMkM4d19nQm1rWElJLWRkVl9qTC01NmlVYy1ZT25aXzlIbzJkSEpwZU14TW1IYw?oc=5",
+   "teaser": "",
+   "titel_de": "5 Energieaktien, die im Jahr 2026 bei Aktienrückkäufen auffielen"
+  },
+  {
+   "datum": "2026-12-29",
    "ts": "2026-12-29T07:00:00+00:00",
    "titel": "RWE warnte 1987 vor Klimafolgen und kaufte Tankstellen",
    "region": "Industrie",
@@ -373,16 +383,6 @@
    "quelle": "heise",
    "url": "https://www.heise.de/hintergrund/Missing-Link-Smart-Meter-eingebaut-Daten-gesperrt-Transparenz-Fehlanzeige-11571583.html?wt_mc=rss.red.ho.ho.atom.beitrag.beitrag",
    "teaser": "Intelligente Stromzähler sollen Verbrauchern helfen, ihren Energiebedarf zu verstehen und auf Preise zu reagieren. Doch bei der Verbrauchstransparenz hapert es."
-  },
-  {
-   "datum": "2026-12-26",
-   "ts": "2026-12-26T19:20:00+00:00",
-   "titel": "Chevron vs. Enbridge: Which Energy Stock Is a Better Buy for 2027?",
-   "region": "Industrie",
-   "quelle": "Nasdaq",
-   "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQUUx3UXpITWx0dE5SSXpicFpKZW9BZ0d6ZHV1UG9OR3pnSDNuaXRZVEoyMkd2M3VTN1U4dlVKSzlFd085cGlMbF90c0xRTGh5SlI0Mk0ta1VLcGZoOGY4RkJ3Ylp2RHRYX28zNjhQWi1WM1JPYjRtckdoY0N5Wkw4VVp1a1NYQ3k3VkZZNlhOYw?oc=5",
-   "teaser": "",
-   "titel_de": "Chevron vs. Enbridge: Welche Energieaktie ist für 2027 ein besserer Kauf?"
   },
   {
    "datum": "2026-12-24",

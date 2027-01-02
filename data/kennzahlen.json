@@ -32,21 +32,21 @@
  {
   "id": "gas_de",
   "label": "Gasspeicher Deutschland",
-  "wert": 46.5,
+  "wert": 46.73,
   "einheit": "%",
-  "kontext": "Tagesveränderung +0,20 Pp.",
+  "kontext": "Tagesveränderung +0,00 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 31.12.2026",
+  "quelle": "GIE AGSI+, Gastag 01.01.2027",
   "link": "https://agsi.gie.eu/"
  },
  {
   "id": "gas_eu",
   "label": "Gasspeicher EU",
-  "wert": 54.35,
+  "wert": 54.24,
   "einheit": "%",
-  "kontext": "Tagesveränderung -0,09 Pp.",
+  "kontext": "Tagesveränderung +0,00 Pp.",
   "bewertung": "schlecht",
-  "quelle": "GIE AGSI+, Gastag 31.12.2026",
+  "quelle": "GIE AGSI+, Gastag 01.01.2027",
   "link": "https://agsi.gie.eu/"
  },
  {
